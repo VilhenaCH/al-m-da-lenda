@@ -281,13 +281,28 @@ function Teste({
             >
               {fim.sucesso ? "Sucesso" : "Falha"} · {fim.total} / DT {c.dt}
             </h2>
-            <Pontos
-              tipo="pa"
-              nome="Gastar Adversidade"
-              n={g}
-              max={r.disponivel}
-              set={setG}
-            />
+            {r.disponivel > 0 && (
+              <>
+                <Pontos
+                  tipo="pa"
+                  nome="PA disponíveis"
+                  n={r.disponivel - g}
+                  max={r.disponivel}
+                  set={(saldo) => setG(r.disponivel - saldo)}
+                />
+                <small>
+                  Apague chamas para gastar PA. Reacenda para desfazer.
+                </small>
+                {g > 0 && (
+                  <p>
+                    Gasto · {g} PA (+{g} na rolagem)
+                  </p>
+                )}
+              </>
+            )}
+            {fim.adv > r.disponivel - g && (
+              <p>Falha · +{fim.adv - (r.disponivel - g)} PA</p>
+            )}
             <p>Saldo final · {fim.adv} / 5 PA</p>
             <small>Fechar também confirma o resultado.</small>
             <button className="primary wide" onClick={confirmar}>

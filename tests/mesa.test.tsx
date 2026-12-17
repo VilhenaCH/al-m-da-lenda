@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { cleanup, render, screen, fireEvent } from "@testing-library/react";
+import {
+  cleanup,
+  render,
+  screen,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { useState } from "react";
 import { nova, escala, type Ficha } from "../src/regras/ficha";
 import { solido } from "../src/poliedros";
@@ -234,10 +240,27 @@ it("troca as barras por pontos e permite zerar e preencher pelo teclado", () => 
   expect(registrar).toHaveBeenLastCalledWith({ pv: 20 }, undefined);
   fireEvent.keyDown(button(/^20 PV$/), { key: "Home" });
   expect(registrar).toHaveBeenLastCalledWith({ pv: 0 }, undefined);
+  expect(
+    container.querySelectorAll(".pv .marcadores path[fill='none']"),
+  ).toHaveLength(20);
+  click(/^1 PV$/);
+  expect(
+    container.querySelectorAll(".pv .marcadores path[fill='currentColor']"),
+  ).toHaveLength(1);
+  click(/^1 PV$/);
+  expect(registrar).toHaveBeenLastCalledWith({ pv: 0 }, undefined);
+  expect(
+    container.querySelectorAll(".pv .marcadores path[fill='currentColor']"),
+  ).toHaveLength(0);
   click(/^5 PA$/);
   click(/^1 PA$/);
+  expect(container.querySelectorAll(".pa .labareda")).toHaveLength(1);
   click(/^1 PA$/);
   expect(registrar).toHaveBeenLastCalledWith({ adv: 0 }, undefined);
+  expect(container.querySelectorAll(".pa .labareda")).toHaveLength(0);
+  expect(
+    container.querySelectorAll(".pa .marcadores path[fill='none']"),
+  ).toHaveLength(5);
   expect(
     container.querySelectorAll('.pa button[aria-pressed="true"]'),
   ).toHaveLength(0);
@@ -267,3 +290,32 @@ it("edita nome e idade de uma vez e cancela mudanças sem tocar em PV", () => {
   expect(screen.queryByText("Editar personagem")).toBeNull();
   expect(screen.queryByText("Excluir")).toBeNull();
 }, 15000);
+it.each([3, 9])(
+  "apaga o último PA gasto e distingue ganho por falha com DT %i",
+  (dt) => {
+    const { container } = render(<F />);
+    click(/^1 PA$/);
+    click(/^Luta/);
+    fireEvent.change(screen.getByLabelText("DT personalizada"), {
+      target: { value: String(dt) },
+    });
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    click(/^Rolar d4/);
+    const janela = screen.getByRole("dialog");
+    const fogo = within(janela).getByRole("button", { name: "1 PA" });
+    expect(janela.querySelector(".labareda")).toBeTruthy();
+    fireEvent.click(fogo);
+    expect(janela.querySelector(".labareda")).toBeNull();
+    expect(fogo.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(fogo);
+    expect(janela.querySelector(".labareda")).toBeTruthy();
+    fireEvent.click(fogo);
+    const saldo = dt === 3 ? 0 : 1;
+    expect(screen.getByText("Saldo final · " + saldo + " / 5 PA")).toBeTruthy();
+    expect(!!screen.queryByText("Falha · +1 PA")).toBe(dt === 9);
+    click(/Confirmar resultado/);
+    expect(container.querySelectorAll(".pa .labareda")).toHaveLength(saldo);
+    expect(registrar.mock.calls.at(-1)?.[0].adv).toBe(saldo);
+  },
+  15000,
+);
