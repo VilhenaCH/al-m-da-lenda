@@ -1,4 +1,4 @@
-import { paisagem } from "./Paisagem";
+import { Cena } from "./Paisagem";
 import { useState } from "react";
 import {
   ArrowLeft,
@@ -199,8 +199,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
   ][i];
   return (
     <>
-      <section className="hero">
-        {paisagem}
+      <Cena>
         <div className="wrap">
           <div className="eyebrow">Etapa 0{i + 1} / 06</div>
           <h1>Novo sobrevivente</h1>
@@ -217,7 +216,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             }
           </p>
         </div>
-      </section>
+      </Cena>
       <div className="wrap wizard">
         <nav className="steps" aria-label="Etapas">
           {passos.map((p, j) => (

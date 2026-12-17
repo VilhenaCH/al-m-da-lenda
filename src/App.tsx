@@ -14,7 +14,8 @@ import { Historico, Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
 import type { conectar } from "./nuvem";
-import { paisagem } from "./Paisagem";
+import { Cena } from "./Paisagem";
+import { Corvo } from "./Corvo";
 type Nuvem = Awaited<ReturnType<typeof conectar>>;
 type Tela = "fichas" | "mestre" | "editor";
 export function App({ nuvem }: { nuvem: Nuvem }) {
@@ -136,10 +137,9 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   if (!uid)
     return (
       <main className="access">
-        <section className="hero">
-          {paisagem}
+        <Cena>
           <div className="wrap">
-            <img src="./marca.svg" width="56" alt="" />
+            <Corvo />
             <h1>Além da Lenda</h1>
             <p>
               Entre para criar sobreviventes e acessar suas fichas em qualquer
@@ -189,7 +189,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             )}
             {erroLogin && <p role="alert">{erroLogin}</p>}
           </div>
-        </section>
+        </Cena>
       </main>
     );
   return (
@@ -197,7 +197,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       <header>
         <div className="wrap row">
           <button className="logo" onClick={sair}>
-            <img alt="" src="./marca.svg" />
+            <Corvo />
             ALÉM DA LENDA
           </button>
           <nav>

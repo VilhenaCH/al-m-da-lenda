@@ -107,3 +107,14 @@ it("envia a última edição do rascunho à conta conectada", async () => {
     expect.objectContaining({ origem: "Trambiqueiro", escolha: "Crime" }),
   );
 });
+it("pausa e retoma a paisagem sem perder a criação em andamento", async () => {
+  const { container } = render(<App nuvem={conta} />);
+  const busca = await screen.findByLabelText("Buscar origem");
+  fireEvent.change(busca, { target: { value: "nerdola" } });
+  expect(container.querySelector("header .corvo")).toBeTruthy();
+  clicar(/Pausar animações/);
+  expect(container.querySelector(".hero.pausada")).toBeTruthy();
+  clicar(/Retomar animações/);
+  expect(container.querySelector(".hero.pausada")).toBeNull();
+  expect(screen.getByDisplayValue("nerdola")).toBe(busca);
+});

@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" stroke="#ff3b30" stroke-width="3" stroke-linejoin="round"><path d="M32 2 62 54H2ZM32 11V0M8 31l-7-4m55 4 7-4M32 49v14M19 48l-8 12m34-12 8 12"/><path d="M10 37Q32 12 54 37Q32 61 10 37Z" fill="#0b0c0a"/><circle cx="32" cy="37" r="9"/><path fill="#ff3b30" d="m32 31 2 6-2 6-2-6Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 114" fill="#ff3b30">
+  <title>Corvo</title>
+  <g id="corpo">
+    <path d="M62 71 68 78 56 97Q65 96 69 101 61 99 54 101L43 104 46 100 37 101Q41 97 50 97L58 78Z"/>
+    <path d="M71 75 79 70 83 86 90 98Q103 95 107 102 99 99 95 102 101 103 102 107L89 103 77 105Q78 101 85 100L74 85Z"/>
+    <path d="M4 94 33 64Q41 42 60 32L75 19 94 26Q96 36 99 45L96 43 99 53 96 50Q95 66 83 75L80 82 76 80 71 84 67 81 61 86 58 82 48 81 50 78 13 102 16 97 7 100 10 95Z"/>
+    <path d="M28 70Q32 58 41 48 47 40 64 31L48 65 21 81 25 74 18 77Z"/>
+  </g>
+  <path id="cabeca" d="M54 37Q67 23 71 15C76 6 91 4 99 12L104 17Q120 20 126 31 114 29 98 33L95 37 96 43 89 39 71 42Z"/>
+</svg>

@@ -245,8 +245,8 @@ header .logo {
   font-size: 20px;
   color: white;
 }
-.logo img {
-  width: 39px;
+.logo .corvo {
+  width: 40px;
 }
 .cloud {
   font-size: 12px;
@@ -757,7 +757,7 @@ summary {
     font-size: 16px;
     gap: 6px;
   }
-  .logo img {
+  .logo .corvo {
     width: 30px;
   }
   .cloud {

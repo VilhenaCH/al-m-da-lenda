@@ -1,0 +1,198 @@
+.corvo {
+  display: block;
+  width: clamp(82px, 7.4vw, 108px);
+  height: auto;
+  aspect-ratio: 128 / 114;
+  color: var(--red);
+  overflow: visible;
+}
+.corvo .cabeca {
+  transform-origin: 83px 33px;
+}
+.hero .controle-cena {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  background: #0b0c0a99;
+  color: #d8dad4;
+  border: 1px solid #ffffff30;
+}
+.access .hero .controle-cena {
+  top: auto;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  right: 5%;
+}
+.hero .controle-cena:hover:enabled {
+  background: #0b0c0a;
+  color: #fff;
+}
+.hero .controle-cena svg {
+  width: 15px;
+  height: 15px;
+}
+.hero .corvo .cabeca {
+  animation: observar 9s ease-in-out -1s infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .logo:is(:hover, :focus-visible) .cabeca {
+    animation: observar 2.5s ease-in-out -0.5s;
+  }
+}
+.land .nuvens {
+  animation: nuvens 31s ease-in-out -9s infinite alternate;
+}
+.land .neblina.alta {
+  animation: neblina 22s ease-in-out -17s infinite alternate;
+}
+.land .neblina.baixa {
+  animation: neblina 17s ease-in-out -4s infinite alternate-reverse;
+}
+.land .janelas {
+  animation: luz 13s ease-in-out -3s infinite;
+}
+.land .bando {
+  animation: travessia 28s linear -11s infinite;
+}
+.land .ave {
+  animation: planar 5.1s ease-in-out var(--fase) infinite alternate;
+}
+.land .bando > g:nth-child(1) {
+  --fase: -1.8s;
+  --ciclo: 3.8s;
+}
+.land .bando > g:nth-child(2) {
+  --fase: -3.2s;
+  --ciclo: 4.2s;
+}
+.land .bando > g:nth-child(3) {
+  --fase: -0.5s;
+  --ciclo: 3.6s;
+}
+.land .asa {
+  transform-origin: 0 0;
+  animation: bater-asas var(--ciclo) ease-in-out var(--fase) infinite;
+}
+.land .distante {
+  animation-delay: calc(var(--fase) - 0.04s);
+}
+.hero.pausada :is(.corvo, .land) * {
+  animation-play-state: paused;
+}
+@keyframes observar {
+  0%,
+  21%,
+  55%,
+  100% {
+    transform: rotate(0);
+  }
+  26%,
+  34% {
+    transform: rotate(-10deg);
+  }
+  38%,
+  47% {
+    transform: rotate(-4deg);
+  }
+  74% {
+    transform: rotate(2deg);
+  }
+  78%,
+  81% {
+    transform: rotate(9deg);
+  }
+  87% {
+    transform: rotate(0);
+  }
+}
+@keyframes nuvens {
+  from {
+    transform: translateX(-46px);
+  }
+  to {
+    transform: translateX(52px);
+  }
+}
+@keyframes neblina {
+  from {
+    transform: translate(-66px, 3px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translate(56px, -4px);
+    opacity: 0.95;
+  }
+}
+@keyframes luz {
+  0%,
+  36%,
+  59%,
+  100% {
+    opacity: 1;
+  }
+  43%,
+  91% {
+    opacity: 0.7;
+  }
+  48% {
+    opacity: 0.9;
+  }
+}
+@keyframes travessia {
+  0% {
+    transform: translate(388px, 14px);
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  47% {
+    transform: translate(625px, 3px);
+  }
+  71% {
+    transform: translate(746px, 14px);
+    opacity: 1;
+  }
+  96%,
+  100% {
+    transform: translate(892px, 2px);
+    opacity: 0;
+  }
+}
+@keyframes planar {
+  from {
+    transform: translateY(-5px) rotate(-5deg);
+  }
+  to {
+    transform: translateY(6px) rotate(4deg);
+  }
+}
+@keyframes bater-asas {
+  0%,
+  100% {
+    transform: scale(1, 0.45);
+  }
+  7%,
+  25%,
+  43% {
+    transform: scale(0.78, 1.03);
+  }
+  16%,
+  34% {
+    transform: scale(0.88, -0.65);
+  }
+  53% {
+    transform: scale(1, 0.17);
+  }
+  66% {
+    transform: scale(1, 0.38);
+  }
+  84% {
+    transform: scale(1, 0.3);
+  }
+}
