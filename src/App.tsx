@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   BookOpen,
   Users,
@@ -16,7 +16,15 @@ import { Janela, Simbolo, normal } from "./ui";
 import type { conectar } from "./nuvem";
 import { Cena } from "./Paisagem";
 import { Corvo } from "./Corvo";
-type Nuvem = Awaited<ReturnType<typeof conectar>>;
+import { Painel } from "./Painel";
+import { useRede } from "./useRede";
+import { podeEditar, type Remota, type Evento } from "./campanha";
+import { marcas } from "./Tracos";
+type Servico = Awaited<ReturnType<typeof conectar>>;
+type Nuvem = Omit<Servico, "rede" | "versao"> &
+  Partial<Pick<Servico, "rede" | "versao">>;
+type Pendente = { dono: string; f: Ficha; eventos: Evento[] };
+
 type Tela = "fichas" | "mestre" | "editor";
 export function App({ nuvem }: { nuvem: Nuvem }) {
   const [dados, set] = useState<Ficha[]>([]);
@@ -26,10 +34,40 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     [q, buscar] = useState("");
   const [uid, conta] = useState(""),
     [estado, status] = useState("Conectando…");
-  const fila = useRef(new Map<string, Ficha>()),
+  const fila = useRef(new Map<string, Pendente>()),
     salvando = useRef(false);
   const [mudanca, agendar] = useState(0);
-  const f = dados.find((x) => x.id === id);
+  const [autor, selecao] = useState("");
+  const receber = useCallback(
+    (lista: Remota[]) => {
+      const novas = lista.filter(
+        (r) => !fila.current.has(r.dono + "/" + r.f.id),
+      );
+      for (const r of novas) nuvem.versao?.(r.dono, r.f.id, r.revisao);
+      set((antes) => [
+        ...antes.filter((f) => !novas.some((r) => r.f.id === f.id)),
+        ...novas.map((r) => r.f),
+      ]);
+    },
+    [nuvem],
+  );
+  const estadoRede = useRede(nuvem.rede, uid, receber);
+  const dono = autor || uid,
+    chave = dono + "/" + id;
+  const remota = estadoRede.compartilhadas.find(
+    (r) => r.dono === dono && r.f.id === id,
+  );
+  const f =
+    dono === uid
+      ? dados.find((x) => x.id === id)
+      : remota && (fila.current.get(chave)?.f ?? remota.f);
+  const campanha = estadoRede.mesas.find((c) => c.id === f?.mesa);
+  const leitura = !!f && !podeEditar(f, dono, uid, campanha);
+  useEffect(() => {
+    if (remota && !fila.current.has(chave))
+      nuvem.versao?.(dono, id, remota.revisao);
+  }, [remota, nuvem, chave, dono, id]);
+
   const sessao = useRef(0);
   const [erroLogin, informar] = useState("");
   useEffect(() => {
@@ -37,6 +75,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     const parar = nuvem.observar(async (u) => {
       const atual = ++geracao;
       conta("");
+      selecao("");
       fila.current.clear();
       sessao.current++;
       ver("");
@@ -88,11 +127,14 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       salvando.current = true;
       try {
         while (fila.current.size) {
-          const ficha = fila.current.values().next().value!;
-          await nuvem.gravar(uid, ficha);
+          const [k, p] = fila.current.entries().next().value!;
+          if (p.eventos.length) await nuvem.gravar(p.dono, p.f, p.eventos);
+          else await nuvem.gravar(p.dono, p.f);
           if (sessao.current !== atual) return;
-          if (fila.current.get(ficha.id) === ficha)
-            fila.current.delete(ficha.id);
+          const ainda = fila.current.get(k);
+          if (ainda === p) fila.current.delete(k);
+          else if (ainda)
+            ainda.eventos = ainda.eventos.filter((e) => !p.eventos.includes(e));
         }
         status("Na nuvem");
       } catch (e) {
@@ -115,23 +157,30 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     buscar("");
     window.scrollTo(0, 0);
   }
-  function editar(x: Ficha) {
+  function editar(x: Ficha, quem = "") {
+    selecao(quem);
     abrir(x.id);
     navegar("editor");
   }
-  function alterar(patch: Partial<Ficha>) {
-    if (!f) return;
+  function alterar(patch: Partial<Ficha>, evento?: Evento) {
+    if (!f || leitura) return;
     const proxima = { ...f, ...patch };
-    set(dados.map((x) => (x.id === id ? proxima : x)));
-
+    if (proxima.mesa) proxima.historico = [];
+    if (dono === uid)
+      set((antes) => antes.map((x) => (x.id === id ? proxima : x)));
     if (uid) {
-      fila.current.set(id, proxima);
+      const eventos = fila.current.get(chave)?.eventos ?? [];
+      fila.current.set(chave, {
+        dono,
+        f: proxima,
+        eventos: evento ? [...eventos, evento] : eventos,
+      });
       status("Salvando…");
       agendar((n) => n + 1);
     }
   }
   const prontas = dados.filter((x) => x.pronta);
-  const sair = () => navegar("fichas");
+  const sair = () => navegar(autor ? "mestre" : "fichas");
   const props = { f: f!, alterar, sair };
   const bloquear = estado === "Conectando…" || estado === "Falha ao carregar";
   if (!uid)
@@ -196,12 +245,15 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     <>
       <header>
         <div className="wrap row">
-          <button className="logo" onClick={sair}>
+          <button className="logo" onClick={() => navegar("fichas")}>
             <Corvo />
             ALÉM DA LENDA
           </button>
           <nav>
-            <button aria-pressed={tela !== "mestre"} onClick={sair}>
+            <button
+              aria-pressed={tela !== "mestre"}
+              onClick={() => navegar("fichas")}
+            >
               <Users />
               Sobreviventes
             </button>
@@ -210,7 +262,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               onClick={() => navegar("mestre")}
             >
               <Shield />
-              Mestre
+              Mestre · Campanhas
             </button>
             <button onClick={() => ver("Regras rápidas")}>
               <BookOpen />
@@ -229,14 +281,26 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       </header>
       {tela === "editor" && f ? (
         f.pronta ? (
-          <Mesa key={id} {...props} />
+          <Mesa
+            key={chave}
+            {...props}
+            uid={uid}
+            dona={uid === dono}
+            leitura={leitura}
+            mesas={estadoRede.mesas}
+            eventos={estadoRede.eventos.filter(
+              (e) =>
+                e.ficha === id &&
+                (e.mesa === f.mesa || (!e.mesa && e.autor === uid)),
+            )}
+          />
         ) : (
           <Criar key={id} {...props} />
         )
       ) : (
         <main className="wrap library">
           <div className="row">
-            <h1>{tela === "mestre" ? "Painel do mestre" : "Sobreviventes"}</h1>
+            <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
             <button
               className="primary"
               onClick={() => {
@@ -250,10 +314,13 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             </button>
           </div>
           {tela === "mestre" ? (
-            <p>
-              Fichas finalizadas da sua conta. O compartilhamento entre contas
-              ainda não está ativo.
-            </p>
+            <Painel
+              estado={estadoRede}
+              uid={uid}
+              rede={nuvem.rede}
+              abrir={(r) => editar(r.f, r.dono)}
+              proprias={prontas.map((f) => ({ f, dono: uid, revisao: 0 }))}
+            />
           ) : (
             <input
               aria-label="Filtrar fichas"
@@ -262,39 +329,51 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               onChange={(e) => buscar(e.target.value)}
             />
           )}
-          <div className="grid">
-            {(tela === "mestre" ? prontas : dados)
-              .filter((x) =>
-                normal(x.nome + " " + x.origem).includes(normal(q)),
-              )
-              .map((x) => (
-                <button key={x.id} className="origin" onClick={() => editar(x)}>
-                  <Simbolo nome={x.origem} />
-                  <span>
-                    <strong>{x.nome || "Sem nome"}</strong>
-                    <small>{x.origem || "Origem pendente"}</small>
-                    {x.pronta ? (
-                      <>
-                        {x.pv}/{maxPV(x)} PV · {x.adv}/5 PA
-                        {tela === "mestre" && (
-                          <small>
-                            Exposição {x.exposicao}/6 · {x.tracos.join(", ")} ·{" "}
-                            {x.traumas || "Sem trauma registrado"}
-                          </small>
-                        )}
-                      </>
-                    ) : (
-                      <>Rascunho · Etapa {x.etapa + 1}</>
-                    )}
-                  </span>
-                  <ChevronRight />
-                </button>
-              ))}
-          </div>
-          {tela === "mestre" && (
+          {(tela !== "mestre" || !estadoRede.atual) && (
+            <div className="grid">
+              {(tela === "mestre" ? prontas : dados)
+                .filter((x) =>
+                  normal(x.nome + " " + x.origem).includes(normal(q)),
+                )
+                .map((x) => (
+                  <button
+                    key={x.id}
+                    className="origin"
+                    onClick={() => editar(x)}
+                  >
+                    <Simbolo nome={x.origem} />
+                    <span>
+                      <strong>{x.nome || "Sem nome"}</strong>
+                      <small>{x.origem || "Origem pendente"}</small>
+                      {x.pronta ? (
+                        <>
+                          {x.pv}/{maxPV(x)} PV · {x.adv}/5 PA
+                          {tela === "mestre" && (
+                            <small>
+                              Exposição {x.exposicao}/6 · {x.tracos.join(", ")}{" "}
+                              ·{" "}
+                              {marcas(x)
+                                .map((m) => m.nome)
+                                .join(", ") || "Sem trauma registrado"}
+                            </small>
+                          )}
+                        </>
+                      ) : (
+                        <>Rascunho · Etapa {x.etapa + 1}</>
+                      )}
+                    </span>
+                    <ChevronRight />
+                  </button>
+                ))}
+            </div>
+          )}
+          {tela === "mestre" && !estadoRede.atual && (
             <>
               <h2>Histórico da mesa</h2>
-              <Historico dados={prontas} />
+              <Historico
+                dados={prontas}
+                extras={estadoRede.eventos.filter((e) => !e.mesa)}
+              />
             </>
           )}
         </main>

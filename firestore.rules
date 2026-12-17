@@ -1,6 +1,55 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function eu() { return request.auth.uid; }
+    function mesa(id) { return get(/databases/$(database)/documents/mesas/$(id)).data; }
+    function membro(id) { return request.auth != null && eu() in mesa(id).membros; }
+    function mestre(id) { return request.auth != null && eu() == mesa(id).mestre; }
+    function evento() {
+      let r = request.resource.data;
+      return request.auth != null && r.autor == eu() && r.quando is int
+        && r.texto is string && r.texto.size() <= 3000 && r.nome is string
+        && r.ficha is string && r.mesa is string;
+    }
+    match /usuarios/{uid}/rolagens/{id} {
+      allow read: if request.auth != null && eu() == uid;
+      allow create: if evento() && eu() == uid && request.resource.data.canal in ['eu','dupla'];
+    }
+    match /mesas/{id} {
+      function valida() {
+        let c = request.resource.data;
+        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo'])
+          && c.nome is string && c.nome.size() <= 90
+          && c.circulo is int && c.circulo >= 1 && c.circulo <= 9
+          && c.membros is list && c.bloqueados is list && c.mestre in c.membros;
+      }
+      function entrar() {
+        let antes = resource.data;
+        let depois = request.resource.data;
+        return !(eu() in antes.bloqueados) && !(eu() in antes.membros)
+          && depois.diff(antes).affectedKeys().hasOnly(['membros'])
+          && depois.membros == antes.membros.concat([eu()]);
+      }
+      allow read: if request.auth != null && eu() in resource.data.membros;
+      allow create: if request.auth != null && valida() && id.matches('[0-9a-f-]{36}')
+        && request.resource.data.mestre == eu() && request.resource.data.membros == [eu()]
+        && request.resource.data.bloqueados.size() == 0;
+      allow update: if request.auth != null && valida()
+        && (entrar() || (resource.data.mestre == eu()
+          && request.resource.data.mestre == eu()
+          && resource.data.membros.hasAll(request.resource.data.membros)));
+      match /publicas/{r} {
+        allow read: if membro(id);
+        allow create: if membro(id) && evento() && request.resource.data.mesa == id && request.resource.data.canal == 'grupo';
+      }
+      match /segredos/{r} {
+        allow read: if mestre(id);
+        allow create: if membro(id) && evento() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
+      }
+      match /registros/{r} {
+        allow read,write: if mestre(id);
+      }
+    }
     match /usuarios/{uid}/fichas/{id} {
       function dono() {
         return request.auth != null && request.auth.uid == uid;
@@ -13,11 +62,22 @@ service cloud.firestore {
           && f.pronta is bool && f.nome is string && f.nome.size() <= 90
           && f.pv is int && f.pv >= 0 && f.pv <= 32
           && f.adv is int && f.adv >= 0 && f.adv <= 5
-          && f.historico is list && f.historico.size() <= 60;
+          && f.historico is list && f.historico.size() <= 60
+          && (f.get('mesa','') == '' || (f.pronta && f.historico.size() == 0
+            && f.privada is bool && f.edicao in ['dono','mestre','grupo']
+            && uid in mesa(f.mesa).membros && membro(f.mesa)));
       }
-      allow read: if dono();
+      function visivel(f) {
+        return membro(f.mesa) && uid in mesa(f.mesa).membros && (mestre(f.mesa) || f.privada == false);
+      }
+      function delegado() {
+        let f = resource.data.ficha;
+        return visivel(f) && (f.edicao == 'grupo' || (mestre(f.mesa) && f.edicao == 'mestre'))
+          && !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['privada','edicao','mesa','pronta','id','origem','dados']);
+      }
+      allow read: if dono() || visivel(resource.data.ficha);
       allow create: if dono() && valida() && request.resource.data.revisao == 1;
-      allow update: if dono() && valida() && request.resource.data.revisao == resource.data.revisao + 1;
+      allow update: if (dono() || delegado()) && valida() && request.resource.data.revisao == resource.data.revisao + 1;
     }
   }
 }

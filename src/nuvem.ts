@@ -1,3 +1,10 @@
+import {
+  getDocs,
+  collection,
+  getFirestore,
+  doc,
+  runTransaction,
+} from "firebase/firestore";
 import { initializeApp } from "firebase/app";
 import {
   getAuth,
@@ -8,26 +15,24 @@ import {
 } from "firebase/auth";
 import type { Ficha } from "./regras/ficha";
 
+import { campanha, destino, type Evento } from "./campanha";
 import { projeto } from "./config";
 export async function conectar() {
   const app = initializeApp(projeto);
   const auth = getAuth(app);
-  const banco = async () => {
-    const sdk = await import("firebase/firestore");
-    return { sdk, db: sdk.getFirestore(app) };
-  };
   auth.languageCode = "pt-BR";
+  const db = getFirestore(app);
   const revisoes = new Map<string, number>();
   return {
+    rede: campanha(db),
+    versao(dono: string, id: string, n: number) {
+      revisoes.set(dono + "/" + id, n);
+    },
     observar: (fn: (id: string) => void) =>
       onAuthStateChanged(auth, (user) => fn(user?.uid || "")),
     entrar: () => signInWithPopup(auth, new GoogleAuthProvider()),
     sair: () => signOut(auth),
     async ler(uid: string) {
-      const {
-        sdk: { getDocs, collection },
-        db,
-      } = await banco();
       const docs = await getDocs(collection(db, "usuarios", uid, "fichas"));
       if (docs.metadata.fromCache) throw Error("Sem conexão");
       return docs.docs.map((d) => {
@@ -36,17 +41,36 @@ export async function conectar() {
         return { ...ficha, id: d.id } as Ficha;
       });
     },
-    async gravar(uid: string, f: Ficha) {
-      const {
-        sdk: { doc, runTransaction },
-        db,
-      } = await banco();
+    async gravar(uid: string, f: Ficha, eventos: Evento[] = []) {
       const ref = doc(db, "usuarios", uid, "fichas", f.id);
       const anterior = revisoes.get(uid + "/" + f.id) ?? 0;
       await runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if ((snap.data()?.revisao ?? 0) !== anterior) throw Error("Conflito");
-        tx.set(ref, { revisao: anterior + 1, ficha: f });
+        const antiga = snap.data()?.ficha as Ficha | undefined;
+        if (f.mesa && antiga && !antiga.mesa) {
+          for (const x of antiga.historico
+            .filter((e) => e.texto.includes("DT "))
+            .slice(0, 45)) {
+            const id = crypto.randomUUID();
+            tx.set(doc(db, "usuarios", uid, "rolagens", id), {
+              texto: x.texto,
+              quando: x.quando,
+              id,
+              autor: uid,
+              nome: f.nome,
+              mesa: "",
+              ficha: f.id,
+              canal: "eu",
+            });
+          }
+        }
+        for (const e of eventos)
+          for (const p of destino(e)) tx.set(doc(db, p, e.id), e);
+        tx.set(ref, {
+          revisao: anterior + 1,
+          ficha: f.mesa ? { ...f, historico: [] } : f,
+        });
       });
       revisoes.set(uid + "/" + f.id, anterior + 1);
     },

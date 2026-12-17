@@ -6,7 +6,24 @@ Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e Ty
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível buscar por treino ou Origem, distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.
 
-O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. O painel do mestre reúne as fichas finalizadas da própria conta. Campanhas compartilhadas, convites, fotos e sincronização ao vivo entre contas seguem pendentes.
+O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. Em **Mestre · Campanhas**, crie uma mesa ou entre com o código do mestre. Abra uma ficha finalizada, clique em **Acesso** e escolha a campanha. Cada ficha pertence a uma campanha por vez. Ela começa privada para dono e mestre, com edição só do dono. As anotações fazem parte da ficha. Em uma ficha visível para o grupo, o dono também pode autorizar edição por todos os participantes.
+
+O mestre pode copiar o convite, remover jogadores, ajustar o círculo e acompanhar as fichas e rolagens em tempo real. O caderno privado guarda ameaças, cenas, combates e relatórios por círculo de I a IX. Os registros são manuais. Automatizações em desenvolvimento aparecem em **Em breve**.
+
+## Inventário e rolagens
+
+- O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
+- Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
+- A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
+- Ao vincular uma ficha, o histórico solo anterior é transferido para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
+
+| Público | Onde o resultado é gravado |
+| --- | --- |
+| Toda a mesa | `mesas/{id}/publicas` |
+| Eu e o mestre | Coleção pessoal e `mesas/{id}/segredos` |
+| Só eu | `usuarios/{uid}/rolagens` |
+| Só o mestre | `mesas/{id}/segredos` |
+
 
 ## Regras implementadas
 
@@ -14,7 +31,7 @@ O acesso exige login com Google. Cada usuário tem sua própria lista de fichas 
 - Cada cadeia de explosões termina no d20. O motor resolve testes de soma contra DT, inclusive 20 natural e dupla explosão. A Adversidade começa em 0 e vai até 5.
 - Bazinga! substitui a habilidade uma vez por teste. O custo de 1 PA não aumenta o total. O gasto para bônus acontece após a rolagem e antes de confirmar. Vale o maior bônus de Item.
 - A ficha aplica a margem da Patricinha em testes marcados como sociais e o ganho especial da primeira falha social da cena. Use **Nova cena** no perfil para reiniciar esse controle. O Enfermeiro recebe o ganho especial em Medicina.
-- Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa. A calculadora recebe os totais já rolados. O histórico guarda os últimos 60 eventos por ficha.
+- Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa. A calculadora recebe os totais já rolados.
 
 ## Estrutura
 
@@ -25,6 +42,8 @@ O acesso exige login com Google. Cada usuário tem sua própria lista de fichas 
 | `src/Mesa.tsx` | Ficha, rolagens e recursos |
 | `src/App.tsx` | Navegação, lista, painel e fila de salvamento |
 | `src/nuvem.ts` | Login Google e transações no Firestore |
+| `src/campanha.ts`, `src/useRede.ts`, `src/Painel.tsx` | Campanhas, sincronização e painel |
+| `src/Bandeja.tsx`, `src/poliedros.ts` | Projeção e animação dos dados |
 | `tests/` | Casos de regras e fluxo da interface |
 
 ## Verificação e hospedagem
@@ -48,4 +67,4 @@ Cada documento em `usuarios/{uid}/fichas/{id}` contém uma ficha e um número de
 
 ## Testes de permissões
 
-Com Java 21 e Firebase CLI disponíveis, execute `npm run test:rules`. A suíte utiliza o emulador do Firestore no projeto fictício `demo-alem-da-lenda`. Ela testa criação, leitura e alteração pelo dono, negação a visitantes e a outros jogadores, limites de recursos, exclusão e revisão inválida. Os testes de interface simulam a conta conectada. O teste com login Google em produção é separado.
+Com Java 21 e Firebase CLI disponíveis, execute `npm run test:rules`. A suíte utiliza o emulador do Firestore no projeto fictício `demo-alem-da-lenda`. Ela testa criação, leitura e alteração pelo dono, negação a visitantes e a outros jogadores, limites de recursos, exclusão, revisão inválida, visibilidade e edição de fichas compartilhadas, remoção de membros e isolamento das rolagens. Os testes de interface simulam a conta conectada. O teste com login Google em produção é separado.

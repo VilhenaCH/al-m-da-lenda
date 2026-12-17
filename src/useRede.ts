@@ -1,0 +1,92 @@
+import { useState, useEffect } from "react";
+import type { Campanha, Remota, Evento, Relato, Rede } from "./campanha";
+export function useRede(
+  rede: Rede | undefined,
+  uid: string,
+  receber: (d: Remota[]) => void,
+) {
+  const [mesas, listar] = useState<Campanha[]>([]),
+    [escolha, selecionar] = useState(""),
+    [erro, avisar] = useState("");
+  const [remotas, set] = useState<Record<string, Remota[]>>({}),
+    [privados, pessoal] = useState<Evento[]>([]),
+    [publicos, grupo] = useState<Record<string, Evento[]>>({}),
+    [docs, registros] = useState<Relato[]>([]);
+  const atual = mesas.find((x) => x.id === escolha) ?? mesas[0];
+  useEffect(() => {
+    listar([]);
+    selecionar("");
+    avisar("");
+    pessoal([]);
+    if (!uid || !rede) return;
+    const falha = () =>
+      avisar(
+        "Campanhas indisponíveis. Confira a conexão e as regras do Firestore.",
+      );
+    const parar = [
+      rede.listar(uid, listar, falha),
+      rede.pessoal(uid, pessoal, falha),
+      rede.acompanhar(uid, uid, null, receber, falha),
+    ];
+    return () => parar.forEach((p) => p());
+  }, [uid, rede, receber]);
+  useEffect(() => {
+    grupo({});
+    set({});
+    if (!uid || !rede) return;
+    const parar: (() => void)[] = [];
+    for (const c of mesas) {
+      const erro = () =>
+        avisar("Não foi possível sincronizar todos os dados da campanha.");
+      for (const dono of c.membros)
+        if (dono !== uid) {
+          parar.push(
+            rede.acompanhar(
+              dono,
+              uid,
+              c,
+              (lista) => set((x) => ({ ...x, [c.id + dono]: lista })),
+              erro,
+            ),
+          );
+        }
+      for (const secreto of c.mestre === uid ? [true, false] : [false]) {
+        parar.push(
+          rede.historico(
+            c,
+            secreto,
+            (v) => grupo((x) => ({ ...x, [c.id + secreto]: v })),
+            erro,
+          ),
+        );
+      }
+    }
+    return () => parar.forEach((p) => p());
+  }, [uid, rede, mesas]);
+  useEffect(() => {
+    registros([]);
+    if (atual && atual.mestre === uid && rede)
+      return rede.registros(atual, registros, () =>
+        avisar("Falha ao ler o caderno."),
+      );
+  }, [atual, rede, uid]);
+  const compartilhadas = Object.values(remotas)
+    .flat()
+    .filter(({ f, dono }) =>
+      mesas.some(
+        (c) =>
+          c.id === f.mesa &&
+          c.membros.includes(dono) &&
+          (c.mestre === uid || !f.privada),
+      ),
+    );
+  const eventos = Array.from(
+    new Map(
+      [...privados, ...Object.values(publicos).flat()].map((e) => [
+        e.autor + "/" + e.id,
+        e,
+      ]),
+    ).values(),
+  );
+  return { mesas, atual, selecionar, erro, compartilhadas, eventos, docs };
+}

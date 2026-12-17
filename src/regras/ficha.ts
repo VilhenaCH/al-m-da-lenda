@@ -30,7 +30,12 @@ export type Ficha = {
   evolucao: number;
   pausa: boolean;
   socialFalhou: boolean;
-  itens: { nome: string; espacos: number }[];
+  itens: import("./inventario").Item[];
+  perdidos?: string[];
+  marcas?: { nome: string; perdida: boolean }[];
+  mesa?: string;
+  privada?: boolean;
+  edicao?: "dono" | "mestre" | "grupo";
   mochila: number;
   cartas: string;
   notas: string;
@@ -131,7 +136,8 @@ export function finalizar(f: Ficha) {
     throw Error("Revise as etapas pendentes.");
   return { ...f, nome: f.nome.trim(), pv: maxPV(f), adv: 0, pronta: true };
 }
-export const carga = (f: Ficha) => f.itens.reduce((a, b) => a + b.espacos, 0);
+export const carga = (f: Ficha) =>
+  f.itens.reduce((a, b) => a + (b.local === "equipado" ? 0 : b.espacos), 0);
 export function registrar(f: Ficha, texto: string) {
-  return [{ texto, quando: Date.now() }, ...f.historico].slice(0, 60);
+  return [{ texto, quando: Date.now() }, ...f.historico].slice(0, 45);
 }
