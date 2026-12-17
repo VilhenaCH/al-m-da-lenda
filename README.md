@@ -40,7 +40,9 @@ O app Web está vinculado ao projeto `adl-sistema-f989b` no código. O administr
 3. Em Cloud Firestore, crie o banco `(default)` em modo de produção, edição Standard, com a localização escolhida para os dados.
 4. No banco padrão, abra Regras, confira o conteúdo de [firestore.rules](./firestore.rules) e publique essas regras para o banco dedicado ao jogo. Preserve eventuais regras existentes se o banco já atender outro app.
 
-O build aceita `VITE_FIREBASE_API_KEY` com o valor de `apiKey` do aplicativo Web. Essa chave fica visível para quem usa o site. Não inclua credenciais administrativas. No Firebase Hosting, sem a variável, o app lê a configuração do projeto pelo endereço reservado `/__/firebase/init.json`. A publicação do site é independente das regras do banco.
+A configuração pública do app Web está em `src/config.ts`. O build não depende de segredos no GitHub. Não adicione chaves administrativas ou tokens de usuário ao repositório.
+
+A rotina [Publicar no GitHub Pages](.github/workflows/pages.yml) testa a aplicação, compila o site e publica somente a pasta `dist/`. Ela roda em alterações da branch `main` e por acionamento manual. Para evitar que uma publicação direta da branch substitua o site compilado, use **GitHub Actions** como origem em **Settings → Pages**. A rotina não altera as regras nem os serviços do Firebase.
 
 Cada documento em `usuarios/{uid}/fichas/{id}` contém uma ficha e um número de revisão. O salvamento verifica a revisão para evitar sobrescrever alterações feitas em outra sessão. Um conflito exige preservar o texto alterado e recarregar a versão da nuvem.
 

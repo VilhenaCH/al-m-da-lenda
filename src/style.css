@@ -21,14 +21,16 @@
 @media (max-width: 800px) {
   .access .hero .land {
     top: 0;
-    transform: none;
+    left: 50%;
+    right: auto;
+    transform: translateX(-67%);
     height: clamp(230px, 39vh, 330px);
-    width: 100%;
+    width: clamp(976px, 165.36vh, 1400px);
     mask-image: linear-gradient(black 60%, transparent);
-    object-position: center;
   }
   .access .hero .wrap {
-    padding-top: 35vh;
+    padding-top: clamp(220px, 37vh, 330px);
+    padding-bottom: 36px;
   }
   .access .hero h1 {
     max-width: 100%;
