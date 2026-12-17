@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid}/fichas/{id} {
+      function dono() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function valida() {
+        let dados = request.resource.data;
+        let f = dados.ficha;
+        return dados.keys().hasOnly(['ficha', 'revisao'])
+          && dados.revisao is int && f is map && f.id == id
+          && f.pronta is bool && f.nome is string && f.nome.size() <= 90
+          && f.pv is int && f.pv >= 0 && f.pv <= 32
+          && f.adv is int && f.adv >= 0 && f.adv <= 5
+          && f.historico is list && f.historico.size() <= 60;
+      }
+      allow read: if dono();
+      allow create: if dono() && valida() && request.resource.data.revisao == 1;
+      allow update: if dono() && valida() && request.resource.data.revisao == resource.data.revisao + 1;
+    }
+  }
+}
