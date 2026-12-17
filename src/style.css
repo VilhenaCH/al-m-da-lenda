@@ -1,3 +1,40 @@
+.access .hero {
+  min-height: 100dvh;
+}
+.access .hero .land {
+  height: clamp(315px, 37vw, 650px);
+  width: 100%;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  mask-image: linear-gradient(transparent, #000 14% 85%, transparent);
+}
+.access .hero h1 {
+  margin: 20px 0;
+}
+.access .hero p {
+  max-width: min(440px, 85%);
+  font-size: 15px;
+  margin-bottom: 24px;
+  color: #eee;
+}
+@media (max-width: 800px) {
+  .access .hero .land {
+    top: 0;
+    transform: none;
+    height: clamp(230px, 39vh, 330px);
+    width: 100%;
+    mask-image: linear-gradient(black 60%, transparent);
+    object-position: center;
+  }
+  .access .hero .wrap {
+    padding-top: 35vh;
+  }
+  .access .hero h1 {
+    max-width: 100%;
+    font-size: clamp(28px, 7vw, 46px);
+  }
+}
 * {
   box-sizing: border-box;
 }

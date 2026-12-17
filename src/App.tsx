@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import {
   BookOpen,
-  CloudOff,
   Users,
   Shield,
   Plus,
@@ -14,51 +13,52 @@ import { Criar } from "./Criar";
 import { Historico, Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
-const ativa = Boolean(
-  import.meta.env.VITE_FIREBASE_API_KEY &&
-  import.meta.env.VITE_FIREBASE_PROJECT_ID &&
-  import.meta.env.VITE_FIREBASE_APP_ID &&
-  import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-);
-const nuvem = ativa ? (await import("./nuvem")).conectar() : null;
+import type { conectar } from "./nuvem";
+import { paisagem } from "./Paisagem";
+type Nuvem = Awaited<ReturnType<typeof conectar>>;
 type Tela = "fichas" | "mestre" | "editor";
-export function App() {
-  const [dados, set] = useState<Ficha[]>(() => [nova()]);
-  const [id, abrir] = useState(dados[0].id),
+export function App({ nuvem }: { nuvem: Nuvem }) {
+  const [dados, set] = useState<Ficha[]>([]);
+  const [id, abrir] = useState(""),
     [tela, ir] = useState<Tela>("editor"),
     [modal, ver] = useState(""),
     [q, buscar] = useState("");
   const [uid, conta] = useState(""),
-    [estado, status] = useState(
-      ativa ? "Conectando…" : "Prévia sem salvamento",
-    );
+    [estado, status] = useState("Conectando…");
   const fila = useRef(new Map<string, Ficha>()),
     salvando = useRef(false);
   const [mudanca, agendar] = useState(0);
   const f = dados.find((x) => x.id === id);
-  const mudou = useRef(false);
+  const sessao = useRef(0);
+  const [erroLogin, informar] = useState("");
   useEffect(() => {
     let geracao = 0;
-    const parar = nuvem?.observar(async (u) => {
+    const parar = nuvem.observar(async (u) => {
       const atual = ++geracao;
       conta("");
       fila.current.clear();
-      mudou.current = false;
+      sessao.current++;
+      ver("");
+      buscar("");
+      informar("");
+      set([]);
+      abrir("");
       if (!u) {
-        const novaFicha = nova();
-        set([novaFicha]);
-        abrir(novaFicha.id);
-        ir("editor");
-        status("Prévia sem salvamento");
+        status("Entrar com Google");
         return;
       }
       status("Conectando…");
       try {
-        const fichas = await nuvem!.ler(u);
+        const fichas = await nuvem.ler(u);
         if (atual !== geracao) return;
         set(fichas);
         conta(u);
-        ir("fichas");
+        if (!fichas.length) {
+          const ficha = nova();
+          set([ficha]);
+          abrir(ficha.id);
+          ir("editor");
+        } else ir("fichas");
         status("Na nuvem");
       } catch {
         if (geracao === atual) status("Falha ao carregar");
@@ -68,31 +68,34 @@ export function App() {
       geracao++;
       parar?.();
     };
-  }, []);
+  }, [nuvem]);
   useEffect(() => {
     const aviso = (e: BeforeUnloadEvent) => {
-      if (fila.current.size || (!uid && mudou.current)) {
+      if (fila.current.size) {
         e.preventDefault();
         e.returnValue = true;
       }
     };
     window.addEventListener("beforeunload", aviso);
     return () => window.removeEventListener("beforeunload", aviso);
-  }, [uid]);
+  }, []);
   useEffect(() => {
-    if (!uid || !nuvem) return;
+    if (!uid) return;
+    const atual = sessao.current;
     const timer = setTimeout(async () => {
-      if (salvando.current) return;
+      if (salvando.current || atual !== sessao.current) return;
       salvando.current = true;
       try {
         while (fila.current.size) {
           const ficha = fila.current.values().next().value!;
           await nuvem.gravar(uid, ficha);
+          if (sessao.current !== atual) return;
           if (fila.current.get(ficha.id) === ficha)
             fila.current.delete(ficha.id);
         }
         status("Na nuvem");
       } catch (e) {
+        if (sessao.current !== atual) return;
         status(
           e instanceof Error && e.message === "Conflito"
             ? "Conflito entre versões"
@@ -100,10 +103,12 @@ export function App() {
         );
       } finally {
         salvando.current = false;
+        if (sessao.current !== atual && fila.current.size)
+          agendar((n) => n + 1);
       }
     }, 500);
     return () => clearTimeout(timer);
-  }, [mudanca, uid]);
+  }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
     ir(t);
     buscar("");
@@ -117,7 +122,7 @@ export function App() {
     if (!f) return;
     const proxima = { ...f, ...patch };
     set(dados.map((x) => (x.id === id ? proxima : x)));
-    mudou.current = true;
+
     if (uid) {
       fila.current.set(id, proxima);
       status("Salvando…");
@@ -128,6 +133,65 @@ export function App() {
   const sair = () => navegar("fichas");
   const props = { f: f!, alterar, sair };
   const bloquear = estado === "Conectando…" || estado === "Falha ao carregar";
+  if (!uid)
+    return (
+      <main className="access">
+        <section className="hero">
+          {paisagem}
+          <div className="wrap">
+            <img src="./marca.svg" width="56" alt="" />
+            <h1>Além da Lenda</h1>
+            <p>
+              Entre para criar sobreviventes e acessar suas fichas em qualquer
+              aparelho.
+            </p>
+            {bloquear ? (
+              <>
+                <p role="status">{estado}</p>
+                {estado === "Falha ao carregar" && (
+                  <div className="actions">
+                    <button onClick={() => location.reload()}>
+                      Tentar novamente
+                    </button>
+                    <button onClick={() => nuvem.sair()}>Trocar conta</button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <button
+                className="primary"
+                disabled={estado === "Entrando…"}
+                onClick={async () => {
+                  informar("");
+                  status("Entrando…");
+                  try {
+                    await nuvem.entrar();
+                  } catch (e) {
+                    const code = (e as { code?: string })?.code;
+                    status("Entrar com Google");
+                    if (code !== "auth/popup-closed-by-user")
+                      informar(
+                        code === "auth/popup-blocked"
+                          ? "Permita a janela de login e tente novamente."
+                          : code === "auth/unauthorized-domain"
+                            ? "O domínio do site precisa ser autorizado no Firebase."
+                            : code === "auth/configuration-not-found" ||
+                                code === "auth/operation-not-allowed"
+                              ? "O login Google ainda precisa ser ativado no Firebase."
+                              : "Não foi possível entrar. Tente novamente.",
+                      );
+                  }
+                }}
+              >
+                <LogIn />
+                {estado}
+              </button>
+            )}
+            {erroLogin && <p role="alert">{erroLogin}</p>}
+          </div>
+        </section>
+      </main>
+    );
   return (
     <>
       <header>
@@ -158,19 +222,12 @@ export function App() {
             onClick={() => ver("Salvamento")}
             title={estado}
           >
-            {uid ? <Cloud /> : <CloudOff />}
+            <Cloud />
             {estado}
           </button>
         </div>
       </header>
-      {bloquear ? (
-        <main className="wrap">
-          <h2>{estado}</h2>
-          {estado === "Falha ao carregar" && (
-            <button onClick={() => location.reload()}>Tentar novamente</button>
-          )}
-        </main>
-      ) : tela === "editor" && f ? (
+      {tela === "editor" && f ? (
         f.pronta ? (
           <Mesa key={id} {...props} />
         ) : (
@@ -194,8 +251,8 @@ export function App() {
           </div>
           {tela === "mestre" ? (
             <p>
-              Fichas finalizadas desta sessão{uid ? " e da sua conta" : ""}. O
-              compartilhamento entre contas ainda não está ativo.
+              Fichas finalizadas da sua conta. O compartilhamento entre contas
+              ainda não está ativo.
             </p>
           ) : (
             <input
@@ -247,15 +304,6 @@ export function App() {
           {modal === "Salvamento" ? (
             <>
               <h3>{estado}</h3>
-              {!uid && (
-                <p>
-                  As alterações da prévia se perdem ao recarregar ou fechar a
-                  página{ativa ? " ou ao entrar na conta" : ""}.{" "}
-                  {ativa
-                    ? "Entre antes de começar para salvar suas fichas."
-                    : "O salvamento online aguarda a configuração do Firebase."}
-                </p>
-              )}
               {estado === "Falha ao salvar" && (
                 <button
                   onClick={() => {
@@ -272,39 +320,20 @@ export function App() {
                   recarregar. A nuvem foi preservada.
                 </p>
               )}
-              {nuvem && (
-                <button
-                  disabled={!!fila.current.size || bloquear}
-                  onClick={async () => {
-                    if (
-                      !uid &&
-                      mudou.current &&
-                      !confirm(
-                        "Ao entrar, as fichas da prévia serão descartadas. Continuar?",
-                      )
-                    )
-                      return;
-                    try {
-                      await (uid ? nuvem.sair() : nuvem.entrar());
-                      ver("");
-                    } catch {
-                      status("Falha de autenticação");
-                    }
-                  }}
-                >
-                  {uid ? (
-                    <>
-                      <LogOut />
-                      Sair
-                    </>
-                  ) : (
-                    <>
-                      <LogIn />
-                      Entrar com Google
-                    </>
-                  )}
-                </button>
-              )}
+              <button
+                disabled={!!fila.current.size}
+                onClick={async () => {
+                  try {
+                    await nuvem.sair();
+                    ver("");
+                  } catch {
+                    status("Falha ao sair");
+                  }
+                }}
+              >
+                <LogOut />
+                Sair
+              </button>
             </>
           ) : (
             <>

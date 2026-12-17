@@ -15,17 +15,12 @@ import {
 } from "firebase/firestore";
 import type { Ficha } from "./regras/ficha";
 
-const config = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
-};
-
-export function conectar() {
-  const app = initializeApp(config);
+import { configuracao } from "./config";
+export async function conectar() {
+  const app = initializeApp(await configuracao());
   const auth = getAuth(app),
     db = getFirestore(app);
+  auth.languageCode = "pt-BR";
   const revisoes = new Map<string, number>();
   return {
     observar: (fn: (id: string) => void) =>
@@ -37,19 +32,19 @@ export function conectar() {
       if (docs.metadata.fromCache) throw Error("Sem conexão");
       return docs.docs.map((d) => {
         const { ficha, revisao } = d.data();
-        revisoes.set(d.id, revisao);
+        revisoes.set(uid + "/" + d.id, revisao);
         return { ...ficha, id: d.id } as Ficha;
       });
     },
     async gravar(uid: string, f: Ficha) {
       const ref = doc(db, "usuarios", uid, "fichas", f.id);
-      const anterior = revisoes.get(f.id) ?? 0;
+      const anterior = revisoes.get(uid + "/" + f.id) ?? 0;
       await runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if ((snap.data()?.revisao ?? 0) !== anterior) throw Error("Conflito");
         tx.set(ref, { revisao: anterior + 1, ficha: f });
       });
-      revisoes.set(f.id, anterior + 1);
+      revisoes.set(uid + "/" + f.id, anterior + 1);
     },
   };
 }

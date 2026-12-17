@@ -6,7 +6,7 @@ Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e Ty
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível buscar por treino ou Origem, distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.
 
-Sem configuração do Firebase, o site funciona como prévia sem salvamento. Recarregar a página ou entrar em uma conta descarta as fichas temporárias. As fichas não são gravadas em localStorage. O painel do mestre reúne as fichas finalizadas da sessão ou da própria conta. Campanhas compartilhadas, convites, fotos e sincronização ao vivo entre contas seguem pendentes.
+O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. O painel do mestre reúne as fichas finalizadas da própria conta. Campanhas compartilhadas, convites, fotos e sincronização ao vivo entre contas seguem pendentes.
 
 ## Regras implementadas
 
@@ -31,8 +31,19 @@ Sem configuração do Firebase, o site funciona como prévia sem salvamento. Rec
 
 Use Node.js 24 e npm. A sequência de verificação é `npm ci`, `npm test` e `npm run build`. O Vite gera os arquivos estáticos em `dist/` com caminhos relativos para hospedagem em subdiretório. O código TypeScript da raiz precisa passar pelo build antes de ser servido no GitHub Pages.
 
-## Integração prevista com Firebase
+## Firebase
 
-Ainda não foi ativada nem testada com um projeto real. Para conectar, registre um app Web no projeto dedicado, habilite o provedor Google no Authentication, autorize o domínio do site e crie o banco padrão do Cloud Firestore. Valide e publique as regras de `firestore.rules` antes de usar dados reais.
+O app Web está vinculado ao projeto `adl-sistema-f989b` no código. O administrador do projeto controla as configurações da nuvem no console. A autenticação e o banco de produção dependem das etapas abaixo.
 
-O build espera os quatro campos públicos do app Web mapeados em `.env.example`. Nunca inclua uma chave de conta de serviço, token pessoal ou senha. Cada documento em `usuarios/{uid}/fichas/{id}` contém uma ficha e um número de revisão. Apenas o dono tem acesso pelas regras propostas. O salvamento verifica a revisão para evitar sobrescrever alterações feitas em outra sessão. Um conflito exige preservar o texto alterado e recarregar a versão da nuvem.
+1. Em Authentication, ative Google em Método de login, escolha o e-mail de suporte e salve.
+2. Em Authentication → Configurações → Domínios autorizados, adicione `vilhenach.github.io` para o GitHub Pages.
+3. Em Cloud Firestore, crie o banco `(default)` em modo de produção, edição Standard, com a localização escolhida para os dados.
+4. No banco padrão, abra Regras, confira o conteúdo de [firestore.rules](./firestore.rules) e publique essas regras para o banco dedicado ao jogo. Preserve eventuais regras existentes se o banco já atender outro app.
+
+O build aceita `VITE_FIREBASE_API_KEY` com o valor de `apiKey` do aplicativo Web. Essa chave fica visível para quem usa o site. Não inclua credenciais administrativas. No Firebase Hosting, sem a variável, o app lê a configuração do projeto pelo endereço reservado `/__/firebase/init.json`. A publicação do site é independente das regras do banco.
+
+Cada documento em `usuarios/{uid}/fichas/{id}` contém uma ficha e um número de revisão. O salvamento verifica a revisão para evitar sobrescrever alterações feitas em outra sessão. Um conflito exige preservar o texto alterado e recarregar a versão da nuvem.
+
+## Testes de permissões
+
+Com Java 21 e Firebase CLI disponíveis, execute `npm run test:rules`. A suíte utiliza o emulador do Firestore no projeto fictício `demo-alem-da-lenda`. Ela testa criação, leitura e alteração pelo dono, negação a visitantes e a outros jogadores, limites de recursos, exclusão e revisão inválida. Os testes de interface simulam a conta conectada. O teste com login Google em produção é separado.

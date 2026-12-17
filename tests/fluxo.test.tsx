@@ -2,6 +2,16 @@
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { App } from "../src/App";
+const conta = {
+  observar: (fn: (uid: string) => void) => {
+    fn("dono");
+    return () => {};
+  },
+  entrar: vi.fn(),
+  sair: vi.fn(),
+  ler: vi.fn(async () => []),
+  gravar: vi.fn(async () => {}),
+};
 beforeAll(() => {
   window.scrollTo = vi.fn();
   HTMLDialogElement.prototype.showModal = function () {
@@ -17,8 +27,9 @@ afterEach(() => {
 });
 const botao = (name: RegExp) => screen.getByRole("button", { name });
 const clicar = (name: RegExp) => fireEvent.click(botao(name));
-it("pesquisa sem acentos e permite confirmar os dois treinos fixos", () => {
-  render(<App />);
+it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () => {
+  render(<App nuvem={conta} />);
+  await screen.findByLabelText("Buscar origem");
   fireEvent.change(screen.getByLabelText("Buscar origem"), {
     target: { value: "conspiracao" },
   });
@@ -28,8 +39,9 @@ it("pesquisa sem acentos e permite confirmar os dois treinos fixos", () => {
   clicar(/Confirmar origem/);
   expect((botao(/Continuar/) as HTMLButtonElement).disabled).toBe(false);
 });
-it("finaliza uma ficha, resolve uma falha, verifica recursos e histórico do mestre", () => {
-  render(<App />);
+it("finaliza uma ficha, resolve uma falha, verifica recursos e histórico do mestre", async () => {
+  render(<App nuvem={conta} />);
+  await screen.findByLabelText("Buscar origem");
   clicar(/Nerdola/);
   clicar(/Investigação d6/);
   clicar(/Confirmar origem/);
@@ -63,3 +75,35 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e histórico do mes
   expect(botao(/24\/24 PV · 1\/5 PA/)).toBeTruthy();
   expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
 }, 15000);
+it("exige autenticação antes de exibir as fichas e explica o bloqueio do popup", async () => {
+  const entrar = vi.fn().mockRejectedValue({ code: "auth/popup-blocked" });
+  render(
+    <App
+      nuvem={{
+        ...conta,
+        entrar,
+        observar: (fn) => {
+          fn("");
+          return () => {};
+        },
+      }}
+    />,
+  );
+  expect(screen.queryByLabelText("Buscar origem")).toBeNull();
+  clicar(/Entrar com Google/);
+  expect((await screen.findByRole("alert")).textContent).toMatch(
+    /Permita a janela/,
+  );
+});
+it("envia a última edição do rascunho à conta conectada", async () => {
+  const gravar = vi.fn(async () => {});
+  render(<App nuvem={{ ...conta, gravar }} />);
+  await screen.findByLabelText("Buscar origem");
+  clicar(/Trambiqueiro/);
+  clicar(/Confirmar origem/);
+  await screen.findByText("Na nuvem", {}, { timeout: 2500 });
+  expect(gravar).toHaveBeenCalledWith(
+    "dono",
+    expect.objectContaining({ origem: "Trambiqueiro", escolha: "Crime" }),
+  );
+});
