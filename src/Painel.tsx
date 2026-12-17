@@ -1,6 +1,19 @@
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
-import { Campo, Janela } from "./ui";
+import { Cena } from "./Paisagem";
+import { Foto, Avatar, imagemSegura } from "./Fotos";
+import { DadosMestre } from "./DadosMestre";
+import { Notas } from "./Notas";
+import {
+  Settings,
+  Shield,
+  BookOpen,
+  Dices,
+  NotebookPen,
+  Contact,
+  Radio,
+} from "lucide-react";
+import { Campo, Janela, normal } from "./ui";
 import type { useRede } from "./useRede";
 import { Historico } from "./Mesa";
 import { marcas } from "./Tracos";
@@ -138,11 +151,16 @@ export function Painel({
     eventos,
     erro,
     docs,
+    jogador,
+    perfis,
+    erroPerfil,
   } = estado;
   const [nome, set] = useState(""),
     [codigo, digitar] = useState(""),
     [msg, aviso] = useState(""),
-    [remover, confirmar] = useState(""),
+    [aba, trocar] = useState(0),
+    [config, editar] = useState(false),
+    [filtro, buscar] = useState(""),
     [ocupado, travar] = useState(false);
   const gm = c?.mestre === uid;
   const fichas = [...proprias, ...compartilhadas].filter(
@@ -162,6 +180,40 @@ export function Painel({
       travar(false);
     }
   }
+  async function ativar(id: string) {
+    selecionar(id);
+    trocar(0);
+    buscar("");
+    if (jogador) {
+      try {
+        await rede?.publicarPerfil(id, uid, jogador);
+      } catch {
+        aviso(
+          "Você entrou na campanha, mas o perfil não sincronizou. Salve seu perfil novamente.",
+        );
+      }
+    }
+  }
+  const titulo = c && (
+    <div className="titulo-mesa">
+      <div className="eyebrow">
+        {gm ? "Escudo do mestre" : "Campanha"} · Círculo{" "}
+        {circulos[c.circulo - 1]}
+      </div>
+      <h2>{c.nome}</h2>
+      <span>
+        <Users /> {c.membros.length}{" "}
+        {c.membros.length === 1 ? "participante" : "participantes"}
+      </span>
+    </div>
+  );
+  const abas = [
+    ["Fichas", Contact],
+    ["Participantes", Users],
+    ["Dados", Dices],
+    ["Anotações", NotebookPen],
+    ["Caderno", BookOpen],
+  ] as const;
   return (
     <div className="painel">
       {erro && <p role="alert">{erro}</p>}
@@ -170,12 +222,12 @@ export function Painel({
           <summary>Criar campanha ou entrar com código</summary>
           <fieldset disabled={ocupado || !!erro} className="duo">
             <div>
-              <Campo titulo="Nome da campanha" valor={nome} set={set} />
+              <Campo titulo="Nome da nova campanha" valor={nome} set={set} />
               <button
                 disabled={!nome.trim()}
                 onClick={() =>
                   executar(async () => {
-                    selecionar(await rede.criar(nome.trim(), uid));
+                    await ativar(await rede.criar(nome.trim(), uid));
                     set("");
                   })
                 }
@@ -192,7 +244,7 @@ export function Painel({
                     const id = codigo.trim();
                     if (!mesas.some((x) => x.id === id))
                       await rede.entrar(id, uid);
-                    selecionar(id);
+                    await ativar(id);
                     digitar("");
                   })
                 }
@@ -206,128 +258,164 @@ export function Painel({
       {msg && <p role="status">{msg}</p>}
       {rede && c && (
         <>
-          <div className="duo">
-            <label>
-              Campanha
-              <select
-                value={c.id}
-                onChange={(e) => {
-                  selecionar(e.target.value);
-                  aviso("");
-                }}
-              >
-                {mesas.map((m) => (
-                  <option key={m.id} value={m.id}>
-                    {m.nome} · {m.mestre === uid ? "Mestre" : "Jogador"}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Círculo atual
-              <select
-                disabled={!gm}
-                value={c.circulo}
-                onChange={(e) =>
-                  executar(() => rede.circulo(c, +e.target.value))
-                }
-              >
-                {circulos.map((v, i) => (
-                  <option key={v} value={i + 1}>
-                    {v}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {gm && (
-            <details>
-              <summary>
-                <Users /> Participantes · {c.membros.length}
-              </summary>
-              <p>Compartilhe o convite apenas com quem vai jogar.</p>
-              <code>{c.id}</code>
-              <button
-                className="wide"
-                onClick={() =>
-                  executar(async () => {
-                    await navigator.clipboard.writeText(c.id);
-                    aviso("Convite copiado.");
-                  })
-                }
-              >
-                <Copy />
-                Copiar convite
+          <div className="troca-mesa">
+            <select
+              aria-label="Campanha"
+              value={c.id}
+              onChange={(e) => {
+                selecionar(e.target.value);
+                trocar(0);
+                buscar("");
+                aviso("");
+                editar(false);
+              }}
+            >
+              {mesas.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.nome} · {m.mestre === uid ? "Mestre" : "Jogador"}
+                </option>
+              ))}
+            </select>
+            {gm && (
+              <button onClick={() => editar(true)}>
+                <Settings />
+                Editar campanha
               </button>
-              {c.membros
-                .filter((x) => x !== uid)
-                .map((x) => (
-                  <div className="row attr" key={x}>
-                    {fichas.find((r) => r.dono === x)?.f.nome ||
-                      "Jogador " + x.slice(0, 6)}
-                    <button onClick={() => confirmar(x)}>Remover</button>
-                  </div>
-                ))}
-              {remover && (
-                <Janela titulo="Remover jogador?" fechar={() => confirmar("")}>
-                  <p>
-                    Ele perde o acesso à campanha e não poderá voltar com este
-                    convite.
-                  </p>
-                  <button
-                    className="wide"
-                    onClick={() =>
-                      executar(async () => {
-                        await rede.remover(c, remover);
-                        confirmar("");
-                      })
-                    }
-                  >
-                    Confirmar remoção
-                  </button>
-                </Janela>
-              )}
-            </details>
+            )}
+          </div>
+          <div className="banner">
+            {imagemSegura(c.capa) ? (
+              <div className="capa-mesa">
+                <img alt="" src={c.capa} />
+                {titulo}
+              </div>
+            ) : (
+              <Cena>{titulo}</Cena>
+            )}
+          </div>
+          {config && gm && (
+            <Configuracao
+              key={"edicao-" + c.id}
+              c={c}
+              rede={rede}
+              fechar={() => editar(false)}
+            />
           )}
-          <div className="duo">
-            <article>
-              <h3>Rolagens ao vivo</h3>
+          <div className="escudo" key={c.id}>
+            <article className="historico">
+              <h3>
+                <Radio /> Rolagens ao vivo
+              </h3>
               <Historico
+                key={c.id}
                 dados={[]}
                 extras={eventos.filter((x) => x.mesa === c.id)}
               />
             </article>
-            <article>
-              <h3>Sobreviventes · {fichas.length}</h3>
-              <p>Use Acesso na sua ficha para vinculá-la à campanha.</p>
-              {fichas.map((r) => {
-                const f = r.f;
-                return (
+            <article className="operacoes">
+              <div className="abas-mesa">
+                {abas.slice(0, gm ? 5 : 2).map(([t, I], i) => (
                   <button
-                    className="line resumo"
-                    key={r.dono + f.id}
-                    onClick={() => abrir(r)}
+                    key={t}
+                    aria-pressed={i === aba}
+                    onClick={() => trocar(i)}
                   >
-                    <span>
-                      <strong>
-                        {f.nome} {f.privada && <LockKeyhole />}
-                      </strong>
-                      <small>
-                        {f.pv}/{maxPV(f)} PV · {f.adv}/5 PA · Exposição{" "}
-                        {f.exposicao}/6
-                      </small>
-                      <small>Traços · {f.tracos.join(", ") || "—"}</small>
-                      <small>
-                        Traumas ·{" "}
-                        {marcas(f)
-                          .map((x) => x.nome + (x.perdida ? " (perdido)" : ""))
-                          .join(", ") || "—"}
-                      </small>
-                    </span>
+                    <I />
+                    {t}
                   </button>
-                );
-              })}
-              {gm && <Caderno key={c.id} {...{ c, rede, docs, executar }} />}
+                ))}
+              </div>
+              {(aba === 0 || (!gm && aba > 1)) && (
+                <>
+                  <h3>Sobreviventes · {fichas.length}</h3>
+                  {!fichas.length ? (
+                    <p>
+                      Abra uma ficha finalizada e use Acesso para vinculá-la a
+                      esta campanha.
+                    </p>
+                  ) : (
+                    <>
+                      <input
+                        type="search"
+                        aria-label="Buscar na campanha"
+                        placeholder="Buscar sobrevivente ou jogador"
+                        value={filtro}
+                        onChange={(e) => buscar(e.target.value)}
+                      />
+                      {fichas
+                        .filter((r) =>
+                          normal(
+                            r.f.nome +
+                              " " +
+                              r.f.jogador +
+                              " " +
+                              (perfis.find((p) => p.id === r.dono)?.nome || ""),
+                          ).includes(normal(filtro)),
+                        )
+                        .map((r) => {
+                          const f = r.f;
+                          return (
+                            <button
+                              className="line resumo"
+                              key={r.dono + f.id}
+                              onClick={() => abrir(r)}
+                            >
+                              {imagemSegura(f.foto) ? (
+                                <img className="retrato" src={f.foto} alt="" />
+                              ) : (
+                                <Avatar nome={f.nome} />
+                              )}
+                              <span>
+                                <strong>
+                                  {f.nome}{" "}
+                                  {f.privada && (
+                                    <LockKeyhole aria-label="Ficha privada" />
+                                  )}
+                                </strong>
+                                <small>
+                                  {perfis.find((p) => p.id === r.dono)?.nome ||
+                                    f.jogador ||
+                                    "Jogador"}{" "}
+                                  · {f.origem}
+                                </small>
+                                <span className="sinais">
+                                  <b>
+                                    {f.pv}/{maxPV(f)} PV
+                                  </b>
+                                  <b>{f.adv}/5 PA</b>
+                                  <b>Exposição {f.exposicao}/6</b>
+                                </span>
+                                <small>
+                                  Traços · {f.tracos.join(", ") || "—"}
+                                </small>
+                                <small>
+                                  Traumas ·{" "}
+                                  {marcas(f)
+                                    .map(
+                                      (x) =>
+                                        x.nome +
+                                        (x.perdida ? " (perdido)" : ""),
+                                    )
+                                    .join(", ") || "—"}
+                                </small>
+                              </span>
+                            </button>
+                          );
+                        })}
+                    </>
+                  )}
+                </>
+              )}
+              {aba === 1 && (
+                <Participantes
+                  {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
+                />
+              )}
+              {gm && aba === 2 && <DadosMestre {...{ c, rede, docs }} />}
+              {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
+              {gm && aba === 4 && (
+                <Caderno key={c.id} {...{ c, rede, docs, executar }} />
+              )}
             </article>
           </div>
         </>
@@ -336,9 +424,215 @@ export function Painel({
         <summary>Em breve</summary>
         <p>
           Mapas de investigação, iniciativa automática, fichas de criaturas com
-          ataques roláveis e capas de campanha.
+          ataques roláveis.
         </p>
       </details>
     </div>
+  );
+}
+function Configuracao({
+  c,
+  rede,
+  fechar,
+}: {
+  c: Campanha;
+  rede: Rede;
+  fechar: () => void;
+}) {
+  const [capa, trocar] = useState(c.capa || ""),
+    [nome, set] = useState(c.nome),
+    [circulo, mudar] = useState(c.circulo),
+    [erro, aviso] = useState(""),
+    [cortando, cortar] = useState(false),
+    [ocupado, salvando] = useState(false);
+  return (
+    <Janela titulo="Editar campanha" fechar={fechar}>
+      <fieldset disabled={ocupado}>
+        <Foto tipo="capa" src={capa} mudar={trocar} pendente={cortar} />
+        <Campo titulo="Nome da campanha" valor={nome} set={set} />
+        <label>
+          Círculo atual
+          <select value={circulo} onChange={(e) => mudar(+e.target.value)}>
+            {circulos.map((v, i) => (
+              <option key={v} value={i + 1}>
+                {v}
+              </option>
+            ))}
+          </select>
+        </label>
+        {erro && <p role="alert">{erro}</p>}
+        <button
+          className="wide primary"
+          disabled={!nome.trim() || cortando}
+          onClick={async () => {
+            salvando(true);
+            try {
+              await rede.configurar(c, nome.trim(), capa, circulo);
+              fechar();
+            } catch {
+              aviso(
+                "Não foi possível salvar. Verifique a conexão e as regras do Firestore.",
+              );
+            } finally {
+              salvando(false);
+            }
+          }}
+        >
+          Salvar campanha
+        </button>
+      </fieldset>
+    </Janela>
+  );
+}
+function Participantes({
+  c,
+  rede,
+  gm,
+  uid,
+  fichas,
+  abrir,
+  perfis,
+  erroPerfil,
+}: {
+  c: Campanha;
+  rede: Rede;
+  gm: boolean;
+  uid: string;
+  fichas: Remota[];
+  abrir: (r: Remota) => void;
+  perfis: ReturnType<typeof useRede>["perfis"];
+  erroPerfil: boolean;
+}) {
+  const [q, buscar] = useState(""),
+    [alvo, confirmar] = useState(""),
+    [msg, aviso] = useState(""),
+    [ocupado, travar] = useState(false);
+  const dados = (id: string) => perfis.find((p) => p.id === id);
+  const meus = (id: string) => fichas.filter((r) => r.dono === id);
+  const nome = (id: string) =>
+    dados(id)?.nome || meus(id)[0]?.f.jogador || "Jogador " + id.slice(0, 6);
+  const bloqueado = c.bloqueados.includes(alvo);
+  const lista = c.membros.filter((id) =>
+    normal([nome(id), ...meus(id).map((r) => r.f.nome)].join(" ")).includes(
+      normal(q),
+    ),
+  );
+  return (
+    <section className="participantes">
+      <h3>Participantes · {c.membros.length}</h3>
+      {gm && (
+        <div className="convite">
+          <small>Convite da campanha</small>
+          <code>{c.id}</code>
+          <button
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(c.id);
+                aviso("Convite copiado.");
+              } catch {
+                aviso("Selecione e copie o código acima.");
+              }
+            }}
+          >
+            <Copy />
+            Copiar convite
+          </button>
+        </div>
+      )}
+      {erroPerfil && (
+        <small>Perfis indisponíveis. Confira as regras do Firestore.</small>
+      )}
+      {msg && <p role="status">{msg}</p>}
+      <Campo
+        titulo="Buscar participante ou personagem"
+        valor={q}
+        set={buscar}
+      />
+      {!lista.length && <p>Nenhum participante encontrado.</p>}
+      {lista.map((id) => (
+        <div className="pessoa" key={id}>
+          <Avatar src={dados(id)?.avatar} nome={nome(id)} />
+          <div>
+            <strong>
+              {nome(id)}
+              {id === uid ? " (você)" : ""}
+            </strong>
+            <small>
+              {id === c.mestre ? (
+                <>
+                  <Shield /> Mestre
+                </>
+              ) : (
+                "Jogador"
+              )}{" "}
+              · {meus(id).length}{" "}
+              {meus(id).length === 1 ? "ficha visível" : "fichas visíveis"}
+            </small>
+            <div className="actions">
+              {meus(id).map((r) => (
+                <button key={r.f.id} onClick={() => abrir(r)}>
+                  {r.f.nome}
+                  {r.f.privada && <LockKeyhole />}
+                </button>
+              ))}
+            </div>
+          </div>
+          {gm && id !== uid && (
+            <button onClick={() => confirmar(id)}>Remover</button>
+          )}
+        </div>
+      ))}
+      {gm && !!c.bloqueados.length && (
+        <details>
+          <summary>Bloqueados · {c.bloqueados.length}</summary>
+          {c.bloqueados.map((id) => (
+            <div key={id} className="row attr">
+              {nome(id)}
+              <button onClick={() => confirmar(id)}>Desbloquear</button>
+            </div>
+          ))}
+        </details>
+      )}
+      {gm && alvo && (
+        <Janela
+          titulo={
+            bloqueado ? "Desbloquear participante?" : "Remover participante?"
+          }
+          fechar={() => confirmar("")}
+        >
+          <p>
+            {nome(alvo)}{" "}
+            {bloqueado
+              ? "poderá entrar novamente com o convite."
+              : "perderá acesso à campanha e não poderá usar o convite até ser desbloqueado. As fichas continuarão na conta do jogador."}
+          </p>
+          <button
+            className="wide primary"
+            disabled={ocupado}
+            onClick={async () => {
+              travar(true);
+              try {
+                if (bloqueado) await rede.desbloquear(c, alvo);
+                else await rede.remover(c, alvo);
+                aviso(
+                  bloqueado
+                    ? "Participante desbloqueado."
+                    : "Participante removido.",
+                );
+              } catch {
+                aviso(
+                  "Não foi possível concluir. Confira a conexão e as permissões.",
+                );
+              } finally {
+                travar(false);
+                confirmar("");
+              }
+            }}
+          >
+            {bloqueado ? "Confirmar desbloqueio" : "Confirmar remoção"}
+          </button>
+        </Janela>
+      )}
+    </section>
   );
 }

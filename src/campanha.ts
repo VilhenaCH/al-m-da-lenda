@@ -6,6 +6,8 @@ import {
   orderBy,
   limit,
   onSnapshot,
+  writeBatch,
+  deleteDoc,
   arrayUnion,
   arrayRemove,
   setDoc,
@@ -14,7 +16,9 @@ import {
   type Query,
 } from "firebase/firestore";
 import type { Ficha } from "./regras/ficha";
+export type Jogador = { nome: string; avatar: string };
 export type Campanha = {
+  capa?: string;
   id: string;
   nome: string;
   mestre: string;
@@ -30,6 +34,7 @@ export const canais = {
 };
 export type Canal = keyof typeof canais;
 export type Evento = {
+  livre?: boolean;
   texto: string;
   quando: number;
   nome: string;
@@ -41,7 +46,11 @@ export type Evento = {
 };
 export type Remota = { f: Ficha; dono: string; revisao: number };
 export type Relato = {
-  tipo: "Ameaças" | "Cenas" | "Combates" | "Relatórios";
+  tipo: "Ameaças" | "Cenas" | "Combates" | "Relatórios" | "Anotações" | "Dados";
+  fixado?: boolean;
+  atualizado?: number;
+  pasta?: string;
+  formula?: import("./regras/livre").Formula;
   titulo: string;
   texto: string;
   circulo: number;
@@ -99,7 +108,46 @@ export function campanha(db: Firestore) {
       fn,
       erro,
     );
+  const pessoal = (uid: string) =>
+    doc(db, "usuarios", uid, "perfil", "principal");
+  const participante = (id: string, uid: string) => doc(ref(id), "perfis", uid);
   return {
+    perfil(uid: string, fn: (p: Jogador | null) => void, erro: () => void) {
+      return onSnapshot(
+        pessoal(uid),
+        { includeMetadataChanges: true },
+        (s) => {
+          if (!s.metadata.fromCache && !s.metadata.hasPendingWrites)
+            fn(s.exists() ? (s.data() as Jogador) : null);
+        },
+        erro,
+      );
+    },
+    perfis(
+      c: Campanha,
+      fn: (p: (Jogador & { id: string })[]) => void,
+      erro: () => void,
+    ) {
+      return escutar(collection(ref(c.id), "perfis"), fn, erro);
+    },
+    async salvarPerfil(uid: string, j: Jogador, mesas: Campanha[]) {
+      const lote = writeBatch(db);
+      lote.set(pessoal(uid), j);
+      for (const c of mesas) lote.set(participante(c.id, uid), j);
+      await lote.commit();
+    },
+    publicarPerfil: (id: string, uid: string, j: Jogador) =>
+      setDoc(participante(id, uid), { nome: j.nome, avatar: j.avatar }),
+    configurar: (c: Campanha, nome: string, capa: string, circulo: number) =>
+      updateDoc(ref(c.id), { nome, capa, circulo }),
+    desbloquear: (c: Campanha, uid: string) =>
+      updateDoc(ref(c.id), { bloqueados: arrayRemove(uid) }),
+    excluir: (c: Campanha, id: string) =>
+      deleteDoc(doc(ref(c.id), "registros", id)),
+    async rolar(c: Campanha, e: Evento) {
+      const canal = e.canal === "grupo" ? "publicas" : "segredos";
+      await setDoc(doc(ref(c.id), canal, e.id), e);
+    },
     listar(uid: string, fn: (dados: Campanha[]) => void, erro: () => void) {
       return escutar(
         query(collection(db, "mesas"), where("membros", "array-contains", uid)),
@@ -123,10 +171,13 @@ export function campanha(db: Firestore) {
       await updateDoc(ref(id), { membros: arrayUnion(uid) });
     },
     async remover(c: Campanha, uid: string) {
-      await updateDoc(ref(c.id), {
+      const lote = writeBatch(db);
+      lote.update(ref(c.id), {
         membros: arrayRemove(uid),
         bloqueados: arrayUnion(uid),
       });
+      lote.delete(participante(c.id, uid));
+      await lote.commit();
     },
     circulo: (c: Campanha, n: number) => updateDoc(ref(c.id), { circulo: n }),
     acompanhar(

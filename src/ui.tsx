@@ -19,6 +19,7 @@ import {
   Medal,
   Dices,
 } from "lucide-react";
+import { Foto } from "./Fotos";
 import { origens } from "./regras/catalogo";
 import type { Ficha } from "./regras/ficha";
 export type Editor = { f: Ficha; alterar: (patch: Partial<Ficha>) => void };
@@ -164,16 +165,19 @@ export const campos = {
 export const chaves = Object.keys(campos) as (keyof typeof campos)[];
 export function Perfil({ f, alterar }: Editor) {
   return (
-    <div className="form">
-      {chaves.map((k, i) => (
-        <Campo
-          key={k}
-          titulo={campos[k] + (i === 0 ? " *" : "")}
-          valor={f[k]}
-          longo={i > 2}
-          set={(v) => alterar({ [k]: v })}
-        />
-      ))}
-    </div>
+    <>
+      <Foto tipo="foto" src={f.foto} mudar={(foto) => alterar({ foto })} />
+      <div className="form">
+        {chaves.map((k, i) => (
+          <Campo
+            key={k}
+            titulo={campos[k] + (i === 0 ? " *" : "")}
+            valor={f[k]}
+            longo={i > 2}
+            set={(v) => alterar({ [k]: v })}
+          />
+        ))}
+      </div>
+    </>
   );
 }

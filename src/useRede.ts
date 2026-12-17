@@ -1,10 +1,20 @@
 import { useState, useEffect } from "react";
-import type { Campanha, Remota, Evento, Relato, Rede } from "./campanha";
+import type {
+  Jogador,
+  Campanha,
+  Remota,
+  Evento,
+  Relato,
+  Rede,
+} from "./campanha";
 export function useRede(
   rede: Rede | undefined,
   uid: string,
   receber: (d: Remota[]) => void,
 ) {
+  const [jogador, perfil] = useState<Jogador | null>(),
+    [perfis, participantes] = useState<(Jogador & { id: string })[]>([]),
+    [erroPerfil, falhou] = useState(false);
   const [mesas, listar] = useState<Campanha[]>([]),
     [escolha, selecionar] = useState(""),
     [erro, avisar] = useState("");
@@ -13,6 +23,17 @@ export function useRede(
     [publicos, grupo] = useState<Record<string, Evento[]>>({}),
     [docs, registros] = useState<Relato[]>([]);
   const atual = mesas.find((x) => x.id === escolha) ?? mesas[0];
+  useEffect(() => {
+    perfil(undefined);
+    falhou(false);
+    if (!rede || !uid) return;
+    return rede.perfil(uid, perfil, () => falhou(true));
+  }, [uid, rede]);
+  useEffect(() => {
+    participantes([]);
+    if (!rede || !atual || !uid) return;
+    return rede.perfis(atual, participantes, () => falhou(true));
+  }, [rede, atual?.id, uid]);
   useEffect(() => {
     listar([]);
     selecionar("");
@@ -88,5 +109,16 @@ export function useRede(
       ]),
     ).values(),
   );
-  return { mesas, atual, selecionar, erro, compartilhadas, eventos, docs };
+  return {
+    mesas,
+    atual,
+    selecionar,
+    erro,
+    compartilhadas,
+    eventos,
+    docs,
+    jogador,
+    perfis,
+    erroPerfil,
+  };
 }

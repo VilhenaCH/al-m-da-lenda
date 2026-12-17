@@ -1,3 +1,4 @@
+import { imagemSegura } from "./Fotos";
 import { Cena } from "./Paisagem";
 import { useState } from "react";
 import {
@@ -361,6 +362,13 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             )}
             <div className="cols">
               <article>
+                {imagemSegura(f.foto) && (
+                  <img
+                    src={f.foto}
+                    alt="Foto do sobrevivente"
+                    className="retrato-revisao"
+                  />
+                )}
                 <h2>{f.nome || "Sem nome"}</h2>
                 <p>
                   {f.origem} · {ok[1] ? maxPV(f) : "—"} PV · 0 PA

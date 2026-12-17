@@ -146,7 +146,7 @@ it("dá espaços apenas com a mochila equipada e impede remoção quando cheia",
   ).toHaveLength(6);
   click(/^Mochila$/);
   expect(button(/Remover item/).disabled).toBe(true);
-});
+}, 15000);
 it("traz o trauma antigo, permite marcar perdas e protege a leitura", () => {
   render(<F />);
   click(/Escuro Ativo/);

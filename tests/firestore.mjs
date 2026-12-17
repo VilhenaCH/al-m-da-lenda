@@ -14,6 +14,8 @@ import {
   query,
   where,
   arrayUnion,
+  arrayRemove,
+  writeBatch,
   updateDoc,
   orderBy,
   limit,
@@ -199,4 +201,92 @@ test("Resultados separados por destinatário e remoção de participante", async
   await assertFails(entrada(outro, "terceiro"));
   await assertFails(ler(outro, pub));
   await assertFails(getDoc(ref(outro)));
+});
+test("Nome e avatar ficam restritos à conta e às campanhas do jogador", async () => {
+  const perfil = (db) => doc(db, "usuarios/jogador/perfil/principal");
+  const publica = (db) => doc(mesa(db), "perfis", "jogador");
+  const dados = {
+    nome: "Lia",
+    avatar: "data:image/webp;base64," + "A".repeat(30000),
+  };
+  const lote = writeBatch(dono);
+  lote.set(perfil(dono), dados);
+  lote.set(publica(dono), dados);
+  await assertSucceeds(lote.commit());
+  await assertFails(getDoc(perfil(gm)));
+  await assertSucceeds(getDoc(publica(gm)));
+  await assertFails(getDoc(publica(outro)));
+  await assertFails(setDoc(publica(gm), dados));
+  await assertFails(
+    setDoc(publica(dono), {
+      ...dados,
+      avatar: "https://example.org/avatar.jpg",
+    }),
+  );
+  await assertFails(
+    setDoc(perfil(dono), { ...dados, avatar: dados.avatar + "A".repeat(3000) }),
+  );
+  await assertFails(setDoc(perfil(dono), { ...dados, email: "teste" }));
+});
+test("Capa e retrato admitem recortes e respeitam a visibilidade", async () => {
+  const base = "data:image/jpeg;base64,";
+  const capa = base + "A".repeat(205000);
+  await assertSucceeds(updateDoc(mesa(gm), { nome: "Dia", capa, circulo: 7 }));
+  await assertFails(updateDoc(mesa(dono), { capa: "" }));
+  await assertFails(updateDoc(mesa(gm), { capa: "https://example.org/capa" }));
+  await assertSucceeds(salvar(dono, 9, { foto: base + "A".repeat(105000) }));
+  await assertSucceeds(getDoc(ref(gm)));
+  await assertFails(getDoc(ref(outro)));
+  await assertFails(salvar(dono, 10, { foto: base + "A".repeat(108000) }));
+  await assertSucceeds(updateDoc(mesa(gm), { capa: "" }));
+});
+test("Apenas mestre registra rolagens livres e consulta anotações e atalhos", async () => {
+  for (const [destino, canal] of [
+    ["publicas", "grupo"],
+    ["segredos", "mestre"],
+  ]) {
+    const r = (db) => doc(mesa(db), destino, "teste-livre");
+    const livre = {
+      livre: true,
+      ficha: "",
+      autor: "mestre",
+      mesa: id,
+      canal,
+      quando: 55,
+      nome: "Mestre",
+      texto: "Vigia · 1d8 · Total 7",
+    };
+    await assertFails(setDoc(r(dono), { ...livre, autor: "jogador" }));
+    await assertSucceeds(setDoc(r(gm), livre));
+    if (canal === "grupo") await assertSucceeds(getDoc(r(dono)));
+    else await assertFails(getDoc(r(dono)));
+  }
+  for (const tipo of ["Dados", "Anotações"]) {
+    const nota = (db) => doc(mesa(db), "registros", tipo);
+    await assertSucceeds(setDoc(nota(gm), { titulo: "Pista", tipo }));
+    await assertFails(getDoc(nota(dono)));
+    await assertFails(deleteDoc(nota(dono)));
+    await assertSucceeds(deleteDoc(nota(gm)));
+  }
+});
+test("Desbloquear só permite reentrada pelo convite. A remoção apaga o perfil da campanha", async () => {
+  await assertFails(updateDoc(mesa(dono), { bloqueados: [] }));
+  await assertSucceeds(
+    updateDoc(mesa(gm), { bloqueados: arrayRemove("terceiro") }),
+  );
+  await assertFails(getDoc(mesa(outro)));
+  await assertSucceeds(entrada(outro, "terceiro"));
+  const perfil = (db) => doc(mesa(db), "perfis", "terceiro");
+  await assertSucceeds(
+    setDoc(perfil(outro), { nome: "Visitante", avatar: "" }),
+  );
+  const lote = writeBatch(gm);
+  lote.update(mesa(gm), {
+    bloqueados: arrayUnion("terceiro"),
+    membros: arrayRemove("terceiro"),
+  });
+  lote.delete(perfil(gm));
+  await assertSucceeds(lote.commit());
+  assert.equal((await getDoc(perfil(gm))).exists(), false);
+  await assertFails(getDoc(mesa(outro)));
 });

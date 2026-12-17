@@ -19,6 +19,7 @@ export type Ficha = {
   tracos: string[];
   nome: string;
   jogador: string;
+  foto?: string;
   idade: string;
   aparencia: string;
   personalidade: string;

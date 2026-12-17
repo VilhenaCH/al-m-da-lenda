@@ -5,6 +5,19 @@ service cloud.firestore {
     function mesa(id) { return get(/databases/$(database)/documents/mesas/$(id)).data; }
     function membro(id) { return request.auth != null && eu() in mesa(id).membros; }
     function mestre(id) { return request.auth != null && eu() == mesa(id).mestre; }
+    function imagem(valor,max) {
+      return valor is string && valor.size() <= max
+        && (valor == '' || valor.matches('data:image/(jpeg|webp);base64,[a-zA-Z0-9+/]+=*'));
+    }
+    function perfilValido() {
+      let p = request.resource.data;
+      return p.keys().hasOnly(['nome','avatar']) && p.nome is string
+        && p.nome.size() > 0 && p.nome.size() <= 60 && imagem(p.avatar,32000);
+    }
+    match /usuarios/{uid}/perfil/principal {
+      allow read: if request.auth != null && eu() == uid;
+      allow create, update: if request.auth != null && eu() == uid && perfilValido();
+    }
     function evento() {
       let r = request.resource.data;
       return request.auth != null && r.autor == eu() && r.quando is int
@@ -18,7 +31,8 @@ service cloud.firestore {
     match /mesas/{id} {
       function valida() {
         let c = request.resource.data;
-        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo'])
+        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa'])
+          && imagem(c.get('capa',''),212000)
           && c.nome is string && c.nome.size() <= 90
           && c.circulo is int && c.circulo >= 1 && c.circulo <= 9
           && c.membros is list && c.bloqueados is list && c.mestre in c.membros;
@@ -38,13 +52,22 @@ service cloud.firestore {
         && (entrar() || (resource.data.mestre == eu()
           && request.resource.data.mestre == eu()
           && resource.data.membros.hasAll(request.resource.data.membros)));
+      match /perfis/{uid} {
+        allow read: if membro(id);
+        allow create, update: if membro(id) && eu() == uid && perfilValido();
+        allow delete: if mestre(id) || (membro(id) && eu() == uid);
+      }
+      function autorValido() {
+        let r = request.resource.data;
+        return r.get('livre',false) == false || (mestre(id) && r.livre == true && r.ficha == '');
+      }
       match /publicas/{r} {
         allow read: if membro(id);
-        allow create: if membro(id) && evento() && request.resource.data.mesa == id && request.resource.data.canal == 'grupo';
+        allow create: if membro(id) && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal == 'grupo';
       }
       match /segredos/{r} {
         allow read: if mestre(id);
-        allow create: if membro(id) && evento() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
+        allow create: if membro(id) && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
       }
       match /registros/{r} {
         allow read,write: if mestre(id);
@@ -62,6 +85,7 @@ service cloud.firestore {
           && f.pronta is bool && f.nome is string && f.nome.size() <= 90
           && f.pv is int && f.pv >= 0 && f.pv <= 32
           && f.adv is int && f.adv >= 0 && f.adv <= 5
+          && imagem(f.get('foto',''),108000)
           && f.historico is list && f.historico.size() <= 60
           && (f.get('mesa','') == '' || (f.pronta && f.historico.size() == 0
             && f.privada is bool && f.edicao in ['dono','mestre','grupo']

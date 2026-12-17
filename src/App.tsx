@@ -16,6 +16,8 @@ import { Janela, Simbolo, normal } from "./ui";
 import type { conectar } from "./nuvem";
 import { Cena } from "./Paisagem";
 import { Corvo } from "./Corvo";
+import { Avatar, imagemSegura } from "./Fotos";
+import { Conta } from "./Conta";
 import { Painel } from "./Painel";
 import { useRede } from "./useRede";
 import { podeEditar, type Remota, type Evento } from "./campanha";
@@ -269,14 +271,26 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               Regras
             </button>
           </nav>
-          <button
-            className="cloud"
-            onClick={() => ver("Salvamento")}
-            title={estado}
-          >
-            <Cloud />
-            {estado}
-          </button>
+          <div className="actions conta">
+            <button
+              className="cloud"
+              onClick={() => ver("Salvamento")}
+              title={estado}
+            >
+              <Cloud />
+              {estado}
+            </button>
+            <button
+              aria-label="Meu perfil"
+              title={estadoRede.jogador?.nome || "Meu perfil"}
+              onClick={() => ver("Meu perfil")}
+            >
+              <Avatar
+                src={estadoRede.jogador?.avatar}
+                nome={estadoRede.jogador?.nome}
+              />
+            </button>
+          </div>
         </div>
       </header>
       {tela === "editor" && f ? (
@@ -301,17 +315,20 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         <main className="wrap library">
           <div className="row">
             <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
-            <button
-              className="primary"
-              onClick={() => {
-                const x = nova();
-                set([...dados, x]);
-                editar(x);
-              }}
-            >
-              <Plus />
-              Criar sobrevivente
-            </button>
+            {tela !== "mestre" && (
+              <button
+                className="primary"
+                onClick={() => {
+                  const x = nova();
+                  x.jogador = estadoRede.jogador?.nome || "";
+                  set([...dados, x]);
+                  editar(x);
+                }}
+              >
+                <Plus />
+                Criar sobrevivente
+              </button>
+            )}
           </div>
           {tela === "mestre" ? (
             <Painel
@@ -341,7 +358,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     className="origin"
                     onClick={() => editar(x)}
                   >
-                    <Simbolo nome={x.origem} />
+                    {imagemSegura(x.foto) ? (
+                      <img
+                        loading="lazy"
+                        className="retrato"
+                        alt=""
+                        src={x.foto}
+                      />
+                    ) : (
+                      <Simbolo nome={x.origem} />
+                    )}
                     <span>
                       <strong>{x.nome || "Sem nome"}</strong>
                       <small>{x.origem || "Origem pendente"}</small>
@@ -380,7 +406,23 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       )}
       {modal && (
         <Janela titulo={modal} fechar={() => ver("")}>
-          {modal === "Salvamento" ? (
+          {modal === "Meu perfil" ? (
+            estadoRede.jogador !== undefined && nuvem.rede ? (
+              <Conta
+                uid={uid}
+                rede={nuvem.rede}
+                mesas={estadoRede.mesas}
+                inicial={estadoRede.jogador}
+                fechar={() => ver("")}
+              />
+            ) : (
+              <p>
+                {estadoRede.erroPerfil
+                  ? "Perfil indisponível. Confira as regras do Firestore e recarregue a página."
+                  : "Carregando perfil…"}
+              </p>
+            )
+          ) : modal === "Salvamento" ? (
             <>
               <h3>{estado}</h3>
               {estado === "Falha ao salvar" && (

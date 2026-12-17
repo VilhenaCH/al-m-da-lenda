@@ -1,0 +1,500 @@
+.conta {
+  flex-wrap: nowrap;
+  gap: 15px;
+}
+.avatar-jogador,
+.retrato,
+.ampliar img,
+.miniatura {
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  background: #22231e;
+  color: #e7c49c;
+  flex: none;
+  width: 58px;
+  height: 58px;
+  overflow: hidden;
+  border: 1px solid #555347;
+}
+.avatar-jogador {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+.avatar-jogador img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.conta button:hover .avatar-jogador {
+  border-color: var(--red);
+}
+.identidade {
+  min-width: 0;
+  gap: 16px;
+}
+.identidade h2 {
+  min-width: 0;
+}
+.ampliar {
+  padding: 0;
+  background: none;
+  border: none;
+}
+.ampliar img {
+  width: 76px;
+  height: 76px;
+}
+.retrato-revisao {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+  margin: 12px auto;
+}
+.foto-editor {
+  margin: 18px 0;
+}
+.foto-editor.avatar .miniatura {
+  border-radius: 50%;
+}
+.miniatura {
+  width: 84px;
+  height: 84px;
+}
+.capa .miniatura {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3.2;
+}
+.miniatura svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1;
+}
+.corte canvas {
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  margin: auto;
+}
+.capa .corte canvas {
+  max-width: 100%;
+}
+.avatar .corte canvas {
+  border-radius: 50%;
+  max-width: 185px;
+}
+.corte label {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: 100px 1fr;
+  font-size: 12px;
+  margin: 5px 0;
+}
+.corte input[type="range"] {
+  margin: 0;
+  min-height: 36px;
+  padding: 0;
+  accent-color: var(--red);
+}
+.corte .actions {
+  margin-top: 12px;
+}
+.troca-mesa,
+.linha-salva {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+  margin: 14px 0;
+}
+.troca-mesa select,
+.linha-salva label {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.troca-mesa button {
+  flex: none;
+}
+.banner {
+  border: 1px solid var(--line);
+  isolation: isolate;
+  position: relative;
+  background: #10110e;
+}
+.capa-mesa,
+.banner .hero {
+  min-height: clamp(190px, 21vw, 300px);
+  display: grid;
+  align-items: end;
+}
+.capa-mesa img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+.capa-mesa:before,
+.banner .hero:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #080905e6, transparent 80%),
+    linear-gradient(90deg, #080907be, transparent 75%);
+}
+.titulo-mesa {
+  padding: clamp(18px, 3vw, 38px);
+  max-width: 90%;
+}
+.titulo-mesa h2 {
+  font-size: clamp(28px, 4.1vw, 54px);
+  margin: 0 0 15px;
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+  color: #fff;
+}
+.titulo-mesa span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #cecdc6;
+}
+.escudo {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.4fr);
+  align-items: start;
+  margin-top: 18px;
+  gap: 18px;
+}
+.escudo article {
+  min-width: 0;
+}
+.historico h3,
+.participantes small,
+.operacoes small:has(svg) {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.historico h3 {
+  font-size: 17px;
+}
+.historico h3 svg {
+  color: var(--red);
+}
+.historico .event {
+  font-size: 13px;
+  line-height: 1.65;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--line);
+}
+.escudo .abas-mesa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 15px;
+}
+.abas-mesa button {
+  background: none;
+  padding: 8px 10px;
+  gap: 6px;
+  border-color: transparent;
+  font-size: 12px;
+}
+.abas-mesa button[aria-pressed="true"] {
+  background: #251915;
+  border-color: #844033;
+  color: #ffb6a3;
+}
+.operacoes .resumo {
+  align-items: start;
+  gap: 15px;
+  border-left: 2px solid #705838;
+}
+.resumo > span:last-child {
+  min-width: 0;
+  flex: 1;
+}
+.resumo strong,
+.pessoa strong {
+  font-size: 17px;
+  color: #f5f1e9;
+}
+.resumo .sinais {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  color: #eed2ac;
+  font-size: 12px;
+  margin: 10px 0;
+}
+.escudo .caderno {
+  margin: 0;
+  border: none;
+}
+.escudo .par {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.escudo .par button {
+  padding: 10px 6px;
+  gap: 6px;
+}
+.escudo input[type="checkbox"] {
+  margin: 0;
+}
+.pessoa {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px;
+  align-items: center;
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.pessoa small {
+  margin: 6px 0;
+  flex-wrap: wrap;
+}
+.pessoa button,
+.convite button,
+.formula button {
+  min-height: 36px;
+  padding: 7px 11px;
+  font-size: 12px;
+}
+.pessoa .actions button,
+.formula .actions button {
+  color: #e0c096;
+}
+.convite,
+.formula,
+.total-livre {
+  background: #0e0f0d;
+  border: 1px solid #3a3931;
+  padding: 16px;
+  margin: 14px 0;
+}
+.convite code {
+  display: block;
+  color: #eacba7;
+  line-height: 1.6;
+  margin: 8px 0 14px;
+  user-select: all;
+}
+.escudo .nota {
+  justify-content: space-between;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.nota strong {
+  display: block;
+  margin: 5px 0;
+}
+.nota svg {
+  color: #efc796;
+}
+.dados-botoes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.dados-botoes button {
+  font-size: 17px;
+  padding: 10px 0;
+  color: #efc796;
+  background: linear-gradient(#2c2c24, #191a16);
+  border-color: #4b4538;
+}
+.formula .actions:not(:empty) {
+  margin-top: 12px;
+}
+.formula strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+.formula button svg {
+  width: 14px;
+}
+.visibilidade {
+  margin: 15px 0 0;
+}
+.total-livre {
+  border-top: 2px solid #cfad80;
+  text-align: center;
+}
+.total-livre strong {
+  display: block;
+  font-size: 23px;
+  margin-top: 12px;
+  color: #efc796;
+}
+.total-livre p {
+  font-size: 12px;
+}
+.faces,
+.faces > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.faces > div {
+  margin-top: 12px;
+  background: #1b1a15;
+  padding: 5px;
+  min-width: 0;
+}
+.faces canvas {
+  width: 74px;
+  height: 74px;
+  display: block;
+}
+@media (max-width: 1050px) {
+  .escudo {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  }
+  .conta {
+    gap: 8px;
+  }
+  .conta .avatar-jogador {
+    width: 34px;
+    height: 34px;
+  }
+  header nav {
+    gap: 10px;
+  }
+}
+@media (max-width: 900px) {
+  .escudo {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+  .escudo article {
+    width: 100%;
+  }
+  .conta .cloud {
+    font-size: 0;
+    gap: 0;
+  }
+  .conta .cloud svg {
+    display: block;
+  }
+  header .wrap {
+    gap: 6px;
+  }
+}
+@media (max-width: 600px) {
+  .mesa .ampliar {
+    padding: 0;
+  }
+  .ampliar img {
+    width: 50px;
+    height: 50px;
+  }
+  .mesa .identidade h2 {
+    max-width: calc(100% - 68px);
+  }
+  .troca-mesa {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+  .abas-mesa button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 5px;
+    font-size: 10px;
+    flex: 1;
+    min-width: 65px;
+  }
+  .pessoa {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .pessoa > button {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .dados-botoes button {
+    font-size: 14px;
+  }
+  .escudo .par button {
+    font-size: 12px;
+  }
+  .resumo .retrato {
+    width: 44px;
+    height: 44px;
+  }
+  .titulo-mesa {
+    max-width: 100%;
+  }
+  .titulo-mesa .eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .operacoes .resumo {
+    gap: 10px;
+    padding: 10px;
+  }
+  .foto-editor .actions {
+    gap: 6px;
+  }
+  .foto-editor button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+@media (max-width: 600px) {
+  .escudo .abas-mesa {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .abas-mesa button {
+    grid-column: span 2;
+    min-width: 0;
+    font-size: 11px;
+    white-space: nowrap;
+    padding: 6px 0;
+  }
+  .abas-mesa button:nth-child(n + 4),
+  .abas-mesa button:nth-last-child(2):first-child,
+  .abas-mesa button:nth-child(2):last-child {
+    grid-column: span 3;
+  }
+  .abas-mesa button:nth-child(2) {
+    font-size: clamp(9px, 2.4vw, 11px);
+  }
+  .painel {
+    margin-top: 6px;
+  }
+  .escudo .operacoes {
+    margin-top: 0;
+  }
+  .banner .hero,
+  .capa-mesa {
+    min-height: 160px;
+  }
+  .escudo input:not([type="checkbox"]) {
+    margin-top: 6px;
+  }
+}
+.banner .eyebrow {
+  color: #ff9684;
+  text-shadow: 0 1px 4px #000;
+}
+.banner .eyebrow:before {
+  background: #ff6755;
+}
+.escudo .historico .event .livre-mestre {
+  color: #efc796;
+}

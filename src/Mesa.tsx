@@ -26,6 +26,7 @@ import {
 } from "./regras/testes";
 import { Campo, Contador, Janela, Perfil, Simbolo, type Editor } from "./ui";
 
+import { imagemSegura } from "./Fotos";
 import { Inventario } from "./Inventario";
 import { Tracos } from "./Tracos";
 import { Bandeja } from "./Bandeja";
@@ -398,8 +399,13 @@ export function Historico({
       {eventos.slice(0, aberto ? 45 : 5).map((x, i) => (
         <div className="event" key={i}>
           <small>
-            {new Date(x.quando).toLocaleString("pt-BR")} · {x.nome} ·{" "}
-            {canais[x.canal]}
+            {new Date(x.quando).toLocaleString("pt-BR")} ·{" "}
+            {"livre" in x && x.livre === true ? (
+              <b className="livre-mestre">Mestre · Rolagem livre</b>
+            ) : (
+              x.nome
+            )}{" "}
+            · {canais[x.canal]}
           </small>
           {x.texto}
         </div>
@@ -434,7 +440,8 @@ export function Mesa({
   mesas: Campanha[];
   eventos: Evento[];
 }) {
-  const [acesso, mostrar] = useState(false);
+  const [acesso, mostrar] = useState(false),
+    [fotoAberta, mostrarFoto] = useState(false);
   const campanha = mesas.find((c) => c.id === f.mesa);
   const [h, abrir] = useState<Habilidade>(),
     [aba, mudar] = useState(0),
@@ -443,7 +450,23 @@ export function Mesa({
   return (
     <main className="wrap mesa">
       <div className="row">
-        <h2>{f.nome}</h2>
+        <div className="actions identidade">
+          {imagemSegura(f.foto) && (
+            <button
+              className="ampliar"
+              aria-label="Ampliar retrato"
+              onClick={() => mostrarFoto(true)}
+            >
+              <img alt="" src={f.foto} />
+            </button>
+          )}
+          <h2>{f.nome}</h2>
+        </div>
+        {fotoAberta && (
+          <Janela titulo={f.nome} fechar={() => mostrarFoto(false)}>
+            <img src={f.foto} className="retrato-revisao" alt={f.nome} />
+          </Janela>
+        )}
         <div className="actions">
           {dona ? (
             <button onClick={() => mostrar(true)}>

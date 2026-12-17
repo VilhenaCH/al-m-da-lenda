@@ -10,6 +10,17 @@ O acesso exige login com Google. Cada usuário tem sua própria lista de fichas 
 
 O mestre pode copiar o convite, remover jogadores, ajustar o círculo e acompanhar as fichas e rolagens em tempo real. O caderno privado guarda ameaças, cenas, combates e relatórios por círculo de I a IX. Os registros são manuais. Automatizações em desenvolvimento aparecem em **Em breve**.
 
+## Personalização e Escudo do Mestre
+
+Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e recarregue o jogo. As campanhas antigas continuam válidas. A versão nova usa o mesmo banco e dispensa a configuração do Cloud Storage.
+
+- Em **Meu perfil**, no canto superior direito, escolha um nome de exibição e um avatar. Ao salvar, a conta mantém o perfil principal e cada campanha recebe uma cópia de nome e avatar para seus participantes. O jogo não divulga o e-mail do Google.
+- Adicione a foto do personagem nos toques finais da criação ou na aba **Descrição**. Ela segue a permissão de leitura da ficha. Toque no retrato para ampliar.
+- O mestre pode mudar nome, círculo e imagem em **Editar campanha**. O recorte aceita PNG, JPG e WebP de até 12 MB e 48 megapixels. Só o recorte compactado vai para o banco, em 192 × 192 para avatares, 480 × 480 para retratos e 1280 × 400 para capas.
+- Em **Participantes**, procure pelo nome do jogador ou do personagem e abra as fichas visíveis. O mestre pode copiar o convite e remover ou desbloquear jogadores. A remoção apaga a cópia do perfil na mesa. Desbloquear permite entrar de novo com o código.
+- Em **Dados**, combine até 12 dados, ajuste o modificador e use DT e explosões se desejar. Escolha entre **Só o mestre** e **Toda a mesa**. Dê um nome para salvar a combinação como atalho privado. Abrir o atalho sempre começa em modo secreto. A rolagem livre compara a soma com a DT sem alterar PA.
+- Em **Anotações**, organize notas privadas em pastas, busque pelo conteúdo e fixe as mais importantes. O **Caderno** mantém os registros anteriores por círculo.
+
 ## Inventário e rolagens
 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
