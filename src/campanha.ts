@@ -1,5 +1,7 @@
 import {
   collection,
+  getDocsFromServer,
+  runTransaction,
   doc,
   query,
   where,
@@ -18,6 +20,7 @@ import {
 import type { Ficha } from "./regras/ficha";
 export type Jogador = { nome: string; avatar: string };
 export type Campanha = {
+  encerrando?: boolean;
   capa?: string;
   id: string;
   nome: string;
@@ -90,7 +93,7 @@ export function campanha(db: Firestore) {
       q,
       { includeMetadataChanges: true },
       (s) => {
-        if (!s.metadata.fromCache)
+        if (!s.metadata.fromCache && !s.metadata.hasPendingWrites)
           fn(s.docs.map((d) => ({ ...d.data(), id: d.id }) as T));
       },
       () => {
@@ -138,6 +141,31 @@ export function campanha(db: Firestore) {
     },
     publicarPerfil: (id: string, uid: string, j: Jogador) =>
       setDoc(participante(id, uid), { nome: j.nome, avatar: j.avatar }),
+    async excluirCampanha(c: Campanha) {
+      const campanha = ref(c.id);
+      // Fecha o convite e interrompe gravações antes de limpar cada coleção.
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(campanha);
+        if (snap.data()?.nome !== c.nome) throw Error("Conflito");
+        if (!snap.data()?.encerrando)
+          tx.update(campanha, { encerrando: true, membros: [c.mestre] });
+      });
+      for (const grupo of ["publicas", "segredos", "registros", "perfis"]) {
+        const pagina = query(collection(campanha, grupo), limit(100));
+        while (true) {
+          const docs = await getDocsFromServer(pagina);
+          if (docs.empty) break;
+          const lote = writeBatch(db);
+          for (const d of docs.docs) lote.delete(d.ref);
+          await lote.commit();
+          if (docs.size < 100) break;
+        }
+      }
+      const fim = writeBatch(db);
+      fim.set(doc(db, "convitesEncerrados", c.id), { inativo: true });
+      fim.delete(campanha);
+      await fim.commit();
+    },
     configurar: (c: Campanha, nome: string, capa: string, circulo: number) =>
       updateDoc(ref(c.id), { nome, capa, circulo }),
     desbloquear: (c: Campanha, uid: string) =>

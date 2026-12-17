@@ -28,7 +28,15 @@ service cloud.firestore {
       allow read: if request.auth != null && eu() == uid;
       allow create: if evento() && eu() == uid && request.resource.data.canal in ['eu','dupla'];
     }
+    // Um código de uma campanha excluída nunca pode voltar a dar acesso às fichas.
+    match /convitesEncerrados/{id} {
+      allow create: if mestre(id) && mesa(id).get('encerrando',false)
+        && request.resource.data == {'inativo':true}
+        && !existsAfter(/databases/$(database)/documents/mesas/$(id));
+    }
     match /mesas/{id} {
+      function ativa() { return !mesa(id).get('encerrando',false); }
+      function limpando() { return mestre(id) && !ativa(); }
       function valida() {
         let c = request.resource.data;
         return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa'])
@@ -46,15 +54,21 @@ service cloud.firestore {
       }
       allow read: if request.auth != null && eu() in resource.data.membros;
       allow create: if request.auth != null && valida() && id.matches('[0-9a-f-]{36}')
+        && !exists(/databases/$(database)/documents/convitesEncerrados/$(id))
         && request.resource.data.mestre == eu() && request.resource.data.membros == [eu()]
         && request.resource.data.bloqueados.size() == 0;
-      allow update: if request.auth != null && valida()
-        && (entrar() || (resource.data.mestre == eu()
+      allow update: if request.auth != null && !resource.data.get('encerrando',false)
+        && valida() && (entrar() || (resource.data.mestre == eu()
           && request.resource.data.mestre == eu()
           && resource.data.membros.hasAll(request.resource.data.membros)));
+      allow update: if request.auth != null && resource.data.mestre == eu()
+        && request.resource.data.encerrando == true
+        && request.resource.data.membros == [eu()]
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['membros','encerrando']);
+      allow delete: if limpando() && getAfter(/databases/$(database)/documents/convitesEncerrados/$(id)).data.inativo == true;
       match /perfis/{uid} {
         allow read: if membro(id);
-        allow create, update: if membro(id) && eu() == uid && perfilValido();
+        allow create, update: if membro(id) && ativa() && eu() == uid && perfilValido();
         allow delete: if mestre(id) || (membro(id) && eu() == uid);
       }
       function autorValido() {
@@ -63,14 +77,17 @@ service cloud.firestore {
       }
       match /publicas/{r} {
         allow read: if membro(id);
-        allow create: if membro(id) && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal == 'grupo';
+        allow delete: if limpando();
+        allow create: if membro(id) && ativa() && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal == 'grupo';
       }
       match /segredos/{r} {
         allow read: if mestre(id);
-        allow create: if membro(id) && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
+        allow delete: if limpando();
+        allow create: if membro(id) && ativa() && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
       }
       match /registros/{r} {
-        allow read,write: if mestre(id);
+        allow read,delete: if mestre(id);
+        allow create,update: if mestre(id) && ativa();
       }
     }
     match /usuarios/{uid}/fichas/{id} {
@@ -100,6 +117,7 @@ service cloud.firestore {
           && !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['privada','edicao','mesa','pronta','id','origem','dados']);
       }
       allow read: if dono() || visivel(resource.data.ficha);
+      allow delete: if dono();
       allow create: if dono() && valida() && request.resource.data.revisao == 1;
       allow update: if (dono() || delegado()) && valida() && request.resource.data.revisao == resource.data.revisao + 1;
     }

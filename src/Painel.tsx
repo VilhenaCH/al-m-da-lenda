@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
+import { Trash2, Pencil, ArrowLeft } from "lucide-react";
+import { ConfirmarExclusao } from "./Personagem";
 import { Cena } from "./Paisagem";
 import { Foto, Avatar, imagemSegura } from "./Fotos";
 import { DadosMestre } from "./DadosMestre";
 import { Notas } from "./Notas";
 import {
-  Settings,
   Shield,
   BookOpen,
   Dices,
@@ -19,7 +20,7 @@ import { Historico } from "./Mesa";
 import { marcas } from "./Tracos";
 import { maxPV } from "./regras/ficha";
 import { Copy, Plus, LockKeyhole, Users } from "lucide-react";
-const circulos = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+import { CartaoCampanha, circulos } from "./CartaoCampanha";
 function Caderno({
   c,
   rede,
@@ -137,7 +138,9 @@ export function Painel({
   abrir,
   proprias,
 }: {
-  estado: ReturnType<typeof useRede>;
+  estado: Omit<ReturnType<typeof useRede>, "todas" | "confirmadas"> & {
+    todas?: Campanha[];
+  };
   rede?: Rede;
   uid: string;
   abrir: (r: Remota) => void;
@@ -159,10 +162,24 @@ export function Painel({
     [codigo, digitar] = useState(""),
     [msg, aviso] = useState(""),
     [aba, trocar] = useState(0),
-    [config, editar] = useState(false),
+    [config, editar] = useState<string>(),
+    [consulta, pesquisar] = useState(""),
+    [excluir, apagar] = useState<Campanha>(),
     [filtro, buscar] = useState(""),
     [ocupado, travar] = useState(false);
   const gm = c?.mestre === uid;
+  const emEdicao = mesas.find((m) => m.id === config && m.mestre === uid);
+  const opcoes = mesas.filter((m) =>
+    normal(m.nome).includes(normal(consulta.trim())),
+  );
+  function mudarMesa(id: string) {
+    window.scrollTo(0, 0);
+    selecionar(id);
+    trocar(0);
+    buscar("");
+    aviso("");
+    editar(undefined);
+  }
   const fichas = [...proprias, ...compartilhadas].filter(
     (r) => r.f.mesa === c?.id,
   );
@@ -181,9 +198,8 @@ export function Painel({
     }
   }
   async function ativar(id: string) {
-    selecionar(id);
-    trocar(0);
-    buscar("");
+    mudarMesa(id);
+    pesquisar("");
     if (jogador) {
       try {
         await rede?.publicarPerfil(id, uid, jogador);
@@ -217,7 +233,7 @@ export function Painel({
   return (
     <div className="painel">
       {erro && <p role="alert">{erro}</p>}
-      {rede && (
+      {rede && !c && (
         <details open={!mesas.length}>
           <summary>Criar campanha ou entrar com código</summary>
           <fieldset disabled={ocupado || !!erro} className="duo">
@@ -256,31 +272,80 @@ export function Painel({
         </details>
       )}
       {msg && <p role="status">{msg}</p>}
-      {rede && c && (
+      {rede && !c && mesas.length > 0 && (
+        <>
+          <input
+            type="search"
+            className="buscar-campanha"
+            aria-label="Buscar campanha"
+            placeholder="Buscar por nome da campanha"
+            value={consulta}
+            onChange={(e) => pesquisar(e.target.value)}
+          />
+          <div className="grid campanhas">
+            {opcoes.map((m) => (
+              <CartaoCampanha
+                key={m.id}
+                c={m}
+                gm={m.mestre === uid}
+                abrir={() => mudarMesa(m.id)}
+                editar={() => editar(m.id)}
+                excluir={() => apagar(m)}
+              />
+            ))}
+          </div>
+          {!opcoes.length && <p>Nenhuma campanha encontrada.</p>}
+        </>
+      )}
+      {rede && emEdicao && (
+        <Configuracao
+          key={"edicao-" + emEdicao.id}
+          c={emEdicao}
+          rede={rede}
+          fechar={() => editar(undefined)}
+        />
+      )}
+
+      {rede &&
+        estado.todas
+          ?.filter((x) => x.encerrando && x.mestre === uid)
+          .map((x) => (
+            <div className="actions" key={x.id}>
+              <p>Exclusão iniciada · {x.nome}</p>
+              <button onClick={() => apagar(x)}>Concluir exclusão</button>
+            </div>
+          ))}
+      {rede && excluir && (
+        <ConfirmarExclusao
+          titulo="Excluir campanha?"
+          nome={excluir.nome}
+          detalhe="A campanha será encerrada. O convite, a capa, o histórico da mesa, as anotações e o caderno serão apagados permanentemente. As fichas e os históricos pessoais permanecem nas contas dos jogadores."
+          fechar={() => apagar(undefined)}
+          excluir={async () => {
+            await rede.excluirCampanha(excluir);
+            mudarMesa("");
+            aviso("Campanha excluída.");
+          }}
+        />
+      )}
+      {rede && c && !c.encerrando && (
         <>
           <div className="troca-mesa">
-            <select
-              aria-label="Campanha"
-              value={c.id}
-              onChange={(e) => {
-                selecionar(e.target.value);
-                trocar(0);
-                buscar("");
-                aviso("");
-                editar(false);
-              }}
-            >
-              {mesas.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.nome} · {m.mestre === uid ? "Mestre" : "Jogador"}
-                </option>
-              ))}
-            </select>
+            <button className="fechar-mesa" onClick={() => mudarMesa("")}>
+              <ArrowLeft />
+              Fechar mesa
+            </button>
             {gm && (
-              <button onClick={() => editar(true)}>
-                <Settings />
-                Editar campanha
-              </button>
+              <div className="actions acoes-campanha">
+                <button className="editar-ficha" onClick={() => editar(c.id)}>
+                  <Pencil />
+                  Editar campanha
+                </button>
+                <button className="perigo" onClick={() => apagar(c)}>
+                  <Trash2 />
+                  Excluir campanha
+                </button>
+              </div>
             )}
           </div>
           <div className="banner">
@@ -293,14 +358,7 @@ export function Painel({
               <Cena>{titulo}</Cena>
             )}
           </div>
-          {config && gm && (
-            <Configuracao
-              key={"edicao-" + c.id}
-              c={c}
-              rede={rede}
-              fechar={() => editar(false)}
-            />
-          )}
+
           <div className="escudo" key={c.id}>
             <article className="historico">
               <h3>

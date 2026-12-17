@@ -27,6 +27,8 @@ import {
 import { Campo, Contador, Janela, Perfil, Simbolo, type Editor } from "./ui";
 
 import { imagemSegura } from "./Fotos";
+import { AcoesFicha, type Exclusao } from "./Personagem";
+import { Pontos } from "./Pontos";
 import { Inventario } from "./Inventario";
 import { Tracos } from "./Tracos";
 import { Bandeja } from "./Bandeja";
@@ -279,7 +281,8 @@ function Teste({
             >
               {fim.sucesso ? "Sucesso" : "Falha"} · {fim.total} / DT {c.dt}
             </h2>
-            <Contador
+            <Pontos
+              tipo="pa"
               nome="Gastar Adversidade"
               n={g}
               max={r.disponivel}
@@ -433,13 +436,19 @@ export function Mesa({
   mesas,
   eventos,
   uid,
-}: Jogo & {
-  sair: () => void;
-  dona: boolean;
-  leitura: boolean;
-  mesas: Campanha[];
-  eventos: Evento[];
-}) {
+  excluir,
+  salvando,
+}: Jogo &
+  Exclusao & {
+    sair: () => void;
+    dona: boolean;
+    leitura: boolean;
+    mesas: Campanha[];
+    eventos: Evento[];
+  }) {
+  const [animarPontos, animar] = useState(
+    () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
   const [acesso, mostrar] = useState(false),
     [fotoAberta, mostrarFoto] = useState(false);
   const campanha = mesas.find((c) => c.id === f.mesa);
@@ -449,7 +458,7 @@ export function Mesa({
   const o = origem(f)!;
   return (
     <main className="wrap mesa">
-      <div className="row">
+      <div className="row topo-personagem">
         <div className="actions identidade">
           {imagemSegura(f.foto) && (
             <button
@@ -460,14 +469,22 @@ export function Mesa({
               <img alt="" src={f.foto} />
             </button>
           )}
-          <h2>{f.nome}</h2>
+          <div className="nome-personagem">
+            <h2>{f.nome}</h2>
+            <small>
+              {f.origem}
+              {f.idade &&
+                " · " + f.idade + (/^\d+$/.test(f.idade.trim()) ? " anos" : "")}
+            </small>
+          </div>
         </div>
         {fotoAberta && (
           <Janela titulo={f.nome} fechar={() => mostrarFoto(false)}>
             <img src={f.foto} className="retrato-revisao" alt={f.nome} />
           </Janela>
         )}
-        <div className="actions">
+        <div className="actions comandos-ficha">
+          {!leitura && <AcoesFicha {...{ f, alterar, excluir, salvando }} />}
           {dona ? (
             <button onClick={() => mostrar(true)}>
               <LockKeyhole />
@@ -555,14 +572,22 @@ export function Mesa({
       )}
       <div className="cols">
         <div className="perfil-col">
-          <fieldset disabled={leitura} className="stats">
-            <Contador
+          <fieldset
+            disabled={leitura}
+            className="stats reservas"
+            data-animar={animarPontos}
+          >
+            <Pontos
+              tipo="pv"
+              animar={animarPontos}
+              alternar={leitura ? undefined : () => animar(!animarPontos)}
               nome="Pontos de vida"
               n={f.pv}
               max={maxPV(f)}
               set={(pv) => alterar({ pv })}
             />
-            <Contador
+            <Pontos
+              tipo="pa"
               nome="Adversidade"
               n={f.adv}
               max={5}

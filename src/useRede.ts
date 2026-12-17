@@ -11,18 +11,22 @@ export function useRede(
   rede: Rede | undefined,
   uid: string,
   receber: (d: Remota[]) => void,
+  mesaDaFicha?: string,
 ) {
   const [jogador, perfil] = useState<Jogador | null>(),
     [perfis, participantes] = useState<(Jogador & { id: string })[]>([]),
     [erroPerfil, falhou] = useState(false);
-  const [mesas, listar] = useState<Campanha[]>([]),
+  const [confirmadas, carregar] = useState(false);
+  const [todas, listar] = useState<Campanha[]>([]),
     [escolha, selecionar] = useState(""),
     [erro, avisar] = useState("");
   const [remotas, set] = useState<Record<string, Remota[]>>({}),
     [privados, pessoal] = useState<Evento[]>([]),
     [publicos, grupo] = useState<Record<string, Evento[]>>({}),
     [docs, registros] = useState<Relato[]>([]);
-  const atual = mesas.find((x) => x.id === escolha) ?? mesas[0];
+  const mesas = todas.filter((c) => !c.encerrando);
+  const atual = mesas.find((x) => x.id === escolha);
+  const daFicha = mesas.find((x) => x.id === mesaDaFicha);
   useEffect(() => {
     perfil(undefined);
     falhou(false);
@@ -31,11 +35,12 @@ export function useRede(
   }, [uid, rede]);
   useEffect(() => {
     participantes([]);
-    if (!rede || !atual || !uid) return;
+    if (!rede || !atual || atual.encerrando || !uid) return;
     return rede.perfis(atual, participantes, () => falhou(true));
-  }, [rede, atual?.id, uid]);
+  }, [rede, atual?.id, atual?.encerrando, uid]);
   useEffect(() => {
     listar([]);
+    carregar(false);
     selecionar("");
     avisar("");
     pessoal([]);
@@ -45,7 +50,17 @@ export function useRede(
         "Campanhas indisponíveis. Confira a conexão e as regras do Firestore.",
       );
     const parar = [
-      rede.listar(uid, listar, falha),
+      rede.listar(
+        uid,
+        (lista) => {
+          listar(lista);
+          carregar(true);
+        },
+        () => {
+          carregar(false);
+          falha();
+        },
+      ),
       rede.pessoal(uid, pessoal, falha),
       rede.acompanhar(uid, uid, null, receber, falha),
     ];
@@ -56,21 +71,23 @@ export function useRede(
     set({});
     if (!uid || !rede) return;
     const parar: (() => void)[] = [];
-    for (const c of mesas) {
+    for (const c of new Set([atual, daFicha])) {
+      if (!c) continue;
       const erro = () =>
         avisar("Não foi possível sincronizar todos os dados da campanha.");
-      for (const dono of c.membros)
-        if (dono !== uid) {
-          parar.push(
-            rede.acompanhar(
-              dono,
-              uid,
-              c,
-              (lista) => set((x) => ({ ...x, [c.id + dono]: lista })),
-              erro,
-            ),
-          );
-        }
+      if (c === atual)
+        for (const dono of c.membros)
+          if (dono !== uid) {
+            parar.push(
+              rede.acompanhar(
+                dono,
+                uid,
+                c,
+                (lista) => set((x) => ({ ...x, [c.id + dono]: lista })),
+                erro,
+              ),
+            );
+          }
       for (const secreto of c.mestre === uid ? [true, false] : [false]) {
         parar.push(
           rede.historico(
@@ -83,23 +100,22 @@ export function useRede(
       }
     }
     return () => parar.forEach((p) => p());
-  }, [uid, rede, mesas]);
+  }, [uid, rede, atual, daFicha]);
   useEffect(() => {
     registros([]);
-    if (atual && atual.mestre === uid && rede)
+    if (atual && !atual.encerrando && atual.mestre === uid && rede)
       return rede.registros(atual, registros, () =>
         avisar("Falha ao ler o caderno."),
       );
   }, [atual, rede, uid]);
   const compartilhadas = Object.values(remotas)
     .flat()
-    .filter(({ f, dono }) =>
-      mesas.some(
-        (c) =>
-          c.id === f.mesa &&
-          c.membros.includes(dono) &&
-          (c.mestre === uid || !f.privada),
-      ),
+    .filter(
+      ({ f, dono }) =>
+        !!atual &&
+        atual.id === f.mesa &&
+        atual.membros.includes(dono) &&
+        (atual.mestre === uid || !f.privada),
     );
   const eventos = Array.from(
     new Map(
@@ -111,6 +127,8 @@ export function useRede(
   );
   return {
     mesas,
+    todas,
+    confirmadas,
     atual,
     selecionar,
     erro,

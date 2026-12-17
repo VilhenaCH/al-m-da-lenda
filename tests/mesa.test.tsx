@@ -128,12 +128,18 @@ it("dá espaços apenas com a mochila equipada e impede remoção quando cheia",
   click(/Inventário/);
   expect(screen.queryByText("Mochila")).toBeNull();
   click(/Adicionar item/);
+  fireEvent.change(screen.getByLabelText("Buscar item"), {
+    target: { value: "Mochila" },
+  });
   click(/^Mochila/);
   click(/Adicionar ao inventário/);
   expect(
     screen.getAllByRole("button", { name: "Adicionar em Mochila" }),
   ).toHaveLength(8);
   click(/Adicionar item/);
+  fireEvent.change(screen.getByLabelText("Buscar item"), {
+    target: { value: "Corda" },
+  });
   click(/^Corda/);
   click(/Adicionar ao inventário/);
   click(/^Corda/);
@@ -158,7 +164,7 @@ it("traz o trauma antigo, permite marcar perdas e protege a leitura", () => {
   cleanup();
   render(<F dona={false} />);
   expect(screen.queryByText("Acesso")).toBeNull();
-  expect(button(/Aumentar Adversidade/).matches(":disabled")).toBe(true);
+  expect(button(/^1 PA$/).matches(":disabled")).toBe(true);
   expect(button(/^Luta/).disabled).toBe(true);
 });
 it("só permite edição dentro do público da ficha", () => {
@@ -212,3 +218,52 @@ it.each(["grupo", "dupla", "eu", "mestre"] as Canal[])(
     );
   },
 );
+it("troca as barras por pontos e permite zerar e preencher pelo teclado", () => {
+  const { container } = render(<F />);
+  expect(container.querySelectorAll(".pv .marcadores button")).toHaveLength(20);
+  expect(container.querySelectorAll(".pa .marcadores button")).toHaveLength(5);
+  expect(
+    container.querySelectorAll('.pv button[aria-pressed="true"]'),
+  ).toHaveLength(17);
+  expect(container.querySelector(".stats meter")).toBeNull();
+  click(/^13 PV$/);
+  expect(registrar).toHaveBeenLastCalledWith({ pv: 13 }, undefined);
+  click(/^13 PV$/);
+  expect(registrar).toHaveBeenLastCalledWith({ pv: 12 }, undefined);
+  fireEvent.keyDown(button(/^12 PV$/), { key: "End" });
+  expect(registrar).toHaveBeenLastCalledWith({ pv: 20 }, undefined);
+  fireEvent.keyDown(button(/^20 PV$/), { key: "Home" });
+  expect(registrar).toHaveBeenLastCalledWith({ pv: 0 }, undefined);
+  click(/^5 PA$/);
+  click(/^1 PA$/);
+  click(/^1 PA$/);
+  expect(registrar).toHaveBeenLastCalledWith({ adv: 0 }, undefined);
+  expect(
+    container.querySelectorAll('.pa button[aria-pressed="true"]'),
+  ).toHaveLength(0);
+}, 15000);
+it("edita nome e idade de uma vez e cancela mudanças sem tocar em PV", () => {
+  render(<F />);
+  click(/^Editar personagem$/);
+  fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
+    target: { value: "  Clara " },
+  });
+  fireEvent.change(screen.getByLabelText("Idade"), { target: { value: "23" } });
+  click(/^Salvar alterações$/);
+  expect(registrar).toHaveBeenCalledWith(
+    { nome: "Clara", idade: "23" },
+    undefined,
+  );
+  expect(screen.getByText(/23 anos/)).toBeTruthy();
+  click(/^Editar personagem$/);
+  fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
+    target: { value: " " },
+  });
+  expect(button(/^Salvar alterações$/).disabled).toBe(true);
+  click(/^Cancelar$/);
+  expect(registrar).toHaveBeenCalledTimes(1);
+  cleanup();
+  render(<F dona={false} />);
+  expect(screen.queryByText("Editar personagem")).toBeNull();
+  expect(screen.queryByText("Excluir")).toBeNull();
+}, 15000);

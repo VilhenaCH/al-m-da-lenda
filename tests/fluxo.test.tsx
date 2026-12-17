@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { nova, type Ficha } from "../src/regras/ficha";
 import { App } from "../src/App";
 const conta = {
   observar: (fn: (uid: string) => void) => {
@@ -39,7 +40,7 @@ it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () =>
   clicar(/Confirmar origem/);
   expect((botao(/Continuar/) as HTMLButtonElement).disabled).toBe(false);
 });
-it("finaliza uma ficha, resolve uma falha, verifica recursos e histórico do mestre", async () => {
+it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o histórico pessoal das campanhas", async () => {
   render(<App nuvem={conta} />);
   await screen.findByLabelText("Buscar origem");
   clicar(/Nerdola/);
@@ -72,8 +73,10 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e histórico do mes
   clicar(/Confirmar resultado/);
   expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
   clicar(/Mestre/);
-  expect(botao(/24\/24 PV · 1\/5 PA/)).toBeTruthy();
-  expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
+  expect(screen.queryByText(/DT 9 · Falha/)).toBeNull();
+  expect(screen.queryByText(/Histórico da mesa/)).toBeNull();
+  clicar(/^Sobreviventes$/);
+  expect(botao(/24\/24 PV/)).toBeTruthy();
 }, 15000);
 it("exige autenticação antes de exibir as fichas e explica o bloqueio do popup", async () => {
   const entrar = vi.fn().mockRejectedValue({ code: "auth/popup-blocked" });
@@ -117,4 +120,30 @@ it("pausa e retoma a paisagem sem perder a criação em andamento", async () => 
   clicar(/Retomar animações/);
   expect(container.querySelector(".hero.pausada")).toBeNull();
   expect(screen.getByDisplayValue("nerdola")).toBe(busca);
+});
+it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", async () => {
+  const x: Ficha = {
+    ...nova(),
+    nome: "Rui",
+    origem: "Militar",
+    pronta: true,
+    tracos: ["Leal", "Atento"],
+    adv: 3,
+    pv: 12,
+  };
+  const excluirFicha = vi.fn(async () => {});
+  render(
+    <App nuvem={{ ...conta, ler: async () => [x, nova()], excluirFicha }} />,
+  );
+  await screen.findByText("Leal");
+  expect(screen.queryByText(/3\/5 PA/)).toBeNull();
+  clicar(/^Excluir Rui$/);
+  clicar(/^Cancelar$/);
+  expect(excluirFicha).not.toHaveBeenCalled();
+  clicar(/^Excluir Rui$/);
+  clicar(/^Excluir definitivamente$/);
+  await screen.findByText("Continuar criação");
+  expect(excluirFicha).toHaveBeenCalledWith("dono", x.id);
+  expect(screen.queryByText("Rui")).toBeNull();
+  expect(screen.getByText("Sem nome")).toBeTruthy();
 });

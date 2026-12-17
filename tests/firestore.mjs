@@ -22,6 +22,7 @@ import {
 } from "firebase/firestore";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
+import { campanha } from "../src/campanha.ts";
 
 const projectId = "demo-alem-da-lenda";
 if (!/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? ""))
@@ -76,7 +77,7 @@ for (const [nome, db] of [
     );
   });
 }
-test("Impede revisão antiga, chave trocada, saldo inválido e exclusão", async () => {
+test("Impede revisão antiga, chave trocada, saldo inválido", async () => {
   await assertFails(setDoc(ref(dono), inicial));
   for (const patch of [
     { id: "outra" },
@@ -88,7 +89,7 @@ test("Impede revisão antiga, chave trocada, saldo inválido e exclusão", async
     await assertFails(
       setDoc(ref(dono), { ficha: { ...ficha, ...patch }, revisao: 3 }),
     );
-  await assertFails(deleteDoc(ref(dono)));
+  await assertFails(deleteDoc(ref(outro)));
 });
 const gm = env.authenticatedContext("mestre").firestore();
 const id = "12345678-aaaa-bbbb-cccc-123456789abc";
@@ -289,4 +290,49 @@ test("Desbloquear só permite reentrada pelo convite. A remoção apaga o perfil
   await assertSucceeds(lote.commit());
   assert.equal((await getDoc(perfil(gm))).exists(), false);
   await assertFails(getDoc(mesa(outro)));
+});
+test("Somente o mestre encerra a campanha. A limpeza é retomável e preserva as fichas", async () => {
+  const rede = campanha(gm);
+  const c = { ...(await getDoc(mesa(gm))).data(), id };
+  await assertFails(deleteDoc(mesa(gm)));
+  await assertFails(
+    updateDoc(mesa(dono), { encerrando: true, membros: ["jogador"] }),
+  );
+  await assertFails(deleteDoc(doc(mesa(gm), "publicas", "grupo")));
+  const extras = writeBatch(gm);
+  for (let i = 0; i < 103; i++)
+    extras.set(doc(mesa(gm), "registros", "r" + i), { titulo: "Teste" });
+  await extras.commit();
+  await assertSucceeds(
+    updateDoc(mesa(gm), { membros: ["mestre"], encerrando: true }),
+  );
+  await assertFails(entrada(dono, "jogador"));
+  await assertFails(setDoc(doc(mesa(gm), "registros", "novo"), { texto: "x" }));
+  await assertFails(deleteDoc(mesa(gm)));
+  await assertSucceeds(rede.excluirCampanha(c));
+  await assertFails(entrada(dono, "jogador"));
+  const { id: codigo, ...dados } = c;
+  await assertFails(setDoc(mesa(gm), { ...dados, membros: ["mestre"] }));
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    assert.equal((await getDoc(mesa(db))).exists(), false);
+    for (const nome of ["registros", "perfis", "publicas", "segredos"])
+      assert.equal((await getDocs(collection(mesa(db), nome))).size, 0);
+  });
+  assert.equal((await getDoc(ref(dono))).data().ficha.nome, "Teste");
+  await assertSucceeds(salvar(dono, 10, { mesa: "" }));
+});
+test("Somente o proprietário pode excluir o personagem", async () => {
+  await assertFails(deleteDoc(ref(gm)));
+  await assertFails(deleteDoc(ref(visitante)));
+  await assertSucceeds(deleteDoc(ref(dono)));
+  assert.equal((await getDoc(ref(dono))).exists(), false);
+});
+test("Exclusão direta da interface cancela o convite e limpa a campanha", async () => {
+  const rede = campanha(gm);
+  const novo = await rede.criar("Excluir", "mestre");
+  const referencia = doc(gm, "mesas", novo);
+  const c = { ...(await getDoc(referencia)).data(), id: novo };
+  await rede.excluirCampanha(c);
+  await assertFails(updateDoc(referencia, { membros: arrayUnion("mestre") }));
 });

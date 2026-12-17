@@ -10,21 +10,22 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { Criar } from "./Criar";
-import { Historico, Mesa } from "./Mesa";
+import { Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
 import type { conectar } from "./nuvem";
 import { Cena } from "./Paisagem";
 import { Corvo } from "./Corvo";
 import { Avatar, imagemSegura } from "./Fotos";
+import { AcoesFicha } from "./Personagem";
 import { Conta } from "./Conta";
 import { Painel } from "./Painel";
 import { useRede } from "./useRede";
 import { podeEditar, type Remota, type Evento } from "./campanha";
-import { marcas } from "./Tracos";
+
 type Servico = Awaited<ReturnType<typeof conectar>>;
-type Nuvem = Omit<Servico, "rede" | "versao"> &
-  Partial<Pick<Servico, "rede" | "versao">>;
+type Nuvem = Omit<Servico, "rede" | "versao" | "excluirFicha"> &
+  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha">>;
 type Pendente = { dono: string; f: Ficha; eventos: Evento[] };
 
 type Tela = "fichas" | "mestre" | "editor";
@@ -40,28 +41,47 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     salvando = useRef(false);
   const [mudanca, agendar] = useState(0);
   const [autor, selecao] = useState("");
+  const persistidas = useRef(new Set<string>());
   const receber = useCallback(
     (lista: Remota[]) => {
       const novas = lista.filter(
         (r) => !fila.current.has(r.dono + "/" + r.f.id),
       );
       for (const r of novas) nuvem.versao?.(r.dono, r.f.id, r.revisao);
+      const ids = new Set(lista.map((r) => r.f.id));
+      const removidas = new Set(
+        [...persistidas.current].filter((id) => !ids.has(id)),
+      );
+      persistidas.current = ids;
       set((antes) => [
-        ...antes.filter((f) => !novas.some((r) => r.f.id === f.id)),
+        ...antes.filter(
+          (f) => !removidas.has(f.id) && !novas.some((r) => r.f.id === f.id),
+        ),
         ...novas.map((r) => r.f),
       ]);
     },
     [nuvem],
   );
-  const estadoRede = useRede(nuvem.rede, uid, receber);
+  const mesaDaFicha =
+    tela === "editor" && (!autor || autor === uid)
+      ? dados.find((x) => x.id === id)?.mesa
+      : undefined;
+  const estadoRede = useRede(nuvem.rede, uid, receber, mesaDaFicha);
   const dono = autor || uid,
     chave = dono + "/" + id;
   const remota = estadoRede.compartilhadas.find(
     (r) => r.dono === dono && r.f.id === id,
   );
+  const minhas = dados.map((x) =>
+    x.mesa &&
+    estadoRede.confirmadas &&
+    !estadoRede.mesas.some((c) => c.id === x.mesa)
+      ? { ...x, mesa: "", privada: true, edicao: "dono" as const }
+      : x,
+  );
   const f =
     dono === uid
-      ? dados.find((x) => x.id === id)
+      ? minhas.find((x) => x.id === id)
       : remota && (fila.current.get(chave)?.f ?? remota.f);
   const campanha = estadoRede.mesas.find((c) => c.id === f?.mesa);
   const leitura = !!f && !podeEditar(f, dono, uid, campanha);
@@ -79,6 +99,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       conta("");
       selecao("");
       fila.current.clear();
+      persistidas.current.clear();
       sessao.current++;
       ver("");
       buscar("");
@@ -93,6 +114,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       try {
         const fichas = await nuvem.ler(u);
         if (atual !== geracao) return;
+        persistidas.current = new Set(fichas.map((f) => f.id));
         set(fichas);
         conta(u);
         if (!fichas.length) {
@@ -155,6 +177,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     return () => clearTimeout(timer);
   }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
+    if (t === "fichas") estadoRede.selecionar("");
     ir(t);
     buscar("");
     window.scrollTo(0, 0);
@@ -166,6 +189,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   }
   function alterar(patch: Partial<Ficha>, evento?: Evento) {
     if (!f || leitura) return;
+    salvar(f, dono, patch, evento);
+  }
+  function salvar(
+    f: Ficha,
+    dono: string,
+    patch: Partial<Ficha>,
+    evento?: Evento,
+  ) {
+    const id = f.id,
+      chave = dono + "/" + id;
     const proxima = { ...f, ...patch };
     if (proxima.mesa) proxima.historico = [];
     if (dono === uid)
@@ -181,7 +214,26 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       agendar((n) => n + 1);
     }
   }
-  const prontas = dados.filter((x) => x.pronta);
+  function exclusao(x: Ficha) {
+    const k = uid + "/" + x.id;
+    return {
+      salvando: fila.current.has(k),
+      excluir: async () => {
+        if (fila.current.has(k) || !nuvem.excluirFicha) throw Error("Pendente");
+        const inicio = sessao.current;
+        await nuvem.excluirFicha(uid, x.id);
+        if (inicio !== sessao.current) return;
+        persistidas.current.delete(x.id);
+        set((lista) => lista.filter((y) => y.id !== x.id));
+        if (id === x.id) {
+          abrir("");
+          selecao("");
+          navegar("fichas");
+        }
+      },
+    };
+  }
+  const prontas = minhas.filter((x) => x.pronta);
   const sair = () => navegar(autor ? "mestre" : "fichas");
   const props = { f: f!, alterar, sair };
   const bloquear = estado === "Conectando…" || estado === "Falha ao carregar";
@@ -261,7 +313,10 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             </button>
             <button
               aria-pressed={tela === "mestre"}
-              onClick={() => navegar("mestre")}
+              onClick={() => {
+                estadoRede.selecionar("");
+                navegar("mestre");
+              }}
             >
               <Shield />
               Mestre · Campanhas
@@ -299,6 +354,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             key={chave}
             {...props}
             uid={uid}
+            {...(uid === dono ? exclusao(f) : {})}
             dona={uid === dono}
             leitura={leitura}
             mesas={estadoRede.mesas}
@@ -346,61 +402,64 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               onChange={(e) => buscar(e.target.value)}
             />
           )}
-          {(tela !== "mestre" || !estadoRede.atual) && (
+          {tela !== "mestre" && (
             <div className="grid">
-              {(tela === "mestre" ? prontas : dados)
+              {minhas
                 .filter((x) =>
                   normal(x.nome + " " + x.origem).includes(normal(q)),
                 )
                 .map((x) => (
-                  <button
-                    key={x.id}
-                    className="origin"
-                    onClick={() => editar(x)}
-                  >
-                    {imagemSegura(x.foto) ? (
-                      <img
-                        loading="lazy"
-                        className="retrato"
-                        alt=""
-                        src={x.foto}
-                      />
-                    ) : (
-                      <Simbolo nome={x.origem} />
-                    )}
-                    <span>
-                      <strong>{x.nome || "Sem nome"}</strong>
-                      <small>{x.origem || "Origem pendente"}</small>
-                      {x.pronta ? (
-                        <>
-                          {x.pv}/{maxPV(x)} PV · {x.adv}/5 PA
-                          {tela === "mestre" && (
-                            <small>
-                              Exposição {x.exposicao}/6 · {x.tracos.join(", ")}{" "}
-                              ·{" "}
-                              {marcas(x)
-                                .map((m) => m.nome)
-                                .join(", ") || "Sem trauma registrado"}
-                            </small>
-                          )}
-                        </>
+                  <div key={x.id} className="cartao-personagem">
+                    <button className="origin" onClick={() => editar(x)}>
+                      {imagemSegura(x.foto) ? (
+                        <img
+                          loading="lazy"
+                          className="retrato"
+                          alt=""
+                          src={x.foto}
+                        />
                       ) : (
-                        <>Rascunho · Etapa {x.etapa + 1}</>
+                        <Simbolo nome={x.origem} />
                       )}
-                    </span>
-                    <ChevronRight />
-                  </button>
+                      <span>
+                        <strong>{x.nome || "Sem nome"}</strong>
+                        <small>{x.origem || "Origem pendente"}</small>
+                        {x.pronta ? (
+                          <>
+                            {x.pv}/{maxPV(x)} PV
+                          </>
+                        ) : (
+                          <>Rascunho · Etapa {x.etapa + 1}</>
+                        )}
+                      </span>
+                      <ChevronRight />
+                      {x.pronta && (
+                        <span
+                          className="lista-tracos"
+                          aria-label="Traços ativos"
+                        >
+                          {x.tracos.length
+                            ? x.tracos.map((t, i) => <span key={i}>{t}</span>)
+                            : "Sem traços ativos"}
+                        </span>
+                      )}
+                    </button>
+                    <div className="rodape-personagem">
+                      {!x.pronta && (
+                        <button onClick={() => editar(x)}>
+                          Continuar criação
+                        </button>
+                      )}
+                      <AcoesFicha
+                        cartao
+                        f={x}
+                        alterar={(p) => salvar(x, uid, p)}
+                        {...exclusao(x)}
+                      />
+                    </div>
+                  </div>
                 ))}
             </div>
-          )}
-          {tela === "mestre" && !estadoRede.atual && (
-            <>
-              <h2>Histórico da mesa</h2>
-              <Historico
-                dados={prontas}
-                extras={estadoRede.eventos.filter((e) => !e.mesa)}
-              />
-            </>
           )}
         </main>
       )}

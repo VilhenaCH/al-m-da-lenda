@@ -21,6 +21,14 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - Em **Dados**, combine até 12 dados, ajuste o modificador e use DT e explosões se desejar. Escolha entre **Só o mestre** e **Toda a mesa**. Dê um nome para salvar a combinação como atalho privado. Abrir o atalho sempre começa em modo secreto. A rolagem livre compara a soma com a DT sem alterar PA.
 - Em **Anotações**, organize notas privadas em pastas, busque pelo conteúdo e fixe as mais importantes. O **Caderno** mantém os registros anteriores por círculo.
 
+## Personagens e campanhas
+
+- Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **Editar** no cartão ou **Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
+- Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. O botão junto a **Pontos de vida** pausa ou retoma as animações, que começam pausadas se o dispositivo preferir movimento reduzido.
+- Em **Mestre · Campanhas**, busque a campanha pelo nome e use **Abrir mesa** no cartão. **Fechar mesa** volta à lista sem alterar a participação de ninguém. As fichas, rolagens, anotações e registros da mesa aparecem na campanha selecionada.
+- Só o mestre pode editar ou excluir a campanha. Após confirmação, a exclusão invalida o convite e apaga dados da mesa, inclusive rolagens e registros. Fichas e históricos pessoais ficam com os jogadores. Se a conexão cair durante a limpeza, use **Concluir exclusão**.
+- Publique o arquivo [firestore.rules](./firestore.rules) atualizado antes de usar as exclusões.
+
 ## Inventário e rolagens
 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
@@ -78,4 +86,4 @@ Cada documento em `usuarios/{uid}/fichas/{id}` contém uma ficha e um número de
 
 ## Testes de permissões
 
-Com Java 21 e Firebase CLI disponíveis, execute `npm run test:rules`. A suíte utiliza o emulador do Firestore no projeto fictício `demo-alem-da-lenda`. Ela testa criação, leitura e alteração pelo dono, negação a visitantes e a outros jogadores, limites de recursos, exclusão, revisão inválida, visibilidade e edição de fichas compartilhadas, remoção de membros e isolamento das rolagens. Os testes de interface simulam a conta conectada. O teste com login Google em produção é separado.
+Com Node.js 24, Java 21 e Firebase CLI disponíveis, execute `npm run test:rules`. A suíte utiliza o emulador do Firestore no projeto fictício `demo-alem-da-lenda`. Ela testa criação, leitura e alteração pelo dono, negação a visitantes e a outros jogadores, limites de recursos, exclusão, revisão inválida, visibilidade e edição de fichas compartilhadas, remoção de membros e isolamento das rolagens. Os testes de interface simulam a conta conectada. O teste com login Google em produção é separado.

@@ -41,6 +41,19 @@ export async function conectar() {
         return { ...ficha, id: d.id } as Ficha;
       });
     },
+    async excluirFicha(uid: string, id: string) {
+      const chave = uid + "/" + id;
+      const ref = doc(db, "usuarios", uid, "fichas", id);
+      const versao = revisoes.get(chave);
+      if (versao === undefined) return;
+      await runTransaction(db, async (tx) => {
+        const snap = await tx.get(ref);
+        if (!snap.exists()) return;
+        if (snap.data().revisao !== versao) throw Error("Conflito");
+        tx.delete(ref);
+      });
+      revisoes.delete(chave);
+    },
     async gravar(uid: string, f: Ficha, eventos: Evento[] = []) {
       const ref = doc(db, "usuarios", uid, "fichas", f.id);
       const anterior = revisoes.get(uid + "/" + f.id) ?? 0;

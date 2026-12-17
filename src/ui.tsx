@@ -163,10 +163,19 @@ export const campos = {
   incidente: "Incidente",
 } as const;
 export const chaves = Object.keys(campos) as (keyof typeof campos)[];
-export function Perfil({ f, alterar }: Editor) {
+export function Perfil({
+  f,
+  alterar,
+  pendente,
+}: Editor & { pendente?: (v: boolean) => void }) {
   return (
     <>
-      <Foto tipo="foto" src={f.foto} mudar={(foto) => alterar({ foto })} />
+      <Foto
+        pendente={pendente}
+        tipo="foto"
+        src={f.foto}
+        mudar={(foto) => alterar({ foto })}
+      />
       <div className="form">
         {chaves.map((k, i) => (
           <Campo

@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/latin-600.css";
 import "@fontsource/ibm-plex-mono/latin-700.css";
 import "./style.css";
 import "./escudo.css";
+import "./personagem.css";
 import { conectar } from "./nuvem";
 const root = createRoot(document.getElementById("root")!);
 root.render(<main className="wrap library">Conectando ao Além da Lenda…</main>);

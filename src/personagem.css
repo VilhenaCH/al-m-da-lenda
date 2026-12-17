@@ -1,0 +1,507 @@
+.mesa .topo-personagem {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.topo-personagem .identidade {
+  flex: 1 1 245px;
+  flex-wrap: nowrap;
+}
+.topo-personagem .nome-personagem {
+  min-width: 0;
+}
+.mesa .topo-personagem .nome-personagem h2 {
+  max-width: none;
+  margin: 0;
+}
+.nome-personagem small {
+  display: block;
+  color: #c2bcaf;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.comandos-ficha button,
+.acoes-campanha button {
+  padding: 10px 13px;
+  font-size: 13px;
+}
+button.editar-ficha {
+  color: #f5dac1;
+  background: #211d18;
+  border-color: #614836;
+}
+button.editar-ficha:hover:enabled {
+  border-color: #d99f71;
+  background: #30251e;
+}
+button.perigo {
+  color: #ef9b93;
+}
+button.perigo:hover:enabled {
+  color: #ffcfc8;
+  background: #351817;
+  border-color: #ba5346;
+}
+.cartao-personagem {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: #131411;
+  border: 1px solid var(--line);
+}
+.painel .troca-mesa {
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.painel input.buscar-campanha {
+  max-width: 400px;
+  margin-top: 14px;
+}
+.campanha .abrir-mesa {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: start;
+  gap: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+.campanha:has(.abrir-mesa:hover) {
+  border-color: #aa6253;
+}
+.campanha .abrir-mesa:hover {
+  background: #1d1e1b;
+}
+.paisagem-card {
+  display: block;
+  position: relative;
+  aspect-ratio: 3.2;
+  overflow: hidden;
+  background: #10110f;
+}
+.paisagem-card > img,
+.paisagem-card > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+}
+.paisagem-card > span {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  background: #0b0c0be6;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: #ede4d8;
+}
+.campanha .abrir-mesa strong {
+  font-size: 19px;
+  margin: 16px 18px 6px;
+  overflow-wrap: anywhere;
+}
+.resumo-card,
+.abrir-rotulo {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  margin: 0 18px 18px;
+}
+.resumo-card {
+  color: #c0bfb8;
+  flex-wrap: wrap;
+}
+.resumo-card svg {
+  margin-left: 8px;
+}
+.resumo-card svg,
+.paisagem-card > span svg {
+  width: 15px;
+  height: 15px;
+}
+.abrir-rotulo {
+  justify-content: space-between;
+  color: #ff947f;
+}
+.cartao-personagem .origin {
+  width: 100%;
+  border: none;
+  min-height: 0;
+  flex: 1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  align-content: start;
+  gap: 14px;
+}
+.cartao-personagem .lista-tracos {
+  grid-column: 1/-1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 3px;
+}
+.lista-tracos span {
+  background: #21251f;
+  color: #d2dfca;
+  font-size: 12px;
+  letter-spacing: 0;
+  padding: 5px 9px;
+  border-left: 2px solid #899c7e;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.rodape-personagem {
+  display: flex;
+  border-top: 1px solid var(--line);
+}
+.rodape-personagem > button {
+  flex: 1;
+  background: none;
+  border: 0;
+  font-size: 12px;
+}
+.rodape-personagem > button + button {
+  border-left: 1px solid var(--line);
+}
+dialog:has(.editar-personagem) {
+  width: min(94%, 610px);
+}
+.editar-personagem .form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+.editar-personagem .form label {
+  margin: 0;
+  min-width: 0;
+}
+.editar-personagem .form label:first-child,
+.editar-personagem .form label:has(textarea) {
+  grid-column: 1/-1;
+}
+.editar-personagem .form input,
+.painel dialog label input:not([type="range"]) {
+  display: block;
+  width: 100%;
+  max-width: none;
+}
+.editar-personagem .form textarea {
+  height: 84px;
+  min-height: 62px;
+}
+.library dialog input,
+.editar-personagem input {
+  margin-top: 6px;
+  max-width: none;
+}
+.botoes-edicao {
+  position: sticky;
+  bottom: -26px;
+  background: #131411;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+}
+.botoes-edicao .actions {
+  justify-content: flex-end;
+}
+.botoes-edicao small {
+  display: block;
+  margin-bottom: 10px;
+}
+.mesa .stats.reservas {
+  grid-template-columns: minmax(0, 1fr);
+  padding: 12px 14px 10px;
+  border: 1px solid var(--line);
+  background: linear-gradient(145deg, #191615, #111210 70%);
+  gap: 10px;
+}
+.pontos {
+  min-width: 0;
+  position: relative;
+}
+.pontos + .pontos {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pontos svg.tintas {
+  position: absolute;
+  pointer-events: none;
+  width: 0;
+  height: 0;
+}
+.cabecalho-pontos {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  line-height: 1.2;
+  color: #deddd6;
+  font-weight: 600;
+  font-size: 13px;
+}
+.cabecalho-pontos output {
+  font-size: 18px;
+  color: #ff857c;
+  white-space: nowrap;
+  margin-left: auto;
+}
+.cabecalho-pontos small {
+  display: inline;
+  color: #afaaa3;
+  font-size: 12px;
+  letter-spacing: -0.02em;
+}
+.pa .cabecalho-pontos output {
+  color: #ffbb63;
+}
+.pontos .marcadores {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  margin-top: 6px;
+}
+.pa .marcadores {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  max-width: 264px;
+  margin-inline: auto;
+}
+.marcadores button,
+.marcadores button[aria-pressed],
+.marcadores button[aria-pressed]:hover:enabled,
+.marcadores button[aria-pressed]:disabled {
+  background: none;
+  border: 0;
+  opacity: 1;
+  border-radius: 5px;
+  margin: 0;
+  min-height: 34px;
+  padding: 2px;
+  touch-action: manipulation;
+  position: relative;
+}
+.marcadores button svg {
+  display: block;
+  width: 100%;
+  height: 30px;
+  overflow: visible;
+  transition:
+    opacity 0.2s,
+    filter 0.2s;
+}
+.pa .marcadores button svg {
+  height: 36px;
+}
+.marcadores button[aria-pressed="false"] svg {
+  filter: grayscale(1) brightness(0.85);
+  opacity: 0.43;
+}
+.marcadores button:enabled:hover {
+  background: #ffffff0d;
+}
+.marcadores button:enabled:hover svg {
+  filter: brightness(1.21);
+  opacity: 1;
+}
+.marcadores button:enabled:active {
+  transform: scale(0.9);
+}
+.marcadores button[aria-pressed="true"] svg {
+  filter: drop-shadow(0 1px 3px #bc261b4f);
+}
+.pa .marcadores button[aria-pressed="true"] svg {
+  filter: drop-shadow(0 0 5px #ff660058);
+}
+.marcadores button:nth-child(2n) {
+  --inicio: -0.48s;
+}
+.marcadores button:nth-child(3n) {
+  --inicio: -0.23s;
+}
+.marcadores button:nth-child(5n) {
+  --inicio: -0.73s;
+}
+.marcadores button:nth-child(4n) {
+  --inicio: -0.36s;
+}
+.marcadores svg path {
+  transform-origin: 50% 95%;
+}
+@keyframes pulso-pv {
+  0%,
+  36%,
+  100% {
+    transform: scale(0.97);
+  }
+  9% {
+    transform: scale(1.075, 1.03);
+  }
+  16% {
+    transform: scale(0.98);
+  }
+  24% {
+    transform: scale(1.04, 1.07);
+  }
+}
+@keyframes queimar-pa {
+  0%,
+  100% {
+    transform: skewX(-4deg) scale(0.99, 0.94);
+  }
+  24% {
+    transform: skewX(6deg) scale(0.9, 1.02);
+  }
+  55% {
+    transform: skewX(-1deg) scale(1.07, 0.87);
+  }
+  81% {
+    transform: skewX(3deg) scale(0.95, 1.04);
+  }
+}
+@keyframes faisca-pa {
+  0% {
+    transform: translate(0, 4px);
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(5px, -9px);
+    opacity: 0;
+  }
+}
+.reservas[data-animar="true"] .pv button[aria-pressed="true"] svg {
+  animation: pulso-pv 1.62s ease-in-out infinite;
+}
+.pontos button.mover-pontos {
+  min-height: 26px;
+  width: 26px;
+  padding: 3px;
+  background: none;
+  border: none;
+  color: #a7a8a1;
+}
+.pontos button.mover-pontos svg {
+  width: 14px;
+  height: 14px;
+}
+.reservas[data-animar="true"] .pa button[aria-pressed="true"] .labareda {
+  animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
+}
+.reservas[data-animar="true"] .pa button[aria-pressed="true"] .miolo {
+  animation: queimar-pa 0.72s ease-in-out var(--inicio, 0s) infinite reverse;
+}
+.reservas[data-animar="true"] .pa button[aria-pressed="true"] .faisca {
+  animation: faisca-pa 1.05s ease-out var(--inicio, 0s) infinite;
+}
+@media (prefers-reduced-motion: no-preference) {
+  dialog .pa button[aria-pressed="true"] .labareda {
+    animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
+  }
+}
+dialog .pontos {
+  margin-top: 16px;
+}
+@media (max-width: 800px) {
+  .mesa .stats.reservas {
+    padding: 8px 11px;
+    gap: 5px;
+  }
+  .reservas .marcadores button svg {
+    height: 27px;
+  }
+  .reservas .marcadores button {
+    min-height: 32px;
+  }
+  .reservas .pa {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 50%;
+    align-items: center;
+    gap: 8px;
+  }
+  .reservas .pa .marcadores {
+    width: 100%;
+    margin: 0;
+  }
+  .reservas .pa .cabecalho-pontos {
+    flex-wrap: wrap;
+    gap: 2px 5px;
+  }
+  .reservas .pa output {
+    font-size: 16px;
+  }
+  .mesa .comandos-ficha {
+    gap: 6px;
+  }
+  .mesa .comandos-ficha button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  .topo-personagem .identidade {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 650px) {
+  .botoes-edicao {
+    bottom: -16px;
+  }
+  .botoes-edicao .actions button {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .acoes-campanha {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .acoes-campanha button {
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+  .mesa .comandos-ficha {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .comandos-ficha .editar-ficha {
+    grid-column: 1/-1;
+  }
+  .comandos-ficha .perigo {
+    grid-row: 2;
+    grid-column: 1;
+  }
+  .comandos-ficha button:last-child {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .comandos-ficha:has(.perigo) {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .comandos-ficha:has(.perigo) button:last-child {
+    grid-column: 3;
+  }
+  .reservas .pa .cabecalho-pontos {
+    display: block;
+  }
+  .reservas .pa output {
+    display: block;
+    margin-top: 4px;
+  }
+  .mesa .reservas .pa .marcadores button svg {
+    height: 30px;
+  }
+}
+@media (max-height: 540px) {
+  .mesa .stats.reservas {
+    position: static;
+  }
+}

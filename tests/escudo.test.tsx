@@ -10,6 +10,7 @@ import {
 import { DadosMestre } from "../src/DadosMestre";
 import { Notas } from "../src/Notas";
 import { Conta } from "../src/Conta";
+import { useRede } from "../src/useRede";
 import { Painel } from "../src/Painel";
 import { corte, imagemSegura, Foto } from "../src/Fotos";
 import { rolagemLivre, notacao, type Formula } from "../src/regras/livre";
@@ -33,6 +34,7 @@ const click = (name: string) => fireEvent.click(btn(name));
 const escrever = (titulo: string, value: string) =>
   fireEvent.change(screen.getByLabelText(titulo), { target: { value } });
 beforeAll(() => {
+  window.scrollTo = vi.fn();
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -260,4 +262,113 @@ it("fecha o editor ao salvar a campanha e preserva o painel", async () => {
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(configurar).toHaveBeenCalledWith(c, "Outro nome", "", 3);
   expect(btn("Participantes")).toBeTruthy();
+});
+it("só o mestre pode confirmar a exclusão da campanha", async () => {
+  painel("jogador");
+  expect(screen.queryByText("Excluir campanha")).toBeNull();
+  cleanup();
+  const excluirCampanha = vi.fn(async () => {});
+  const estado = {
+    mesas: [c],
+    atual: c,
+    selecionar: vi.fn(),
+    erro: "",
+    compartilhadas: [],
+    eventos: [],
+    docs: [],
+    perfis: [],
+    jogador: null,
+    erroPerfil: false,
+  };
+  render(
+    <Painel
+      uid="gm"
+      rede={{ ...rede, excluirCampanha }}
+      proprias={[]}
+      estado={estado}
+      abrir={() => {}}
+    />,
+  );
+  click("Excluir campanha");
+  click("Cancelar");
+  expect(excluirCampanha).not.toHaveBeenCalled();
+  click("Excluir campanha");
+  click("Excluir definitivamente");
+  await waitFor(() => expect(excluirCampanha).toHaveBeenCalledWith(c));
+  expect(await screen.findByText("Campanha excluída.")).toBeTruthy();
+});
+it("abre uma mesa por vez e desliga os dados ao voltar aos cards", () => {
+  const segunda = { ...c, id: "segunda", nome: "As ondas" };
+  const terceira = {
+    ...c,
+    id: "terceira",
+    nome: "A estrada",
+    mestre: "jogador",
+  };
+  const desligar = vi.fn(),
+    ignorar = () => () => {},
+    receber = vi.fn();
+  const registros = vi.fn((m: Campanha, fn: (docs: Relato[]) => void) => {
+    fn([
+      {
+        id: "nota",
+        tipo: "Anotações",
+        titulo: "Nota " + m.nome,
+        texto: "texto",
+        circulo: 1,
+      },
+    ]);
+    return desligar;
+  });
+  const historico = vi.fn(ignorar);
+  const r = {
+    listar: (_uid: string, fn: (mesas: Campanha[]) => void) => {
+      fn([c, segunda, terceira]);
+      return () => {};
+    },
+    perfil: ignorar,
+    perfis: ignorar,
+    pessoal: ignorar,
+    acompanhar: ignorar,
+    registros,
+    historico,
+  } as unknown as Rede;
+  function Tela() {
+    const estado = useRede(r, "gm", receber);
+    return (
+      <Painel uid="gm" rede={r} proprias={[]} estado={estado} abrir={vi.fn()} />
+    );
+  }
+  render(<Tela />);
+  expect(historico).not.toHaveBeenCalled();
+  expect(registros).not.toHaveBeenCalled();
+  expect(screen.queryByText("Rolagens ao vivo")).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: "Excluir campanha · A estrada" }),
+  ).toBeNull();
+  escrever("Buscar campanha", "vigilia");
+  expect(screen.queryByText("As ondas")).toBeNull();
+  escrever("Buscar campanha", "");
+  click("Editar campanha · A vigília");
+  expect(
+    (screen.getByLabelText("Nome da campanha") as HTMLInputElement).value,
+  ).toBe(c.nome);
+  click("Fechar");
+  click("Abrir mesa · A vigília");
+  expect(historico).toHaveBeenCalledTimes(2);
+  click("Anotações");
+  expect(screen.getByText("Nota A vigília")).toBeTruthy();
+  click("Fechar mesa");
+  expect(desligar).toHaveBeenCalledOnce();
+  expect(screen.queryByText("Rolagens ao vivo")).toBeNull();
+  click("Abrir mesa · As ondas");
+  click("Anotações");
+  expect(screen.getByText("Nota As ondas")).toBeTruthy();
+  expect(screen.queryByText("Nota A vigília")).toBeNull();
+  click("Fechar mesa");
+  click("Abrir mesa · A estrada");
+  expect(screen.queryByText("Anotações")).toBeNull();
+  expect(registros).toHaveBeenCalledTimes(2);
+  click("Fechar mesa");
+  expect(screen.getByText("A vigília")).toBeTruthy();
 });
