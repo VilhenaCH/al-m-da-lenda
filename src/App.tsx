@@ -9,6 +9,9 @@ import {
   Cloud,
   ChevronRight,
 } from "lucide-react";
+import { PreferenciasDoSite, useAjustes } from "./Ajustes";
+import { Engrenagem, Menu } from "./Menu";
+import { UserRound } from "lucide-react";
 import { Criar } from "./Criar";
 import { Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
@@ -29,6 +32,14 @@ type Nuvem = Omit<Servico, "rede" | "versao" | "excluirFicha"> &
 type Pendente = { dono: string; f: Ficha; eventos: Evento[] };
 
 type Tela = "fichas" | "mestre" | "editor";
+function Marca() {
+  const { cenario } = useAjustes();
+  return (
+    <span className={cenario ? "" : "sem-movimento"}>
+      <Corvo />
+    </span>
+  );
+}
 export function App({ nuvem }: { nuvem: Nuvem }) {
   const [dados, set] = useState<Ficha[]>([]);
   const [id, abrir] = useState(""),
@@ -236,72 +247,88 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   const prontas = minhas.filter((x) => x.pronta);
   const sair = () => navegar(autor ? "mestre" : "fichas");
   const props = { f: f!, alterar, sair };
+  async function desconectar() {
+    if (fila.current.size) return;
+    try {
+      await nuvem.sair();
+      ver("");
+    } catch {
+      status("Falha ao sair");
+    }
+  }
   const bloquear = estado === "Conectando…" || estado === "Falha ao carregar";
   if (!uid)
     return (
-      <main className="access">
-        <Cena>
-          <div className="wrap">
-            <Corvo />
-            <h1>Além da Lenda</h1>
-            <p>
-              Entre para criar sobreviventes e acessar suas fichas em qualquer
-              aparelho.
-            </p>
-            {bloquear ? (
-              <>
-                <p role="status">{estado}</p>
-                {estado === "Falha ao carregar" && (
-                  <div className="actions">
-                    <button onClick={() => location.reload()}>
-                      Tentar novamente
-                    </button>
-                    <button onClick={() => nuvem.sair()}>Trocar conta</button>
-                  </div>
-                )}
-              </>
-            ) : (
-              <button
-                className="primary"
-                disabled={estado === "Entrando…"}
-                onClick={async () => {
-                  informar("");
-                  status("Entrando…");
-                  try {
-                    await nuvem.entrar();
-                  } catch (e) {
-                    const code = (e as { code?: string })?.code;
-                    status("Entrar com Google");
-                    if (code !== "auth/popup-closed-by-user")
-                      informar(
-                        code === "auth/popup-blocked"
-                          ? "Permita a janela de login e tente novamente."
-                          : code === "auth/unauthorized-domain"
-                            ? "O domínio do site precisa ser autorizado no Firebase."
-                            : code === "auth/configuration-not-found" ||
-                                code === "auth/operation-not-allowed"
-                              ? "O login Google ainda precisa ser ativado no Firebase."
-                              : "Não foi possível entrar. Tente novamente.",
-                      );
-                  }
-                }}
-              >
-                <LogIn />
-                {estado}
-              </button>
-            )}
-            {erroLogin && <p role="alert">{erroLogin}</p>}
-          </div>
-        </Cena>
-      </main>
+      <PreferenciasDoSite key="visitante" uid="">
+        <main className="access">
+          <Engrenagem />
+          <Cena>
+            <div className="wrap">
+              <Corvo />
+              <h1>Além da Lenda</h1>
+              <p>
+                Entre para criar sobreviventes e acessar suas fichas em qualquer
+                aparelho.
+              </p>
+              {bloquear ? (
+                <>
+                  <p role="status">{estado}</p>
+                  {estado === "Falha ao carregar" && (
+                    <div className="actions">
+                      <button onClick={() => location.reload()}>
+                        Tentar novamente
+                      </button>
+                      <button onClick={() => nuvem.sair()}>Trocar conta</button>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <button
+                  className="primary"
+                  disabled={estado === "Entrando…"}
+                  onClick={async () => {
+                    informar("");
+                    status("Entrando…");
+                    try {
+                      await nuvem.entrar();
+                    } catch (e) {
+                      const code = (e as { code?: string })?.code;
+                      status("Entrar com Google");
+                      if (code !== "auth/popup-closed-by-user")
+                        informar(
+                          code === "auth/popup-blocked"
+                            ? "Permita a janela de login e tente novamente."
+                            : code === "auth/unauthorized-domain"
+                              ? "O domínio do site precisa ser autorizado no Firebase."
+                              : code === "auth/configuration-not-found" ||
+                                  code === "auth/operation-not-allowed"
+                                ? "O login Google ainda precisa ser ativado no Firebase."
+                                : "Não foi possível entrar. Tente novamente.",
+                        );
+                    }
+                  }}
+                >
+                  <LogIn />
+                  {estado}
+                </button>
+              )}
+              {erroLogin && <p role="alert">{erroLogin}</p>}
+            </div>
+          </Cena>
+        </main>
+      </PreferenciasDoSite>
     );
   return (
-    <>
+    <PreferenciasDoSite key={uid} uid={uid}>
       <header>
         <div className="wrap row">
-          <button className="logo" onClick={() => navegar("fichas")}>
-            <Corvo />
-            ALÉM DA LENDA
+          <button
+            aria-label="Além da Lenda"
+            className="logo"
+            onClick={() => navegar("fichas")}
+          >
+            <Marca />
+            <span className="nome-site">ALÉM DA LENDA</span>
           </button>
           <nav>
             <button
@@ -319,35 +346,46 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               }}
             >
               <Shield />
-              Mestre · Campanhas
-            </button>
-            <button onClick={() => ver("Regras rápidas")}>
-              <BookOpen />
-              Regras
+              Campanhas
             </button>
           </nav>
           <div className="actions conta">
-            <button
-              className="cloud"
-              onClick={() => ver("Salvamento")}
-              title={estado}
+            <Engrenagem />
+            <Menu
+              titulo="Menu da conta"
+              icone={
+                <Avatar
+                  src={estadoRede.jogador?.avatar}
+                  nome={estadoRede.jogador?.nome}
+                />
+              }
             >
-              <Cloud />
-              {estado}
-            </button>
-            <button
-              aria-label="Meu perfil"
-              title={estadoRede.jogador?.nome || "Meu perfil"}
-              onClick={() => ver("Meu perfil")}
-            >
-              <Avatar
-                src={estadoRede.jogador?.avatar}
-                nome={estadoRede.jogador?.nome}
-              />
-            </button>
+              <button onClick={() => ver("Meu perfil")}>
+                <UserRound />
+                Meu perfil
+              </button>
+              <button onClick={() => ver("Regras rápidas")}>
+                <BookOpen />
+                Regras rápidas
+              </button>
+              <button onClick={() => ver("Salvamento")}>
+                <Cloud />
+                Salvamento <small>{estado}</small>
+              </button>
+              <button disabled={!!fila.current.size} onClick={desconectar}>
+                <LogOut />
+                Sair
+              </button>
+            </Menu>
           </div>
         </div>
       </header>
+      {estado !== "Na nuvem" && estado !== "Salvando…" && (
+        <button className="aviso-nuvem" onClick={() => ver("Salvamento")}>
+          <Cloud />
+          {estado}
+        </button>
+      )}
       {tela === "editor" && f ? (
         f.pronta ? (
           <Mesa
@@ -368,7 +406,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           <Criar key={id} {...props} />
         )
       ) : (
-        <main className="wrap library">
+        <main key={tela} className="wrap library">
           <div className="row">
             <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
             {tela !== "mestre" && (
@@ -500,17 +538,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                   recarregar. A nuvem foi preservada.
                 </p>
               )}
-              <button
-                disabled={!!fila.current.size}
-                onClick={async () => {
-                  try {
-                    await nuvem.sair();
-                    ver("");
-                  } catch {
-                    status("Falha ao sair");
-                  }
-                }}
-              >
+              <button disabled={!!fila.current.size} onClick={desconectar}>
                 <LogOut />
                 Sair
               </button>
@@ -541,10 +569,15 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 controle próprio são administrados pela mesa nos contadores e
                 anotações.
               </p>
+              <h3>Em breve</h3>
+              <p>
+                Catálogo de traumas, cartas de Convergência, rituais, desgaste
+                automático de armas e testes opostos.
+              </p>
             </>
           )}
         </Janela>
       )}
-    </>
+    </PreferenciasDoSite>
   );
 }

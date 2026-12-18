@@ -72,7 +72,7 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   expect(screen.getByText(/Falha · 2/)).toBeTruthy();
   clicar(/Confirmar resultado/);
   expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
-  clicar(/Mestre/);
+  clicar(/^Campanhas$/);
   expect(screen.queryByText(/DT 9 · Falha/)).toBeNull();
   expect(screen.queryByText(/Histórico da mesa/)).toBeNull();
   clicar(/^Sobreviventes$/);
@@ -104,6 +104,7 @@ it("envia a última edição do rascunho à conta conectada", async () => {
   await screen.findByLabelText("Buscar origem");
   clicar(/Trambiqueiro/);
   clicar(/Confirmar origem/);
+  clicar(/Menu da conta/);
   await screen.findByText("Na nuvem", {}, { timeout: 2500 });
   expect(gravar).toHaveBeenCalledWith(
     "dono",
@@ -115,9 +116,11 @@ it("pausa e retoma a paisagem sem perder a criação em andamento", async () => 
   const busca = await screen.findByLabelText("Buscar origem");
   fireEvent.change(busca, { target: { value: "nerdola" } });
   expect(container.querySelector("header .corvo")).toBeTruthy();
-  clicar(/Pausar animações/);
+  clicar(/^Ajustes$/);
+  clicar(/^Reduzido$/);
   expect(container.querySelector(".hero.pausada")).toBeTruthy();
-  clicar(/Retomar animações/);
+  clicar(/^Completo$/);
+  clicar(/^Concluir$/);
   expect(container.querySelector(".hero.pausada")).toBeNull();
   expect(screen.getByDisplayValue("nerdola")).toBe(busca);
 });

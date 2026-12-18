@@ -1,0 +1,662 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/ibm-plex-sans/latin-700.css";
+@font-face {
+  font-family: "Source Serif 4";
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2")
+    format("woff2");
+}
+:root {
+  --leitura: "Source Serif 4", Georgia, serif;
+  --numeros: "IBM Plex Mono", monospace;
+  --ouro: #dfbd91;
+}
+body {
+  margin: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--ouro);
+  outline-offset: 3px;
+}
+h1,
+h2,
+.titulo-mesa h2,
+.origin strong,
+.abrir-mesa strong,
+.nome-personagem h2 {
+  font-family: var(--leitura);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+h1 {
+  line-height: 1.08;
+}
+dialog p,
+.poder-origem p,
+.livro,
+.access .hero p,
+.hero p,
+.tools .event,
+.retrato-revisao + p {
+  font: 400 16px/1.56 var(--leitura);
+  color: #d8d6ce;
+  letter-spacing: 0;
+}
+.cabecalho-pontos output,
+.skills .line b,
+.attr b,
+.resumo-vital,
+.sinais,
+.valores-dt button,
+.event small,
+.eyebrow {
+  font-family: var(--numeros);
+  font-variant-numeric: tabular-nums;
+}
+header .engrenagem,
+.gatilho,
+.mesa button.voltar-fichas {
+  color: #c1c1b7;
+  min-width: 44px;
+  min-height: 44px;
+  gap: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+header .engrenagem svg,
+.gatilho svg {
+  width: 21px;
+  height: 21px;
+}
+.access > .engrenagem {
+  position: absolute;
+  z-index: 4;
+  right: 5%;
+  top: 24px;
+  background: #0c0c0cbb;
+}
+header .logo {
+  letter-spacing: 0.015em;
+  font-size: 16px;
+}
+header .logo > span:first-child {
+  display: flex;
+}
+header nav button {
+  font-size: 15px;
+}
+.menu-acoes {
+  position: relative;
+}
+.menu-acoes .opcoes-menu {
+  position: absolute;
+  z-index: 15;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(248px, 86vw);
+  padding: 6px;
+  background: #1b1c19;
+  border: 1px solid #42443d;
+  box-shadow: 0 16px 38px #0009;
+}
+.menu-acoes .opcoes-menu button,
+.mesa .comandos-ficha .opcoes-menu button {
+  justify-content: flex-start;
+  gap: 10px;
+  background: transparent;
+  border: none;
+  color: #ecece5;
+  font-size: 14px;
+  padding: 10px 12px;
+  width: 100%;
+}
+.menu-acoes .opcoes-menu button.perigo {
+  color: #ff9085;
+  border-top: 1px solid var(--line);
+}
+.menu-acoes .opcoes-menu button:hover:enabled {
+  background: #2c2d28;
+}
+.opcoes-menu small {
+  margin-left: auto;
+}
+.aviso-nuvem {
+  position: fixed;
+  z-index: 14;
+  top: 8px;
+  right: 9px;
+  background: #211d18;
+  font-size: 13px;
+  border: 1px solid var(--ouro);
+  color: var(--ouro);
+}
+.preferencias h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+.preferencias h3 svg {
+  color: var(--ouro);
+}
+.preferencias p,
+.contexto-poder p {
+  font:
+    400 14px/1.5 "IBM Plex Sans",
+    sans-serif;
+  color: #c8c6be;
+}
+.modos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+}
+.modos button {
+  padding: 5px;
+  font-size: 13px;
+}
+.preferencias .preferencia {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  color: #f2f1ec;
+  font-size: 15px;
+}
+.preferencia svg {
+  color: #a8a69e;
+}
+.preferencia input[role="switch"] {
+  appearance: none;
+  cursor: pointer;
+  margin: 0 0 0 auto;
+  border-radius: 20px;
+  width: 42px;
+  height: 24px;
+  min-height: 0;
+  padding: 3px;
+  border: 1px solid #676963;
+  background: #2b2c29;
+}
+.preferencia input:before {
+  content: "";
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: #deddd4;
+  border-radius: 50%;
+}
+.preferencia input:checked {
+  background: var(--red);
+  border-color: var(--red);
+}
+.preferencia input:checked:before {
+  transform: translateX(18px);
+  background: #100e0c;
+}
+.preferencia input:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.origin .sinopse {
+  display: block;
+  color: #cacbc3;
+  font-size: 14px;
+  line-height: 1.4;
+  margin-top: 6px;
+  letter-spacing: 0;
+}
+.poder-origem summary,
+.opcoes-teste summary {
+  cursor: pointer;
+  color: var(--ouro);
+  padding: 11px 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.poder-origem summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.poder-origem summary:after {
+  content: "+";
+  margin-left: auto;
+  font: 20px var(--numeros);
+}
+.poder-origem details[open] summary:after {
+  content: "−";
+}
+.livro {
+  font-size: 16px;
+  background: #171815;
+  padding: 0 14px 12px;
+  display: flow-root;
+}
+.livro .abertura {
+  border-left: 2px solid #a16f48;
+  padding-left: 14px;
+}
+.livro strong,
+.livro h4 {
+  color: #ffe1b9;
+  letter-spacing: 0;
+}
+.livro h4 {
+  font-size: 19px;
+}
+.livro aside {
+  font: 14px/1.5 "IBM Plex Sans";
+  color: var(--ouro);
+}
+.livro ul {
+  padding-left: 18px;
+}
+.livro li + li {
+  margin-top: 10px;
+}
+.livro table {
+  font-size: 15px;
+  border-collapse: collapse;
+  text-align: left;
+}
+.livro th,
+.livro td {
+  vertical-align: top;
+  padding: 8px;
+  border: 1px solid #48433a;
+}
+.livro th {
+  min-width: 62px;
+}
+.resumo-vital {
+  display: none;
+}
+.mesa .comandos-ficha {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+}
+.mesa .topo-personagem .identidade {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.mesa .comandos-ficha .voltar-fichas {
+  color: var(--muted);
+  font-size: 14px;
+}
+.topo-habilidades {
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.topo-habilidades h3 {
+  margin: 0;
+}
+.topo-habilidades button {
+  padding: 6px 9px;
+  font-size: 13px;
+  gap: 5px;
+  min-height: 38px;
+  background: transparent;
+  border-color: transparent;
+  color: #c1c1b7;
+}
+.topo-habilidades button[aria-pressed="true"] {
+  color: #ffa193;
+  border-color: #68332c;
+  background: #2b1916;
+}
+.skills .line {
+  min-height: 58px;
+}
+.skills .line b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+.skills .line svg {
+  color: var(--red);
+}
+.skills .line small {
+  font-size: 13px;
+}
+.rolar-teste {
+  margin-top: 14px;
+}
+.rolar-teste .valores-dt {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(64px, 1.05fr);
+  gap: 5px;
+}
+.valores-dt button {
+  padding: 5px;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 16px;
+}
+.valores-dt small {
+  font: 12px "IBM Plex Sans";
+}
+.valores-dt .dt-livre {
+  min-width: 0;
+  margin: 0;
+  display: grid;
+  gap: 0;
+  text-align: center;
+  font-size: 12px;
+}
+.valores-dt input {
+  min-width: 0;
+  height: 36px;
+  width: 100%;
+  padding: 6px 3px;
+  text-align: center;
+  font: 16px var(--numeros);
+}
+.antes-rolar {
+  margin-block: 12px;
+}
+.antes-rolar label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  justify-content: space-between;
+  font-size: 13px;
+  margin: 0;
+}
+.antes-rolar select {
+  width: auto;
+  max-width: 60%;
+  font-size: 14px;
+  margin: 0;
+  padding: 6px;
+}
+.antes-rolar .wide {
+  margin-top: 12px;
+}
+.rapida {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+.rapida .antes-rolar {
+  margin: 8px 0 0;
+}
+.contexto-poder {
+  background: #211e19;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.contexto-poder .row b,
+.opcoes-teste[open] summary {
+  color: #edcea1;
+}
+.contexto-poder label {
+  margin: 0;
+}
+.acoes-resultado {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+.acoes-resultado button {
+  flex: 1 1 120px;
+  margin: 0;
+  padding: 10px;
+}
+.gastar-pa {
+  color: #ffbe67;
+}
+.bowl {
+  background: radial-gradient(
+    ellipse at 50% 20%,
+    #2b2020,
+    #141413 57%,
+    #090908
+  );
+  border-color: #765746;
+  box-shadow:
+    inset 0 0 0 4px #0b0b0a,
+    inset 0 0 0 5px #41322c;
+  padding: 12px;
+}
+.bowl:before {
+  border: 1px dashed #cc976450;
+  box-shadow:
+    0 0 0 5px #0004,
+    0 0 0 6px #d6a97922;
+  transform: rotate(-9deg);
+}
+.bowl strong {
+  font: 600 21px var(--numeros);
+  letter-spacing: 0.035em;
+}
+.bowl .row button {
+  border: 0;
+  background: none;
+  color: #d1c2b5;
+  font-size: 13px;
+  padding: 5px;
+}
+.abas-recursos {
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 7px;
+}
+.abas-recursos button,
+.abas-recursos button[aria-pressed="true"] {
+  font-size: 13px;
+  padding: 6px;
+  background: none;
+  border: 0;
+  color: #aeafa8;
+}
+.abas-recursos button[aria-pressed="true"] {
+  color: #fff;
+  box-shadow: inset 0 -2px var(--red);
+}
+@media (max-width: 800px) {
+  header .wrap {
+    display: flex;
+    min-height: 56px;
+    gap: 4px;
+    width: 94%;
+  }
+  header .nome-site,
+  header nav svg,
+  .voltar-fichas span {
+    display: none;
+  }
+  header .logo {
+    flex-shrink: 0;
+    min-width: 38px;
+  }
+  header .logo .corvo {
+    width: 31px;
+  }
+  header nav {
+    gap: clamp(11px, 4vw, 30px);
+    flex-wrap: nowrap;
+  }
+  header nav button {
+    height: 56px;
+    font-size: 14px;
+  }
+  .conta {
+    gap: 2px;
+  }
+  .conta .avatar-jogador {
+    width: 31px;
+    height: 31px;
+  }
+  .mesa.wrap {
+    padding-top: 6px;
+  }
+  .mesa .topo-personagem {
+    flex-wrap: nowrap;
+    padding-block: 0;
+    margin-block: 10px;
+    gap: 4px;
+  }
+  .mesa .topo-personagem .nome-personagem h2 {
+    font-size: 22px;
+    overflow-wrap: anywhere;
+  }
+  .mesa .topo-personagem .identidade {
+    gap: 9px;
+  }
+  .mesa .topo-personagem .ampliar {
+    padding: 0;
+  }
+  .mesa .ampliar img {
+    width: 44px;
+    height: 44px;
+  }
+  .mesa .comandos-ficha {
+    gap: 0;
+  }
+  .comandos-ficha small {
+    max-width: 72px;
+  }
+  .resumo-vital {
+    display: flex;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #171714;
+    border: 1px solid var(--line);
+    gap: 20px;
+    font-size: 14px;
+    justify-content: flex-start;
+    padding: 8px 14px;
+    width: 100%;
+    min-height: 42px;
+  }
+  .resumo-vital:has(+ .cols .perfil-col.visivel) {
+    display: none;
+  }
+  .resumo-vital b {
+    color: #ff8073;
+  }
+  .resumo-vital span + span b {
+    color: #ffc174;
+  }
+  .resumo-vital svg {
+    margin-left: auto;
+    color: var(--muted);
+  }
+  .mesa .perfil-col:not(.visivel) {
+    display: none;
+  }
+  .mesa .cols {
+    margin-top: 10px;
+  }
+  .mesa .stats.reservas {
+    position: static;
+  }
+  .mesa article {
+    padding: 14px;
+  }
+  .mesa .mobile {
+    gap: 0;
+    background: #111210;
+    padding: 0 4% env(safe-area-inset-bottom);
+    border-top: 1px solid var(--line);
+  }
+  .mesa .mobile button {
+    background: none;
+    border: none;
+    flex: 1;
+    color: #aeaca6;
+    padding: 16px 4px;
+    font-size: 14px;
+  }
+  .mesa .mobile button[aria-pressed="true"] {
+    box-shadow: inset 0 2px var(--red);
+    color: #fff;
+  }
+  .mesa .skills h3 {
+    font-size: 19px;
+  }
+  .mesa .skills .line {
+    padding: 7px 4px;
+  }
+  .mesa .tools .abas-recursos {
+    display: flex;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    scrollbar-width: thin;
+  }
+  .abas-recursos button {
+    flex: none;
+  }
+  .grid .origin .sinopse {
+    display: none;
+  }
+  .origin .power {
+    margin-top: 6px;
+  }
+  .preferencias .preferencia {
+    font-size: 14px;
+  }
+  .livro {
+    padding-inline: 8px;
+  }
+  dialog {
+    max-height: 92dvh;
+  }
+}
+@media (max-width: 360px) {
+  header nav button {
+    font-size: 12px;
+  }
+  header .logo {
+    min-width: 28px;
+  }
+  header .logo .corvo {
+    width: 25px;
+  }
+  .conta .gatilho,
+  header .engrenagem {
+    min-width: 38px;
+  }
+  .modos button {
+    font-size: 12px;
+    padding: 3px;
+  }
+}
+@keyframes alternar-aba {
+  from {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.site[data-suave="true"]
+  :is(
+    .conteudo-aba,
+    .library,
+    .mesa,
+    .opcoes-menu,
+    .campanhas,
+    .escudo,
+    dialog[open]
+  ) {
+  animation: alternar-aba 0.18s ease-out;
+}
+@media (max-width: 800px) {
+  .site[data-suave="true"]
+    .mesa
+    :is(.perfil-col.visivel, .skills.visible, .tools.visible) {
+    animation: alternar-aba 0.18s ease-out;
+  }
+}
+.site[data-suave="false"] :is(.resultado, .bowl [role="status"]) {
+  animation: none;
+}

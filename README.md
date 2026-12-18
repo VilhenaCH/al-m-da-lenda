@@ -8,7 +8,7 @@ Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e Ty
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível buscar por treino ou Origem, distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.
 
-O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. Em **Mestre · Campanhas**, crie uma mesa ou entre com o código do mestre. Abra uma ficha finalizada, clique em **Acesso** e escolha a campanha. Cada ficha pertence a uma campanha por vez. Ela começa privada para dono e mestre, com edição só do dono. As anotações fazem parte da ficha. Em uma ficha visível para o grupo, o dono também pode autorizar edição por todos os participantes.
+O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. Em **Campanhas**, crie uma mesa ou entre com o código do mestre. Abra uma ficha finalizada, abra **⋯ → Acesso** e escolha a campanha. Cada ficha pertence a uma campanha por vez. Ela começa privada para dono e mestre, com edição só do dono. As anotações fazem parte da ficha. Em uma ficha visível para o grupo, o dono também pode autorizar edição por todos os participantes.
 
 O mestre pode copiar o convite, remover jogadores, ajustar o círculo e acompanhar as fichas e rolagens em tempo real. O caderno privado guarda ameaças, cenas, combates e relatórios por círculo de I a IX. Os registros são manuais. Automatizações em desenvolvimento aparecem em **Em breve**.
 
@@ -16,7 +16,7 @@ O mestre pode copiar o convite, remover jogadores, ajustar o círculo e acompanh
 
 Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e recarregue o jogo. As campanhas antigas continuam válidas. A versão nova usa o mesmo banco e dispensa a configuração do Cloud Storage.
 
-- Em **Meu perfil**, no canto superior direito, escolha um nome de exibição e um avatar. Ao salvar, a conta mantém o perfil principal e cada campanha recebe uma cópia de nome e avatar para seus participantes. O jogo não divulga o e-mail do Google.
+- No menu do avatar, em **Meu perfil**, escolha um nome de exibição e um avatar. Ao salvar, a conta mantém o perfil principal e cada campanha recebe uma cópia de nome e avatar para seus participantes. O jogo não divulga o e-mail do Google.
 - Adicione a foto do personagem nos toques finais da criação ou na aba **Descrição**. Ela segue a permissão de leitura da ficha. Toque no retrato para ampliar.
 - O mestre pode mudar nome, círculo e imagem em **Editar campanha**. O recorte aceita PNG, JPG e WebP de até 12 MB e 48 megapixels. Só o recorte compactado vai para o banco, em 192 × 192 para avatares, 480 × 480 para retratos e 1280 × 400 para capas.
 - Em **Participantes**, procure pelo nome do jogador ou do personagem e abra as fichas visíveis. O mestre pode copiar o convite e remover ou desbloquear jogadores. A remoção apaga a cópia do perfil na mesa. Desbloquear permite entrar de novo com o código.
@@ -25,9 +25,10 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 
 ## Personagens e campanhas
 
-- Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **Editar** no cartão ou **Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
-- Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. O botão junto a **Pontos de vida** pausa ou retoma as animações, que começam pausadas se o dispositivo preferir movimento reduzido.
-- Em **Mestre · Campanhas**, busque a campanha pelo nome e use **Abrir mesa** no cartão. **Fechar mesa** volta à lista sem alterar a participação de ninguém. As fichas, rolagens, anotações e registros da mesa aparecem na campanha selecionada.
+- Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **Editar** no cartão ou **⋯ → Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
+- Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. Abra a engrenagem **Ajustes** para controlar cenário, corações e chamas, dados 3D e público inicial. O modo Automático acompanha as preferências do aparelho.
+- No celular, a ficha abre em **Habilidades**. Toque no resumo de PV e PA para entrar no **Perfil**. Em **Ler origem e regra completa**, consulte o texto da Origem e do poder. O mesmo texto está disponível na criação.
+- Em **Campanhas**, busque a campanha pelo nome e use **Abrir mesa** no cartão. **Fechar mesa** volta à lista sem alterar a participação de ninguém. As fichas, rolagens, anotações e registros da mesa aparecem na campanha selecionada.
 - Só o mestre pode editar ou excluir a campanha. Após confirmação, a exclusão invalida o convite e apaga dados da mesa, inclusive rolagens e registros. Fichas e históricos pessoais ficam com os jogadores. Se a conexão cair durante a limpeza, use **Concluir exclusão**.
 - Publique o arquivo [firestore.rules](./firestore.rules) atualizado antes de usar as exclusões.
 
@@ -36,7 +37,8 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
 - Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
 - A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
-- Na janela de resultado, apague chamas para gastar PA e reacenda para desfazer antes de confirmar. Uma falha pode devolver PA. O saldo final já considera esse ganho.
+- Ative **Rolagem rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Em **Opções do teste**, ajuste o atributo, os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
+- Use **Gastar 1 PA** para somar um ponto por toque e confira o saldo antes de confirmar. Uma falha pode devolver PA. Fechar o resultado confirma a jogada.
 - Ao vincular uma ficha, até 45 rolagens solo anteriores identificadas pela DT são transferidas para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
 
 | Público | Onde o resultado é gravado |
@@ -51,7 +53,7 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 
 - A criação exige cinco dados distintos, dois treinos de Origem e quatro livres. A escolha do Militar e o aumento de Corpo do Marombeiro são aplicados depois da distribuição.
 - Cada cadeia de explosões termina no d20. O motor resolve testes de soma contra DT, inclusive 20 natural e dupla explosão. A Adversidade começa em 0 e vai até 5.
-- Bazinga! substitui a habilidade uma vez por teste. O custo de 1 PA não aumenta o total. O gasto para bônus acontece após a rolagem e antes de confirmar. Vale o maior bônus de Item.
+- **Bazinga!** permite usar Tecnologia ou Erudição uma vez por turno, antes de rolar. É preciso ter acesso à internet ou a uma fonte específica que ajude na ação, como um livro ou manual. Use **Novo turno** quando começar o próximo turno. O custo de 1 PA não aumenta o total. O gasto para bônus acontece após a rolagem e antes de confirmar. Vale o maior bônus de Item.
 - A ficha aplica a margem da Patricinha em testes marcados como sociais e o ganho especial da primeira falha social da cena. Use **Nova cena** no perfil para reiniciar esse controle. O Enfermeiro recebe o ganho especial em Medicina.
 - Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa. A calculadora recebe os totais já rolados.
 

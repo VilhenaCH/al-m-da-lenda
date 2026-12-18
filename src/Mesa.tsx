@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
-import { Dices, LockKeyhole, ArrowLeft } from "lucide-react";
+import { useAjustes, publicoInicial } from "./Ajustes";
+import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
+import { Dices, Zap, ChevronDown, ArrowLeft } from "lucide-react";
 import {
   atributos,
   habilidades,
@@ -39,45 +41,331 @@ type Jogo = {
   alterar: (p: Partial<Ficha>, e?: Evento) => void;
   uid: string;
 };
-function Teste({
+type Opcoes = Omit<Config, "habilidade" | "atributo"> & {
+  atributo: Atributo | "";
+};
+const opcoesIniciais: Opcoes = {
+  dt: 9,
+  atributo: "",
+  bonus: 0,
+  itens: [0, 0],
+  social: false,
+  bazinga: "",
+};
+function Preparar({
   f,
   alterar,
   h,
-  fechar,
-  uid,
   conectada,
-}: Jogo & { conectada: boolean; h: Habilidade; fechar: () => void }) {
-  const [c, config] = useState<Config>({
-    habilidade: h,
-    atributo: habilidades[h],
-    social: false,
-    bazinga: "",
-    dt: 9,
-    bonus: 0,
-    itens: [0, 0],
-  });
-  const [r, setR] = useState<Rolagem>(),
-    [g, setG] = useState(0);
-  const fim = r && resolver(f, r, g);
-  const [canal, selecionar] = useState<Canal>(
-    !conectada ? "eu" : f.privada ? "dupla" : "grupo",
+  c,
+  config,
+  canal,
+  selecionar,
+  children,
+}: Pick<Jogo, "f" | "alterar"> & {
+  h?: Habilidade;
+  conectada: boolean;
+  c: Opcoes;
+  config: (c: Opcoes) => void;
+  canal: Canal;
+  selecionar: (v: Canal) => void;
+  children?: React.ReactNode;
+}) {
+  const cego = canal === "mestre",
+    bonus = c.bonus + Math.max(...c.itens);
+  return (
+    <div className="rolar-teste">
+      <div className="actions valores-dt">
+        {[7, 9, 12].map((d) => (
+          <button
+            key={d}
+            type="button"
+            aria-pressed={c.dt === d}
+            onClick={() => config({ ...c, dt: d })}
+          >
+            {d}
+            <small>{d === 7 ? "Fácil" : d === 9 ? "Média" : "Difícil"}</small>
+          </button>
+        ))}
+        <label className="dt-livre">
+          DT
+          <input
+            aria-label="DT personalizada"
+            type="number"
+            required
+            min={1}
+            max={999}
+            value={c.dt || ""}
+            onChange={(e) => config({ ...c, dt: +e.target.value })}
+          />
+        </label>
+      </div>
+      <div className="antes-rolar">
+        {conectada ? (
+          <>
+            <label>
+              Quem vê o resultado?
+              <select
+                disabled={!conectada}
+                value={canal}
+                onChange={(e) => selecionar(e.target.value as Canal)}
+              >
+                {(Object.keys(canais) as Canal[]).map((k) => (
+                  <option value={k} key={k}>
+                    {canais[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        ) : (
+          <small>Rolagem pessoal</small>
+        )}
+        {cego && (
+          <p>
+            O mestre recebe o resultado. Ajustem os PA de falha manualmente para
+            preservar o segredo.
+          </p>
+        )}
+        {children}
+      </div>
+      <details className="opcoes-teste">
+        <summary>
+          Opções do teste
+          {f.origem === "Nerdola" &&
+            (c.bazinga ? " · Bazinga! · " + c.bazinga : " · Bazinga!")}
+          {c.social ? " · Social" : ""}
+          {c.atributo ? " · " + c.atributo : ""}
+          {bonus ? " · +" + bonus : ""}
+        </summary>
+        {f.origem === "Nerdola" && (
+          <div className="contexto-poder">
+            <div className="row">
+              <b>Bazinga!</b>
+              <small>1 PA por uso</small>
+            </div>
+            <p>{fonteBazinga} Use uma vez por turno, antes de rolar.</p>
+            {f.bazingaUsado ? (
+              <div className="row">
+                <small>Já usado neste turno</small>
+                <button
+                  type="button"
+                  onClick={() => alterar({ bazingaUsado: false })}
+                >
+                  Novo turno
+                </button>
+              </div>
+            ) : (
+              <label>
+                Habilidade do teste
+                <select
+                  aria-label="Bazinga!"
+                  disabled={!f.adv && !c.bazinga}
+                  value={c.bazinga}
+                  onChange={(e) =>
+                    config({
+                      ...c,
+                      bazinga: e.target.value as Config["bazinga"],
+                    })
+                  }
+                >
+                  <option value="">{h || "Original"} (sem custo)</option>
+                  {["Tecnologia", "Erudição"].map((t) => (
+                    <option key={t} value={t}>
+                      {t} (1 PA)
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {!f.adv && !f.bazingaUsado && (
+              <small>Você precisa de 1 PA para trocar a habilidade.</small>
+            )}
+          </div>
+        )}
+        {f.origem === "Patricinha" && (
+          <div className="contexto-poder">
+            <label>
+              <input
+                type="checkbox"
+                checked={c.social}
+                onChange={(e) => config({ ...c, social: e.target.checked })}
+              />{" "}
+              Teste social
+            </label>
+            <p>{exemplosSociais}</p>
+          </div>
+        )}
+
+        <label>
+          Atributo
+          <select
+            value={c.atributo}
+            onChange={(e) =>
+              config({ ...c, atributo: e.target.value as Atributo })
+            }
+          >
+            <option value="">{h ? habilidades[h] : "Da habilidade"}</option>
+            {atributos.map((a) => (
+              <option value={a} key={a}>
+                {a} · d{dado(f, a)}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <small>
+          Vale o maior bônus de Item. Some as outras fontes distintas.
+        </small>
+        {["Equipamento", "Gambiarra", "Outras fontes"].map((t, i) => (
+          <label key={t}>
+            {t}
+            <input
+              type="number"
+              min="0"
+              max="999"
+              value={i === 2 ? c.bonus : c.itens[i]}
+              onChange={(e) =>
+                config(
+                  i === 2
+                    ? { ...c, bonus: +e.target.value }
+                    : {
+                        ...c,
+                        itens: c.itens.map((v, j) =>
+                          j === i ? +e.target.value : v,
+                        ),
+                      },
+                )
+              }
+            />
+          </label>
+        ))}
+      </details>
+    </div>
   );
-  const [animar, preferir] = useState(() => {
-    try {
-      return (
-        (localStorage.getItem("dados3d/" + uid) ??
-          (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ===
-          false
-            ? "sim"
-            : "não")) === "sim"
-      );
-    } catch {
-      return false;
-    }
-  });
-  const [animando, rodar] = useState(false);
+}
+function Habilidades({
+  f,
+  alterar,
+  uid,
+  dona,
+  conectada,
+}: Jogo & { dona: boolean; conectada: boolean }) {
+  const { publico, rapida: inicial, guardarRapida } = useAjustes();
+  const [rapida, trocar] = useState(inicial),
+    [h, escolher] = useState<Habilidade>(),
+    [r, resultado] = useState<Rolagem>();
+  const [c, config] = useState<Opcoes>(opcoesIniciais);
+  const padrao = publicoInicial(publico, conectada, !!f.privada);
+  const [escolha, selecionar] = useState<Canal>();
+  const canal = escolha ?? padrao;
+  const bloqueado = !dona || !!(f.mesa && !conectada);
+  const invalido =
+    ![c.dt, c.bonus, ...c.itens].every(
+      (n) => Number.isInteger(n) && n >= 0 && n <= 999,
+    ) ||
+    !c.dt ||
+    !!(c.bazinga && (!f.adv || f.bazingaUsado));
+  const preparar = { f, alterar, conectada, c, config, canal, selecionar };
+  function limpar() {
+    escolher(undefined);
+    resultado(undefined);
+    config({ ...opcoesIniciais, dt: rapida && c.dt > 0 ? c.dt : 9 });
+    if (!rapida || (f.privada && canal === "grupo")) selecionar(undefined);
+  }
+  function rolar(habilidade: Habilidade) {
+    if (bloqueado || invalido || r) return;
+    resultado(
+      lancar(f, {
+        ...c,
+        habilidade,
+        atributo: c.atributo || habilidades[habilidade],
+      }),
+    );
+  }
+  return (
+    <>
+      <div className="row topo-habilidades">
+        <h3>Habilidades</h3>
+        {dona && (
+          <button
+            type="button"
+            aria-pressed={rapida}
+            onClick={() => {
+              config(opcoesIniciais);
+              selecionar(undefined);
+              trocar(!rapida);
+              guardarRapida(!rapida);
+            }}
+          >
+            <Zap />
+            Rolagem rápida
+          </button>
+        )}
+      </div>
+      {rapida && dona && (
+        <div className="rapida">
+          <Preparar {...preparar} />
+          {invalido && (
+            <small role="alert">Confira DT, bônus e PA antes de rolar.</small>
+          )}
+        </div>
+      )}
+      {lista.map((s) => {
+        const a = (rapida && c.atributo) || habilidades[s];
+        return (
+          <button
+            key={s}
+            className="line"
+            disabled={bloqueado || (rapida && invalido)}
+            onClick={() => (rapida ? rolar(s) : escolher(s))}
+          >
+            <span>
+              {s}
+              <small>{a}</small>
+            </span>
+            <b>
+              d{dado(f, a)} + d{treino(f, (rapida && c.bazinga) || s)}
+            </b>
+            <Dices />
+          </button>
+        );
+      })}
+      {h && !r && (
+        <Janela titulo={h} fechar={limpar}>
+          <Preparar {...preparar} h={h}>
+            <button
+              className="primary wide"
+              disabled={invalido}
+              onClick={() => rolar(h)}
+            >
+              <Dices />
+              Rolar d{dado(f, c.atributo || habilidades[h])} + d
+              {treino(f, c.bazinga || h)}
+            </button>
+          </Preparar>
+        </Janela>
+      )}
+      {r && <Resultado {...{ f, alterar, uid, r, canal }} fechar={limpar} />}
+    </>
+  );
+}
+function Resultado({
+  f,
+  alterar,
+  uid,
+  r,
+  canal,
+  fechar,
+}: Jogo & { r: Rolagem; canal: Canal; fechar: () => void }) {
+  const c = r.c,
+    h = c.habilidade,
+    cego = canal === "mestre";
+  const { dados: animar } = useAjustes();
+  const [g, setG] = useState(0),
+    [animando, rodar] = useState(animar && !cego);
   const pronto = useCallback(() => rodar(false), []);
-  const cego = canal === "mestre";
+  const fim = resolver(f, r, g);
   function confirmar() {
     if (fim) {
       const evento: Evento = {
@@ -94,7 +382,8 @@ function Teste({
         {
           ...(!cego
             ? { adv: fim.adv, socialFalhou: fim.socialFalhou }
-            : { adv: r!.disponivel }),
+            : { adv: r.disponivel }),
+          ...(r.c.bazinga ? { bazingaUsado: true } : {}),
           historico: f.mesa ? [] : registrar(f, fim.texto),
         },
         f.mesa ? evento : undefined,
@@ -104,155 +393,7 @@ function Teste({
   }
   return (
     <Janela titulo={h} fechar={confirmar}>
-      {!r ? (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setR(lancar(f, c));
-            rodar(animar && !cego);
-          }}
-        >
-          <label>
-            Atributo
-            <select
-              value={c.atributo}
-              onChange={(e) =>
-                config({ ...c, atributo: e.target.value as Atributo })
-              }
-            >
-              {atributos.map((a) => (
-                <option value={a} key={a}>
-                  {a} · d{dado(f, a)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <h4>Dificuldade</h4>
-          <div className="actions">
-            {[7, 9, 12].map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={c.dt === d}
-                onClick={() => config({ ...c, dt: d })}
-              >
-                {d}
-              </button>
-            ))}
-            <input
-              aria-label="DT personalizada"
-              type="number"
-              required
-              min={1}
-              max={999}
-              value={c.dt || ""}
-              onChange={(e) => config({ ...c, dt: +e.target.value })}
-            />
-          </div>
-          {f.origem === "Nerdola" && (
-            <label>
-              Bazinga! · Exige fonte relevante
-              <select
-                disabled={!f.adv}
-                value={c.bazinga}
-                onChange={(e) =>
-                  config({ ...c, bazinga: e.target.value as Config["bazinga"] })
-                }
-              >
-                <option value="">Não usar</option>
-                {["Tecnologia", "Erudição"].map((t) => (
-                  <option key={t} value={t}>
-                    {t} (1 PA)
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {f.origem === "Patricinha" && (
-            <label>
-              <input
-                type="checkbox"
-                checked={c.social}
-                onChange={(e) => config({ ...c, social: e.target.checked })}
-              />{" "}
-              Teste social
-            </label>
-          )}
-          <details>
-            <summary>Bônus e equipamentos</summary>
-            <small>
-              Vale o maior bônus de Item. Some as outras fontes distintas.
-            </small>
-            {["Equipamento", "Gambiarra", "Outras fontes"].map((t, i) => (
-              <label key={t}>
-                {t}
-                <input
-                  type="number"
-                  min="0"
-                  max="999"
-                  value={i === 2 ? c.bonus : c.itens[i]}
-                  onChange={(e) =>
-                    config(
-                      i === 2
-                        ? { ...c, bonus: +e.target.value }
-                        : {
-                            ...c,
-                            itens: c.itens.map((v, j) =>
-                              j === i ? +e.target.value : v,
-                            ),
-                          },
-                    )
-                  }
-                />
-              </label>
-            ))}
-          </details>
-          <label>
-            Quem vê o resultado?
-            <select
-              disabled={!conectada}
-              value={canal}
-              onChange={(e) => selecionar(e.target.value as Canal)}
-            >
-              {(Object.keys(canais) as Canal[]).map((k) => (
-                <option value={k} key={k}>
-                  {canais[k]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!conectada && (
-            <small>Vincule a ficha a uma campanha para compartilhar.</small>
-          )}
-          {cego ? (
-            <p>
-              O mestre recebe o resultado. Ajustem os PA de falha manualmente
-              para preservar o segredo.
-            </p>
-          ) : (
-            <label>
-              <input
-                type="checkbox"
-                checked={animar}
-                onChange={(e) => {
-                  preferir(e.target.checked);
-                  try {
-                    localStorage.setItem(
-                      "dados3d/" + uid,
-                      e.target.checked ? "sim" : "não",
-                    );
-                  } catch {}
-                }}
-              />{" "}
-              Animar dados em 3D
-            </label>
-          )}
-          <button className="primary wide">
-            <Dices />
-            Rolar d{dado(f, c.atributo)} + d{treino(f, c.bazinga || h)}
-          </button>
-        </form>
-      ) : cego ? (
+      {cego ? (
         <>
           <p>Resultado reservado ao mestre.</p>
           <button className="wide primary" onClick={confirmar}>
@@ -281,33 +422,29 @@ function Teste({
             >
               {fim.sucesso ? "Sucesso" : "Falha"} · {fim.total} / DT {c.dt}
             </h2>
-            {r.disponivel > 0 && (
-              <>
-                <Pontos
-                  tipo="pa"
-                  nome="PA disponíveis"
-                  n={r.disponivel - g}
-                  max={r.disponivel}
-                  set={(saldo) => setG(r.disponivel - saldo)}
-                />
-                <small>
-                  Apague chamas para gastar PA. Reacenda para desfazer.
-                </small>
-                {g > 0 && (
-                  <p>
-                    Gasto · {g} PA (+{g} na rolagem)
-                  </p>
-                )}
-              </>
+            {g > 0 && (
+              <p>
+                Gasto · {g} PA (+{g} na rolagem)
+              </p>
             )}
             {fim.adv > r.disponivel - g && (
               <p>Falha · +{fim.adv - (r.disponivel - g)} PA</p>
             )}
             <p>Saldo final · {fim.adv} / 5 PA</p>
-            <small>Fechar também confirma o resultado.</small>
-            <button className="primary wide" onClick={confirmar}>
-              Confirmar resultado
-            </button>
+            <div className="acoes-resultado">
+              {r.disponivel > 0 && (
+                <button
+                  className="gastar-pa"
+                  disabled={g >= r.disponivel}
+                  onClick={() => setG((x) => Math.min(r.disponivel, x + 1))}
+                >
+                  Gastar 1 PA
+                </button>
+              )}
+              <button className="primary wide" onClick={confirmar}>
+                Confirmar resultado
+              </button>
+            </div>
           </>
         )
       )}
@@ -461,14 +598,10 @@ export function Mesa({
     mesas: Campanha[];
     eventos: Evento[];
   }) {
-  const [animarPontos, animar] = useState(
-    () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
-  );
   const [acesso, mostrar] = useState(false),
     [fotoAberta, mostrarFoto] = useState(false);
   const campanha = mesas.find((c) => c.id === f.mesa);
-  const [h, abrir] = useState<Habilidade>(),
-    [aba, mudar] = useState(0),
+  const [aba, mudar] = useState(0),
     [sec, ir] = useState(1);
   const o = origem(f)!;
   return (
@@ -499,18 +632,23 @@ export function Mesa({
           </Janela>
         )}
         <div className="actions comandos-ficha">
-          {!leitura && <AcoesFicha {...{ f, alterar, excluir, salvando }} />}
-          {dona ? (
-            <button onClick={() => mostrar(true)}>
-              <LockKeyhole />
-              Acesso
-            </button>
-          ) : (
+          {!dona && (
             <small>{leitura ? "Somente leitura" : "Edição autorizada"}</small>
           )}
-          <button onClick={sair}>
-            <ArrowLeft /> {dona ? "Fichas" : "Campanha"}
+          <button
+            className="voltar-fichas"
+            aria-label={dona ? "Fichas" : "Campanha"}
+            onClick={sair}
+          >
+            <ArrowLeft />
+            <span>{dona ? "Fichas" : "Campanha"}</span>
           </button>
+          {!leitura && (
+            <AcoesFicha
+              {...{ f, alterar, excluir, salvando }}
+              acesso={dona ? () => mostrar(true) : undefined}
+            />
+          )}
         </div>
       </div>
       {dona && acesso && (
@@ -585,17 +723,27 @@ export function Mesa({
           Campanha indisponível. Em Acesso, desvincule a ficha para continuar.
         </p>
       )}
+      <button
+        className="resumo-vital"
+        aria-label="Ver pontos de vida e adversidade"
+        onClick={() => {
+          ir(0);
+          window.scrollTo(0, 0);
+        }}
+      >
+        <span>
+          <b>PV</b> {f.pv}/{maxPV(f)}
+        </span>
+        <span>
+          <b>PA</b> {f.adv}/5
+        </span>
+        <ChevronDown />
+      </button>
       <div className="cols">
-        <div className="perfil-col">
-          <fieldset
-            disabled={leitura}
-            className="stats reservas"
-            data-animar={animarPontos}
-          >
+        <div className={"perfil-col " + (sec === 0 ? "visivel" : "")}>
+          <fieldset disabled={leitura} className="stats reservas">
             <Pontos
               tipo="pv"
-              animar={animarPontos}
-              alternar={leitura ? undefined : () => animar(!animarPontos)}
               nome="Pontos de vida"
               n={f.pv}
               max={maxPV(f)}
@@ -622,8 +770,12 @@ export function Mesa({
                 <b>d{dado(f, a)}</b>
               </div>
             ))}
-            <h3>{o.power}</h3>
-            <p>{o.effect}</p>
+            <Poder o={o} />
+            {dona && f.origem === "Nerdola" && f.bazingaUsado && (
+              <button onClick={() => alterar({ bazingaUsado: false })}>
+                Novo turno
+              </button>
+            )}
             {f.origem === "Patricinha" && (
               <button
                 disabled={leitura || !f.socialFalhou}
@@ -635,90 +787,71 @@ export function Mesa({
           </article>
         </div>
         <article className={"skills " + (sec === 1 ? "visible" : "")}>
-          <h3>Habilidades</h3>
-          {lista.map((s) => (
-            <button
-              key={s}
-              className="line"
-              disabled={!dona || (!!f.mesa && !campanha)}
-              onClick={() => abrir(s)}
-            >
-              <span>
-                {s}
-                <small>{habilidades[s]}</small>
-              </span>
-              <b>
-                d{dado(f, habilidades[s])} + d{treino(f, s)}
-              </b>
-              <Dices />
-            </button>
-          ))}
+          <Habilidades
+            key={(f.mesa || "") + "/" + !!f.privada + "/" + !!campanha}
+            {...{ f, alterar, uid, dona }}
+            conectada={!!campanha}
+          />
         </article>
         <article className={"tools " + (sec === 2 ? "visible" : "")}>
-          <div className="actions">
+          <div className="actions abas-recursos">
             {[
               "Histórico",
               "Combate",
               "Inventário",
               "Evolução",
               "Descrição",
-              "Em breve",
             ].map((t, i) => (
               <button key={i} aria-pressed={i === aba} onClick={() => mudar(i)}>
                 {t}
               </button>
             ))}
           </div>
-          {aba === 0 && <Historico key={f.mesa} dados={[f]} extras={eventos} />}
-          {aba === 1 && (
+          <div key={aba} className="conteudo-aba">
+            {aba === 0 && (
+              <Historico key={f.mesa} dados={[f]} extras={eventos} />
+            )}
+            {aba === 1 && (
+              <fieldset disabled={leitura}>
+                <Combate {...{ f, alterar }} />
+              </fieldset>
+            )}
+            {aba === 2 && <Inventario {...{ f, alterar, leitura }} />}
             <fieldset disabled={leitura}>
-              <Combate {...{ f, alterar }} />
+              {aba === 3 && (
+                <>
+                  <Contador
+                    nome="Evolução própria"
+                    n={f.evolucao}
+                    max={6}
+                    set={(evolucao) => alterar({ evolucao })}
+                  />
+                  <Contador
+                    nome="Exposição"
+                    n={f.exposicao}
+                    max={6}
+                    set={(exposicao) => alterar({ exposicao })}
+                  />
+                  {[3, 5, 6].includes(f.exposicao) && (
+                    <p>Marco de transformação · registre as mudanças.</p>
+                  )}
+                  <Campo
+                    longo
+                    titulo="Cartas e Convergência"
+                    valor={f.cartas}
+                    set={(cartas) => alterar({ cartas })}
+                  />
+                </>
+              )}
+              {aba === 4 && <Perfil {...{ f, alterar }} />}
+              <Campo
+                longo
+                titulo="Anotações"
+                valor={f.notas}
+                set={(notas) => alterar({ notas })}
+              />
             </fieldset>
-          )}
-          {aba === 2 && <Inventario {...{ f, alterar, leitura }} />}
-          <fieldset disabled={leitura}>
-            {aba === 5 && (
-              <>
-                <h3>Em breve</h3>
-                <p>
-                  Catálogo de traumas, cartas de Convergência, rituais, desgaste
-                  automático de armas e testes opostos.
-                </p>
-              </>
-            )}
-            {aba === 3 && (
-              <>
-                <Contador
-                  nome="Evolução própria"
-                  n={f.evolucao}
-                  max={6}
-                  set={(evolucao) => alterar({ evolucao })}
-                />
-                <Contador
-                  nome="Exposição"
-                  n={f.exposicao}
-                  max={6}
-                  set={(exposicao) => alterar({ exposicao })}
-                />
-                {[3, 5, 6].includes(f.exposicao) && (
-                  <p>Marco de transformação · registre as mudanças.</p>
-                )}
-                <Campo
-                  longo
-                  titulo="Cartas e Convergência"
-                  valor={f.cartas}
-                  set={(cartas) => alterar({ cartas })}
-                />
-              </>
-            )}
-            {aba === 4 && <Perfil {...{ f, alterar }} />}
-            <Campo
-              longo
-              titulo="Anotações"
-              valor={f.notas}
-              set={(notas) => alterar({ notas })}
-            />
-          </fieldset>
+          </div>
         </article>
       </div>
       <footer className="mobile">
@@ -735,13 +868,6 @@ export function Mesa({
           </button>
         ))}
       </footer>
-      {h && dona && (
-        <Teste
-          conectada={!!campanha}
-          {...{ f, alterar, h, uid }}
-          fechar={() => abrir(undefined)}
-        />
-      )}
     </main>
   );
 }

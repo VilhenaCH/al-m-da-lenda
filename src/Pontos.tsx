@@ -1,11 +1,34 @@
-import { Play, Pause } from "lucide-react";
+import { useAjustes } from "./Ajustes";
 import { useId, type KeyboardEvent } from "react";
 
-// O contorno externo dá forma ao coração, como na silhueta do corvo.
 const coracao =
   "M15 25Q16 17 10 10L18 6L23 16Q25 13 28 12L25 5L31 3L34 10L39 10L41 3L47 5L45 12L49 15L55 10L59 16L52 22L60 23L59 30L53 30C60 39 61 61 56 68Q54 72 48 70C30 67 12 58 7 44Q3 30 15 25Z";
 const chama =
   "M32 70C13 68 5 53 9 38Q10 32 16 26Q14 38 21 39C17 23 38 17 30 1C50 11 41 28 49 31Q53 26 51 20C66 40 59 67 32 70Z";
+function Coracao() {
+  return (
+    <g strokeLinejoin="round" strokeLinecap="round">
+      <path
+        fill="currentColor"
+        stroke="#ff8975"
+        strokeWidth="2.5"
+        d={coracao}
+      />
+      <path
+        d="M16 25Q29 23 34 36C38 46 34 52 47 64M35 38Q41 28 52 30M37 50L26 46M23 25Q25 18 31 16"
+        fill="none"
+        stroke="#721e22"
+        strokeWidth="3.4"
+      />
+      <path
+        d="M12 40Q11 31 20 30M40 21L43 16"
+        fill="none"
+        stroke="#ffad90"
+        strokeWidth="3"
+      />
+    </g>
+  );
+}
 function Chama({ id }: { id: string }) {
   return (
     <defs>
@@ -41,15 +64,14 @@ function Fogo({ id }: { id: string }) {
   );
 }
 type Props = {
-  animar?: boolean;
-  alternar?: () => void;
   tipo: "pv" | "pa";
   nome: string;
   n: number;
   max: number;
   set: (n: number) => void;
 };
-export function Pontos({ tipo, nome, n, max, set, animar, alternar }: Props) {
+export function Pontos({ tipo, nome, n, max, set }: Props) {
+  const { pontos } = useAjustes();
   const id = useId(),
     vida = tipo === "pv",
     sigla = tipo.toUpperCase();
@@ -72,7 +94,12 @@ export function Pontos({ tipo, nome, n, max, set, animar, alternar }: Props) {
     alvo?.focus();
   }
   return (
-    <div className={"pontos " + tipo} role="group" aria-label={nome}>
+    <div
+      data-animar={pontos}
+      className={"pontos " + tipo}
+      role="group"
+      aria-label={nome}
+    >
       {!vida && (
         <svg aria-hidden="true" className="tintas">
           <Chama id={id} />
@@ -80,17 +107,7 @@ export function Pontos({ tipo, nome, n, max, set, animar, alternar }: Props) {
       )}
       <div className="cabecalho-pontos">
         <span>{nome}</span>
-        {alternar && (
-          <button
-            className="mover-pontos"
-            type="button"
-            aria-label={animar ? "Pausar animação dos pontos" : "Animar pontos"}
-            title={animar ? "Pausar animação dos pontos" : "Animar pontos"}
-            onClick={alternar}
-          >
-            {animar ? <Pause /> : <Play />}
-          </button>
-        )}
+
         <output aria-live="polite">
           {n}
           <small>
@@ -120,7 +137,7 @@ export function Pontos({ tipo, nome, n, max, set, animar, alternar }: Props) {
               <svg viewBox="0 0 66 74" aria-hidden="true">
                 {numero <= n ? (
                   vida ? (
-                    <path fill="currentColor" d={coracao} />
+                    <Coracao />
                   ) : (
                     <Fogo id={id} />
                   )

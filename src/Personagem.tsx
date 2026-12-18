@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Pencil, Save, Trash2 } from "lucide-react";
+import { Menu } from "./Menu";
+import { Ellipsis, LockKeyhole, Pencil, Save, Trash2 } from "lucide-react";
 import { Janela, Perfil, type Editor } from "./ui";
 import type { Ficha } from "./regras/ficha";
 
@@ -111,12 +112,19 @@ export function AcoesFicha({
   excluir,
   salvando,
   cartao = false,
-}: Editor & Exclusao & { cartao?: boolean }) {
+  acesso,
+}: Editor & Exclusao & { cartao?: boolean; acesso?: () => void }) {
   const [janela, abrir] = useState<"editar" | "excluir">();
   const fechar = () => abrir(undefined);
   const nome = f.nome || "Sem nome";
-  return (
+  const botoes = (
     <>
+      {acesso && (
+        <button onClick={acesso}>
+          <LockKeyhole />
+          Acesso
+        </button>
+      )}
       {f.pronta && (
         <button
           className="editar-ficha"
@@ -138,6 +146,17 @@ export function AcoesFicha({
           <Trash2 />
           Excluir
         </button>
+      )}
+    </>
+  );
+  return (
+    <>
+      {cartao ? (
+        botoes
+      ) : (
+        <Menu titulo="Ações do personagem" icone={<Ellipsis />}>
+          {botoes}
+        </Menu>
       )}
       {janela === "editar" && <EditarPersonagem {...{ f, alterar, fechar }} />}
       {janela === "excluir" && excluir && (

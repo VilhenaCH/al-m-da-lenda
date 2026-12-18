@@ -1,3 +1,4 @@
+import { useAjustes } from "./Ajustes";
 import { useState, useRef, useEffect } from "react";
 import { Dice5, Globe, LockKeyhole, X, Bookmark, Trash2 } from "lucide-react";
 import type { Campanha, Rede, Relato, Evento } from "./campanha";
@@ -8,6 +9,7 @@ import {
   rolagemLivre,
   type Formula,
 } from "./regras/livre";
+import { passoExplosao, duracaoDado } from "./Bandeja";
 import { desenhar } from "./poliedros";
 import { Janela } from "./ui";
 
@@ -27,10 +29,10 @@ function Dado({
     if (!animar || !ref.current) return;
     const ctx = ref.current.getContext("2d");
     if (!ctx) return;
-    const inicio = performance.now() + passo * 580;
+    const inicio = performance.now() + passo * passoExplosao;
     let frame = 0;
     const render = (agora: number) => {
-      const p = Math.min(1, (agora - inicio) / 540);
+      const p = Math.min(1, (agora - inicio) / duracaoDado);
       if (p >= 0) {
         ctx.clearRect(0, 0, 160, 160);
         ctx.save();
@@ -81,19 +83,7 @@ export function DadosMestre({
   }>();
   const salvas = docs.filter((r) => r.tipo === "Dados" && r.formula);
   const editando = salvas.find((x) => x.id === alvo);
-  const [animar, animacao] = useState(() => {
-    try {
-      return (
-        (localStorage.getItem("dados3d/" + c.mestre) ??
-          (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ===
-          false
-            ? "sim"
-            : "não")) === "sim"
-      );
-    } catch {
-      return false;
-    }
-  });
+  const { dados: animar } = useAjustes();
   async function executar(acao: () => Promise<void>) {
     if (ocupado) return;
     travar(true);
@@ -270,22 +260,7 @@ export function DadosMestre({
             Na rolagem livre, compare a soma com a DT. Os efeitos dos testes de
             habilidade ficam na ficha.
           </small>
-          <label>
-            <input
-              type="checkbox"
-              checked={animar}
-              onChange={(e) => {
-                animacao(e.target.checked);
-                try {
-                  localStorage.setItem(
-                    "dados3d/" + c.mestre,
-                    e.target.checked ? "sim" : "não",
-                  );
-                } catch {}
-              }}
-            />{" "}
-            Animar dados em 3D
-          </label>
+
           <div className="par visibilidade">
             <button
               type="button"
@@ -349,7 +324,7 @@ export function DadosMestre({
                     d={d}
                     valor={valor}
                     passo={j}
-                    animar={resultado.animar}
+                    animar={animar && resultado.animar}
                   />
                 ))}
               </div>

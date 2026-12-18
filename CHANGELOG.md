@@ -6,6 +6,14 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Leitura, ficha móvel e rolagem rápida · Codex
+
+- Recuperadas as introduções e regras completas das 15 Origens. Bazinga! mostra custo, fontes e limite de uma vez por turno, com reinício manual.
+- Reorganizadas navegação, ações de personagem e preferências. No celular, Habilidades abre primeiro. O avatar reúne conta, salvamento e consulta de regras.
+- Adicionada rolagem rápida opcional com DT e público na ficha. O resultado permite gastar 1 PA por toque. A escolha pública em ficha privada expira após a jogada.
+- Redesenhados o corvo, os detalhes dos corações e os dados. Adicionadas transições de opacidade e antecipada a entrada de dados de explosão.
+- [Mapa e critérios de comparação](AUDITORIA.md) e [orientações para revisões futuras](AGENTS.md). 70 testes da aplicação e 14 do emulador passaram. Build aprovado. Pendente conferir a fluidez em celular físico. Sem alterações nas regras do banco.
+
 ### Documentação de continuidade
 
 - Publicado o [mapa do projeto](AUDITORIA.md) com o estado de cada fase, decisões, fontes, acesso aos dados, resultados de testes e pendências de produção.

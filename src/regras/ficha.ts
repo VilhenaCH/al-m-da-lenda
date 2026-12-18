@@ -27,6 +27,7 @@ export type Ficha = {
   incidente: string;
   pv: number;
   adv: number;
+  bazingaUsado?: boolean;
   exposicao: number;
   evolucao: number;
   pausa: boolean;

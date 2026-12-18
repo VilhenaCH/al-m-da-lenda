@@ -41,7 +41,7 @@
   box-sizing: border-box;
 }
 :root {
-  font-family: "IBM Plex Mono", monospace;
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 14px;
   color: #efefeb;
   background: #0b0c0a;
@@ -168,11 +168,11 @@ h2,
 h3,
 strong {
   line-height: 1.2;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.018em;
 }
 h1 {
   font-size: clamp(31px, 4.05vw, 56px);
-  letter-spacing: -0.07em;
+  letter-spacing: -0.035em;
 }
 h2 {
   font-size: clamp(20px, 2vw, 26px);
@@ -667,24 +667,6 @@ summary {
   }
 }
 @media (max-width: 800px) {
-  header .wrap {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    padding-top: 8px;
-    gap: 4px;
-  }
-  header nav {
-    grid-row: 2;
-    grid-column: 1/-1;
-    justify-content: space-between;
-  }
-  header nav button {
-    height: 48px;
-    font-size: 12px;
-  }
-  .cloud {
-    max-width: 165px;
-  }
   .steps button {
     flex-direction: column;
     font-size: 11px;
@@ -731,8 +713,7 @@ summary {
     padding: 8px;
   }
   .stats {
-    position: sticky;
-    top: 0;
+    position: static;
     background: var(--bg);
     z-index: 1;
     grid-template-columns: 1fr 1fr;

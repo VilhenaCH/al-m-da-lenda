@@ -2,39 +2,15 @@
   display: block;
   width: clamp(82px, 7.4vw, 108px);
   height: auto;
-  aspect-ratio: 128 / 114;
+  aspect-ratio: 144 / 120;
   color: var(--red);
   overflow: visible;
 }
 .corvo .cabeca {
-  transform-origin: 83px 33px;
+  transform-origin: 47px 35px;
 }
-.hero .controle-cena {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  background: #0b0c0a99;
-  color: #d8dad4;
-  border: 1px solid #ffffff30;
-}
-.access .hero .controle-cena {
-  top: auto;
-  bottom: max(22px, env(safe-area-inset-bottom));
-  right: 5%;
-}
-.hero .controle-cena:hover:enabled {
-  background: #0b0c0a;
-  color: #fff;
-}
-.hero .controle-cena svg {
-  width: 15px;
-  height: 15px;
+.sem-movimento .corvo .cabeca {
+  animation: none !important;
 }
 .hero .corvo .cabeca {
   animation: observar 9s ease-in-out -1s infinite;
@@ -93,7 +69,7 @@
   }
   26%,
   34% {
-    transform: rotate(-10deg);
+    transform: rotate(5deg);
   }
   38%,
   47% {

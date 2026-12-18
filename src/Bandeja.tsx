@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { desenhar } from "./poliedros";
+import { desenhar, solido } from "./poliedros";
 import type { Rolagem } from "./regras/testes";
+// Uma explosão entra enquanto o dado anterior termina de assentar.
+export const passoExplosao = 390,
+  duracaoDado = 590;
+export const progressoDado = (ms: number, i: number) =>
+  Math.min(1, Math.max(0, (ms - i * passoExplosao) / duracaoDado));
 export function Bandeja({
   r,
   fim,
@@ -16,12 +21,25 @@ export function Bandeja({
     const el = ref.current!,
       ctx = el.getContext("2d");
     if (!ctx) {
-      fim();
+      if (!final) fim();
       return;
     }
     const linhas = [r.a.faces, r.b.faces],
       max = Math.max(...linhas.map((x) => x.length));
+    const largura = Math.max(
+      320,
+      Math.min(
+        900,
+        Math.round(el.clientWidth * Math.min(window.devicePixelRatio || 1, 2)),
+      ),
+    );
+    el.width = largura;
+    el.height = Math.round(largura / 2);
+    ctx.scale(largura / 900, el.height / 450);
+    for (const linha of linhas) for (const face of linha) solido(face.d);
     const inicio = performance.now();
+    const duracao = (max - 1) * passoExplosao + duracaoDado;
+    let anterior = -1;
     let quadro = 0;
     function render(agora: number) {
       if (!ctx) return;
@@ -29,16 +47,18 @@ export function Bandeja({
       ctx.clearRect(0, 0, 900, 450);
       let rodada = 0;
       linhas.forEach((linha, l) => {
-        const n = Math.min(linha.length, Math.floor(ms / 870) + 1);
+        const n = Math.min(linha.length, Math.floor(ms / passoExplosao) + 1);
         rodada = Math.max(rodada, n - 1);
-        const raio = Math.min(81, 766 / (n * 2.28));
+        const abertura = progressoDado(ms, n - 1);
+        const lugares = n === 1 ? 1 : n - (1 - abertura) ** 5;
+        const raio = Math.min(84, 768 / (lugares * 2.28));
         linha.slice(0, n).forEach(({ d, valor }, i) => {
-          const p = Math.max(0, Math.min(1, (ms - 870 * i - 65 * l) / 790));
+          const p = progressoDado(ms, i);
           const salto = Math.abs(Math.sin(p * 9.425)) * (1 - p) ** 1.6;
           const x =
             450 +
-            (i - (n - 1) / 2) * raio * 2.28 +
-            (i ? 1 : l ? 1 : -1) * (i ? 110 : 340) * (1 - p) ** 3;
+            (i - (lugares - 1) / 2) * raio * 2.28 +
+            (i ? 1 : l ? 1 : -1) * (i ? 45 : 320) * (1 - p) ** 3;
           const y = 122 + l * 208;
           ctx.save();
           ctx.translate(x, y);
@@ -55,11 +75,17 @@ export function Bandeja({
           );
           ctx.fill();
           ctx.translate(0, -42 * salto);
-          const tamanho = raio * (1 + 0.24 * salto);
+          const tamanho =
+            raio *
+            (1 + 0.2 * salto) *
+            (i ? 0.72 + 0.28 * Math.min(1, p * 6) : 1);
           ctx.scale(tamanho, tamanho);
           if (i > 0 && p < 0.9) {
-            ctx.shadowBlur = 23;
-            ctx.shadowColor = "#ffa335";
+            ctx.beginPath();
+            ctx.arc(0, 0, 1.1 + p * 0.46, 0, 2 * Math.PI);
+            ctx.lineWidth = 0.055 * (1 - p);
+            ctx.strokeStyle = "rgba(255,135,65," + (0.92 - p) + ")";
+            ctx.stroke();
           }
           desenhar(ctx, d, valor, p, !!l);
           ctx.restore();
@@ -69,11 +95,15 @@ export function Bandeja({
           ctx.fillText("d" + d, x, y + 101);
         });
       });
-      mudar(rodada);
-      if (ms < max * 870 + 460) quadro = requestAnimationFrame(render);
-      else if (!final) fim();
+      if (final) return;
+      if (rodada !== anterior) {
+        anterior = rodada;
+        mudar(rodada);
+      }
+      if (ms < duracao) quadro = requestAnimationFrame(render);
+      else fim();
     }
-    quadro = requestAnimationFrame(render);
+    render(inicio);
     return () => cancelAnimationFrame(quadro);
   }, [r, fim, final]);
   return (
