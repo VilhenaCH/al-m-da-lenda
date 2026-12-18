@@ -23,6 +23,8 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 - Mantenha o corvo inteiro, facetado e voltado para fora do título. Use traços sutis nos corações ativos. Confira os estados de 1 para 0 PV e PA. Respeite movimento reduzido nas transições e nos dados.
 - Teste a rolagem rápida com DT e público escolhidos antes do toque, gasto posterior de PA, segredo do mestre e explosões consecutivas até o d20. Reutilize os valores já sorteados.
 
+- Deixe a entrada sem engrenagem. Mantenha o público junto das habilidades, o seletor de atributo discreto em cada linha e a gaveta recolhível. Mantenha os dados em 3D dentro da cápsula, inclusive as faces finais com movimento reduzido. Preserve o sigilo do mestre e o acesso ao restante da ficha e à navegação. Gravar cada tentativa no canal correto independe de fechar a cápsula. Rerrolar cria outro evento. Ajustar PA reaproveita dados e consumo.
+- Use [Segurar](src/Segurar.tsx) nas exclusões. São quatro segundos contínuos com indicação visível de progresso e cancelamento ao interromper. Diferencie exclusão de consumo por regra de jogo.
 - Use gravações de dados reais e instrumentos acústicos coerentes com o cenário. Evite bipes, graves isolados e cliques genéricos. Preserve as abas silenciosas e os sons de PV e PA opcionais. Ouça cada faixa, compare os volumes e confira o sigilo das jogadas antes de publicar. Consulte [os créditos](CREDITOS-SONS.md).
 
 ## Verificação e publicação

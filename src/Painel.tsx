@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
 import { Trash2, Pencil, ArrowLeft } from "lucide-react";
@@ -672,10 +673,11 @@ function Participantes({
               ? "poderá entrar novamente com o convite."
               : "perderá acesso à campanha e não poderá usar o convite até ser desbloqueado. As fichas continuarão na conta do jogador."}
           </p>
-          <button
+          <Segurar
+            liberar={bloqueado}
             className="wide primary"
             disabled={ocupado}
-            onClick={async () => {
+            executar={async () => {
               travar(true);
               try {
                 if (bloqueado) await rede.desbloquear(c, alvo);
@@ -696,7 +698,7 @@ function Participantes({
             }}
           >
             {bloqueado ? "Confirmar desbloqueio" : "Confirmar remoção"}
-          </button>
+          </Segurar>
         </Janela>
       )}
     </section>

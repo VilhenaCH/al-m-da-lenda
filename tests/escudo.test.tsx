@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { segurar } from "./segurar";
 import { afterEach, beforeAll, it, expect, vi } from "vitest";
 import {
   render,
@@ -73,7 +74,7 @@ it("rejeita tipos perigosos e permite remover a miniatura", () => {
   });
   expect(screen.getByRole("alert")).toBeTruthy();
   expect(mudar).not.toHaveBeenCalled();
-  click("Remover foto");
+  segurar(btn("Remover foto"));
   expect(mudar).toHaveBeenCalledWith("");
 });
 it("grava perfil e avatar nas campanhas da conta", async () => {
@@ -229,7 +230,7 @@ it("exige confirmação de remoção na campanha certa", async () => {
   click("Participantes");
   click("Remover");
   expect(remover).not.toHaveBeenCalled();
-  click("Confirmar remoção");
+  segurar(btn("Confirmar remoção"));
   await waitFor(() => expect(remover).toHaveBeenCalledWith(c, "jogador"));
 });
 it("fecha o editor ao salvar a campanha e preserva o painel", async () => {
@@ -293,7 +294,7 @@ it("só o mestre pode confirmar a exclusão da campanha", async () => {
   click("Cancelar");
   expect(excluirCampanha).not.toHaveBeenCalled();
   click("Excluir campanha");
-  click("Excluir definitivamente");
+  segurar(btn("Excluir definitivamente"));
   await waitFor(() => expect(excluirCampanha).toHaveBeenCalledWith(c));
   expect(await screen.findByText("Campanha excluída.")).toBeTruthy();
 });

@@ -1,5 +1,5 @@
 import { useAjustes } from "./Ajustes";
-import { useId, type KeyboardEvent } from "react";
+import { type KeyboardEvent } from "react";
 
 const coracao =
   "M15 25Q16 17 10 10L18 6L23 16Q25 13 28 12L25 5L31 3L34 10L39 10L41 3L47 5L45 12L49 15L55 10L59 16L52 22L60 23L59 30L53 30C60 39 61 61 56 68Q54 72 48 70C30 67 12 58 7 44Q3 30 15 25Z";
@@ -29,38 +29,23 @@ function Coracao() {
     </g>
   );
 }
-function Chama({ id }: { id: string }) {
+function Fogo() {
   return (
-    <defs>
-      <linearGradient id={id + "fogo"} x1="0" y1="0" x2=".15" y2="1">
-        <stop stopColor="#ffd781" />
-        <stop offset=".37" stopColor="#ff9529" />
-        <stop offset=".78" stopColor="#f44614" />
-        <stop offset="1" stopColor="#b1260d" />
-      </linearGradient>
-      <linearGradient id={id + "brasa"} x1="0" y1="0" x2="0" y2="1">
-        <stop stopColor="#ffd035" />
-        <stop offset="1" stopColor="#fff6bd" />
-      </linearGradient>
-    </defs>
-  );
-}
-function Fogo({ id }: { id: string }) {
-  return (
-    <>
-      <path className="labareda" fill={"url(#" + id + "fogo)"} d={chama} />
+    <g className="labareda" strokeLinejoin="round" strokeLinecap="round">
+      <path d={chama} fill="currentColor" stroke="#ffae74" strokeWidth="2.5" />
       <path
-        className="miolo"
-        fill={"url(#" + id + "brasa)"}
-        d="M32 69C19 67 15 55 22 43Q23 50 27 49C25 39 35 33 34 24C46 35 37 46 45 46L48 39Q56 61 32 69Z"
+        d="M27 65Q14 53 21 44L27 49Q26 37 36 27Q36 43 44 46L49 40Q54 54 39 64"
+        stroke="#883120"
+        strokeWidth="3.5"
+        fill="none"
       />
-      <path fill="#fff7d4" d="M33 68Q20 61 33 46Q32 53 38 56Q41 63 33 68Z" />
       <path
-        className="faisca"
-        fill="#ffbb50"
-        d="M19 20Q14 15 22 7Q21 16 19 20Z"
+        d="M29 61Q29 54 34 50M27 31L32 23"
+        stroke="#ffc394"
+        strokeWidth="3"
+        fill="none"
       />
-    </>
+    </g>
   );
 }
 type Props = {
@@ -72,8 +57,7 @@ type Props = {
 };
 export function Pontos({ tipo, nome, n, max, set }: Props) {
   const { pontos, som } = useAjustes();
-  const id = useId(),
-    vida = tipo === "pv",
+  const vida = tipo === "pv",
     sigla = tipo.toUpperCase();
   function escolher(valor: number) {
     if (valor !== n) som.gesto(tipo);
@@ -104,11 +88,6 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
       role="group"
       aria-label={nome}
     >
-      {!vida && (
-        <svg aria-hidden="true" className="tintas">
-          <Chama id={id} />
-        </svg>
-      )}
       <div className="cabecalho-pontos">
         <span>{nome}</span>
 
@@ -143,7 +122,7 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
                   vida ? (
                     <Coracao />
                   ) : (
-                    <Fogo id={id} />
+                    <Fogo />
                   )
                 ) : (
                   <path

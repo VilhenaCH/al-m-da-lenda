@@ -99,7 +99,7 @@ it("decodifica uma vez, alterna gravações, respeita categorias e cancela efeit
   expect(start).toHaveBeenCalledTimes(1);
   expect(start.mock.calls[0]).toEqual([1, 0, 0.67]);
   som.tocar("dados", 0.39);
-  await Promise.resolve();
+  // Depois da primeira decodificação o agendamento já ocorre no gesto.
   expect(start.mock.calls[1][0]).toBeCloseTo(1.39, 6);
   expect(start.mock.calls[1][1]).toBe(0.81);
   expect(decode).toHaveBeenCalledTimes(1);
@@ -108,7 +108,6 @@ it("decodifica uma vez, alterna gravações, respeita categorias e cancela efeit
   som.ajustar(45, { ...lerAjustes("a"), somDados: false });
   som.tocar("dados");
   som.tocar("sucesso");
-  await Promise.resolve();
   expect(start).toHaveBeenCalledTimes(3);
   expect(start.mock.calls[2][1]).toBe(3.24);
   som.ajustar(0);

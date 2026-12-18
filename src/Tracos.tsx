@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { Campo, Janela, type Editor } from "./ui";
@@ -131,9 +132,9 @@ export function Tracos({ f, alterar, leitura }: Editor & { leitura: boolean }) {
               </button>
             ) : (
               !perdido && (
-                <button
+                <Segurar
                   className="wide"
-                  onClick={() =>
+                  executar={() =>
                     salvar({
                       tracos: f.tracos.filter((_, j) => j !== i),
                       perdidos: [...perdidos, nome],
@@ -141,7 +142,7 @@ export function Tracos({ f, alterar, leitura }: Editor & { leitura: boolean }) {
                   }
                 >
                   Confirmar perda permanente
-                </button>
+                </Segurar>
               )
             ))}
         </Janela>

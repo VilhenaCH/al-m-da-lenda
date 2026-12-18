@@ -6,15 +6,7 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import {
-  Dices,
-  Flame,
-  Trees,
-  Settings2,
-  Eye,
-  Volume2,
-  Play,
-} from "lucide-react";
+import { Dices, Flame, Trees, Settings2, Volume2, Play } from "lucide-react";
 import { canais, type Canal } from "./campanha";
 import { Sons, grupos, opcoesSom, type Efeito } from "./sons";
 import { Janela } from "./ui";
@@ -28,6 +20,7 @@ export type Preferencias = {
   somResultado: boolean;
   somPontos: boolean;
   volume: number;
+  posicao: "alto" | "baixo";
   rapida: boolean;
   cenario: boolean;
   pontos: boolean;
@@ -42,6 +35,7 @@ const inicial: Preferencias = {
   somResultado: true,
   somPontos: false,
   volume: 45,
+  posicao: "baixo",
   rapida: false,
   cenario: true,
   pontos: true,
@@ -77,6 +71,7 @@ export function lerAjustes(uid: string): Preferencias {
         Number.isInteger(p.volume) && p.volume >= 0 && p.volume <= 100
           ? p.volume
           : inicial.volume,
+      posicao: p.posicao === "alto" ? "alto" : "baixo",
       rapida: p.rapida === true,
       cenario: p.cenario !== false,
       pontos: p.pontos !== false,
@@ -114,7 +109,8 @@ export function movimento(p: Preferencias, reduzir: boolean) {
 const Contexto = createContext({
   ...movimento(inicial, true),
   som: new Sons(),
-  publico: inicial.publico,
+  posicao: "baixo" as "baixo" | "alto",
+  fixar: (_posicao: "alto" | "baixo") => {},
   rapida: false,
   guardarRapida: (_rapida: boolean) => {},
 });
@@ -132,16 +128,31 @@ export function PreferenciasDoSite({
   const [amostra, escolherAmostra] = useState<Efeito>("dados");
   const [indisponivel, avisoSom] = useState(false);
   useEffect(() => {
-    som.preparar();
+    function aquecer() {
+      if (uid && !document.hidden) som.ativar();
+    }
+    if (uid) som.preparar();
+    document.addEventListener("pointerdown", aquecer, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("touchend", aquecer, {
+      capture: true,
+      passive: true,
+    });
+    document.addEventListener("keydown", aquecer, true);
     function pausar() {
       if (document.hidden) som.parar();
     }
     document.addEventListener("visibilitychange", pausar);
     return () => {
       document.removeEventListener("visibilitychange", pausar);
+      document.removeEventListener("pointerdown", aquecer, true);
+      document.removeEventListener("touchend", aquecer, true);
+      document.removeEventListener("keydown", aquecer, true);
       som.fechar();
     };
-  }, [som]);
+  }, [som, uid]);
   const [aberto, abrir] = useState(false),
     [falhou, falha] = useState(false);
   const reduzir = useSyncExternalStore(
@@ -166,7 +177,8 @@ export function PreferenciasDoSite({
       value={{
         ...ativos,
         som,
-        publico: p.publico,
+        posicao: p.posicao,
+        fixar: (posicao) => mudar({ posicao }),
         rapida: p.rapida,
         guardarRapida: (rapida) => mudar({ rapida }),
       }}
@@ -217,7 +229,7 @@ export function PreferenciasDoSite({
               [
                 ["cenario", "Cenário animado", Trees],
                 ["pontos", "Corações e chamas", Flame],
-                ["dados", "Dados 3D", Dices],
+                ["dados", "Animação dos dados 3D", Dices],
               ] as const
             ).map(([key, label, Icon]) => (
               <label key={key} className="preferencia">
@@ -329,36 +341,6 @@ export function PreferenciasDoSite({
               Teste cada som antes de ativar. Rolagens restritas da campanha
               tocam só os dados, sem revelar o resultado.
             </p>
-            {uid && (
-              <>
-                <h3>
-                  <Eye />
-                  Rolagens de personagem
-                </h3>
-                <label>
-                  Quem vê por padrão?
-                  <select
-                    value={p.publico}
-                    onChange={(e) =>
-                      mudar({
-                        publico: e.target.value as Preferencias["publico"],
-                      })
-                    }
-                  >
-                    <option value="auto">Seguir privacidade da ficha</option>
-                    {Object.entries(canais).map(([k, v]) => (
-                      <option value={k} key={k}>
-                        {v}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p>
-                  Você pode mudar o público antes de rolar. Fichas privadas
-                  nunca começam em “Toda a mesa”.
-                </p>
-              </>
-            )}
             <small role="status">
               {falhou
                 ? "O navegador bloqueou o armazenamento. Os ajustes valem nesta sessão."

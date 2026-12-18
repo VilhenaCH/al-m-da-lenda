@@ -44,6 +44,7 @@ const cortes = {
   pa: [[8.9, 1.08]],
 } as const;
 
+let decodificado: AudioBuffer | undefined;
 let carregamento: Promise<AudioBuffer> | undefined;
 function carregar(ctx: BaseAudioContext) {
   carregamento ??= fetch(arquivo)
@@ -52,6 +53,7 @@ function carregar(ctx: BaseAudioContext) {
       return res.arrayBuffer();
     })
     .then((dados) => ctx.decodeAudioData(dados))
+    .then((buffer) => (decodificado = buffer))
     .catch((erro) => {
       carregamento = undefined;
       throw erro;
@@ -140,25 +142,28 @@ export class Sons {
       }
     };
     this.ativos.set(efeito, parar);
-    void carregar(ctx)
-      .then((buffer) => {
-        if (this.ativos.get(efeito) !== parar) return;
-        if (
-          document.hidden ||
-          (!erroAmostra && ctx.currentTime - quando > 0.25)
-        )
-          return limpar();
-        const no = ctx.createBufferSource();
-        no.buffer = buffer;
-        no.connect(ganho);
-        no.onended = limpar;
-        no.start(Math.max(quando, ctx.currentTime), inicio, duracao);
-        fonte = no;
-      })
-      .catch(() => {
-        if (this.ativos.get(efeito) === parar) erroAmostra?.();
-        limpar();
-      });
+    const iniciar = (buffer: AudioBuffer) => {
+      if (this.ativos.get(efeito) !== parar) return;
+      if (document.hidden || (!erroAmostra && ctx.currentTime - quando > 0.25))
+        return limpar();
+      const no = ctx.createBufferSource();
+      no.buffer = buffer;
+      no.connect(ganho);
+      no.onended = limpar;
+      no.start(Math.max(quando, ctx.currentTime), inicio, duracao);
+      fonte = no;
+    };
+    const falha = () => {
+      if (this.ativos.get(efeito) === parar) erroAmostra?.();
+      limpar();
+    };
+    if (decodificado) {
+      try {
+        iniciar(decodificado);
+      } catch {
+        falha();
+      }
+    } else void carregar(ctx).then(iniciar).catch(falha);
     return parar;
   }
 

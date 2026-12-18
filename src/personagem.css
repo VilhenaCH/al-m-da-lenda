@@ -234,12 +234,7 @@ dialog:has(.editar-personagem) {
   padding-top: 8px;
   border-top: 1px solid var(--line);
 }
-.pontos svg.tintas {
-  position: absolute;
-  pointer-events: none;
-  width: 0;
-  height: 0;
-}
+
 .cabecalho-pontos {
   display: flex;
   justify-content: space-between;
@@ -311,7 +306,7 @@ dialog:has(.editar-personagem) {
   transform: scale(0.9);
 }
 .pa .marcadores button[aria-pressed="true"] svg {
-  filter: drop-shadow(0 0 5px #ff660058);
+  color: #e45a2d;
 }
 .marcadores button:nth-child(2n) {
   --inicio: -0.48s;
@@ -359,30 +354,11 @@ dialog:has(.editar-personagem) {
     transform: skewX(3deg) scale(0.95, 1.04);
   }
 }
-@keyframes faisca-pa {
-  0% {
-    transform: translate(0, 4px);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    transform: translate(5px, -9px);
-    opacity: 0;
-  }
-}
 .pv[data-animar="true"] button[aria-pressed="true"] svg {
   animation: pulso-pv 1.62s ease-in-out infinite;
 }
 .pa[data-animar="true"] button[aria-pressed="true"] .labareda {
   animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
-}
-.pa[data-animar="true"] button[aria-pressed="true"] .miolo {
-  animation: queimar-pa 0.72s ease-in-out var(--inicio, 0s) infinite reverse;
-}
-.pa[data-animar="true"] button[aria-pressed="true"] .faisca {
-  animation: faisca-pa 1.05s ease-out var(--inicio, 0s) infinite;
 }
 dialog .pontos {
   margin-top: 16px;
@@ -422,7 +398,6 @@ dialog .pontos {
     font-size: 12px;
     padding: 8px;
   }
-
 }
 @media (max-width: 650px) {
   .botoes-edicao {

@@ -1,0 +1,345 @@
+import {
+  useState,
+  useEffect,
+  useCallback,
+  useMemo,
+  useLayoutEffect,
+  useRef,
+} from "react";
+import {
+  ArrowDownToLine,
+  ArrowUpToLine,
+  ChevronUp,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  RotateCw,
+  X,
+  Flame,
+  Dices,
+} from "lucide-react";
+import { useAjustes, publicoInicial } from "./Ajustes";
+import { canais, type Canal, type Evento } from "./campanha";
+import { registrar, type Ficha } from "./regras/ficha";
+import { jogar, gastar, type Pedido, type Jogada } from "./regras/jogada";
+import { linha } from "./regras/testes";
+import { Bandeja } from "./Bandeja";
+import { Menu } from "./Menu";
+
+export function useRolagens(
+  f: Ficha,
+  uid: string,
+  alterar: (patch: Partial<Ficha>, evento?: Evento) => void,
+  dona: boolean,
+  conectada: boolean,
+  registrando: boolean,
+) {
+  const { som } = useAjustes();
+  const [j, mostrar] = useState<Jogada>();
+  const [erro, avisar] = useState("");
+  const [escolha, trocar] = useState<{ chave: string; canal: Canal }>();
+  const chave = [f.id, f.mesa, f.privada, conectada].join("/");
+  const canal =
+    escolha?.chave === chave
+      ? escolha.canal
+      : publicoInicial("auto", conectada, !!f.privada);
+  const bloqueado = !dona || registrando || !!(f.mesa && !conectada);
+  useEffect(() => {
+    mostrar(undefined);
+    trocar(undefined);
+    avisar("");
+  }, [chave]);
+  function publicar(x: Jogada, prefixo: string) {
+    const texto = prefixo + x.texto;
+    const evento: Evento = {
+      nome: f.nome,
+      autor: uid,
+      mesa: f.mesa || "",
+      id: crypto.randomUUID(),
+      ficha: f.id,
+      quando: Date.now(),
+      texto,
+      canal: x.canal,
+    };
+    alterar(
+      { ...x.patch, historico: f.mesa ? [] : registrar(f, texto) },
+      f.mesa ? evento : undefined,
+    );
+    mostrar(x);
+    avisar("");
+  }
+  function lancar(p: Pedido, repetir?: Jogada) {
+    if (bloqueado) return;
+    try {
+      const x = jogar(f, p, repetir?.canal ?? canal);
+      som.gesto("dados");
+      publicar(
+        x,
+        repetir
+          ? "Rerrolagem de #" +
+              repetir.id.slice(0, 6) +
+              " · #" +
+              x.id.slice(0, 6) +
+              " · "
+          : "#" + x.id.slice(0, 6) + " · ",
+      );
+      if (f.privada && canal === "grupo") trocar(undefined);
+      return true;
+    } catch (e) {
+      avisar((e as Error).message);
+      return false;
+    }
+  }
+  const depende =
+    j?.pedido.tipo === "ataque" ||
+    j?.pedido.tipo === "reparo" ||
+    j?.pedido.tipo === "uso";
+  const mudou =
+    !!j &&
+    depende &&
+    JSON.stringify(j.patch.itens ?? j.anterior.itens) !==
+      JSON.stringify(f.itens);
+  const semRepetir =
+    bloqueado ||
+    mudou ||
+    j?.esgotado ||
+    !!(j?.r?.c.bazinga && (f.bazingaUsado || !f.adv));
+  function gastarPA() {
+    if (!j || bloqueado || mudou) return;
+    try {
+      const novo = gastar(j, f);
+      if (j.canal === "grupo" || !f.mesa) som.gesto("pa");
+      publicar(novo, "Ajuste #" + j.id.slice(0, 6) + " · ");
+    } catch (e) {
+      avisar((e as Error).message);
+    }
+  }
+  return {
+    j,
+    canal,
+    bloqueado,
+    conectada,
+    dona,
+    registrando,
+    erro,
+    lancar,
+    gastarPA,
+    semRepetir: !!semRepetir,
+    mudou,
+    repetir: () => {
+      if (j && !semRepetir) lancar(j.pedido, j);
+    },
+    fechar: () => {
+      mostrar(undefined);
+      avisar("");
+    },
+    selecionar: (c: Canal) => trocar({ chave, canal: c }),
+  };
+}
+export type Controle = ReturnType<typeof useRolagens>;
+export function Publico({ ctrl }: { ctrl: Controle }) {
+  const { canal, conectada, selecionar } = ctrl;
+  if (!conectada) return <small className="so-eu">Só eu</small>;
+  return (
+    <div className="publico-teste">
+      <Menu
+        titulo={"Quem vê · " + canais[canal]}
+        icone={
+          <>
+            {canal === "grupo" ? <Eye /> : <EyeOff />}
+            {canais[canal]}
+            <ChevronDown />
+          </>
+        }
+      >
+        {(Object.keys(canais) as Canal[]).map((k) => (
+          <button
+            key={k}
+            aria-pressed={k === canal}
+            onClick={() => selecionar(k)}
+          >
+            {canais[k]}
+          </button>
+        ))}
+      </Menu>
+    </div>
+  );
+}
+
+export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
+  const { j, fechar, erro } = ctrl;
+  const { posicao, fixar } = useAjustes();
+  const [mini, recolher] = useState(false);
+  useEffect(() => recolher(false), [j?.id, erro]);
+  const painel = useRef<HTMLElement>(null);
+  const aberta = !!(j || erro);
+  useLayoutEffect(() => {
+    const el = painel.current;
+    const site = el?.closest<HTMLElement>(".site");
+    if (!el || !site || typeof ResizeObserver === "undefined") return;
+    const medir = () =>
+      site.style.setProperty("--altura-capsula", el.offsetHeight + "px");
+    const tamanho = new ResizeObserver(medir);
+    medir();
+    tamanho.observe(el);
+    return () => {
+      tamanho.disconnect();
+      site.style.removeProperty("--altura-capsula");
+    };
+  }, [aberta]);
+  if (!aberta) return null;
+  const alto = posicao === "alto";
+  const cego = j?.canal === "mestre";
+  return (
+    <aside
+      ref={painel}
+      className={"capsula " + posicao}
+      aria-label="Última rolagem"
+    >
+      <div className="barra-capsula">
+        <button
+          className="titulo-jogada"
+          onClick={() => recolher(!mini)}
+          aria-expanded={!mini}
+        >
+          {mini ? <ChevronUp /> : <ChevronDown />}
+          <strong>{j?.titulo || "Rolagem"}</strong>
+          {j && (
+            <small>
+              {mini && !cego && !ctrl.registrando
+                ? j.resultado
+                : canais[j.canal]}
+            </small>
+          )}
+        </button>
+        <button
+          aria-label={alto ? "Fixar embaixo" : "Fixar no alto"}
+          onClick={() => fixar(alto ? "baixo" : "alto")}
+        >
+          {alto ? <ArrowDownToLine /> : <ArrowUpToLine />}
+        </button>
+        <button aria-label="Fechar rolagem" onClick={fechar}>
+          <X />
+        </button>
+      </div>
+      {erro && <p role="alert">{erro}</p>}
+      {j && (
+        <div hidden={mini}>
+          <Resultado key={j.id} j={j} ctrl={ctrl} f={f} />
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
+  const { som, dados } = useAjustes();
+  const { r, canal } = j;
+  const cego = canal === "mestre",
+    restrita = !!f.mesa && canal !== "grupo";
+  const [animando, rodar] = useState(!cego && dados && !!(r || j.isolado));
+  const pronto = useCallback(() => rodar(false), []);
+  const curta =
+    !dados && (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu);
+  const efeito =
+    r?.natural || r?.dupla || j.isolado?.natural
+      ? "critico"
+      : j.sucesso === undefined
+        ? null
+        : j.sucesso
+          ? "sucesso"
+          : "falha";
+  useEffect(() => {
+    if (!restrita && curta) return som.tocar("explosao", 0.09);
+  }, [som, restrita, curta]);
+  useEffect(() => {
+    if (restrita || animando || !efeito) return;
+    return som.tocar(efeito, dados || j.gasto ? 0 : curta ? 0.16 : 0.08);
+  }, [som, restrita, animando, efeito, dados, curta]);
+  const podeGastar = r && r.disponivel > 0 && !cego;
+  const falta = ctrl.registrando;
+  const valor = useMemo(
+    () =>
+      r ?? (j.isolado ? { a: j.isolado, b: j.segundo, c: { dt: 0 } } : null),
+    [r, j.isolado, j.segundo],
+  );
+  return (
+    <>
+      {!cego && valor && (
+        <Bandeja
+          r={valor}
+          recurso={j.dadoRecurso}
+          fim={pronto}
+          restrita={restrita}
+          final={!animando}
+        />
+      )}
+      {animando ? null : falta ? (
+        <p role="status">Salvando no histórico…</p>
+      ) : cego ? (
+        <p>Resultado reservado ao mestre.</p>
+      ) : (
+        <>
+          <div
+            className={
+              "placar " +
+              (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
+            }
+            role="status"
+          >
+            {j.resultado}
+          </div>
+          {j.detalhe && <div className="detalhe-jogada">{j.detalhe}</div>}
+          {r && (
+            <details>
+              <summary>
+                {r.natural
+                  ? "20 natural · "
+                  : r.dupla
+                    ? "Dupla explosão · "
+                    : ""}
+                {r.c.atributo} {r.a.total} + {r.h} {r.b.total}
+                {j.gasto > 0 && " · +" + j.gasto + " PA"}
+              </summary>
+              <p>
+                {r.c.atributo} · {linha(r.a)}
+                <br />
+                {r.h} · {linha(r.b)}
+              </p>
+              {!!(r.c.bonus + r.item) && <p>Bônus · +{r.c.bonus + r.item}</p>}
+              {r.c.bazinga && <p>Bazinga! · −1 PA</p>}
+              <p>Saldo final · {j.patch.adv} / 5 PA</p>
+            </details>
+          )}
+        </>
+      )}
+      {!animando && (
+        <div className="comandos-jogada">
+          {podeGastar && (
+            <button
+              disabled={
+                ctrl.bloqueado ||
+                ctrl.mudou ||
+                j.gasto >= r.disponivel ||
+                f.adv !== j.patch.adv ||
+                f.socialFalhou !== j.patch.socialFalhou
+              }
+              onClick={ctrl.gastarPA}
+            >
+              <Flame />
+              Gastar 1 PA
+            </button>
+          )}
+          <button disabled={ctrl.semRepetir} onClick={ctrl.repetir}>
+            <RotateCw />
+            Rerrolar
+          </button>
+        </div>
+      )}
+      {ctrl.mudou && (
+        <small>O inventário mudou. Selecione a ação novamente.</small>
+      )}
+      {j.esgotado && <small>Recurso indisponível para outra jogada.</small>}
+    </>
+  );
+}

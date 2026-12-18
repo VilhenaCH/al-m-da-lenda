@@ -1,5 +1,6 @@
 import { imagemSegura } from "./Fotos";
-import { Poder } from "./Origem";
+import { IconeAtributo } from "./IconeAtributo";
+import { Poder, Destaques } from "./Origem";
 import { Cena } from "./Paisagem";
 import { useState } from "react";
 import {
@@ -122,7 +123,9 @@ function Escolha({ f, alterar }: Editor) {
                   {x.options.length === 1 ? " e Crime" : " + 1 escolha"}
                 </small>
                 <span className="power">{x.power}</span>
-                <span className="sinopse">{x.resumo}</span>
+                <span className="sinopse">
+                  <Destaques texto={x.resumo} />
+                </span>
               </span>
               {ativo ? <Check /> : <ChevronRight />}
             </button>
@@ -243,7 +246,8 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
               <div key={a} className="row attr">
                 <div>
                   <strong>
-                    {a} {dado(f, a) > 0 && "· d" + dado(f, a)}
+                    <IconeAtributo a={a} /> {a}{" "}
+                    {dado(f, a) > 0 && "· d" + dado(f, a)}
                   </strong>
                   <small>
                     {
@@ -380,7 +384,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                 </p>
                 {atributos.map((a) => (
                   <p key={a}>
-                    {a} · d{dado(f, a) || "—"}
+                    <IconeAtributo a={a} /> {a} · d{dado(f, a) || "—"}
                   </p>
                 ))}
                 <h3>Traços</h3>

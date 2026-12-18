@@ -29,7 +29,7 @@ import { podeEditar, type Remota, type Evento } from "./campanha";
 type Servico = Awaited<ReturnType<typeof conectar>>;
 type Nuvem = Omit<Servico, "rede" | "versao" | "excluirFicha"> &
   Partial<Pick<Servico, "rede" | "versao" | "excluirFicha">>;
-type Pendente = { dono: string; f: Ficha; eventos: Evento[] };
+type Pendente = { jogada?: boolean; dono: string; f: Ficha; eventos: Evento[] };
 
 type Tela = "fichas" | "mestre" | "editor";
 function Marca() {
@@ -157,34 +157,39 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   useEffect(() => {
     if (!uid) return;
     const atual = sessao.current;
-    const timer = setTimeout(async () => {
-      if (salvando.current || atual !== sessao.current) return;
-      salvando.current = true;
-      try {
-        while (fila.current.size) {
-          const [k, p] = fila.current.entries().next().value!;
-          if (p.eventos.length) await nuvem.gravar(p.dono, p.f, p.eventos);
-          else await nuvem.gravar(p.dono, p.f);
+    const timer = setTimeout(
+      async () => {
+        if (salvando.current || atual !== sessao.current) return;
+        salvando.current = true;
+        try {
+          while (fila.current.size) {
+            const [k, p] = fila.current.entries().next().value!;
+            if (p.eventos.length) await nuvem.gravar(p.dono, p.f, p.eventos);
+            else await nuvem.gravar(p.dono, p.f);
+            if (sessao.current !== atual) return;
+            const ainda = fila.current.get(k);
+            if (ainda === p) fila.current.delete(k);
+            else if (ainda)
+              ainda.eventos = ainda.eventos.filter(
+                (e) => !p.eventos.includes(e),
+              );
+          }
+          status("Na nuvem");
+        } catch (e) {
           if (sessao.current !== atual) return;
-          const ainda = fila.current.get(k);
-          if (ainda === p) fila.current.delete(k);
-          else if (ainda)
-            ainda.eventos = ainda.eventos.filter((e) => !p.eventos.includes(e));
+          status(
+            e instanceof Error && e.message === "Conflito"
+              ? "Conflito entre versões"
+              : "Falha ao salvar",
+          );
+        } finally {
+          salvando.current = false;
+          if (sessao.current !== atual && fila.current.size)
+            agendar((n) => n + 1);
         }
-        status("Na nuvem");
-      } catch (e) {
-        if (sessao.current !== atual) return;
-        status(
-          e instanceof Error && e.message === "Conflito"
-            ? "Conflito entre versões"
-            : "Falha ao salvar",
-        );
-      } finally {
-        salvando.current = false;
-        if (sessao.current !== atual && fila.current.size)
-          agendar((n) => n + 1);
-      }
-    }, 500);
+      },
+      [...fila.current.values()].some((p) => p.jogada) ? 0 : 500,
+    );
     return () => clearTimeout(timer);
   }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
@@ -218,6 +223,10 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       const eventos = fila.current.get(chave)?.eventos ?? [];
       fila.current.set(chave, {
         dono,
+        jogada:
+          !!evento ||
+          !!patch.historico?.length ||
+          fila.current.get(chave)?.jogada,
         f: proxima,
         eventos: evento ? [...eventos, evento] : eventos,
       });
@@ -261,7 +270,6 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     return (
       <PreferenciasDoSite key="visitante" uid="">
         <main className="access">
-          <Engrenagem />
           <Cena>
             <div className="wrap">
               <Corvo />
@@ -390,6 +398,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         f.pronta ? (
           <Mesa
             key={chave}
+            registrando={!!fila.current.get(chave)?.jogada}
             {...props}
             uid={uid}
             {...(uid === dono ? exclusao(f) : {})}

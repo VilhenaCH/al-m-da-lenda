@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { Menu } from "./Menu";
 import { Ellipsis, LockKeyhole, Pencil, Save, Trash2 } from "lucide-react";
@@ -33,10 +34,10 @@ export function ConfirmarExclusao({
         <button autoFocus disabled={espera} onClick={fechar}>
           Cancelar
         </button>
-        <button
+        <Segurar
           disabled={espera}
           className="primary"
-          onClick={async () => {
+          executar={async () => {
             travar(true);
             aviso("");
             try {
@@ -54,7 +55,7 @@ export function ConfirmarExclusao({
         >
           <Trash2 />
           {espera ? "Excluindo…" : "Excluir definitivamente"}
-        </button>
+        </Segurar>
       </div>
     </Janela>
   );

@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useAjustes } from "./Ajustes";
 import { useState, useRef, useEffect } from "react";
 import { Dice5, Globe, LockKeyhole, X, Bookmark, Trash2 } from "lucide-react";
@@ -87,16 +88,16 @@ export function DadosMestre({
   useEffect(() => {
     if (!resultado) return;
     const { e, r } = resultado;
-    const cancelar = [som.tocar("dados")];
+    const cancelar: Array<(() => void) | undefined> = [];
     if (e.canal === "grupo") {
       const extras = Math.max(...r.linhas.map((l) => l.length)) - 1;
       const animado = resultado.animar;
-      const passo = animado ? passoExplosao : 260;
+      const passo = animado ? passoExplosao : 90;
       const entradas = animado ? extras : Math.min(1, extras);
       for (let i = 1; i <= entradas; i++)
         cancelar.push(som.tocar("explosao", (i * passo) / 1000));
       if (r.sucesso !== null) {
-        const ms = entradas * passo + (animado ? duracaoDado : 425);
+        const ms = entradas * passo + (animado ? duracaoDado : 85);
         cancelar.push(som.tocar(r.sucesso ? "sucesso" : "falha", ms / 1000));
       }
     }
@@ -116,7 +117,7 @@ export function DadosMestre({
   }
   function rolar() {
     if (!f.dados.length || ocupado) return;
-    som.ativar();
+    som.gesto("dados");
     void executar(async () => {
       const r = rolagemLivre(f);
       const e: Evento = {
@@ -363,10 +364,10 @@ export function DadosMestre({
             {editando.titulo} será removida dos atalhos. Os resultados
             permanecem no histórico.
           </p>
-          <button
+          <Segurar
             className="wide"
             disabled={ocupado}
-            onClick={() => {
+            executar={() => {
               remover(false);
               void executar(async () => {
                 await rede.excluir(c, editando.id);
@@ -376,7 +377,7 @@ export function DadosMestre({
             }}
           >
             Confirmar exclusão
-          </button>
+          </Segurar>
         </Janela>
       )}
     </section>

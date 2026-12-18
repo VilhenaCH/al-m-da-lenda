@@ -1,3 +1,13 @@
+import {
+  recurso,
+  regraArma,
+  nomeRecurso,
+  armaCurta,
+  degraus,
+  municao,
+} from "./regras/combate";
+import { Publico, type Controle } from "./Rolagens";
+import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { Plus, Trash2, ChevronLeft } from "lucide-react";
 import { Janela, Campo, Contador, normal, type Editor } from "./ui";
@@ -17,7 +27,8 @@ export function Inventario({
   f,
   alterar,
   leitura = false,
-}: Editor & { leitura?: boolean }) {
+  ctrl,
+}: Editor & { leitura?: boolean; ctrl: Controle }) {
   const itens = inventario(f),
     cap = capacidade(itens);
   const [indice, abrir] = useState<number>(),
@@ -26,6 +37,7 @@ export function Inventario({
     [nome, set] = useState(""),
     [n, num] = useState(1),
     [local, mover] = useState<Local>("bolso");
+  const [uso, definirUso] = useState(0);
   const atual = itens[indice ?? -1],
     m = atual ? modelo(atual) : novo,
     resto = itens.filter((_, i) => i !== indice);
@@ -33,6 +45,8 @@ export function Inventario({
   const livre = m === catalogo.at(-1);
   const editavel = !m?.custo || (!!atual && atual.espacos !== m.custo);
   const item: Item = {
+    ...atual,
+    ...(livre ? { dadoUso: uso } : {}),
     nome: livre ? nome.trim() : (m?.nome ?? ""),
     modelo: m?.nome ?? "",
     local,
@@ -47,6 +61,7 @@ export function Inventario({
   function iniciar(l: Local, i = -1) {
     const x = itens[i];
     abrir(i);
+    definirUso(x?.dadoUso ?? 0);
     escolher(undefined);
     buscar("");
     mover(l);
@@ -85,6 +100,11 @@ export function Inventario({
               >
                 <Icon />
                 <span>{x.nome}</span>
+                {armaCurta(x) && (
+                  <small>{recurso(x) ? "d" + recurso(x) : "Quebrada"}</small>
+                )}
+                {!!x.dadoUso && <small>d{x.dadoUso}</small>}
+                {x.usos !== undefined && <small>{x.usos} usos</small>}
                 {l !== "equipado" && <small>{x.espacos} esp.</small>}
               </button>
             );
@@ -118,6 +138,7 @@ export function Inventario({
           Adicionar item
         </button>
       )}
+      {ctrl.dona && ctrl.conectada && <Publico ctrl={ctrl} />}
       {grade("equipado")}
       {grade("bolso", 4)}
       {cap > 0 && grade("mochila", cap)}
@@ -173,10 +194,91 @@ export function Inventario({
               <p>
                 {m.info} {m.corpo && "Corpo mínimo d" + m.corpo + "."}
               </p>
+              {m.tipo === "arma" && <p>{regraArma[m.nome]}</p>}
+              {atual && armaCurta(atual) && !recurso(atual) && (
+                <p>Arma quebrada</p>
+              )}
               {!leitura && (
                 <>
                   {livre && (
                     <Campo titulo="Nome do item" valor={nome} set={set} />
+                  )}
+                  {livre && (
+                    <label>
+                      Dado de uso
+                      <select
+                        value={uso}
+                        onChange={(e) => definirUso(+e.target.value)}
+                      >
+                        <option value={0}>Sem consumo por dado</option>
+                        {degraus.map((v) => (
+                          <option key={v} value={v}>
+                            d{v}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  {atual && indice !== undefined && !!recurso(atual) && (
+                    <button
+                      className="wide"
+                      disabled={ctrl.bloqueado}
+                      onClick={() => {
+                        abrir(undefined);
+                        ctrl.lancar({ tipo: "uso", indice });
+                      }}
+                    >
+                      Rolar {nomeRecurso(atual).toLowerCase()} d{recurso(atual)}
+                    </button>
+                  )}
+                  {atual && municao(atual) > 0 && municao(atual) < 12 && (
+                    <button
+                      className="wide"
+                      disabled={
+                        !!impedimento(f, resto, {
+                          ...atual,
+                          espacos: atual.espacos + 1,
+                        })
+                      }
+                      onClick={() => {
+                        const nome = "Munição 1d" + (municao(atual) + 2);
+                        salvar(
+                          itens.map((x, i) =>
+                            i === indice
+                              ? {
+                                  ...x,
+                                  nome,
+                                  modelo: nome,
+                                  espacos: municao(atual) / 2,
+                                }
+                              : x,
+                          ),
+                        );
+                      }}
+                    >
+                      Repor um degrau de munição
+                    </button>
+                  )}
+                  {m.tipo === "arma" && atual && atual.local !== "equipado" && (
+                    <button
+                      disabled={
+                        !!impedimento(f, resto, {
+                          ...item,
+                          local: "equipado",
+                        }) ||
+                        (armaCurta(item) && !recurso(item))
+                      }
+                      className="wide"
+                      onClick={() =>
+                        salvar(
+                          itens.map((x, i) =>
+                            i === indice ? { ...item, local: "equipado" } : x,
+                          ),
+                        )
+                      }
+                    >
+                      Equipar arma
+                    </button>
                   )}
                   {!bolsa && (
                     <label>
@@ -224,14 +326,14 @@ export function Inventario({
                   </button>
                   {atual && (
                     <>
-                      <button
+                      <Segurar
                         className="wide"
                         disabled={!!bolsa && !!dentro}
-                        onClick={() => salvar(resto)}
+                        executar={() => salvar(resto)}
                       >
                         <Trash2 />
                         Remover item
-                      </button>
+                      </Segurar>
                       {bolsa && !!dentro && (
                         <small>Esvazie a mochila para removê-la.</small>
                       )}

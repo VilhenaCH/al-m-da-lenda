@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { nova, type Ficha } from "../src/regras/ficha";
@@ -69,8 +70,8 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   clicar(/^Investigação/);
   vi.spyOn(Math, "random").mockReturnValue(0);
   clicar(/Rolar d8/);
-  expect(screen.getByText(/Falha · 2/)).toBeTruthy();
-  clicar(/Confirmar resultado/);
+  expect(await screen.findByText(/Falha · 2/)).toBeTruthy();
+  clicar(/Fechar rolagem/);
   expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
   clicar(/^Campanhas$/);
   expect(screen.queryByText(/DT 9 · Falha/)).toBeNull();
@@ -93,6 +94,7 @@ it("exige autenticação antes de exibir as fichas e explica o bloqueio do popup
     />,
   );
   expect(screen.queryByLabelText("Buscar origem")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Ajustes" })).toBeNull();
   clicar(/Entrar com Google/);
   expect((await screen.findByRole("alert")).textContent).toMatch(
     /Permita a janela/,
@@ -117,6 +119,7 @@ it("pausa e retoma a paisagem sem perder a criação em andamento", async () => 
   fireEvent.change(busca, { target: { value: "nerdola" } });
   expect(container.querySelector("header .corvo")).toBeTruthy();
   clicar(/^Ajustes$/);
+  expect(screen.queryByText(/Quem vê/)).toBeNull();
   clicar(/^Reduzido$/);
   expect(container.querySelector(".hero.pausada")).toBeTruthy();
   clicar(/^Completo$/);
@@ -144,7 +147,7 @@ it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", a
   clicar(/^Cancelar$/);
   expect(excluirFicha).not.toHaveBeenCalled();
   clicar(/^Excluir Rui$/);
-  clicar(/^Excluir definitivamente$/);
+  segurar(botao(/^Excluir definitivamente$/));
   await screen.findByText("Continuar criação");
   expect(excluirFicha).toHaveBeenCalledWith("dono", x.id);
   expect(screen.queryByText("Rui")).toBeNull();

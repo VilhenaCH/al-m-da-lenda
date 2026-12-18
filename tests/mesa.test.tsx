@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
+import { Segurar } from "../src/Segurar";
+import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   render,
   screen,
@@ -11,6 +14,7 @@ import { useState } from "react";
 import { nova, escala, type Ficha } from "../src/regras/ficha";
 import { solido } from "../src/poliedros";
 import {
+  canais,
   destino,
   podeEditar,
   type Campanha,
@@ -82,6 +86,68 @@ afterEach(() => {
   vi.restoreAllMocks();
   registrar.mockClear();
 });
+it("troca só o atributo da habilidade escolhida e registra também a rerrolagem", () => {
+  render(<F />);
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  click(/^Rolagem rápida/);
+  const seletor = screen.getByLabelText(
+    "Atributo de Luta",
+  ) as HTMLSelectElement;
+  fireEvent.change(seletor, { target: { value: "Mente" } });
+  expect(registrar).not.toHaveBeenCalled();
+  click(/^Luta · Mente · d10/);
+  expect(seletor.value).toBe("Conflito");
+  expect(screen.queryByRole("dialog")).toBeNull();
+  const primeiro = registrar.mock.calls[0][1];
+  expect(primeiro.texto).toContain("Mente");
+  click(/^Rerrolar/);
+  const segundo = registrar.mock.calls[1][1];
+  expect(segundo.id).not.toBe(primeiro.id);
+  expect(segundo.texto).toContain(
+    "Rerrolagem de " + primeiro.texto.split(" ")[0],
+  );
+  expect(segundo.texto).toContain("Mente");
+  expect(segundo.canal).toBe(primeiro.canal);
+  click(/Fechar rolagem/);
+  expect(registrar).toHaveBeenCalledTimes(2);
+}, 15000);
+
+it("cancela exclusões interrompidas e exige quatro segundos contínuos", () => {
+  vi.useFakeTimers();
+  vi.stubGlobal("PointerEvent", MouseEvent);
+  try {
+    const fn = vi.fn();
+    const { unmount } = render(<Segurar executar={fn}>Excluir</Segurar>);
+    const b = button(/Excluir/);
+    fireEvent.click(b);
+    fireEvent.pointerDown(b, { button: 0 });
+    act(() => {
+      vi.advanceTimersByTime(3999);
+    });
+    fireEvent.pointerUp(b);
+    fireEvent.keyDown(b, { key: "Enter" });
+    fireEvent.blur(b);
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(fn).not.toHaveBeenCalled();
+    fireEvent.pointerDown(b, { button: 0 });
+    act(() => {
+      vi.advanceTimersByTime(4000);
+    });
+    fireEvent.pointerUp(b);
+    fireEvent.keyDown(b, { key: " " });
+    unmount();
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(fn).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
+});
+
 it.each(escala)("gera cada face do d%i com normal unitária", (d) => {
   const faces = solido(d);
   expect(faces.length).toBe(d);
@@ -166,7 +232,7 @@ it("traz o trauma antigo, permite marcar perdas e protege a leitura", () => {
   click(/Marcar como perdido/);
   expect(button(/Escuro Perdido/)).toBeTruthy();
   click(/Leal Ativo/);
-  click(/Confirmar perda/);
+  segurar(button(/Confirmar perda/));
   expect(button(/Leal Perdido/)).toBeTruthy();
   cleanup();
   render(<F dona={false} />);
@@ -204,18 +270,21 @@ it.each(["grupo", "dupla", "eu", "mestre"] as Canal[])(
     const audio = vi.spyOn(Sons.prototype, "tocar");
     render(<F />);
     click(/^Luta/);
-    fireEvent.change(screen.getByLabelText(/Quem vê/), {
-      target: { value: canal },
-    });
+    click(/^Quem vê/);
+    fireEvent.click(screen.getByRole("button", { name: canais[canal] }));
     vi.spyOn(Math, "random").mockReturnValue(0);
     click(/^Rolar d4/);
     expect(audio.mock.calls.map(([efeito]) => efeito)).toEqual(
       canal === "grupo" ? ["falha"] : [],
     );
+    expect(!!screen.queryByLabelText("Dados tridimensionais")).toBe(
+      canal !== "mestre",
+    );
     if (canal === "mestre") {
       expect(screen.queryByText(/Falha · 2/)).toBeNull();
-      click(/Confirmar e enviar/);
-    } else click(/Confirmar resultado/);
+    }
+    expect(registrar).toHaveBeenCalledTimes(1);
+    click(/Fechar rolagem/);
     const [patch, e] = registrar.mock.calls[0] as [Partial<Ficha>, Evento];
     expect(patch.historico).toEqual([]);
     expect(e.canal).toBe(canal);
@@ -309,7 +378,9 @@ it.each([3, 9])(
     });
     vi.spyOn(Math, "random").mockReturnValue(0);
     click(/^Rolar d4/);
-    const janela = screen.getByRole("dialog");
+    const janela = screen.getByRole("complementary", {
+      name: "Última rolagem",
+    });
     const gastar = within(janela).getByRole("button", {
       name: "Gastar 1 PA",
     }) as HTMLButtonElement;
@@ -318,8 +389,8 @@ it.each([3, 9])(
     expect(within(janela).queryByLabelText("DT personalizada")).toBeNull();
     const saldo = dt === 3 ? 0 : 1;
     expect(screen.getByText("Saldo final · " + saldo + " / 5 PA")).toBeTruthy();
-    expect(!!screen.queryByText("Falha · +1 PA")).toBe(dt === 9);
-    click(/Confirmar resultado/);
+    expect(registrar.mock.calls.at(-1)?.[1].texto).toContain("Ajuste #");
+    click(/Fechar rolagem/);
     expect(container.querySelectorAll(".pa .labareda")).toHaveLength(saldo);
     expect(registrar.mock.calls.at(-1)?.[0].adv).toBe(saldo);
   },
@@ -330,31 +401,35 @@ it("rola no toque, conserva DT e público e aplica PA sem sortear de novo", () =
   click(/^1 PA$/);
   click(/^Rolagem rápida$/);
   const dt = screen.getByLabelText("DT personalizada") as HTMLInputElement;
-  const canal = screen.getByLabelText(/Quem vê/) as HTMLSelectElement;
-  expect(canal.value).toBe("dupla");
+  const canal = button(/^Quem vê/);
+  expect(canal.textContent).toContain("Eu e o mestre");
   fireEvent.change(dt, { target: { value: "3" } });
-  fireEvent.change(canal, { target: { value: "eu" } });
+  fireEvent.click(canal);
+  click(/^Só eu$/);
   const rng = vi.spyOn(Math, "random").mockReturnValue(0);
   click(/^Luta/);
-  const janela = within(screen.getByRole("dialog"));
+  const janela = within(
+    screen.getByRole("complementary", { name: "Última rolagem" }),
+  );
   expect(janela.getByText(/Falha · 2 \/ DT 3/)).toBeTruthy();
   expect(janela.queryByLabelText("DT personalizada")).toBeNull();
   click(/^Gastar 1 PA$/);
   expect(janela.getByText(/Sucesso · 3 \/ DT 3/)).toBeTruthy();
   expect(rng).toHaveBeenCalledTimes(2);
-  click(/Confirmar resultado/);
+  click(/Fechar rolagem/);
   expect(registrar.mock.calls.at(-1)?.[0].adv).toBe(0);
   expect(registrar.mock.calls.at(-1)?.[1].canal).toBe("eu");
   expect(dt.value).toBe("3");
-  expect(canal.value).toBe("eu");
+  expect(canal.textContent).toContain("Só eu");
 }, 15000);
 
 it("exige novo turno após Bazinga! e não repete uma divulgação pública de ficha privada", () => {
   const { container } = render(<F />);
   click(/^3 PA$/);
   click(/^Rolagem rápida$/);
-  const canal = screen.getByLabelText(/Quem vê/) as HTMLSelectElement;
-  fireEvent.change(canal, { target: { value: "grupo" } });
+  const canal = button(/^Quem vê/);
+  fireEvent.click(canal);
+  click(/^Toda a mesa$/);
   fireEvent.click(screen.getByText(/Opções do teste/));
   expect(screen.getByText(/livro ou manual/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Bazinga!"), {
@@ -362,12 +437,12 @@ it("exige novo turno após Bazinga! e não repete uma divulgação pública de f
   });
   vi.spyOn(Math, "random").mockReturnValue(0);
   click(/^Luta/);
-  click(/Confirmar resultado/);
+  click(/Fechar rolagem/);
   const [patch, evento] = registrar.mock.calls.at(-1)!;
   expect(evento.canal).toBe("grupo");
   expect(evento.texto).toContain("Tecnologia");
   expect(patch.bazingaUsado).toBe(true);
-  expect(canal.value).toBe("dupla");
+  expect(canal.textContent).toContain("Eu e o mestre");
   expect(screen.queryByLabelText("Bazinga!")).toBeNull();
   const painel = within(container.querySelector<HTMLElement>(".skills")!);
   fireEvent.click(painel.getByRole("button", { name: "Novo turno" }));

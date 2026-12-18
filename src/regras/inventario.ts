@@ -44,6 +44,10 @@ export type Item = {
   local?: Local;
   modelo?: string;
   capacidade?: number;
+  usos?: number;
+  desgaste?: number;
+  preparada?: boolean;
+  dadoUso?: number;
 };
 export type Modelo = {
   nome: string;

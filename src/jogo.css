@@ -1,0 +1,472 @@
+/* Interações da ficha */
+button.segurar {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 50px;
+  min-width: 92px;
+  width: auto;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: none;
+}
+.segurar-texto {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.segurar-tempo {
+  font:
+    500 11px "IBM Plex Sans",
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+.segurar::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: #ffd9a0;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+button.segurar[data-ativo="true"] {
+  background: #82261f;
+  color: white;
+}
+button.segurar[data-ativo="true"]::after {
+  transition: transform 4s linear;
+  transform: scaleX(1);
+}
+.sinopse strong,
+.resumo-poder strong {
+  color: #eed6ac;
+  display: inline;
+  font: inherit;
+  font-weight: 600;
+}
+.icone-atributo {
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  margin-right: 4px;
+  color: var(--ouro);
+}
+button.teste-isolado {
+  display: flex;
+  width: 100%;
+  padding: 12px 6px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  gap: 9px;
+}
+.teste-isolado span {
+  margin-right: auto;
+}
+.teste-isolado svg:last-child {
+  width: 17px;
+  color: var(--red);
+}
+.mesa .skills .linha-hab {
+  position: relative;
+}
+.mesa .skills .linha-hab .line {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
+  width: 100%;
+  padding: 5px 4px;
+  letter-spacing: 0;
+}
+.mesa .skills .linha-hab .line span {
+  padding-bottom: 21px;
+  font-size: 15px;
+}
+.mesa .skills .linha-hab .line svg {
+  width: 20px;
+}
+.linha-hab label.troca-atributo {
+  display: inline-flex;
+  align-items: center;
+  position: absolute;
+  z-index: 1;
+  left: 3px;
+  bottom: 3px;
+  color: #aaa99f;
+  gap: 3px;
+  letter-spacing: 0;
+  font:
+    400 12px "IBM Plex Sans",
+    sans-serif;
+  min-height: 27px;
+  min-width: 82px;
+  margin: 0;
+}
+.troca-atributo svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.65;
+}
+.troca-atributo select {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  cursor: pointer;
+  opacity: 0;
+  font-size: 16px;
+  padding: 0;
+}
+.troca-atributo:focus-within {
+  outline: 1px solid var(--ouro);
+  outline-offset: 2px;
+}
+.linha-hab .troca-atributo:is(:hover, .escolhido) {
+  color: #efc38d;
+}
+.ajuste-habilidade {
+  background: #1a1a16;
+  border-left: 2px solid #975943;
+  padding: 1px 11px 12px;
+}
+.ajuste-habilidade button.wide {
+  margin-top: 10px;
+}
+.faixa-publico {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.publico-teste .menu-acoes .gatilho {
+  width: auto;
+  max-width: 100%;
+  height: 36px;
+  min-height: 36px;
+  display: inline-flex;
+  gap: 6px;
+  padding: 5px 9px;
+  font:
+    500 13px "IBM Plex Sans",
+    sans-serif;
+  background: #191916;
+}
+.publico-teste .gatilho svg {
+  width: 15px;
+  color: var(--ouro);
+}
+.publico-teste .gatilho svg:last-child {
+  width: 11px;
+}
+.publico-teste .opcoes-menu {
+  z-index: 11;
+}
+.faixa-publico .opcoes-menu,
+.equip .publico-teste .opcoes-menu {
+  left: 0;
+  right: auto;
+}
+.publico-teste .opcoes-menu button[aria-pressed="true"] {
+  color: #f7c78d;
+  background: #31291e;
+}
+.combate h3 {
+  margin: 0;
+}
+.combate .base-combate {
+  margin: 14px 0;
+}
+.base-combate button,
+.multiplicador button {
+  flex: 1;
+  min-height: 38px;
+  padding: 7px;
+}
+.combate button[aria-pressed="true"] {
+  background: #361e19;
+  color: #ffab96;
+  border-color: #964639;
+}
+.arma-pronta,
+.defesa {
+  border: 1px solid #3e3930;
+  padding: 13px;
+  background: #141512;
+  margin: 12px 0;
+  border-radius: 6px;
+}
+.arma-pronta .row b,
+.combate summary {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.arma-pronta .row b svg,
+.combate summary svg {
+  width: 18px;
+  color: var(--ouro);
+}
+.arma-pronta p,
+.combate details p {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #cac0ac;
+}
+.arma-pronta small,
+.defesa small {
+  display: block;
+  font: 400 12px/1.5 var(--numeros);
+  margin: 7px 0;
+  white-space: normal;
+}
+.combate summary {
+  font-size: 14px;
+  cursor: pointer;
+  min-height: 36px;
+  justify-content: space-between;
+}
+.combate summary::after {
+  content: "+";
+  color: var(--ouro);
+  margin-left: auto;
+}
+.combate details[open] > summary::after {
+  content: "−";
+}
+.combate .atacar {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px;
+  margin-top: 4px;
+}
+.arma-pronta .dado-uso {
+  padding: 6px 8px;
+  min-height: 36px;
+  color: #e5c693;
+  font-size: 13px;
+}
+.par-ataque {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.par-ataque label {
+  font-size: 13px;
+}
+.combate input,
+.combate select {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 15px;
+}
+.mesa:has(.capsula.baixo) {
+  padding-bottom: calc(
+    var(--altura-capsula, 220px) + 96px + env(safe-area-inset-bottom)
+  );
+}
+.site button:not(.segurar) {
+  touch-action: manipulation;
+}
+.capsula {
+  position: fixed;
+  z-index: 15;
+  right: clamp(14px, 3vw, 48px);
+  width: min(374px, 94vw);
+  background: #151613;
+  color: #f4ecde;
+  border: 1px solid #68513b;
+  box-shadow:
+    0 10px 30px #000a,
+    inset 0 2px 0 #c18051;
+  padding: 8px 13px 12px;
+  border-radius: 14px;
+  max-height: min(48dvh, 440px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.capsula.baixo {
+  bottom: 20px;
+}
+.capsula.alto {
+  top: calc(12px + env(safe-area-inset-top));
+}
+.capsula button {
+  background: transparent;
+  padding: 6px 9px;
+  min-height: 36px;
+  font-size: 13px;
+}
+.capsula svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.barra-capsula,
+.comandos-jogada {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.barra-capsula button {
+  border: 0;
+  color: #c9bcaa;
+}
+.barra-capsula .titulo-jogada {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+  padding-inline: 0;
+}
+.titulo-jogada strong {
+  font-size: 15px;
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+.titulo-jogada small {
+  margin-left: auto;
+  font-size: 12px;
+  color: #d9bd95;
+}
+.capsula .placar {
+  font: 600 20px var(--numeros);
+  letter-spacing: -0.025em;
+  line-height: 1.38;
+  margin: 2px 0 5px;
+}
+.placar.acerto {
+  color: #b2dab2;
+}
+.placar.erro {
+  color: #ff8576;
+}
+.capsula :is(p, summary, small, .detalhe-jogada) {
+  font-size: 13px;
+  line-height: 1.5;
+  margin-block: 3px;
+  overflow-wrap: anywhere;
+}
+.capsula summary {
+  color: #d5ccbc;
+  cursor: pointer;
+}
+.capsula .bowl {
+  margin: 1px 0;
+  padding: 2px 5px;
+  border: 0;
+  box-shadow: none;
+  background: radial-gradient(ellipse, #382c20, #151613 74%);
+}
+.capsula .bowl strong {
+  white-space: nowrap;
+  font: 600 14px var(--numeros);
+}
+.capsula .bowl:before {
+  display: none;
+}
+.capsula .bowl canvas {
+  height: 86px;
+  width: 100%;
+  object-fit: contain;
+  margin: 0;
+}
+.capsula .bowl .row {
+  gap: 6px;
+}
+.comandos-jogada {
+  margin-top: 6px;
+}
+.comandos-jogada button {
+  flex: 1;
+  min-height: 40px;
+  background: #24241f;
+  border-color: #484539;
+}
+.comandos-jogada button:first-child:not(:only-child) {
+  color: #ffc68c;
+}
+.site[data-suave="true"] .capsula {
+  animation: alternar-aba 0.16s ease-out;
+}
+@media (max-width: 800px) {
+  .mesa .resumo-vital:has(+ .cols .perfil-col.visivel) {
+    display: flex;
+  }
+  .mesa .resumo-vital[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .mesa .perfil-col.aberta:not(.visivel) {
+    display: block;
+  }
+  .mesa .perfil-col:not(.visivel) .perfil-detalhes,
+  .mesa .perfil-col:not(.aberta) .stats.reservas {
+    display: none;
+  }
+  .mesa .mobile {
+    z-index: 16;
+  }
+  .capsula {
+    inset-inline: 3%;
+    width: auto;
+    max-height: 42dvh;
+    padding: 5px 12px 9px;
+  }
+  .capsula.baixo {
+    bottom: calc(62px + env(safe-area-inset-bottom));
+  }
+  .capsula.alto {
+    top: calc(7px + env(safe-area-inset-top));
+  }
+  .site:has(.capsula.alto) {
+    padding-top: calc(
+      var(--altura-capsula, 180px) + 12px + env(safe-area-inset-top)
+    );
+  }
+  .capsula .bowl canvas {
+    height: clamp(68px, 9.25dvh, 80px);
+  }
+  .capsula .comandos-jogada {
+    position: sticky;
+    bottom: 0;
+    background: #151613;
+  }
+}
+.corvo .asa-corvo {
+  transform-origin: 65px 48px;
+}
+.site[data-suave="true"] .corvo .asa-corvo {
+  animation: acomodar 8.4s ease-in-out infinite;
+}
+.site[data-suave="true"] .logo .corvo .cabeca {
+  animation: observar 9s ease-in-out infinite;
+}
+.site[data-suave="true"] .logo:is(:hover, :focus-visible) .corvo .asa-corvo {
+  animation: acomodar 1.25s ease-out;
+}
+.hero.pausada .corvo .asa-corvo,
+.sem-movimento .corvo .asa-corvo {
+  animation: none !important;
+}
+@keyframes acomodar {
+  0%,
+  55%,
+  83%,
+  100% {
+    transform: rotate(0deg);
+  }
+  60%,
+  69% {
+    transform: rotate(-7deg) translate(1px, -2px);
+  }
+  65%,
+  74% {
+    transform: rotate(-3deg);
+  }
+}

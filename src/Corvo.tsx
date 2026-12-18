@@ -1,6 +1,6 @@
 import "./movimento.css";
 
-const marca = "./marca.svg?v=corvo-facetado";
+const marca = "./marca.svg?v=corvo-asa";
 
 export function Corvo() {
   return (
@@ -11,6 +11,9 @@ export function Corvo() {
       aria-hidden="true"
     >
       <use href={marca + "#corpo"} />
+      <g className="asa-corvo">
+        <use href={marca + "#asa"} />
+      </g>
       <g className="cabeca">
         <use href={marca + "#cabeca"} />
       </g>

@@ -35,7 +35,7 @@ export const origens = [
     options: ["Investigação", "Ocultismo", "Reparos"],
     power: "Bazinga!",
     resumo:
-      "Uma vez por turno, antes de rolar, gaste 1 PA para usar Tecnologia ou Erudição. É preciso ter acesso à internet ou a uma fonte útil para a ação, como um manual.",
+      "**Uma vez por turno**, antes de rolar, gaste **1 PA** para usar **Tecnologia** ou **Erudição**. É preciso ter acesso à **internet** ou a uma **fonte útil** para a ação, como um manual.",
     abertura:
       "Se o grupo esbarra num aparelho que ninguém reconhece, você já está atrás do manual. Talvez tenha montado o servidor da turma, passado horas num jogo que ninguém mais conhecia ou tentado consertar um videogame nas férias. Na hora de improvisar, você lembra daquele fórum antigo ou de uma anotação que fez só por curiosidade.",
     effect:
@@ -46,7 +46,7 @@ export const origens = [
     fixed: "Sangue-frio",
     options: ["Esforço", "Furtividade", "Luta"],
     power: "Um certo alguém...",
-    resumo: "Recupere vida e resista à primeira queda em Morrendo.",
+    resumo: "**Recupere vida** e resista à primeira queda em **Morrendo**.",
     abertura:
       "Talvez tenha peitado a direção da escola por um amigo ou seja quem sempre acaba discutindo quando alguém tenta mandar na turma. Você conhece a sensação de continuar de pé quando todo mundo espera que desista. Pode ser a raiva que te mantém ali, a lealdade a alguém ou a certeza de que ainda tem coisa para resolver.",
     effect:
@@ -57,7 +57,7 @@ export const origens = [
     fixed: "Influência",
     options: ["Amparo", "Engano", "Investigação"],
     power: "Queridinha",
-    resumo: "Exploda os dados com mais facilidade em testes sociais.",
+    resumo: "**Exploda os dados** com mais facilidade em **testes sociais**.",
     abertura:
       "Você aprendeu a perceber quando uma conversa mudou de tom. Talvez organizasse as festas da turma, cuidasse das redes do grêmio ou fosse a pessoa a quem todo mundo contava as novidades. Em jogo, esse talento pode aparecer quando você inclui alguém que ficou de fora, percebe uma fofoca tomando forma ou contorna uma conversa que começou mal.",
     effect:
@@ -68,7 +68,8 @@ export const origens = [
     fixed: "Mobilidade",
     options: ["Esforço", "Luta", "Pontaria"],
     power: "Concentração",
-    resumo: "Troque um turno de preparação por bônus nos turnos seguintes.",
+    resumo:
+      "Troque um **turno de preparação** por **bônus** nos turnos seguintes.",
     abertura:
       "Seu treino pode ter vindo da pista da escola, da quadra do bairro ou de manhãs na piscina. Você conhece a espera antes da largada e tem um jeito de juntar a atenção quando tudo em volta distrai. Em cena, ajustar os cadarços, contar a respiração ou repetir uma frase de treino pode marcar o momento em que você se prepara para agir.",
     effect:
@@ -79,7 +80,7 @@ export const origens = [
     fixed: "Medicina",
     options: ["Amparo", "Investigação", "Sangue-frio"],
     power: "Medicina de Campo",
-    resumo: "Cure aliados com seu dado de Mente e um kit de Medicina.",
+    resumo: "Cure aliados com seu dado de **Mente** e um **kit de Medicina**.",
     abertura:
       "Você pode ter vindo de plantões num hospital, de uma unidade de saúde ou de uma equipe que trabalhava longe do socorro. Enquanto os outros ainda contam o que viram, você já pergunta quem consegue andar e quem precisa de ajuda. Talvez fale com a pessoa ferida o tempo todo ou se concentre em dar instruções curtas para quem está por perto.",
     effect:
@@ -90,7 +91,7 @@ export const origens = [
     fixed: "Sobrevivência",
     options: ["Furtividade", "Investigação", "Pontaria"],
     power: "O negócio da família",
-    resumo: "Siga vestígios para acumular bônus contra uma Caça.",
+    resumo: "Siga vestígios para acumular **bônus** contra uma **Caça**.",
     abertura:
       "Talvez tenha aprendido a seguir rastros com alguém da família, trabalhando no campo ou observando animais numa reserva. Você reconhece uma presença pelo que ela deixou para trás e guarda o que cada encontro ensinou. Pode seguir uma Caça para proteger quem mora ali, cumprir uma promessa ou descobrir por que uma caçada antiga terminou mal.",
     effect:
@@ -101,7 +102,7 @@ export const origens = [
     fixed: "Reparos",
     options: ["Condução", "Esforço", "Tecnologia"],
     power: "Gambiarra",
-    resumo: "Improvise ferramentas para habilidades à sua escolha.",
+    resumo: "Improvise **ferramentas** para **habilidades** à sua escolha.",
     abertura:
       "Você pode ter aprendido numa oficina, ajudando em casa ou desmontando aparelhos no quarto. Com o tempo, ficou bom em reconhecer o que uma peça ainda pode fazer. Quando um equipamento faz falta, você costuma pedir que todo mundo esvazie a mochila para descobrir o que dá para improvisar com o que trouxeram.",
     effect:
@@ -112,7 +113,7 @@ export const origens = [
     fixed: "Investigação",
     options: ["Engano", "Influência", "Tecnologia"],
     power: "Publicar um Artigo",
-    resumo: "Publique no Interlúdio para obter benefícios temporários.",
+    resumo: "Publique no **Interlúdio** para obter **benefícios temporários**.",
     abertura:
       "Pode ser que você escreva para o jornal da escola, mantenha um blog sobre a cidade ou trabalhe numa redação. Quando senta para contar o que aconteceu, decide que detalhe merece atenção e que pergunta ainda ficou sem resposta. Uma matéria difícil pode te deixar mais desconfiado, mais obstinado ou mais disposto a ouvir quem ficou de fora.",
     effect:
@@ -123,7 +124,7 @@ export const origens = [
     fixed: "Condução",
     options: ["Investigação", "Reparos", "Sangue-frio"],
     power: "Volante firme",
-    resumo: "Dirija sem os agravantes externos da manobra.",
+    resumo: "Dirija sem os **agravantes externos** da manobra.",
     abertura:
       "Você conhece aquele momento no carro em que todo mundo espera que você decida se vale seguir ou parar. Talvez dirija uma van, faça entregas ou seja a pessoa da turma que sempre dá carona. Quando a viagem complica, pode conversar com os passageiros para acalmá-los ou pedir uns segundos de silêncio enquanto toma a decisão.\n\n**Você tem um veículo.**",
     effect:
@@ -134,7 +135,7 @@ export const origens = [
     fixed: "Sangue-frio",
     options: ["Investigação", "Luta", "Tecnologia"],
     power: "Vigília",
-    resumo: "Interrompa uma ação antes que seja tarde.",
+    resumo: "**Interrompa uma ação** antes que seja tarde.",
     abertura:
       "Seus turnos podem ter sido numa portaria de hospital, num galpão ou numa escola depois do expediente. Você se acostumou a notar quando um barulho comum acontece fora de hora. Quando a situação muda, pode ser a pessoa que se adianta para ver o que houve ou quem espera o instante certo para intervir.",
     effect:
@@ -145,7 +146,7 @@ export const origens = [
     fixed: "Investigação",
     options: ["Furtividade", "Ocultismo", "Sangue-frio"],
     power: "Eu já sabia!",
-    resumo: "Preserve um traço e evite o trauma associado à perda.",
+    resumo: "Preserve um **traço** e evite o **trauma** associado à perda.",
     abertura:
       "Talvez você guarde recortes, grave relatos de rádio ou mantenha um grupo sobre os sumiços no bairro. Uma teoria pode fazer você rever conversas antigas, desconfiar de uma coincidência ou ficar mal de ouvir que era tudo invenção. Quando o Impossível aparece, às vezes você consegue encaixá-lo numa hipótese que já tinha considerado.",
     effect:
@@ -156,7 +157,7 @@ export const origens = [
     fixed: "Ocultismo",
     options: ["Amparo", "Investigação", "Sangue-frio"],
     power: "Sussurros do Impossível",
-    resumo: "Pergunte aos sussurros sobre uma consequência imediata.",
+    resumo: "Pergunte aos **sussurros** sobre uma **consequência imediata**.",
     abertura:
       "Talvez tenha aprendido a interpretar sonhos com alguém da família ou passado anos anotando relatos de assombração. Quando a situação aperta, você reserva um instante para ouvir o que mais ninguém percebeu. Pense no gesto que faz antes de escutar e no que faria se os sussurros contrariassem aquilo que você queria acreditar.",
     effect:
@@ -167,7 +168,7 @@ export const origens = [
     fixed: "Esforço",
     options: ["Luta", "Medicina", "Mobilidade"],
     power: "Até a falha",
-    resumo: "Repita testes de Corpo com dados cada vez menores.",
+    resumo: "Repita **testes de Corpo** com **dados cada vez menores**.",
     abertura:
       "Na academia do bairro ou com equipamento emprestado em casa, você aprendeu a reconhecer a hora em que está cansado e ainda dá para tentar mais uma vez. Talvez tenha começado a treinar para acompanhar um amigo ou porque gostava de ver o próprio progresso. Em cena, a insistência pode aparecer no jeito de recuperar o fôlego e ajustar a postura antes de tentar de novo.",
     effect:
@@ -178,7 +179,7 @@ export const origens = [
     fixed: "Pontaria",
     options: ["Luta", "Sangue-frio", "Sobrevivência"],
     power: "Inspirar",
-    resumo: "Aprimore um treino e ajude um aliado a repetir um teste.",
+    resumo: "Aprimore um **treino** e ajude um aliado a **repetir um teste**.",
     abertura:
       "Uma coisa que você trouxe do quartel foi um jeito próprio de falar com alguém que acabou de errar. Talvez tenha voltado à vida civil faz pouco tempo, ou talvez o treinamento só apareça quando bate a pressão. Na hora de inspirar um aliado, você pode dar uma instrução curta ou ficar ao lado dele enquanto ele tenta de novo.",
     effect:
@@ -189,7 +190,7 @@ export const origens = [
     fixed: "Engano",
     options: ["Crime"],
     power: "Farsante",
-    resumo: "Imite o efeito ativo de uma habilidade de Origem.",
+    resumo: "Imite o **efeito ativo** de uma **habilidade de Origem**.",
     abertura:
       "Você pode ter vivido de pequenos golpes, aprendido a interpretar papéis no palco ou sido quem sempre inventava a história quando a turma se metia em encrenca. Repara em como as pessoas falam e agem quando estão fazendo algo que dominam. Ao imitar alguém, pense em qual detalhe você trouxe daquela pessoa e com que facilidade os outros reconhecem a influência.",
     effect:

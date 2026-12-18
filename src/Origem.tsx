@@ -6,7 +6,7 @@ export const fonteBazinga =
 export const exemplosSociais =
   "Persuadir, enganar, dar apoio ou conseguir informações numa entrevista.";
 
-function Destaques({ texto }: { texto: string }) {
+export function Destaques({ texto }: { texto: string }) {
   return (
     <>
       {texto
@@ -77,7 +77,9 @@ export function Poder({ o }: { o: Origem }) {
   return (
     <section className="poder-origem">
       <h3>{o.power}</h3>
-      <p>{o.resumo}</p>
+      <p className="resumo-poder">
+        <Destaques texto={o.resumo} />
+      </p>
       <details>
         <summary>
           <BookOpen />

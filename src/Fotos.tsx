@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useState, useEffect, useRef } from "react";
 import { Camera, UserRound, Trash2, Crop, ImagePlus } from "lucide-react";
 
@@ -200,13 +201,9 @@ export function Foto({
             {lendo ? "Abrindo…" : (src ? "Trocar " : "Adicionar ") + nome}
           </button>
           {src && (
-            <button
-              type="button"
-              aria-label={"Remover " + nome}
-              onClick={() => mudar("")}
-            >
+            <Segurar aria-label={"Remover " + nome} executar={() => mudar("")}>
               <Trash2 />
-            </button>
+            </Segurar>
           )}
         </div>
       )}

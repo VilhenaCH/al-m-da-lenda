@@ -1,3 +1,4 @@
+import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { LockKeyhole, Pin, Plus, Save, Trash2 } from "lucide-react";
 import type { Relato, Rede, Campanha } from "./campanha";
@@ -130,9 +131,9 @@ export function Notas({
                 <p>A anotação “{r.titulo}” será excluída da campanha.</p>
                 <div className="actions">
                   <button onClick={() => confirmar(false)}>Cancelar</button>
-                  <button className="primary" onClick={salvar}>
+                  <Segurar className="primary" executar={salvar}>
                     Excluir definitivamente
-                  </button>
+                  </Segurar>
                 </div>
               </>
             ) : (

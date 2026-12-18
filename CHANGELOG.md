@@ -6,6 +6,14 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Ficha, rolagens e combate · Codex
+
+- A gaveta de PV e PA recolhe na própria aba. A entrada ficou sem ajustes. As chamas ganharam linhas internas, o corvo move as asas e os resumos das Origens destacam condições importantes.
+- Atributos com ícones e rolagem própria, seletor discreto por habilidade e público junto das jogadas. A cápsula mantém os dados 3D após a rolagem, pode ser recolhida e fixada no alto ou embaixo. Rerrolagens e ajustes com PA preservam a primeira tentativa no histórico.
+- Ataques preparados com arma equipada, reações, dano, consumo de munição, desgaste, dados de uso, proteção e Reparos. Confira os [testes de combate](tests/combate.test.ts).
+- As exclusões exigem quatro segundos de pressão contínua. O áudio usa a gravação previamente decodificada no próprio gesto e antecipa a ativação da saída em aparelhos de toque.
+- [Mapa técnico e limites da entrega](AUDITORIA.md). Sem mudança de regras do Firebase.
+
 ### Gravações de mesa e arranjos instrumentais · Codex
 
 - Substituídos os efeitos sintetizados por [gravações editadas e instrumentos acústicos](CREDITOS-SONS.md). Três lançamentos alternados, explosão com tímpano e novo dado, frases para sucesso, falha e crítico.

@@ -26,9 +26,10 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 ## Personagens e campanhas
 
 - Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **Editar** no cartão ou **⋯ → Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
-- Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. Abra a engrenagem **Ajustes** para controlar cenário, corações e chamas, dados 3D e público inicial. O modo Automático acompanha as preferências do aparelho.
-- No celular, a ficha abre em **Habilidades**. Toque no resumo de PV e PA para entrar no **Perfil**. Em **Ler origem e regra completa**, consulte o texto da Origem e do poder. O mesmo texto está disponível na criação.
+- Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. Abra a engrenagem **Ajustes** para controlar cenário, corações e chamas, dados 3D e áudio após entrar. O modo Automático acompanha as preferências do aparelho.
+- No celular, a ficha abre em **Habilidades**. Toque no resumo de PV e PA para abrir ou recolher os pontos na mesma aba. Em **Perfil**, toque em um atributo para rolar apenas o dado dele. Em **Ler origem e regra completa**, consulte o texto da Origem e do poder. O mesmo texto está disponível na criação.
 - Em **Campanhas**, busque a campanha pelo nome e use **Abrir mesa** no cartão. **Fechar mesa** volta à lista sem alterar a participação de ninguém. As fichas, rolagens, anotações e registros da mesa aparecem na campanha selecionada.
+- Para excluir, mantenha o botão pressionado durante quatro segundos até a barra encher. Soltar antes, tirar o dedo do botão ou mudar de janela cancela a exclusão. No teclado, segure Espaço ou Enter.
 - Só o mestre pode editar ou excluir a campanha. Após confirmação, a exclusão invalida o convite e apaga dados da mesa, inclusive rolagens e registros. Fichas e históricos pessoais ficam com os jogadores. Se a conexão cair durante a limpeza, use **Concluir exclusão**.
 - Publique o arquivo [firestore.rules](./firestore.rules) atualizado antes de usar as exclusões.
 
@@ -43,9 +44,10 @@ Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
 - Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
 - A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
-- Ative **Rolagem rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Em **Opções do teste**, ajuste o atributo, os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
-- Use **Gastar 1 PA** para somar um ponto por toque e confira o saldo antes de confirmar. Uma falha pode devolver PA. Fechar o resultado confirma a jogada.
-- Ao vincular uma ficha, até 45 rolagens solo anteriores identificadas pela DT são transferidas para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
+- Ative **Rolagem rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Toque no nome discreto do atributo sob a habilidade para trocá-lo só nessa jogada. Em **Opções do teste**, ajuste os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
+- A cápsula mostra a rolagem em 3D e mantém as faces finais ao lado do resultado, inclusive quando a animação está desligada. Em **Só o mestre**, as faces ficam ocultas para o jogador. Toque no título para recolher ou na seta para fixar no topo ou embaixo. A posição é salva neste navegador. A rolagem entra no histórico do público escolhido assim que é feita. Fechar a cápsula preserva o registro.
+- **Rerrolar** faz outra tentativa com a mesma configuração e o mesmo público. **Gastar 1 PA** soma um ponto aos dados anteriores e recalcula as consequências. Ambos criam uma nova entrada com referência à primeira. Aguarde a gravação de cada jogada antes de fazer outra.
+- Ao vincular uma ficha, até 45 rolagens solo anteriores identificadas pela DT ou pelo código da jogada são transferidas para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
 
 | Público | Onde o resultado é gravado |
 | --- | --- |
@@ -55,13 +57,19 @@ Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso
 | Só o mestre | `mesas/{id}/segredos` |
 
 
+## Combate na ficha
+
+1. Em **Recursos → Inventário**, escolha uma arma e equipe-a. Em **Recursos → Combate**, escolha a DT e abra as opções da arma para indicar defesa, RD do alvo e modificadores. O ataque já inclui os dados, propriedades e multiplicadores aplicáveis. A mesa resolve os efeitos narrativos e aplica o dano no alvo.
+2. Disparos rolam a munição mesmo no erro. Armas de corpo a corpo rolam desgaste ao causar dano. Em 1 ou 2 o dado desce um degrau. No d4 o recurso acaba ou a arma quebra. Também há rolagens avulsas de munição, desgaste e dados de uso de itens personalizados.
+3. Em **Receber dano e reparar proteção**, indique o dano, o bloqueio e a RD que deseja aplicar. Confira a perda de PV e o uso da peça antes de aplicar. Entre cenas, uma tentativa de Reparos gasta um uso do kit e um sucesso restaura um uso da proteção.
+
 ## Regras implementadas
 
 - A criação exige cinco dados distintos, dois treinos de Origem e quatro livres. A escolha do Militar e o aumento de Corpo do Marombeiro são aplicados depois da distribuição.
 - Cada cadeia de explosões termina no d20. O motor resolve testes de soma contra DT, inclusive 20 natural e dupla explosão. A Adversidade começa em 0 e vai até 5.
-- **Bazinga!** permite usar Tecnologia ou Erudição uma vez por turno, antes de rolar. É preciso ter acesso à internet ou a uma fonte específica que ajude na ação, como um livro ou manual. Use **Novo turno** quando começar o próximo turno. O custo de 1 PA não aumenta o total. O gasto para bônus acontece após a rolagem e antes de confirmar. Vale o maior bônus de Item.
+- **Bazinga!** permite usar Tecnologia ou Erudição uma vez por turno, antes de rolar. É preciso ter acesso à internet ou a uma fonte específica que ajude na ação, como um livro ou manual. Use **Novo turno** quando começar o próximo turno. O custo de 1 PA não aumenta o total. O gasto para bônus acontece na cápsula após a rolagem. Vale o maior bônus de Item.
 - A ficha aplica a margem da Patricinha em testes marcados como sociais e o ganho especial da primeira falha social da cena. Use **Nova cena** no perfil para reiniciar esse controle. O Enfermeiro recebe o ganho especial em Medicina.
-- Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa. A calculadora recebe os totais já rolados.
+- Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa.
 
 ## Estrutura
 

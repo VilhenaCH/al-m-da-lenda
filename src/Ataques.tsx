@@ -1,0 +1,395 @@
+import { useState } from "react";
+import { Dices, Shield, Swords } from "lucide-react";
+import { dado, treino } from "./regras/ficha";
+import { inventario, modelo, impedimento } from "./regras/inventario";
+import {
+  ajusteDT,
+  bonusReacao,
+  disparos,
+  municao,
+  padraoAtaque,
+  recurso,
+  regraArma,
+  reparo,
+  type Ataque,
+  type Multiplicador,
+} from "./regras/combate";
+import type { Editor } from "./ui";
+import { Publico, type Controle } from "./Rolagens";
+
+type Props = Editor & { ctrl: Controle };
+function Numero({
+  nome,
+  n,
+  set,
+  min = 0,
+}: {
+  nome: string;
+  n: number;
+  set: (n: number) => void;
+  min?: number;
+}) {
+  return (
+    <label>
+      {nome}
+      <input
+        type="number"
+        inputMode="numeric"
+        min={min}
+        max={999}
+        value={n || ""}
+        placeholder="0"
+        onChange={(e) =>
+          set(Math.min(999, Math.max(min, Math.trunc(+e.target.value))))
+        }
+      />
+    </label>
+  );
+}
+function Multiplicar({
+  n,
+  set,
+}: {
+  n: Multiplicador;
+  set: (m: Multiplicador) => void;
+}) {
+  return (
+    <div className="actions multiplicador">
+      {([1, 2, 3] as const).map((m) => (
+        <button key={m} aria-pressed={n === m} onClick={() => set(m)}>
+          ×{m}
+        </button>
+      ))}
+    </div>
+  );
+}
+export function Ataques({ f, alterar, ctrl }: Props) {
+  const itens = inventario(f);
+  const armas = itens.flatMap((i, k) =>
+    i.local === "equipado" && modelo(i).tipo === "arma" ? [k] : [],
+  );
+  const reservas = itens.flatMap((i, k) => (municao(i) ? [k] : []));
+  const [dt, definir] = useState(9),
+    [mult, multiplicar] = useState<Multiplicador>(1);
+  return (
+    <section className="combate">
+      <div className="row">
+        <h3>Ataques</h3>
+        <Publico ctrl={ctrl} />
+      </div>
+      <div className="actions base-combate">
+        {[7, 9, 12].map((v) => (
+          <button key={v} onClick={() => definir(v)} aria-pressed={v === dt}>
+            DT {v}
+          </button>
+        ))}
+      </div>
+      {!armas.length && (
+        <p>Equipe uma arma no inventário para ver o ataque dela aqui.</p>
+      )}
+      {[...armas, -1].map((i, k) => (
+        <Arma
+          key={i + ":" + itens[i]?.nome}
+          {...{ f, alterar, ctrl, dt, reservas }}
+          indice={i}
+          segunda={k === 1 && i !== -1}
+        />
+      ))}
+      <details className="defesa">
+        <summary>
+          <Shield /> Reação defensiva
+        </summary>
+        <p>
+          Escolha o multiplicador declarado pelo atacante. Use ×1 para corpo a
+          corpo.
+        </p>
+        <Multiplicar n={mult} set={multiplicar} />
+        <small>
+          Conflito + Luta · DT {dt + ajusteDT[mult]} · bônus +
+          {bonusReacao[mult]}
+        </small>
+        <div className="actions">
+          {(["Esquiva", "Bloqueio"] as const).map((acao) => (
+            <button
+              key={acao}
+              disabled={ctrl.bloqueado}
+              onClick={() => ctrl.lancar({ tipo: "defesa", dt, mult, acao })}
+            >
+              {acao}
+            </button>
+          ))}
+        </div>
+      </details>
+      <Receber {...{ f, alterar, ctrl, dt }} />
+    </section>
+  );
+}
+function Arma({
+  f,
+  alterar,
+  ctrl,
+  dt,
+  indice,
+  reservas,
+  segunda,
+}: Props & {
+  dt: number;
+  indice: number;
+  reservas: number[];
+  segunda: boolean;
+}) {
+  const itens = inventario(f),
+    item = itens[indice],
+    m = item && modelo(item);
+  const [op, set] = useState(padraoAtaque),
+    [bonus, somar] = useState(0);
+  const nome = m?.nome ?? "Desarmado",
+    Icon = m?.Icon ?? Swords;
+  const tiro = !!disparos[nome],
+    h = tiro ? "Pontaria" : "Luta";
+  const idx = reservas.includes(op.municao) ? op.municao : (reservas[0] ?? -1);
+  const a = { ...op, indice, municao: idx };
+  const trocar = (p: Partial<Ataque>) => set({ ...op, ...p });
+  const uso = tiro ? idx : indice;
+  const d = itens[uso] ? recurso(itens[uso]) : 0;
+  const alvo = dt + ajusteDT[a.mult] + (a.reacao === "esquiva" ? 2 : 0);
+  const pronto = nome === "Besta" && item.preparada;
+  function preparar() {
+    itens[indice].preparada = !pronto;
+    alterar({ itens, mochila: 0 });
+  }
+  function repor() {
+    const k = idx === -1 ? itens.length : idx;
+    const n = d === 4 ? 6 : 4;
+    const mod = "Munição 1d" + n;
+    const nova = {
+      nome: mod,
+      modelo: mod,
+      espacos: n === 6 ? 2 : 1,
+      local: itens[k]?.local ?? ("bolso" as const),
+    };
+    const outros = itens.filter((_, i) => i !== k);
+    if (impedimento(f, outros, nova)) nova.local = "mochila";
+    if (impedimento(f, outros, nova)) {
+      aviso("Libere espaço para a munição.");
+      return;
+    }
+    itens[k] = nova;
+    alterar({ itens, mochila: 0 });
+    aviso("");
+  }
+  const [msg, aviso] = useState("");
+  return (
+    <div className="arma-pronta">
+      <div className="row">
+        <b>
+          <Icon />
+          {nome}
+        </b>
+        {item && <small>{tiro ? "Disparo" : "Corpo a corpo"}</small>}
+      </div>
+      <p>{m?.info ?? "Impacto · menor dado após as explosões"}</p>
+      {segunda && <small>Segundo ataque · gaste a reação.</small>}
+      {nome === "Florete" && (
+        <label>
+          Acuidade
+          <select
+            value={op.atributo}
+            onChange={(e) =>
+              trocar({ atributo: e.target.value as Ataque["atributo"] })
+            }
+          >
+            {["Conflito", "Corpo", "Mente"].map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      {nome === "Bastão reforçado" && (
+        <button aria-pressed={a.duas} onClick={() => trocar({ duas: !a.duas })}>
+          {a.duas ? "Duas mãos · +2" : "Uma mão · +1"}
+        </button>
+      )}
+      {nome === "Besta" && (
+        <button aria-pressed={!!pronto} onClick={preparar}>
+          {pronto ? "Preparada · +2" : "Preparar com movimento"}
+        </button>
+      )}
+      {tiro && (
+        <>
+          <Multiplicar n={a.mult} set={(mult) => trocar({ mult })} />
+          <small>
+            DT +{ajusteDT[a.mult]} · reação +{bonusReacao[a.mult]} · dano{" "}
+            {disparos[nome] * a.mult}
+          </small>
+          {reservas.length > 1 && (
+            <label>
+              Reserva de munição
+              <select
+                value={idx}
+                onChange={(e) => trocar({ municao: +e.target.value })}
+              >
+                {reservas.map((k) => (
+                  <option value={k} key={k}>
+                    {itens[k].nome} · {itens[k].local} #{k + 1}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {nome === "Baladeira" && d < 6 && (
+            <button onClick={repor}>Repor um degrau entre cenas</button>
+          )}
+          {msg && <p role="alert">{msg}</p>}
+        </>
+      )}
+      {item &&
+        (d ? (
+          <button
+            className="dado-uso"
+            disabled={ctrl.bloqueado}
+            onClick={() => ctrl.lancar({ tipo: "uso", indice: uso })}
+          >
+            <Dices />
+            Rolar {tiro ? "munição" : "desgaste"} d{d}
+          </button>
+        ) : (
+          <p role="status">
+            {tiro
+              ? "Sem munição · adicione uma reserva no inventário."
+              : "Arma quebrada"}
+          </p>
+        ))}
+      <details>
+        <summary>Opções do ataque</summary>
+        {m && <p>{regraArma[nome]}</p>}
+        <label>
+          Defesa do alvo
+          <select
+            value={a.reacao}
+            onChange={(e) =>
+              trocar({ reacao: e.target.value as Ataque["reacao"] })
+            }
+          >
+            <option value="nenhuma">Sem defesa bem-sucedida</option>
+            <option value="esquiva">Esquiva · DT +2</option>
+            <option value="bloqueio">Bloqueio</option>
+            <option value="esquiva20">Esquiva · 20 natural</option>
+            <option value="bloqueio20">Bloqueio · 20 natural</option>
+          </select>
+        </label>
+        {tiro && a.reacao === "bloqueio" && (
+          <Numero
+            nome="Maior dado da defesa após explosões"
+            n={a.bloqueio}
+            set={(bloqueio) => trocar({ bloqueio })}
+          />
+        )}
+        <div className="par-ataque">
+          <Numero nome="Bônus no teste" n={bonus} set={somar} />
+          <Numero nome="RD do alvo" n={a.rd} set={(rd) => trocar({ rd })} />
+          {!!item && !tiro && (
+            <Numero
+              nome="Melhoria de dano"
+              n={a.melhoria}
+              set={(melhoria) => trocar({ melhoria })}
+            />
+          )}
+          {nome === "Facão" && (
+            <>
+              <Numero
+                nome="DT do 2º alvo"
+                n={a.segundo}
+                set={(segundo) => trocar({ segundo })}
+              />
+              <Numero
+                nome="RD do 2º alvo"
+                n={a.rdSegundo}
+                set={(rdSegundo) => trocar({ rdSegundo })}
+              />
+            </>
+          )}
+        </div>
+      </details>
+      <small>
+        {a.atributo} d{dado(f, a.atributo)} + {h} d{treino(f, h)}
+        {bonus || pronto ? " + " + (bonus + (pronto ? 2 : 0)) : ""}
+      </small>
+      <button
+        className="primary atacar"
+        disabled={
+          ctrl.bloqueado ||
+          !!(item && !d) ||
+          !!(tiro && a.reacao === "bloqueio" && !a.bloqueio)
+        }
+        aria-label={"Atacar · " + nome + " · DT " + alvo}
+        onClick={() => ctrl.lancar({ tipo: "ataque", ataque: a, dt, bonus })}
+      >
+        <Swords />
+        Atacar · DT {alvo}
+      </button>
+    </div>
+  );
+}
+
+function Receber({ f, alterar, ctrl, dt }: Props & { dt: number }) {
+  const { itens, peca: protecao, kit, max } = reparo(f);
+  const [bruto, definir] = useState(0),
+    [bloqueio, bloquear] = useState(0),
+    [rd, reduzir] = useState(0);
+  const usos = protecao?.usos ?? max;
+  const gasto = !!usos && rd > 0 && bruto > bloqueio;
+  const perda = Math.max(0, bruto - bloqueio - (gasto ? rd : 0));
+  return (
+    <details className="defesa">
+      <summary>Receber dano e reparar proteção</summary>
+      <div className="par-ataque">
+        <Numero nome="Dano bruto" n={bruto} set={definir} />
+        <Numero nome="Bloqueio" n={bloqueio} set={bloquear} />
+      </div>
+      {protecao && (
+        <>
+          <p>
+            {protecao.nome} · {usos} usos disponíveis
+          </p>
+          {usos > 0 && (
+            <Numero nome="RD da peça · gasta 1 uso" n={rd} set={reduzir} />
+          )}
+        </>
+      )}
+      <button
+        disabled={!bruto || (!perda && !gasto)}
+        onClick={() => {
+          if (gasto && protecao) protecao.usos = usos - 1;
+          alterar({
+            pv: Math.max(0, f.pv - perda),
+            ...(gasto ? { itens, mochila: 0 } : {}),
+          });
+          definir(0);
+          bloquear(0);
+          reduzir(0);
+        }}
+      >
+        Aplicar −{perda} PV{gasto ? " · −1 uso" : ""}
+      </button>
+      {protecao && usos < max && (
+        <>
+          <p>
+            Entre cenas, recupere um uso da proteção com um teste de Reparos.
+            Cada tentativa gasta um uso do kit, mesmo em caso de falha.
+          </p>
+          {kit ? (
+            <button
+              disabled={ctrl.bloqueado}
+              onClick={() => ctrl.lancar({ tipo: "reparo", dt })}
+            >
+              Reparos · DT {dt} · Kit {kit.usos ?? 3}/3
+            </button>
+          ) : (
+            <small>Adicione um kit de Reparos com usos disponíveis.</small>
+          )}
+        </>
+      )}
+    </details>
+  );
+}

@@ -2,6 +2,22 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Ficha e combate · 18/12/2026 · Codex
+
+Esta seção atualiza o mapa das versões anteriores. A base desta entrega foi [001ff4f](https://github.com/VilhenaCH/al-m-da-lenda/commit/001ff4fe77f4a3c8f19b583f363eacaa8e323f4d).
+
+| Onde procurar | O que conferir |
+| --- | --- |
+| [Mesa](src/Mesa.tsx), [Rolagens](src/Rolagens.tsx) e [estilos](src/jogo.css) | Gaveta, atributo temporário por habilidade, canal, cápsula, dados avulsos e histórico. O canal é próprio da ficha aberta. A posição da cápsula é uma preferência por conta no navegador. |
+| [Jogada](src/regras/jogada.ts), [App](src/App.tsx) e [nuvem](src/nuvem.ts) | Cada sorteio solicita gravação imediata. Uma nova jogada espera a gravação pendente. O PA recalcula a mesma sequência e gera um ajuste. Na campanha, a revisão da ficha e os eventos são enviados juntos. |
+| [Ataques](src/Ataques.tsx), [combate](src/regras/combate.ts) e [inventário](src/Inventario.tsx) | Armas equipadas, reações, dano, RD, munição, desgaste, dados de uso, proteção e kit. Sem alterar a ficha de outro jogador. |
+| [Segurar](src/Segurar.tsx) | Confirmação contínua de quatro segundos por ponteiro ou teclado. A interrupção cancela a contagem. |
+| [Áudio](src/sons.ts) e [preferências](src/Ajustes.tsx) | O navegador prepara o áudio da sessão e ativa a saída no primeiro gesto. Com a gravação já decodificada o lançamento é agendado no mesmo gesto. |
+
+A [bandeja 3D](src/Bandeja.tsx) fica dentro da cápsula. O movimento é opcional. As faces finais ficam visíveis, exceto em jogadas destinadas apenas ao mestre. A munição ou o desgaste aparece ao lado das cadeias do teste. Uma verificação a 390 px cobriu um disparo com dupla explosão e cinco dados. A compilação e os 90 testes de aplicação passaram.
+
+A aplicação registra as tentativas no canal escolhido, inclusive as rerrolagens. O sorteio ocorre no cliente. Uma interrupção de rede ou alteração do cliente continua fora da garantia de integridade. As regras do Firestore permanecem iguais. A verificação visual usa uma ficha fictícia. A latência física do alto-falante e de fones Bluetooth exige teste no aparelho.
+
 ## Áudio da mesa · 18/12/2026 · Codex
 
 A [primeira versão do áudio](https://github.com/VilhenaCH/al-m-da-lenda/commit/e4a972b3f1defa409794094cb5ab27a7f08cdde2) foi revisada após avaliação sonora. [Sons](src/sons.ts) decodifica um único [arquivo de gravações](src/audio/mesa.mp3) reutilizado no navegador. O lançamento alterna três tomadas independentemente do sorteio do jogo. Consulte [créditos e edição](CREDITOS-SONS.md). [Ajustes](src/Ajustes.tsx) preserva o volume e o estado geral. As novas preferências são `somDados`, `somExplosao`, `somResultado` e `somPontos`. PV e PA são opcionais. As abas são silenciosas.

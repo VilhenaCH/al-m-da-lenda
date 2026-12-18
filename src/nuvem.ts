@@ -63,7 +63,11 @@ export async function conectar() {
         const antiga = snap.data()?.ficha as Ficha | undefined;
         if (f.mesa && antiga && !antiga.mesa) {
           for (const x of antiga.historico
-            .filter((e) => e.texto.includes("DT "))
+            .filter(
+              (e) =>
+                e.texto.includes("DT ") ||
+                /^(#|Ajuste #|Rerrolagem)/.test(e.texto),
+            )
             .slice(0, 45)) {
             const id = crypto.randomUUID();
             tx.set(doc(db, "usuarios", uid, "rolagens", id), {
