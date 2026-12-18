@@ -1,8 +1,16 @@
 // @vitest-environment jsdom
 import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { nova, type Ficha } from "../src/regras/ficha";
+import type { Campanha, Rede } from "../src/campanha";
 import { App } from "../src/App";
 const conta = {
   observar: (fn: (uid: string) => void) => {
@@ -29,6 +37,118 @@ afterEach(() => {
 });
 const botao = (name: RegExp) => screen.getByRole("button", { name });
 const clicar = (name: RegExp) => fireEvent.click(botao(name));
+it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volta à mesma mesa", async () => {
+  const c: Campanha = {
+    id: "a",
+    mestre: "dono",
+    nome: "Vigília",
+    membros: ["dono"],
+    bloqueados: [],
+    circulo: 1,
+  };
+  const outra = { ...c, id: "b", nome: "Eco" };
+  const escutar = () => () => {};
+  const rede = {
+    listar: (_uid: string, fn: (lista: Campanha[]) => void) => {
+      fn([c, outra]);
+      return () => {};
+    },
+    perfil: escutar,
+    perfis: escutar,
+    pessoal: escutar,
+    acompanhar: escutar,
+    historico: escutar,
+    registros: escutar,
+  } as unknown as Rede;
+  const ficha = (nome: string): Ficha => ({
+    ...nova(),
+    nome,
+    origem: "Nerdola",
+    pronta: true,
+    pv: 10,
+  });
+  const lia = ficha("Lia"),
+    leo = ficha("Léo"),
+    rita = ficha("Rita");
+  const gravar = vi.fn(async (_uid: string, _f: Ficha) => {});
+  render(
+    <App
+      nuvem={{
+        ...conta,
+        rede,
+        gravar,
+        ler: async () => [
+          lia,
+          leo,
+          rita,
+          { ...nova(), nome: "Rascunho" },
+          { ...ficha("Elisa"), mesa: "b" },
+        ],
+      }}
+    />,
+  );
+  await screen.findByText("Lia");
+  clicar(/^Campanhas$/);
+  clicar(/^Abrir mesa · Vigília$/);
+  clicar(/^Adicionar ficha$/);
+  const lista = within(screen.getByRole("dialog", { name: "Minhas fichas" }));
+  expect(lista.queryByText("Rascunho")).toBeNull();
+  expect(lista.queryByText("Elisa")).toBeNull();
+  expect(botao(/^Só eu$/).getAttribute("aria-pressed")).toBe("true");
+  expect((botao(/^Adicionar à campanha$/) as HTMLButtonElement).disabled).toBe(
+    true,
+  );
+  clicar(/^Lia · Nerdola$/);
+  fireEvent.change(screen.getByLabelText("Buscar nas minhas fichas"), {
+    target: { value: "leo" },
+  });
+  clicar(/^Léo · Nerdola$/);
+  clicar(/^Adicionar à campanha \(2\)$/);
+  expect(screen.getByText("Sobreviventes · 2")).toBeTruthy();
+  expect(screen.getAllByText(/Mestre · Nerdola · Minha ficha/)).toHaveLength(2);
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2), {
+    timeout: 2500,
+  });
+  for (const x of [lia, leo])
+    expect(gravar).toHaveBeenCalledWith(
+      "dono",
+      expect.objectContaining({
+        id: x.id,
+        mesa: "a",
+        privada: true,
+        edicao: "dono",
+        historico: [],
+      }),
+    );
+  clicar(/^Adicionar ficha$/);
+  expect(within(screen.getByRole("dialog")).queryByText("Lia")).toBeNull();
+  clicar(/^Rita · Nerdola$/);
+  clicar(/^Toda a mesa$/);
+  clicar(/^Adicionar à campanha \(1\)$/);
+  await waitFor(
+    () =>
+      expect(gravar).toHaveBeenCalledWith(
+        "dono",
+        expect.objectContaining({
+          id: rita.id,
+          mesa: "a",
+          privada: false,
+          edicao: "dono",
+        }),
+      ),
+    { timeout: 2500 },
+  );
+  clicar(/^Adicionar ficha$/);
+  expect(screen.getByText(/não tem fichas finalizadas/)).toBeTruthy();
+  clicar(/^Voltar à mesa$/);
+  fireEvent.click(screen.getByText("Lia"));
+  clicar(/^Campanha$/);
+  expect(screen.getByText("Sobreviventes · 3")).toBeTruthy();
+  clicar(/^Sobreviventes$/);
+  expect(screen.getAllByText("Lia")).toHaveLength(1);
+  expect(gravar).toHaveBeenCalledTimes(3);
+}, 20000);
+
 it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () => {
   render(<App nuvem={conta} />);
   await screen.findByLabelText("Buscar origem");

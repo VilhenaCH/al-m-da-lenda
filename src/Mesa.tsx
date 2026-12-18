@@ -390,6 +390,7 @@ export function Mesa({
   uid,
   excluir,
   salvando,
+  voltarParaMesa = false,
   registrando = false,
 }: Jogo &
   Exclusao & {
@@ -398,6 +399,7 @@ export function Mesa({
     leitura: boolean;
     mesas: Campanha[];
     eventos: Evento[];
+    voltarParaMesa?: boolean;
     registrando?: boolean;
   }) {
   const [acesso, mostrar] = useState(false),
@@ -441,11 +443,11 @@ export function Mesa({
           )}
           <button
             className="voltar-fichas"
-            aria-label={dona ? "Fichas" : "Campanha"}
+            aria-label={voltarParaMesa || !dona ? "Campanha" : "Fichas"}
             onClick={sair}
           >
             <ArrowLeft />
-            <span>{dona ? "Fichas" : "Campanha"}</span>
+            <span>{voltarParaMesa || !dona ? "Campanha" : "Fichas"}</span>
           </button>
           {!leitura && (
             <AcoesFicha

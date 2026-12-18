@@ -254,6 +254,15 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     };
   }
   const prontas = minhas.filter((x) => x.pronta);
+  function vincular(ids: string[], privada: boolean) {
+    const mesa = estadoRede.atual;
+    if (!mesa || mesa.mestre !== uid || mesa.encerrando) return;
+    for (const x of prontas) {
+      if (!ids.includes(x.id) || x.mesa || fila.current.has(uid + "/" + x.id))
+        continue;
+      salvar(x, uid, { mesa: mesa.id, privada, edicao: "dono" });
+    }
+  }
   const sair = () => navegar(autor ? "mestre" : "fichas");
   const props = { f: f!, alterar, sair };
   async function desconectar() {
@@ -398,6 +407,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         f.pronta ? (
           <Mesa
             key={chave}
+            voltarParaMesa={!!autor}
             registrando={!!fila.current.get(chave)?.jogada}
             {...props}
             uid={uid}
@@ -439,7 +449,13 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               uid={uid}
               rede={nuvem.rede}
               abrir={(r) => editar(r.f, r.dono)}
-              proprias={prontas.map((f) => ({ f, dono: uid, revisao: 0 }))}
+              vincular={vincular}
+              proprias={prontas.map((f) => ({
+                f,
+                dono: uid,
+                revisao: 0,
+                salvando: fila.current.has(uid + "/" + f.id),
+              }))}
             />
           ) : (
             <input

@@ -6,9 +6,15 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Fichas do mestre na campanha · Codex
+
+- O mestre pode adicionar uma ou mais fichas próprias em **Campanhas → Abrir mesa → Fichas**. O seletor tem busca, retrato, origem e visibilidade privada por padrão. As fichas continuam em Sobreviventes.
+- Os cartões identificam **Minha ficha**. A seta na ficha aberta pela campanha retorna à mesma mesa.
+- Compilação e 91 testes da aplicação aprovados. Verificação visual com dados fictícios em celular simulado e desktop. Sem mudanças nas regras do Firestore.
+
 ### Publicação do site · Codex
 
-- [A atualização da ficha](https://github.com/VilhenaCH/al-m-da-lenda/commit/aef3654f08e3159ffd85432060ff325395442e95) passou nos 90 testes. A publicação automática da branch terminou após a compilada e substituiu o HTML no Pages. O fluxo do projeto agora verifica a outra execução do mesmo commit antes de enviar os arquivos compilados.
+- [A atualização da ficha](https://github.com/VilhenaCH/al-m-da-lenda/commit/aef3654f08e3159ffd85432060ff325395442e95) passou nos 90 testes. A publicação automática da branch terminou após a compilada e substituiu o HTML no Pages. O [fluxo do projeto](https://github.com/VilhenaCH/al-m-da-lenda/commit/100362881b17269e153d44c0a8213b946bc1fe5a) agora verifica a outra execução do mesmo commit antes de enviar os arquivos compilados.
 
 ### Ficha, rolagens e combate · Codex
 

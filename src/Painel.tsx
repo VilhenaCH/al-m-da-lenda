@@ -1,3 +1,4 @@
+import { VincularFichas, type Propria, type Vincular } from "./VincularFichas";
 import { Segurar } from "./Segurar";
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
@@ -137,6 +138,7 @@ export function Painel({
   rede,
   uid,
   abrir,
+  vincular,
   proprias,
 }: {
   estado: Omit<ReturnType<typeof useRede>, "todas" | "confirmadas"> & {
@@ -145,7 +147,8 @@ export function Painel({
   rede?: Rede;
   uid: string;
   abrir: (r: Remota) => void;
-  proprias: Remota[];
+  vincular: Vincular;
+  proprias: Propria[];
 }) {
   const {
     mesas,
@@ -387,11 +390,24 @@ export function Painel({
               <div className="conteudo-aba" key={aba}>
                 {(aba === 0 || (!gm && aba > 1)) && (
                   <>
-                    <h3>Sobreviventes · {fichas.length}</h3>
+                    <div className="topo-vinculos">
+                      <h3>Sobreviventes · {fichas.length}</h3>
+                      {gm && (
+                        <VincularFichas
+                          nome={c.nome}
+                          fichas={proprias.filter((r) => r.dono === uid)}
+                          vincular={(ids, privada) => {
+                            buscar("");
+                            vincular(ids, privada);
+                          }}
+                        />
+                      )}
+                    </div>
                     {!fichas.length ? (
                       <p>
-                        Abra uma ficha finalizada e use Acesso para vinculá-la a
-                        esta campanha.
+                        {gm
+                          ? "Adicione suas fichas ou convide os jogadores para a campanha."
+                          : "Abra uma ficha finalizada e use Acesso para vinculá-la a esta campanha."}
                       </p>
                     ) : (
                       <>
@@ -441,8 +457,11 @@ export function Painel({
                                     {perfis.find((p) => p.id === r.dono)
                                       ?.nome ||
                                       f.jogador ||
-                                      "Jogador"}{" "}
+                                      (r.dono === c.mestre
+                                        ? "Mestre"
+                                        : "Jogador")}{" "}
                                     · {f.origem}
+                                    {r.dono === uid && " · Minha ficha"}
                                   </small>
                                   <span className="sinais">
                                     <b>

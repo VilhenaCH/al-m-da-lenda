@@ -206,6 +206,7 @@ function painel(uid: string) {
     <Painel
       uid={uid}
       rede={rede}
+      vincular={vi.fn()}
       proprias={[]}
       estado={estado}
       abrir={vi.fn()}
@@ -214,6 +215,7 @@ function painel(uid: string) {
 }
 it("oculta ações administrativas do jogador", () => {
   painel("jogador");
+  expect(screen.queryByRole("button", { name: "Adicionar ficha" })).toBeNull();
   click("Participantes");
   expect(screen.getByText("Ana (você)")).toBeTruthy();
   for (const nome of [
@@ -252,6 +254,7 @@ it("fecha o editor ao salvar a campanha e preserva o painel", async () => {
     <Painel
       uid="gm"
       rede={servico}
+      vincular={vi.fn()}
       proprias={[]}
       estado={estado}
       abrir={() => {}}
@@ -285,6 +288,7 @@ it("só o mestre pode confirmar a exclusão da campanha", async () => {
     <Painel
       uid="gm"
       rede={{ ...rede, excluirCampanha }}
+      vincular={vi.fn()}
       proprias={[]}
       estado={estado}
       abrir={() => {}}
@@ -337,7 +341,14 @@ it("abre uma mesa por vez e desliga os dados ao voltar aos cards", () => {
   function Tela() {
     const estado = useRede(r, "gm", receber);
     return (
-      <Painel uid="gm" rede={r} proprias={[]} estado={estado} abrir={vi.fn()} />
+      <Painel
+        uid="gm"
+        rede={r}
+        vincular={vi.fn()}
+        proprias={[]}
+        estado={estado}
+        abrir={vi.fn()}
+      />
     );
   }
   render(<Tela />);

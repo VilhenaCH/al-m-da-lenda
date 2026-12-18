@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Fichas do mestre · 18/12/2026 · Codex
+
+Em [Painel](src/Painel.tsx), o mestre abre [Minhas fichas](src/VincularFichas.tsx) pela aba Fichas da campanha atual. [App](src/App.tsx) confere de novo o mestre, a campanha ativa e as fichas próprias finalizadas sem vínculo ou gravação pendente. Cada ficha usa a fila de salvamento existente com edição do dono e acesso privado por padrão. A seleção em lote gera uma transação por ficha. O histórico solo continua com o dono, conforme [nuvem](src/nuvem.ts). A transferência de outra mesa permanece disponível em Acesso. [Testes de fluxo](tests/fluxo.test.tsx) cobrem seleção múltipla, busca por nome sem acento, permissões, duplicatas e retorno à campanha.
+
 ## Publicações concorrentes · 18/12/2026 · Codex
 
 Para [aef3654](https://github.com/VilhenaCH/al-m-da-lenda/commit/aef3654f08e3159ffd85432060ff325395442e95), o [Pages por branch](https://github.com/VilhenaCH/al-m-da-lenda/actions/runs/50339693900) publicou o arquivo de desenvolvimento após o [fluxo compilado](https://github.com/VilhenaCH/al-m-da-lenda/actions/runs/50339696605). O [workflow](.github/workflows/pages.yml) consulta as execuções do próprio commit e aguarda a publicação da branch antes de entregar `dist/`. Para eliminar a janela entre os dois deploys, use apenas **GitHub Actions** em **Settings → Pages → Build and deployment → Source**. Verifique a página pública e os dois arquivos com hash em `assets/` após cada publicação.
