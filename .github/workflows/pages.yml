@@ -6,6 +6,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: adl-publicacao
@@ -31,6 +32,22 @@ jobs:
           test -s dist/marca.svg
           grep -q 'src="./assets/.*\.js"' dist/index.html
           test -z "$(grep -F '/src/main.tsx' dist/index.html)"
+      # A publicação por branch pode enviar o index.html sem o build do Vite.
+      # Quando o Pages usa só Actions, não há execução dinâmica para aguardar.
+      - name: Aguardar a publicação automática da branch, se houver
+        timeout-minutes: 6
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for tentativa in {1..60}; do
+            ativas=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" \
+              --jq '[.workflow_runs[] | select(.event == "dynamic" and .name == "pages build and deployment" and .status != "completed")] | length')
+            if [ "$ativas" = 0 ]; then exit 0; fi
+            echo "O Pages ainda está publicando a branch. Aguardando a vez de dist/."
+            sleep 5
+          done
+          echo "::error::A publicação da branch não terminou a tempo."
+          exit 1
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -6,6 +6,10 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Publicação do site · Codex
+
+- [A atualização da ficha](https://github.com/VilhenaCH/al-m-da-lenda/commit/aef3654f08e3159ffd85432060ff325395442e95) passou nos 90 testes. A publicação automática da branch terminou após a compilada e substituiu o HTML no Pages. O fluxo do projeto agora verifica a outra execução do mesmo commit antes de enviar os arquivos compilados.
+
 ### Ficha, rolagens e combate · Codex
 
 - A gaveta de PV e PA recolhe na própria aba. A entrada ficou sem ajustes. As chamas ganharam linhas internas, o corvo move as asas e os resumos das Origens destacam condições importantes.

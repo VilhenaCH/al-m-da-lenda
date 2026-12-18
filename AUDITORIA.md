@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Publicações concorrentes · 18/12/2026 · Codex
+
+Para [aef3654](https://github.com/VilhenaCH/al-m-da-lenda/commit/aef3654f08e3159ffd85432060ff325395442e95), o [Pages por branch](https://github.com/VilhenaCH/al-m-da-lenda/actions/runs/50339693900) publicou o arquivo de desenvolvimento após o [fluxo compilado](https://github.com/VilhenaCH/al-m-da-lenda/actions/runs/50339696605). O [workflow](.github/workflows/pages.yml) consulta as execuções do próprio commit e aguarda a publicação da branch antes de entregar `dist/`. Para eliminar a janela entre os dois deploys, use apenas **GitHub Actions** em **Settings → Pages → Build and deployment → Source**. Verifique a página pública e os dois arquivos com hash em `assets/` após cada publicação.
+
 ## Ficha e combate · 18/12/2026 · Codex
 
 Esta seção atualiza o mapa das versões anteriores. A base desta entrega foi [001ff4f](https://github.com/VilhenaCH/al-m-da-lenda/commit/001ff4fe77f4a3c8f19b583f363eacaa8e323f4d).
