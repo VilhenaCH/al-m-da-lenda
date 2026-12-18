@@ -1,5 +1,7 @@
 # Além da Lenda
 
+[Jogar](https://vilhenach.github.io/al-m-da-lenda/) · [Auditoria e mapa do projeto](AUDITORIA.md) · [Changelog](CHANGELOG.md) · [Guia para agentes de IA](AGENTS.md)
+
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
 ## Estado da aplicação
@@ -34,7 +36,8 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
 - Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
 - A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
-- Ao vincular uma ficha, o histórico solo anterior é transferido para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
+- Na janela de resultado, apague chamas para gastar PA e reacenda para desfazer antes de confirmar. Uma falha pode devolver PA. O saldo final já considera esse ganho.
+- Ao vincular uma ficha, até 45 rolagens solo anteriores identificadas pela DT são transferidas para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.
 
 | Público | Onde o resultado é gravado |
 | --- | --- |

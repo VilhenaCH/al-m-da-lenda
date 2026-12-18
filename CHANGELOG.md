@@ -1,0 +1,76 @@
+# Além da Lenda · Histórico de alterações
+
+[Início](README.md) · [Auditoria técnica](AUDITORIA.md) · [Guia para agentes](AGENTS.md) · [Histórico no GitHub](https://github.com/VilhenaCH/al-m-da-lenda/commits/main/)
+
+As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
+
+## 18/12/2026
+
+### Documentação de continuidade
+
+- Publicado o [mapa do projeto](AUDITORIA.md) com o estado de cada fase, decisões, fontes, acesso aos dados, resultados de testes e pendências de produção.
+- Reconstituído o histórico dos 11 commits de implementação até [`eb42974`](https://github.com/VilhenaCH/al-m-da-lenda/commit/eb4297479c6f9a93249576f0d8fefdda8d26b0bd). Adicionados atalhos no README e no [guia para agentes](AGENTS.md).
+- Revisão documental, sem mudança de funcionalidade ou das regras do banco.
+
+## 17/12/2026
+
+### [`eb42974`](https://github.com/VilhenaCH/al-m-da-lenda/commit/eb4297479c6f9a93249576f0d8fefdda8d26b0bd) · Último PV e PA
+
+- Corações em silhueta vermelha pulsante, no estilo do corvo. Ao zerar PV ou PA, ficam apenas os contornos vazios. Retirado o efeito que fazia o marcador gasto parecer aceso sob o cursor.
+- A janela de resultado mostra as chamas disponíveis. É possível apagar para gastar e reacender para desfazer antes da confirmação. O gasto, o ganho por falha e o saldo final aparecem separadamente.
+- Adicionados testes de gasto do último PA com sucesso e com falha, devolução antes da confirmação e retirada do último PV.
+
+### [`6abaf30`](https://github.com/VilhenaCH/al-m-da-lenda/commit/6abaf30687f38c5bdda8a4ee650da450c9399aae) · Gestão de personagens e campanhas
+
+- A biblioteca de sobreviventes destaca PV e traços ativos. A ficha mantém PA. Edição de nome, idade, retrato e descrição, com opções para salvar e cancelar. O dono pode excluir fichas e rascunhos após confirmação.
+- Os controles de PV e PA passaram a usar corações e chamas animados, com teclado, pausa e preferência de movimento reduzido.
+- Campanhas ganharam cartões pesquisáveis com capa ou ilustração, papel, círculo e participantes. Abrir e fechar uma mesa passou a ser uma escolha explícita. Encerrada a seleção automática da primeira campanha.
+- Edição e exclusão restritas ao mestre. A exclusão bloqueia o convite, limpa os dados da campanha em lotes e pode ser retomada. As fichas permanecem nas contas de origem.
+- **Firestore** — última mudança nas [regras](firestore.rules) desta auditoria. A publicação no banco é uma etapa separada.
+
+### [`88b0d5c`](https://github.com/VilhenaCH/al-m-da-lenda/commit/88b0d5c70ac5fa62f6a72ac7a26a99cbbca91492) · Fases 7 e 8
+
+- **Personalização** — perfil com nome e avatar, retrato de personagem, ampliação e recorte, capa da campanha, edição de nome e círculo. Imagens compactadas no Firestore.
+- **Escudo do Mestre** — busca de participantes, acesso às fichas visíveis, remoção e desbloqueio, dados livres com DT, modificador, explosões e atalhos nomeados. Atalhos reabrem em modo secreto.
+- Notas privadas com pastas, busca e fixação. Separação entre registros, perfis de participantes e rolagens livres nas permissões e nos testes.
+
+### [`c00a886`](https://github.com/VilhenaCH/al-m-da-lenda/commit/c00a886f3fcfb012250b2cf558268803f3e21703) · Campanhas, mesa e rolagens
+
+- Convites por código, controle de membros, privacidade por ficha e delegação de edição. Histórico ao vivo com cinco resultados visíveis e até quarenta anteriores. Quatro opções de público com gravação separada.
+- Caderno privado por círculo para ameaças, cenas, combates e relatórios. Espaços reservados para funções em desenvolvimento.
+- Traços e traumas ativos ou perdidos abaixo dos PA. Inventário em grade com ícones, catálogo, equipamento, bolsos e mochila como item.
+- Bandeja de dados 3D opcional com DT, resultado e novos dados nas explosões. Testes de permissões, rolagens e inventário.
+
+### [`1e0b8f2`](https://github.com/VilhenaCH/al-m-da-lenda/commit/1e0b8f21d21b471ce481307660408c2fbbfb01a4) · Identidade visual
+
+- Substituição do símbolo anterior pela silhueta completa do corvo. Movimento da cabeça, aves, nuvens e luz da torre, com opção de pausa.
+
+### [`14571aa`](https://github.com/VilhenaCH/al-m-da-lenda/commit/14571aa80840a7618f1e452fec0b1e99adef8702) · Publicação automática
+
+- Fluxo de compilação e publicação do site pelo GitHub Pages. Configuração Web pública do Firebase incorporada ao aplicativo por decisão do autor. Removida a dependência de segredo de compilação para a chave Web.
+
+### [`5263ec8`](https://github.com/VilhenaCH/al-m-da-lenda/commit/5263ec8b49536c0985be514644a053ef297fe746) · Primeiro fluxo de publicação
+
+- Criado o fluxo manual do GitHub Actions com testes, compilação e entrega dos arquivos estáticos do Pages.
+
+### [`84a3efc`](https://github.com/VilhenaCH/al-m-da-lenda/commit/84a3efc7a51c774f26230c935a934107525bb05e) · Contas e nuvem
+
+- Integração com o projeto Firebase do jogo, entrada com Google e fichas privadas por conta. Testes de autenticação simulada na interface e de acesso às fichas no emulador.
+
+### [`8180435`](https://github.com/VilhenaCH/al-m-da-lenda/commit/81804355450cf914981739687f987697fbccbe0b) · Primeira interface
+
+- Interface responsiva em grafite e vermelho, criação guiada, ficha, resolução de testes e primeira versão do painel do mestre. Estrutura inicial de persistência, regras e testes do fluxo.
+
+### [`f00c46f`](https://github.com/VilhenaCH/al-m-da-lenda/commit/f00c46fee69f0d3a928088f1ac4aa46f1565ea52) · Motor do jogo
+
+- Catálogo de origens e habilidades, distribuição de dados, validação da criação, testes contra DT, explosões, Adversidade e dano. Base React, TypeScript e Vite com 26 testes de regras.
+
+### [`2178f06`](https://github.com/VilhenaCH/al-m-da-lenda/commit/2178f06f34b304cb9cf7d52c1bb2576dae34c02b) · Início do repositório
+
+- Configuração do Git para excluir dependências, saídas de compilação, arquivos temporários e configurações privadas.
+
+---
+
+**Assinatura de autoria documental — Codex · OpenAI**
+
+Consolidação de 18/12/2026 com base no histórico da branch `main`. A autoria de cada alteração está registrada no respectivo commit.

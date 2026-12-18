@@ -1,0 +1,86 @@
+# Além da Lenda · Auditoria técnica e mapa do projeto
+
+[Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
+
+**Revisão de 18/12/2026** · Código examinado até [`eb42974`](https://github.com/VilhenaCH/al-m-da-lenda/commit/eb4297479c6f9a93249576f0d8fefdda8d26b0bd) · Regras do banco alteradas pela última vez em [`6abaf30`](https://github.com/VilhenaCH/al-m-da-lenda/commit/6abaf30687f38c5bdda8a4ee650da450c9399aae).
+
+## Diagnóstico
+
+A aplicação publicada cobre criação, ficha, campanhas, Escudo do Mestre e persistência na nuvem. A revisão encontrou **63 testes da aplicação e 14 testes do emulador aprovados**. O Pages entregou os arquivos da correção do último PV e PA. As duas verificações que dependem do ambiente real são a versão das regras publicadas pelo administrador e o uso com contas Google distintas.
+
+A análise reúne o histórico do Git, o código, os testes e o plano de fichas fornecido pelo autor. O resumo abaixo preserva as decisões necessárias para continuar o projeto sem depender do arquivo original ou do histórico de conversa. O escopo é uma revisão funcional e técnica. A validação das permissões ocorreu no emulador.
+
+## Estado do plano
+
+O plano inicial tinha seis etapas. As fases 7 e 8 foram extensões posteriores. Os ajustes de usabilidade vieram depois delas.
+
+| Etapa | Situação e critério de entrega | Onde conferir |
+| --- | --- | --- |
+| 1 · Motor | Implementado. Origens, atributos, treinos, DT, explosões, Adversidade e dano. | [Regras](src/regras/) · [Testes](tests/regras.test.ts) |
+| 2 · Criação e ficha | Implementadas com a decisão posterior de usar contas e nuvem. Seis passos, revisão, várias fichas e interface responsiva. A proposta de versão local com importação e exportação JSON foi descartada. | [Criação](src/Criar.tsx) · [Ficha](src/Mesa.tsx) |
+| 3 · Contas | Implementada a entrada Google com salvamento e revisão no Firestore. O login real depende da configuração do administrador. | [Conexão](src/nuvem.ts) · [Configuração pública](src/config.ts) |
+| 4 · Campanhas | Convite por código, remoção, bloqueio, desbloqueio, vínculo, privacidade e edição por ficha. | [Operações](src/campanha.ts) · [Regras de acesso](firestore.rules) |
+| 5 · Mestre | Mesa selecionada por cartão, participantes, fichas resumidas e rolagens em tempo real. | [Painel](src/Painel.tsx) · [Sincronização](src/useRede.ts) |
+| 6 · Preparação | Caderno funcional com registros manuais de ameaças, cenas, combates e relatórios por círculo I a IX. O mestre cria as ameaças. O bestiário pré-preenchido ficou fora do escopo. | [Caderno](src/Painel.tsx) |
+| 7 · Personalização | Perfil, avatar, retrato, capa, recorte e ampliação. | [Conta](src/Conta.tsx) · [Imagens](src/Fotos.tsx) |
+| 8 · Escudo do Mestre | Dados livres, atalhos, notas privadas, pastas, busca, fixação e gestão de participantes. | [Dados](src/DadosMestre.tsx) · [Notas](src/Notas.tsx) · [Painel](src/Painel.tsx) |
+| Ajustes posteriores | Cartões de campanha, abertura e fechamento explícitos, edição e exclusão, traços na biblioteca, corações e chamas. | [Campanha](src/CartaoCampanha.tsx) · [Personagem](src/Personagem.tsx) · [Pontos](src/Pontos.tsx) |
+
+## Onde alterar cada comportamento
+
+| Área | Arquivos e pontos de atenção |
+| --- | --- |
+| Entrada e navegação | [main](src/main.tsx) conecta os serviços. [App](src/App.tsx) controla sessão, biblioteca, ficha selecionada e fila de gravação. [ui](src/ui.tsx) reúne diálogos e campos compartilhados. |
+| Criação | [Catálogo](src/regras/catalogo.ts) reúne 15 origens e 18 habilidades. [Ficha](src/regras/ficha.ts) valida cinco dados distintos, dois treinos de origem, quatro livres, quatro traços e nome. PV máximos são 12 mais os lados de Corpo. PA começam em zero e vão até cinco. |
+| Teste e animação | [Motor](src/regras/testes.ts) calcula a cadeia de dados até d20, bônus, 20 natural, dupla explosão e DT. [Bandeja](src/Bandeja.tsx) projeta os [poliedros](src/poliedros.ts) em canvas com os valores já sorteados. A animação é opcional. |
+| Adversidade | [Mesa](src/Mesa.tsx) usa o saldo após Bazinga! para mostrar chamas disponíveis. Gastar 1 PA acrescenta 1 ao teste. A falha pode conceder PA de volta. O custo de Bazinga! é separado. [Pontos](src/Pontos.tsx) desenha só contornos nos espaços vazios. |
+| Inventário e condições | [Grade](src/Inventario.tsx) e [catálogo de itens](src/regras/inventario.ts) separam equipamentos, quatro espaços de bolso e mochila equipada de um a oito espaços. [Traços](src/Tracos.tsx) preserva perdas e o texto legado de traumas. |
+| Dados do mestre | [Motor livre](src/regras/livre.ts) permite até 12 dados e modificador. Os atalhos iniciam em segredo. Essas rolagens não alteram PA da ficha. |
+| Identidade | [Corvo](src/Corvo.tsx) usa a [silhueta](public/marca.svg). [Paisagem](src/Paisagem.tsx) e [movimento](src/movimento.css) controlam a cena. Estilos de [base](src/style.css), [mesa](src/mesa.css), [escudo](src/escudo.css) e [personagem](src/personagem.css) mantêm grafite, vermelho e controles responsivos. |
+
+## Dados e permissões
+
+O [cliente](src/campanha.ts) determina o destino da gravação. As [regras do Firestore](firestore.rules) autorizam a operação. Ao alterar uma permissão, confira os dois lados e o [teste correspondente](tests/firestore.mjs).
+
+| Caminho no Firestore | Conteúdo e acesso |
+| --- | --- |
+| `usuarios/{uid}/perfil/principal` | Nome e avatar da própria conta. |
+| `usuarios/{uid}/fichas/{id}` | Documento com `ficha` e `revisao`. Só o dono cria e exclui. Uma ficha pronta pode pertencer a uma campanha por vez. |
+| `usuarios/{uid}/rolagens/{id}` | Histórico pessoal do autor para “Só eu” e cópia de “Eu e o mestre”. |
+| `mesas/{id}` | Nome, mestre, membros, bloqueados, círculo e capa. O código de convite é o identificador da campanha. |
+| `mesas/{id}/perfis/{uid}` | Cópia do perfil visível aos participantes da mesa. |
+| `mesas/{id}/publicas/{r}` | “Toda a mesa”, com leitura pelos membros. |
+| `mesas/{id}/segredos/{r}` | “Só o mestre” e “Eu e o mestre”, com leitura pelo mestre. |
+| `mesas/{id}/registros/{r}` | Caderno, notas e fórmulas de dados privados do mestre. |
+| `convitesEncerrados/{id}` | Marca permanente que impede reutilizar o código de uma campanha excluída. |
+
+- **Visibilidade e edição** são independentes. A ficha privada fica acessível ao dono e ao mestre. A edição pode ser do dono, delegada ao mestre ou ao grupo com acesso. O editor delegado não pode mudar visibilidade, delegação, vínculo, estado de finalização, identificador, origem ou dados de atributos.
+- **Salvamento** passa por uma fila de 500 ms e uma transação que compara a revisão. Um conflito exige preservar o trabalho pendente e conferir a versão da nuvem. A fila em memória não equivale a uma cópia de segurança.
+- **Histórico** mostra cinco resultados e até quarenta anteriores. Ao vincular a ficha, os testes solo anteriores identificados por `DT ` são copiados para a coleção pessoal, até 45. A ficha em campanha grava histórico vazio. Os limites de consulta não apagam documentos antigos.
+- **Fechar mesa** volta aos cartões. **Excluir campanha** exige confirmação do mestre, marca `encerrando`, restringe os membros, limpa quatro subcoleções em lotes de até 100 e invalida o convite junto com a remoção da mesa. Em caso de interrupção, existe **Concluir exclusão**. Fichas e históricos pessoais permanecem. Excluir uma ficha também preserva rolagens já enviadas à mesa.
+- **Imagens** são recortadas e compactadas no navegador e gravadas no Firestore. A solução dispensa Cloud Storage. As fichas ficam na nuvem. A preferência de dados 3D fica no navegador.
+
+## Verificações e limites
+
+| Evidência | Resultado da revisão |
+| --- | --- |
+| [Motor](tests/regras.test.ts), [fluxos](tests/fluxo.test.tsx), [mesa](tests/mesa.test.tsx), [escudo](tests/escudo.test.tsx) | 26 + 6 + 19 + 12 = **63 aprovados**. A interface utiliza contas simuladas. |
+| [Emulador Firestore](tests/firestore.mjs) | **14 aprovados** no projeto fictício `demo-alem-da-lenda`, incluindo negações de acesso, revisão, canais, perfis, exclusão e retomada da limpeza. |
+| [Publicação da versão auditada](https://github.com/VilhenaCH/al-m-da-lenda/actions/runs/50123073632) | Testes, TypeScript, Vite e publicação concluídos. HTML, JavaScript e CSS públicos responderam com HTTP 200. Arquivos da aplicação coincidiram com os nomes gerados na compilação testada. |
+| Inspeção visual | Conferidos os cartões e o editor em tela pequena e no computador. Na verificação dos marcadores, o último PV e o último PA ficaram vazios mesmo com o cursor sobre eles. |
+
+### O que falta verificar ou implementar
+
+1. **Ambiente real.** A publicação do Pages não instala regras do Firebase. A última versão ativa do banco ainda precisa ser confirmada pelo administrador. Roteiro de aceite com dados descartáveis em três contas — dono, mestre e outro jogador. Conferir convite, ficha privada, delegação, quatro públicos de rolagem, recarga e perda de acesso após remoção. O console fica sob controle do autor.
+2. **Limite das rolagens secretas.** O sorteio é feito no navegador. “Só o mestre” restringe a leitura do histórico e oculta o resultado na interface do jogador. O cliente que sorteia ainda pode inspecioná-lo. O mestre orienta o ajuste manual de PA nesse modo.
+3. **Regras manuais.** A ficha registra evolução, exposição, cartas e traumas. A mesa decide efeitos contextuais, novas tentativas, manobras e consequências de zero PV. A calculadora de dano recebe totais já rolados.
+4. **Em breve.** Catálogo de traumas, cartas de Convergência automatizadas, rituais, desgaste automático de armas, testes opostos, mapas de investigação, iniciativa automática e fichas de criaturas com ataques roláveis. A próxima fase continua sem escopo aprovado.
+5. **Desempenho.** O JavaScript principal ficou em aproximadamente 903 kB antes de compressão e 280 kB com gzip. O Vite emitiu aviso de tamanho. Avaliar carregamento sob demanda antes de adicionar novos módulos pesados.
+
+Para repetir a verificação, consulte o [guia para agentes](AGENTS.md). O [changelog](CHANGELOG.md) liga cada entrega ao código que a introduziu.
+
+---
+
+**Assinatura de autoria documental — Codex · OpenAI**
+
+Auditoria de 18/12/2026 · Base de código `eb4297479c6f9a93249576f0d8fefdda8d26b0bd`.
