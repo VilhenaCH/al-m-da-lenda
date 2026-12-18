@@ -87,19 +87,18 @@ export function DadosMestre({
   const { dados: animar, som } = useAjustes();
   useEffect(() => {
     if (!resultado) return;
-    const { e, r } = resultado;
+    const { r } = resultado;
     const cancelar: Array<(() => void) | undefined> = [];
-    if (e.canal === "grupo") {
-      const extras = Math.max(...r.linhas.map((l) => l.length)) - 1;
-      const animado = resultado.animar;
-      const passo = animado ? passoExplosao : 90;
-      const entradas = animado ? extras : Math.min(1, extras);
-      for (let i = 1; i <= entradas; i++)
-        cancelar.push(som.tocar("explosao", (i * passo) / 1000));
-      if (r.sucesso !== null) {
-        const ms = entradas * passo + (animado ? duracaoDado : 85);
-        cancelar.push(som.tocar(r.sucesso ? "sucesso" : "falha", ms / 1000));
-      }
+    // O mestre sempre vê o resultado que rolou, então o som não depende do público.
+    const extras = Math.max(...r.linhas.map((l) => l.length)) - 1;
+    const animado = resultado.animar;
+    const passo = animado ? passoExplosao : 90;
+    const entradas = animado ? extras : Math.min(1, extras);
+    for (let i = 1; i <= entradas; i++)
+      cancelar.push(som.tocar("explosao", (i * passo) / 1000));
+    if (r.sucesso !== null) {
+      const ms = entradas * passo + (animado ? duracaoDado : 85);
+      cancelar.push(som.tocar(r.sucesso ? "sucesso" : "falha", ms / 1000));
     }
     return () => cancelar.forEach((parar) => parar?.());
   }, [resultado, som]);

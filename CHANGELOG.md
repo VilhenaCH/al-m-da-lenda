@@ -6,6 +6,13 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Som de explosão e resultado nas rolagens privadas · Claude (revisão pendente)
+
+- Causa: fichas ligadas a uma campanha e privadas começam em **Eu e o mestre**, e a regra de rolagem restrita silenciava explosão e resultado em qualquer público diferente de **Toda a mesa**. Como as fichas do mestre passaram a entrar privadas por padrão, quase todas as rolagens ficaram sem esses sons. O motor de áudio, o arquivo `mesa.mp3` e o volume estavam corretos.
+- Regra definida pelo autor: o som toca só no aparelho de quem rola, nunca para a mesa toda. Em **Só eu**, **Eu e o mestre** e **Toda a mesa**, quem rola ouve dados, explosão e resultado. Em **Só o mestre**, quem rola ouve apenas os dados e não sabe se foi sucesso, falha ou explosão. Os dados livres do mestre e o som de **Gastar PA** também tocam sempre, pois quem rola vê o resultado.
+- Nenhum som é disparado por eventos de outros jogadores: todos os `tocar` e `gesto` partem de ações locais.
+- Compilação e 91 testes aprovados. O áudio foi conferido em Chromium, em desenvolvimento e em compilação de produção, com `AudioBufferSourceNode.start` instrumentado. Não foi ouvido em aparelho real.
+
 ### Fichas do mestre na campanha · Codex
 
 - O mestre pode adicionar uma ou mais fichas próprias em **Campanhas → Abrir mesa → Fichas**. O seletor tem busca, retrato, origem e visibilidade privada por padrão. As fichas continuam em Sobreviventes.

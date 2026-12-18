@@ -338,8 +338,8 @@ export function PreferenciasDoSite({
               <p role="alert">O áudio não está disponível neste navegador.</p>
             )}
             <p>
-              Teste cada som antes de ativar. Rolagens restritas da campanha
-              tocam só os dados, sem revelar o resultado.
+              Teste cada som antes de ativar. Na rolagem só para o mestre toca
+              apenas o som dos dados, sem revelar o resultado.
             </p>
             <small role="status">
               {falhou

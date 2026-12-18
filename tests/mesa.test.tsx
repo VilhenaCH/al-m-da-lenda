@@ -275,7 +275,7 @@ it.each(["grupo", "dupla", "eu", "mestre"] as Canal[])(
     vi.spyOn(Math, "random").mockReturnValue(0);
     click(/^Rolar d4/);
     expect(audio.mock.calls.map(([efeito]) => efeito)).toEqual(
-      canal === "grupo" ? ["falha"] : [],
+      canal === "mestre" ? [] : ["falha"],
     );
     expect(!!screen.queryByLabelText("Dados tridimensionais")).toBe(
       canal !== "mestre",

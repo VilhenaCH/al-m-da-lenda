@@ -108,7 +108,7 @@ export function useRolagens(
     if (!j || bloqueado || mudou) return;
     try {
       const novo = gastar(j, f);
-      if (j.canal === "grupo" || !f.mesa) som.gesto("pa");
+      som.gesto("pa");
       publicar(novo, "Ajuste #" + j.id.slice(0, 6) + " · ");
     } catch (e) {
       avisar((e as Error).message);
@@ -235,8 +235,10 @@ export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
 function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const { som, dados } = useAjustes();
   const { r, canal } = j;
+  // Só a rolagem cega esconde o resultado de quem rolou; nas demais, quem rola
+  // já vê o placar na tela, então explosão e resultado também podem soar.
   const cego = canal === "mestre",
-    restrita = !!f.mesa && canal !== "grupo";
+    restrita = cego;
   const [animando, rodar] = useState(!cego && dados && !!(r || j.isolado));
   const pronto = useCallback(() => rodar(false), []);
   const curta =
