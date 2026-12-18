@@ -34,9 +34,9 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 
 ## Sons da mesa
 
-Em **Ajustes → Áudio**, use **Testar** para ouvir a sequência de dados, explosão e sucesso. O volume inicial é 45%. É possível silenciar os efeitos e manter as animações, ou jogar com som e movimento reduzido. Cada navegador guarda a preferência da conta.
+Em **Ajustes → Áudio**, escolha uma amostra e toque em **Testar**. É possível ouvir cada efeito antes de ativá-lo. O volume inicial é 45%. Dados, explosões e resultados têm controles independentes. Os efeitos de PV e PA começam desligados. Trocar de aba é silencioso. Cada navegador guarda as preferências por conta.
 
-Nas rolagens solo e públicas, o som acompanha os dados, as explosões e o resultado. O 20 natural e a dupla explosão têm um toque especial. Nas rolagens restritas da campanha, inclusive as secretas do mestre, toca apenas o lançamento neutro. Só o aparelho de quem fez a ação toca os efeitos. Trocar de aba no jogo e ajustar PV ou PA também têm sons breves.
+Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso, falha e 20 natural ou dupla explosão têm frases instrumentais distintas. Nas rolagens restritas da campanha, inclusive as secretas do mestre, só pode tocar o lançamento. O áudio só toca no aparelho de quem fez a ação. [Gravações e créditos](CREDITOS-SONS.md).
 
 ## Inventário e rolagens
 

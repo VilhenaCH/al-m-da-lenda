@@ -1,147 +1,104 @@
-// Efeitos originais em mono. A síntese usa uma semente própria, sem tocar no
-// sorteio do jogo. Os pequenos buffers são reutilizados durante a sessão.
-export type Efeito =
-  "dados" | "explosao" | "sucesso" | "falha" | "critico" | "pv" | "pa" | "aba";
-const taxa = 24000;
-const duracao = {
-  dados: 0.29,
-  explosao: 0.35,
-  sucesso: 0.66,
-  falha: 0.54,
-  critico: 0.92,
-  pv: 0.31,
-  pa: 0.24,
-  aba: 0.105,
+import arquivo from "./audio/mesa.mp3?url";
+
+export const opcoesSom = {
+  dados: "Lançamento dos dados",
+  explosao: "Explosão",
+  sucesso: "Sucesso",
+  falha: "Falha",
+  critico: "20 natural e dupla explosão",
+  pv: "Batimento",
+  pa: "Fogueira",
+};
+export type Efeito = keyof typeof opcoesSom;
+export const grupos = {
+  somDados: "Dados",
+  somExplosao: "Explosões",
+  somResultado: "Resultados",
+  somPontos: "PV e PA",
+};
+type Grupo = keyof typeof grupos;
+type Selecao = Record<Grupo, boolean>;
+const grupo: Record<Efeito, Grupo> = {
+  dados: "somDados",
+  explosao: "somExplosao",
+  sucesso: "somResultado",
+  falha: "somResultado",
+  critico: "somResultado",
+  pv: "somPontos",
+  pa: "somPontos",
 };
 
-export function sintetizar(efeito: Efeito) {
-  const pcm = new Float32Array(Math.ceil(taxa * duracao[efeito]));
-  let semente = 317;
-  // Parcial com ataque curto, decaimento exponencial e queda opcional de altura.
-  function nota(
-    inicio: number,
-    hz: number,
-    volume: number,
-    cauda: number,
-    queda = 0,
-  ) {
-    const offset = Math.round(inicio * taxa);
-    for (
-      let i = offset;
-      i < Math.min(pcm.length, offset + 6 * cauda * taxa);
-      i++
-    ) {
-      const t = (i - offset) / taxa;
-      const fase = hz * t + queda * 0.032 * (1 - Math.exp(-t / 0.032));
-      pcm[i] +=
-        volume *
-        Math.min(1, t * 900) *
-        Math.exp(-t / cauda) *
-        Math.sin(2 * Math.PI * fase);
-    }
-  }
-  function ruido(
-    inicio: number,
-    volume: number,
-    cauda: number,
-    filtro: number,
-  ) {
-    const offset = Math.round(inicio * taxa);
-    let baixo = 0;
-    for (
-      let i = offset;
-      i < Math.min(pcm.length, offset + 6 * cauda * taxa);
-      i++
-    ) {
-      semente = (Math.imul(1664525, semente) + 1013904223) >>> 0;
-      baixo += filtro * (semente / 2147483648 - 1 - baixo);
-      const t = (i - offset) / taxa;
-      pcm[i] += volume * baixo * Math.min(1, t * 1800) * Math.exp(-t / cauda);
-    }
-  }
-  function madeira(t: number, f: number, v: number) {
-    ruido(t, v * 1.35, 0.006, 0.72);
-    ruido(t + 0.003, v * 0.62, 0.017, 0.24);
-    nota(t, f, v * 0.22, 0.007);
-    nota(t, f * 3.14, v * 0.35, 0.004);
-    nota(t, f * 5.3, v * 0.24, 0.003);
-    nota(t, 172, v * 0.28, 0.023);
-    nota(t, 272, v * 0.18, 0.012);
-  }
-  function sino(t: number, f: number, v: number) {
-    nota(t, f / 2, v * 0.52, 0.16);
-    nota(t, f, v * 0.8, 0.134);
-    nota(t, f * 1.006, v * 0.27, 0.18);
-    nota(t, f * 2.005, v * 0.35, 0.093);
-    nota(t, f * 3.52, v * 0.19, 0.095);
-    nota(t, f * 5.12, v * 0.13, 0.07);
-  }
-  switch (efeito) {
-    case "dados":
-      madeira(0, 413, 0.82);
-      madeira(0.031, 554, 0.62);
-      madeira(0.099, 487, 0.75);
-      madeira(0.137, 610, 0.5);
-      madeira(0.186, 446, 0.41);
-      madeira(0.215, 531, 0.27);
-      break;
-    case "explosao":
-      ruido(0, 0.94, 0.06, 0.22);
-      nota(0, 85, 0.44, 0.083, 101);
-      madeira(0.022, 392, 0.75);
-      madeira(0.077, 632, 0.49);
-      nota(0.038, 1175, 0.15, 0.074);
-      break;
-    case "critico":
-    case "sucesso":
-      sino(0, 293.66, 0.35);
-      sino(0.084, 440, 0.29);
-      if (efeito === "critico") {
-        sino(0.165, 587.33, 0.28);
-        sino(0.243, 880, 0.17);
-      }
-      break;
-    case "falha":
-      nota(0, 147, 0.38, 0.129, 37);
-      nota(0.093, 110, 0.33, 0.111, 21);
-      nota(0.093, 220, 0.18, 0.073);
-      ruido(0, 0.44, 0.09, 0.07);
-      break;
-    case "pv":
-      nota(0, 104, 0.48, 0.043, 46);
-      nota(0.126, 89, 0.36, 0.046, 60);
-      nota(0.13, 178, 0.13, 0.032);
-      break;
-    case "pa":
-      ruido(0, 0.62, 0.064, 0.32);
-      nota(0, 392, 0.14, 0.032, -175);
-      ruido(0.051, 0.49, 0.012, 0.81);
-      ruido(0.092, 0.32, 0.008, 0.94);
-      break;
-    case "aba":
-      ruido(0, 0.25, 0.026, 0.49);
-      madeira(0.018, 325, 0.24);
-      break;
-  }
-  for (let i = 0; i < pcm.length; i++)
-    pcm[i] = Math.tanh(pcm[i]) * Math.min(1, (pcm.length - 1 - i) / 240);
-  return pcm;
+// Início e duração em segundos. As faixas têm 140 ms de silêncio entre si.
+// As fontes das gravações e o processo de edição estão em CREDITOS-SONS.md.
+const cortes = {
+  dados: [
+    [0, 0.67],
+    [0.81, 0.67],
+    [1.62, 0.67],
+  ],
+  explosao: [[2.43, 0.67]],
+  sucesso: [[3.24, 1.36]],
+  falha: [[4.74, 1.34]],
+  critico: [[6.22, 1.71]],
+  pv: [[8.07, 0.69]],
+  pa: [[8.9, 1.08]],
+} as const;
+
+let carregamento: Promise<AudioBuffer> | undefined;
+function carregar(ctx: BaseAudioContext) {
+  carregamento ??= fetch(arquivo)
+    .then((res) => {
+      if (!res.ok) throw Error("Áudio indisponível");
+      return res.arrayBuffer();
+    })
+    .then((dados) => ctx.decodeAudioData(dados))
+    .catch((erro) => {
+      carregamento = undefined;
+      throw erro;
+    });
+  return carregamento;
 }
 
 export class Sons {
   private ctx?: AudioContext;
   private ganho?: GainNode;
-  private buffers = new Map<Efeito, AudioBuffer>();
-  private fontes = new Set<AudioBufferSourceNode>();
-  constructor(private volume = 0) {}
+  private ativos = new Map<Efeito, () => void>();
+  private vez = 0;
+  constructor(
+    private volume = 0,
+    private selecao?: Selecao,
+  ) {}
 
-  ajustar(volume: number) {
-    this.volume = volume;
-    if (this.ganho) this.ganho.gain.value = volume / 100;
-    if (!volume) this.parar();
+  preparar() {
+    if (
+      !this.volume ||
+      carregamento ||
+      typeof OfflineAudioContext === "undefined"
+    )
+      return;
+    try {
+      // Antes do primeiro toque só decodifica, sem abrir a saída do aparelho.
+      void carregar(new OfflineAudioContext(1, 1, 32000)).catch(() => {});
+    } catch {
+      /* O primeiro gesto tenta novamente com o contexto normal. */
+    }
   }
 
-  // Chamado no gesto do jogador, antes de qualquer espera por rede ou animação.
+  ajustar(volume: number, selecao = this.selecao) {
+    this.volume = volume;
+    this.selecao = selecao;
+    if (this.ganho) this.ganho.gain.value = volume / 100;
+    if (!volume) this.parar();
+    else
+      for (const [efeito, parar] of this.ativos) {
+        if (!this.ligado(efeito)) parar();
+      }
+  }
+  private ligado(efeito: Efeito) {
+    return this.selecao?.[grupo[efeito]] !== false;
+  }
+
+  // O contexto é desbloqueado pelo próprio toque, inclusive no celular.
   ativar() {
     if (!this.volume || typeof AudioContext === "undefined") return false;
     try {
@@ -161,42 +118,62 @@ export class Sons {
     }
   }
 
-  tocar(efeito: Efeito, atraso = 0) {
-    const ctx = this.ctx;
-    if (!ctx || !this.ganho || !this.volume || document.hidden) return;
-    try {
-      let buffer = this.buffers.get(efeito);
-      if (!buffer) {
-        const dados = sintetizar(efeito);
-        buffer = ctx.createBuffer(1, dados.length, taxa);
-        buffer.getChannelData(0).set(dados);
-        this.buffers.set(efeito, buffer);
+  tocar(efeito: Efeito, atraso = 0, erroAmostra?: () => void) {
+    const ctx = this.ctx,
+      ganho = this.ganho;
+    if (!ctx || !ganho || !this.volume || document.hidden) return;
+    // O botão Testar permite ouvir uma categoria antes de habilitá-la.
+    if (!erroAmostra && !this.ligado(efeito)) return;
+    const [inicio, duracao] =
+      cortes[efeito][efeito === "dados" ? this.vez++ % cortes.dados.length : 0];
+    const quando = ctx.currentTime + atraso;
+    this.ativos.get(efeito)?.();
+    let fonte: AudioBufferSourceNode | undefined;
+    const limpar = () => {
+      if (this.ativos.get(efeito) === parar) this.ativos.delete(efeito);
+    };
+    const parar = () => {
+      limpar();
+      if (fonte) {
+        fonte.stop();
+        fonte = undefined;
       }
-      const fonte = ctx.createBufferSource();
-      fonte.buffer = buffer;
-      fonte.connect(this.ganho);
-      fonte.onended = () => this.fontes.delete(fonte);
-      fonte.start(ctx.currentTime + atraso);
-      this.fontes.add(fonte);
-      return () => {
-        if (this.fontes.delete(fonte)) fonte.stop();
-      };
-    } catch {
-      // O jogo continua mesmo quando o navegador bloqueia o áudio.
-    }
+    };
+    this.ativos.set(efeito, parar);
+    void carregar(ctx)
+      .then((buffer) => {
+        if (this.ativos.get(efeito) !== parar) return;
+        if (
+          document.hidden ||
+          (!erroAmostra && ctx.currentTime - quando > 0.25)
+        )
+          return limpar();
+        const no = ctx.createBufferSource();
+        no.buffer = buffer;
+        no.connect(ganho);
+        no.onended = limpar;
+        no.start(Math.max(quando, ctx.currentTime), inicio, duracao);
+        fonte = no;
+      })
+      .catch(() => {
+        if (this.ativos.get(efeito) === parar) erroAmostra?.();
+        limpar();
+      });
+    return parar;
   }
+
   gesto(efeito: Efeito) {
     if (this.ativar()) this.tocar(efeito);
   }
   parar() {
-    for (const fonte of this.fontes) fonte.stop();
-    this.fontes.clear();
+    for (const parar of this.ativos.values()) parar();
+    this.ativos.clear();
   }
   fechar() {
     this.parar();
     if (this.ctx && this.ctx.state !== "closed")
       void this.ctx.close().catch(() => {});
     this.ctx = undefined;
-    this.buffers.clear();
+    this.ganho = undefined;
   }
 }

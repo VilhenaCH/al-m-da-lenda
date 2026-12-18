@@ -16,13 +16,17 @@ import {
   Play,
 } from "lucide-react";
 import { canais, type Canal } from "./campanha";
-import { Sons } from "./sons";
+import { Sons, grupos, opcoesSom, type Efeito } from "./sons";
 import { Janela } from "./ui";
 
 type Movimento = "auto" | "reduzido" | "completo";
 export type Preferencias = {
   modo: Movimento;
   sons: boolean;
+  somDados: boolean;
+  somExplosao: boolean;
+  somResultado: boolean;
+  somPontos: boolean;
   volume: number;
   rapida: boolean;
   cenario: boolean;
@@ -33,6 +37,10 @@ export type Preferencias = {
 const inicial: Preferencias = {
   modo: "auto",
   sons: true,
+  somDados: true,
+  somExplosao: true,
+  somResultado: true,
+  somPontos: false,
   volume: 45,
   rapida: false,
   cenario: true,
@@ -61,6 +69,10 @@ export function lerAjustes(uid: string): Preferencias {
     return {
       modo: p.modo === "completo" || p.modo === "reduzido" ? p.modo : "auto",
       sons: p.sons !== false,
+      somDados: p.somDados !== false,
+      somExplosao: p.somExplosao !== false,
+      somResultado: p.somResultado !== false,
+      somPontos: p.somPontos === true,
       volume:
         Number.isInteger(p.volume) && p.volume >= 0 && p.volume <= 100
           ? p.volume
@@ -116,9 +128,11 @@ export function PreferenciasDoSite({
   children: ReactNode;
 }) {
   const [p, set] = useState(() => lerAjustes(uid));
-  const [som] = useState(() => new Sons(p.sons ? p.volume : 0));
+  const [som] = useState(() => new Sons(p.sons ? p.volume : 0, p));
+  const [amostra, escolherAmostra] = useState<Efeito>("dados");
   const [indisponivel, avisoSom] = useState(false);
   useEffect(() => {
+    som.preparar();
     function pausar() {
       if (document.hidden) som.parar();
     }
@@ -137,7 +151,8 @@ export function PreferenciasDoSite({
   const ativos = movimento(p, reduzir);
   function mudar(d: Partial<Preferencias>) {
     const novo = { ...p, ...d };
-    som.ajustar(novo.sons ? novo.volume : 0);
+    som.ajustar(novo.sons ? novo.volume : 0, novo);
+    if (novo.sons && !p.sons) som.preparar();
     set(novo);
     try {
       localStorage.setItem(chave(uid), JSON.stringify(novo));
@@ -159,13 +174,6 @@ export function PreferenciasDoSite({
       <Abrir.Provider value={() => abrir(true)}>
         <div
           className="site"
-          onClickCapture={(e) => {
-            if (
-              e.target instanceof Element &&
-              e.target.closest('button[data-aba][aria-pressed="false"]')
-            )
-              som.gesto("aba");
-          }}
           data-suave={p.modo === "completo" || (p.modo === "auto" && !reduzir)}
         >
           {children}
@@ -246,6 +254,23 @@ export function PreferenciasDoSite({
                 }
               />
             </label>
+            <div className="grupos-som">
+              {(Object.keys(grupos) as Array<keyof typeof grupos>).map(
+                (chave) => (
+                  <label key={chave} className="preferencia">
+                    {grupos[chave]}
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      aria-label={grupos[chave]}
+                      disabled={!p.sons}
+                      checked={p[chave]}
+                      onChange={(e) => mudar({ [chave]: e.target.checked })}
+                    />
+                  </label>
+                ),
+              )}
+            </div>
             <div className="volume-mesa">
               <label>
                 Volume · {p.volume}%
@@ -261,6 +286,26 @@ export function PreferenciasDoSite({
                   onChange={(e) => mudar({ volume: +e.target.value })}
                 />
               </label>
+            </div>
+            <div className="volume-mesa">
+              <label>
+                Amostra
+                <select
+                  aria-label="Amostra de som"
+                  value={amostra}
+                  disabled={!p.sons}
+                  onChange={(e) => {
+                    som.parar();
+                    escolherAmostra(e.target.value as Efeito);
+                  }}
+                >
+                  {Object.entries(opcoesSom).map(([k, nome]) => (
+                    <option key={k} value={k}>
+                      {nome}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <button
                 type="button"
                 disabled={!p.sons || !p.volume}
@@ -269,9 +314,7 @@ export function PreferenciasDoSite({
                   avisoSom(!ok);
                   if (ok) {
                     som.parar();
-                    som.tocar("dados");
-                    som.tocar("explosao", 0.39);
-                    som.tocar("sucesso", 0.8);
+                    som.tocar(amostra, 0, () => avisoSom(true));
                   }
                 }}
               >
@@ -283,8 +326,8 @@ export function PreferenciasDoSite({
               <p role="alert">O áudio não está disponível neste navegador.</p>
             )}
             <p>
-              O som toca só no seu aparelho. Em testes restritos da campanha, o
-              som dos dados é sempre igual.
+              Teste cada som antes de ativar. Rolagens restritas da campanha
+              tocam só os dados, sem revelar o resultado.
             </p>
             {uid && (
               <>

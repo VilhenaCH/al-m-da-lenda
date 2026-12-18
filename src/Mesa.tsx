@@ -370,13 +370,13 @@ function Resultado({
   const fim = resolver(f, r, g);
   const explosaoCurta = !animar && (r.a.explodiu || r.b.explodiu);
   useEffect(() => {
-    if (!restrita && !cego && explosaoCurta) return som.tocar("explosao", 0.12);
+    if (!restrita && !cego && explosaoCurta) return som.tocar("explosao", 0.26);
   }, [som, restrita, cego, explosaoCurta]);
   useEffect(() => {
     if (restrita || cego || animando) return;
     const efeito =
       r.natural || r.dupla ? "critico" : fim.sucesso ? "sucesso" : "falha";
-    return som.tocar(efeito, animar ? 0 : explosaoCurta ? 0.28 : 0.15);
+    return som.tocar(efeito, animar ? 0 : explosaoCurta ? 0.63 : 0.45);
   }, [som, restrita, cego, animando, animar, r, fim.sucesso, explosaoCurta]);
   function confirmar() {
     if (fim) {
@@ -817,12 +817,7 @@ export function Mesa({
               "Evolução",
               "Descrição",
             ].map((t, i) => (
-              <button
-                key={i}
-                data-aba
-                aria-pressed={i === aba}
-                onClick={() => mudar(i)}
-              >
+              <button key={i} aria-pressed={i === aba} onClick={() => mudar(i)}>
                 {t}
               </button>
             ))}
@@ -878,7 +873,6 @@ export function Mesa({
         {["Perfil", "Habilidades", "Recursos"].map((t, j) => (
           <button
             key={j}
-            data-aba
             aria-pressed={sec === j}
             onClick={() => {
               ir(j);

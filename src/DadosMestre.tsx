@@ -91,12 +91,12 @@ export function DadosMestre({
     if (e.canal === "grupo") {
       const extras = Math.max(...r.linhas.map((l) => l.length)) - 1;
       const animado = resultado.animar;
-      const passo = animado ? passoExplosao : 120;
+      const passo = animado ? passoExplosao : 260;
       const entradas = animado ? extras : Math.min(1, extras);
       for (let i = 1; i <= entradas; i++)
         cancelar.push(som.tocar("explosao", (i * passo) / 1000));
       if (r.sucesso !== null) {
-        const ms = entradas * passo + (animado ? duracaoDado : 160);
+        const ms = entradas * passo + (animado ? duracaoDado : 425);
         cancelar.push(som.tocar(r.sucesso ? "sucesso" : "falha", ms / 1000));
       }
     }

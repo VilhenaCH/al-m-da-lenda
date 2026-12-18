@@ -134,6 +134,28 @@ header nav button {
   border: 1px solid var(--ouro);
   color: var(--ouro);
 }
+.grupos-som {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 18px;
+}
+.grupos-som .preferencia {
+  gap: 4px;
+  font-size: 14px;
+}
+.grupos-som .preferencia input {
+  flex-shrink: 0;
+}
+.volume-mesa select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+@media (max-width: 360px) {
+  .grupos-som {
+    grid-template-columns: 1fr;
+  }
+}
 .volume-mesa {
   display: flex;
   align-items: center;

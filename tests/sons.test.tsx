@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen, fireEvent } from "@testing-library/react";
-import { Sons, sintetizar } from "../src/sons";
+import { Sons } from "../src/sons";
 import { PreferenciasDoSite, lerAjustes } from "../src/Ajustes";
 import { Engrenagem } from "../src/Menu";
 afterEach(() => {
@@ -11,27 +11,18 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it("sintetiza oito efeitos finitos com finais suaves sem consumir o sorteio do jogo", () => {
-  const rng = vi.spyOn(Math, "random");
-  const efeitos = [
-    "dados",
-    "explosao",
-    "sucesso",
-    "falha",
-    "critico",
-    "pv",
-    "pa",
-    "aba",
-  ] as const;
-  for (const e of efeitos) {
-    const dados = sintetizar(e);
-    expect(dados.every((v) => Number.isFinite(v) && Math.abs(v) < 1)).toBe(
-      true,
-    );
-    expect(dados.some((v) => Math.abs(v) > 0.05)).toBe(true);
-    expect(dados.at(-1)).toBeCloseTo(0);
-  }
-  expect(rng).not.toHaveBeenCalled();
+it("mantém o volume anterior e começa com PV e PA silenciosos", () => {
+  localStorage.setItem(
+    "adl/ajustes/a",
+    JSON.stringify({ sons: true, volume: 33 }),
+  );
+  expect(lerAjustes("a")).toMatchObject({
+    volume: 33,
+    somDados: true,
+    somPontos: false,
+    somResultado: true,
+    somExplosao: true,
+  });
 });
 
 it("mantém volume e estado por conta mesmo com movimento reduzido", () => {
@@ -48,6 +39,13 @@ it("mantém volume e estado por conta mesmo com movimento reduzido", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Ajustes" }));
   fireEvent.click(screen.getByRole("button", { name: "Reduzido" }));
+  fireEvent.click(screen.getByRole("switch", { name: "Resultados" }));
+  fireEvent.click(screen.getByRole("switch", { name: "PV e PA" }));
+  expect(lerAjustes("a")).toMatchObject({
+    somResultado: false,
+    somPontos: true,
+    somDados: true,
+  });
   const barra = screen.getByRole("slider");
   fireEvent.change(barra, { target: { value: "26" } });
   const on = screen.getByRole("switch", { name: "Efeitos sonoros" });
@@ -65,38 +63,56 @@ it("mantém volume e estado por conta mesmo com movimento reduzido", () => {
   expect(lerAjustes("a")).toMatchObject({ volume: 26, sons: true });
 });
 
-it("reutiliza os sons e interrompe até as notas agendadas ao silenciar", () => {
+it("decodifica uma vez, alterna gravações, respeita categorias e cancela efeitos pendentes", async () => {
   const start = vi.fn(),
     stop = vi.fn(),
     close = vi.fn(async () => {}),
-    createBuffer = vi.fn(() => ({
-      getChannelData: () => new Float32Array(24000),
-    }));
+    decode = vi.fn(async () => ({}));
   const ganho = { gain: { value: 0 }, connect: vi.fn() };
   vi.spyOn(document, "hidden", "get").mockReturnValue(false);
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({
+      ok: true,
+      arrayBuffer: async () => new ArrayBuffer(10),
+    })),
+  );
   vi.stubGlobal(
     "AudioContext",
     class {
       state = "running";
       currentTime = 1;
       createGain = () => ganho;
-      createBuffer = createBuffer;
+      decodeAudioData = decode;
       createBufferSource = () => ({ connect: vi.fn(), start, stop });
       close = close;
     },
   );
-  const som = new Sons(45);
+  const som = new Sons(45, lerAjustes("a"));
+  const sorteio = vi.spyOn(Math, "random");
   som.gesto("dados");
+  som.tocar("pv");
+  som.tocar("pa");
+  const cancelar = som.tocar("falha", 0.25);
+  cancelar?.();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  expect(start).toHaveBeenCalledTimes(1);
+  expect(start.mock.calls[0]).toEqual([1, 0, 0.67]);
   som.tocar("dados", 0.39);
-  expect(start).toHaveBeenCalledTimes(2);
-  expect(start.mock.calls[0][0]).toBe(1);
+  await Promise.resolve();
   expect(start.mock.calls[1][0]).toBeCloseTo(1.39, 6);
+  expect(start.mock.calls[1][1]).toBe(0.81);
+  expect(decode).toHaveBeenCalledTimes(1);
+  expect(sorteio).not.toHaveBeenCalled();
   expect(ganho.gain.value).toBe(0.45);
-  expect(createBuffer).toHaveBeenCalledTimes(1);
+  som.ajustar(45, { ...lerAjustes("a"), somDados: false });
+  som.tocar("dados");
+  som.tocar("sucesso");
+  await Promise.resolve();
+  expect(start).toHaveBeenCalledTimes(3);
+  expect(start.mock.calls[2][1]).toBe(3.24);
   som.ajustar(0);
-  expect(stop).toHaveBeenCalledTimes(2);
-  som.gesto("dados");
-  expect(start).toHaveBeenCalledTimes(2);
+  expect(stop).toHaveBeenCalledTimes(3);
   som.fechar();
   expect(close).toHaveBeenCalledTimes(1);
 });

@@ -23,6 +23,8 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 - Mantenha o corvo inteiro, facetado e voltado para fora do título. Use traços sutis nos corações ativos. Confira os estados de 1 para 0 PV e PA. Respeite movimento reduzido nas transições e nos dados.
 - Teste a rolagem rápida com DT e público escolhidos antes do toque, gasto posterior de PA, segredo do mestre e explosões consecutivas até o d20. Reutilize os valores já sorteados.
 
+- Use gravações de dados reais e instrumentos acústicos coerentes com o cenário. Evite bipes, graves isolados e cliques genéricos. Preserve as abas silenciosas e os sons de PV e PA opcionais. Ouça cada faixa, compare os volumes e confira o sigilo das jogadas antes de publicar. Consulte [os créditos](CREDITOS-SONS.md).
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

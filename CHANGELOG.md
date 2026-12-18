@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Gravações de mesa e arranjos instrumentais · Codex
+
+- Substituídos os efeitos sintetizados por [gravações editadas e instrumentos acústicos](CREDITOS-SONS.md). Três lançamentos alternados, explosão com tímpano e novo dado, frases para sucesso, falha e crítico.
+- Abas silenciosas. Batimento e fogueira começam desligados. Dados, explosões, resultados e PV/PA têm interruptores próprios. O seletor de amostra permite ouvir cada efeito separadamente.
+- Compilação e 74 testes da aplicação aprovados. Conferência auditiva das nove faixas. Reprodução em aparelhos físicos pendente. Sem alterações no Firestore.
+
 ### Sons da mesa · Codex
 
 - Adicionados oito efeitos originais para lançamento, explosão, sucesso, falha, 20 natural ou dupla explosão, PV, PA e abas. Rolagens restritas da campanha reproduzem apenas o lançamento neutro.
