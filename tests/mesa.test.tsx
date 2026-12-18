@@ -188,6 +188,7 @@ it("só permite edição dentro do público da ficha", () => {
     ),
   ).toBe(true);
   render(<F />);
+  click(/^Ações do personagem$/);
   click(/^Acesso$/);
   expect(screen.queryByText("Toda a mesa")).toBeNull();
   fireEvent.click(screen.getByLabelText(/Ficha privada/));
@@ -267,6 +268,7 @@ it("troca as barras por pontos e permite zerar e preencher pelo teclado", () => 
 }, 15000);
 it("edita nome e idade de uma vez e cancela mudanças sem tocar em PV", () => {
   render(<F />);
+  click(/^Ações do personagem$/);
   click(/^Editar personagem$/);
   fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
     target: { value: "  Clara " },
@@ -278,6 +280,7 @@ it("edita nome e idade de uma vez e cancela mudanças sem tocar em PV", () => {
     undefined,
   );
   expect(screen.getByText(/23 anos/)).toBeTruthy();
+  click(/^Ações do personagem$/);
   click(/^Editar personagem$/);
   fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
     target: { value: " " },
@@ -302,14 +305,12 @@ it.each([3, 9])(
     vi.spyOn(Math, "random").mockReturnValue(0);
     click(/^Rolar d4/);
     const janela = screen.getByRole("dialog");
-    const fogo = within(janela).getByRole("button", { name: "1 PA" });
-    expect(janela.querySelector(".labareda")).toBeTruthy();
-    fireEvent.click(fogo);
-    expect(janela.querySelector(".labareda")).toBeNull();
-    expect(fogo.getAttribute("aria-pressed")).toBe("false");
-    fireEvent.click(fogo);
-    expect(janela.querySelector(".labareda")).toBeTruthy();
-    fireEvent.click(fogo);
+    const gastar = within(janela).getByRole("button", {
+      name: "Gastar 1 PA",
+    }) as HTMLButtonElement;
+    fireEvent.click(gastar);
+    expect(gastar.disabled).toBe(true);
+    expect(within(janela).queryByLabelText("DT personalizada")).toBeNull();
     const saldo = dt === 3 ? 0 : 1;
     expect(screen.getByText("Saldo final · " + saldo + " / 5 PA")).toBeTruthy();
     expect(!!screen.queryByText("Falha · +1 PA")).toBe(dt === 9);
@@ -319,3 +320,53 @@ it.each([3, 9])(
   },
   15000,
 );
+it("rola no toque, conserva DT e público e aplica PA sem sortear de novo", () => {
+  render(<F />);
+  click(/^1 PA$/);
+  click(/^Rolagem rápida$/);
+  const dt = screen.getByLabelText("DT personalizada") as HTMLInputElement;
+  const canal = screen.getByLabelText(/Quem vê/) as HTMLSelectElement;
+  expect(canal.value).toBe("dupla");
+  fireEvent.change(dt, { target: { value: "3" } });
+  fireEvent.change(canal, { target: { value: "eu" } });
+  const rng = vi.spyOn(Math, "random").mockReturnValue(0);
+  click(/^Luta/);
+  const janela = within(screen.getByRole("dialog"));
+  expect(janela.getByText(/Falha · 2 \/ DT 3/)).toBeTruthy();
+  expect(janela.queryByLabelText("DT personalizada")).toBeNull();
+  click(/^Gastar 1 PA$/);
+  expect(janela.getByText(/Sucesso · 3 \/ DT 3/)).toBeTruthy();
+  expect(rng).toHaveBeenCalledTimes(2);
+  click(/Confirmar resultado/);
+  expect(registrar.mock.calls.at(-1)?.[0].adv).toBe(0);
+  expect(registrar.mock.calls.at(-1)?.[1].canal).toBe("eu");
+  expect(dt.value).toBe("3");
+  expect(canal.value).toBe("eu");
+}, 15000);
+
+it("exige novo turno após Bazinga! e não repete uma divulgação pública de ficha privada", () => {
+  const { container } = render(<F />);
+  click(/^3 PA$/);
+  click(/^Rolagem rápida$/);
+  const canal = screen.getByLabelText(/Quem vê/) as HTMLSelectElement;
+  fireEvent.change(canal, { target: { value: "grupo" } });
+  fireEvent.click(screen.getByText(/Opções do teste/));
+  expect(screen.getByText(/livro ou manual/)).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Bazinga!"), {
+    target: { value: "Tecnologia" },
+  });
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  click(/^Luta/);
+  click(/Confirmar resultado/);
+  const [patch, evento] = registrar.mock.calls.at(-1)!;
+  expect(evento.canal).toBe("grupo");
+  expect(evento.texto).toContain("Tecnologia");
+  expect(patch.bazingaUsado).toBe(true);
+  expect(canal.value).toBe("dupla");
+  expect(screen.queryByLabelText("Bazinga!")).toBeNull();
+  const painel = within(container.querySelector<HTMLElement>(".skills")!);
+  fireEvent.click(painel.getByRole("button", { name: "Novo turno" }));
+  expect((screen.getByLabelText("Bazinga!") as HTMLSelectElement).value).toBe(
+    "",
+  );
+}, 15000);

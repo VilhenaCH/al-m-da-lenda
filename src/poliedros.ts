@@ -85,25 +85,28 @@ export function desenhar(
   d: number,
   valor: number,
   t: number,
-  azul: boolean,
+  grafite: boolean,
 ) {
   const faces = solido(d),
     alvo = faces[valor - 1];
-  const a = (1 - t) ** 2 * 10,
-    b = a * (azul ? -1.25 : 1.15),
-    giro = a * 0.54;
+  const aceleracao = (1 - t) ** 2 * 10;
+  const a = aceleracao + (grafite ? -0.17 : 0.17),
+    b = aceleracao * (grafite ? -1.25 : 1.15) + 0.15,
+    giro = aceleracao * 0.54;
+  const ca = Math.cos(a),
+    sa = Math.sin(a),
+    cb = Math.cos(b),
+    sb = Math.sin(b),
+    cg = Math.cos(giro),
+    sg = Math.sin(giro);
   function transformar(v: V): V {
     const u = produto(v, alvo.x),
       w = produto(v, alvo.y),
       z = produto(v, alvo.n);
-    const x = u * Math.cos(a) + z * Math.sin(a),
-      h = z * Math.cos(a) - u * Math.sin(a);
-    const y = w * Math.cos(b) - h * Math.sin(b);
-    return [
-      x * Math.cos(giro) - y * Math.sin(giro),
-      x * Math.sin(giro) + y * Math.cos(giro),
-      w * Math.sin(b) + h * Math.cos(b),
-    ];
+    const x = u * ca + z * sa,
+      h = z * ca - u * sa,
+      y = w * cb - h * sb;
+    return [x * cg - y * sg, x * sg + y * cg, w * sb + h * cb];
   }
   for (let j = 0; j < faces.length; j++) {
     const f = faces[j],
@@ -116,14 +119,23 @@ export function desenhar(
       ctx.lineTo(x, y);
     }
     ctx.closePath();
-    const matiz = azul ? "184 30% " : "7 67% ";
-    const grad = ctx.createLinearGradient(-0.45, -0.85, 0.45, 0.85);
-    grad.addColorStop(0, "hsl(" + matiz + (17 + 38 * luz) + "%)");
-    grad.addColorStop(1, "hsl(" + matiz + (4 + 21 * luz) + "%)");
+    const frente = j === valor - 1 && t > 0.72;
+    const grad = ctx.createLinearGradient(-0.42, -0.88, 0.38, 0.82);
+    const tono = grafite ? "32 9% " : "4 72% ";
+    grad.addColorStop(
+      0,
+      "hsl(" + tono + (10 + (grafite ? 39 : 58) * luz) + "%)",
+    );
+    grad.addColorStop(
+      0.4,
+      "hsl(" + tono + (6 + (grafite ? 19 : 33) * luz) + "%)",
+    );
+    grad.addColorStop(1, "hsl(" + tono + (3 + (grafite ? 6 : 10) * luz) + "%)");
     ctx.fillStyle = grad;
     ctx.fill();
-    ctx.strokeStyle = "rgba(255,215,158," + (0.32 + 0.55 * luz) + ")";
-    ctx.lineWidth = 0.022;
+    ctx.strokeStyle = "rgba(240,191,139," + (0.38 + 0.56 * luz) + ")";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 0.026;
     ctx.stroke();
     if (n[2] < 0.23) continue;
     const [x, y] = transformar(f.centro),
@@ -131,6 +143,31 @@ export function desenhar(
       s = transformar(f.y);
     ctx.save();
     ctx.clip();
+    if (frente) {
+      const internos = f.vertices.map((p) => {
+        const [px, py] = transformar(p);
+        return [x + (px - x) * 0.82, y + (py - y) * 0.82];
+      });
+      ctx.beginPath();
+      for (const [ix, iy] of internos) ctx.lineTo(ix, iy);
+      ctx.closePath();
+      ctx.strokeStyle = "#ffdb9d9c";
+      ctx.lineWidth = 0.014;
+      ctx.stroke();
+      ctx.fillStyle = "#ffe3b3";
+      for (const [ix, iy] of internos) {
+        ctx.save();
+        ctx.translate(ix, iy);
+        ctx.rotate(Math.atan2(iy - y, ix - x));
+        ctx.beginPath();
+        ctx.moveTo(-0.065, 0);
+        ctx.lineTo(0, -0.029);
+        ctx.lineTo(0.05, 0);
+        ctx.lineTo(0, 0.029);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
     ctx.transform(r[0], r[1], s[0], s[1], x, y);
     ctx.scale(0.01, 0.01);
     ctx.font =
@@ -148,8 +185,11 @@ export function desenhar(
       "px Georgia";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff3d4";
+    ctx.fillStyle = frente ? "#fff3d4" : "#ddc8aa";
     ctx.globalAlpha = Math.min(1, n[2] * 1.1);
+    ctx.strokeStyle = "#210d08";
+    ctx.lineWidth = 2.4;
+    if (frente) ctx.strokeText(String(j + 1), 0, 3.5);
     ctx.fillText(String(j + 1), 0, 3.5);
     ctx.restore();
   }

@@ -1,4 +1,5 @@
 import { imagemSegura } from "./Fotos";
+import { Poder } from "./Origem";
 import { Cena } from "./Paisagem";
 import { useState } from "react";
 import {
@@ -121,6 +122,7 @@ function Escolha({ f, alterar }: Editor) {
                   {x.options.length === 1 ? " e Crime" : " + 1 escolha"}
                 </small>
                 <span className="power">{x.power}</span>
+                <span className="sinopse">{x.resumo}</span>
               </span>
               {ativo ? <Check /> : <ChevronRight />}
             </button>
@@ -132,8 +134,7 @@ function Escolha({ f, alterar }: Editor) {
       )}
       {o && (
         <Janela titulo={o.name} fechar={() => ver(undefined)}>
-          <h3>{o.power}</h3>
-          <p>{o.effect}</p>
+          <Poder o={o} />
           <hr />
           <p>
             Treino fixo · <b>{o.fixed} d6</b>
@@ -277,7 +278,11 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             {!ok[0] && <button onClick={() => ir(0)}>Definir origem</button>}
             {f.origem === "Militar" && (
               <>
-                <h3>Militar · Aumente um grau</h3>
+                <h3>Militar</h3>
+                <p>
+                  Escolha uma habilidade. Sem treino, o dado sobe de d4 para d6.
+                  Com treino, de d6 para d8.
+                </p>
                 <div className="actions">
                   {militar.map((t) => (
                     <button

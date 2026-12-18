@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from "react";
-import { Pause, Play } from "lucide-react";
+import type { ReactNode } from "react";
+import { useAjustes } from "./Ajustes";
 
 function Ave({ x, y, tamanho }: { x: number; y: number; tamanho: number }) {
   return (
@@ -147,29 +147,11 @@ const paisagem = (
 );
 
 export function Cena({ children }: { children: ReactNode }) {
-  const [preferencia] = useState(() =>
-    window.matchMedia?.("(prefers-reduced-motion: reduce)"),
-  );
-  const [pausada, pausar] = useState(preferencia?.matches ?? false);
-  useEffect(() => {
-    const atualizar = () => pausar(preferencia?.matches ?? false);
-    preferencia?.addEventListener("change", atualizar);
-    return () => preferencia?.removeEventListener("change", atualizar);
-  }, [preferencia]);
-  const acao = pausada ? "Retomar animações" : "Pausar animações";
+  const pausada = !useAjustes().cenario;
   return (
     <section className={pausada ? "hero pausada" : "hero"}>
       {paisagem}
       {children}
-      <button
-        type="button"
-        className="controle-cena"
-        aria-label={acao}
-        title={acao}
-        onClick={() => pausar(!pausada)}
-      >
-        {pausada ? <Play /> : <Pause />}
-      </button>
     </section>
   );
 }

@@ -1,12 +1,12 @@
 import "./movimento.css";
 
-const marca = "./marca.svg?v=corvo-inteiro";
+const marca = "./marca.svg?v=corvo-facetado";
 
 export function Corvo() {
   return (
     <svg
       className="corvo"
-      viewBox="0 0 128 114"
+      viewBox="0 0 144 120"
       fill="currentColor"
       aria-hidden="true"
     >

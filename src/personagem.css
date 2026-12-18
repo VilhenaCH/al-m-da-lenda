@@ -372,34 +372,17 @@ dialog:has(.editar-personagem) {
     opacity: 0;
   }
 }
-.reservas[data-animar="true"] .pv button[aria-pressed="true"] svg {
+.pv[data-animar="true"] button[aria-pressed="true"] svg {
   animation: pulso-pv 1.62s ease-in-out infinite;
 }
-.pontos button.mover-pontos {
-  min-height: 26px;
-  width: 26px;
-  padding: 3px;
-  background: none;
-  border: none;
-  color: #a7a8a1;
-}
-.pontos button.mover-pontos svg {
-  width: 14px;
-  height: 14px;
-}
-.reservas[data-animar="true"] .pa button[aria-pressed="true"] .labareda {
+.pa[data-animar="true"] button[aria-pressed="true"] .labareda {
   animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
 }
-.reservas[data-animar="true"] .pa button[aria-pressed="true"] .miolo {
+.pa[data-animar="true"] button[aria-pressed="true"] .miolo {
   animation: queimar-pa 0.72s ease-in-out var(--inicio, 0s) infinite reverse;
 }
-.reservas[data-animar="true"] .pa button[aria-pressed="true"] .faisca {
+.pa[data-animar="true"] button[aria-pressed="true"] .faisca {
   animation: faisca-pa 1.05s ease-out var(--inicio, 0s) infinite;
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog .pa button[aria-pressed="true"] .labareda {
-    animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
-  }
 }
 dialog .pontos {
   margin-top: 16px;
@@ -439,9 +422,7 @@ dialog .pontos {
     font-size: 12px;
     padding: 8px;
   }
-  .topo-personagem .identidade {
-    flex-basis: 100%;
-  }
+
 }
 @media (max-width: 650px) {
   .botoes-edicao {
@@ -458,28 +439,6 @@ dialog .pontos {
   .acoes-campanha button {
     padding: 9px 4px;
     font-size: 12px;
-  }
-  .mesa .comandos-ficha {
-    width: 100%;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .comandos-ficha .editar-ficha {
-    grid-column: 1/-1;
-  }
-  .comandos-ficha .perigo {
-    grid-row: 2;
-    grid-column: 1;
-  }
-  .comandos-ficha button:last-child {
-    grid-row: 2;
-    grid-column: 2;
-  }
-  .comandos-ficha:has(.perigo) {
-    grid-template-columns: 1fr 1fr 1fr;
-  }
-  .comandos-ficha:has(.perigo) button:last-child {
-    grid-column: 3;
   }
   .reservas .pa .cabecalho-pontos {
     display: block;

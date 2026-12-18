@@ -15,6 +15,14 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 - Preserve a identidade em grafite e vermelho, a silhueta completa do corvo e o uso em celular. As campanhas abrem por escolha do usuário. Fechar uma mesa preserva os dados. Exclusões exigem confirmação e respeitam o proprietário.
 - O catálogo e a automação de regras ainda em desenvolvimento aparecem como **Em breve**. Confira o escopo solicitado antes de transformar uma anotação manual em regra automática.
 
+## Critérios de revisão da interface · Codex · 18/12/2026
+
+- Compare as 15 Origens com o livro fornecido pelo autor (`rpg-regras-e-proximos-passos__2.md`). Na criação e na ficha, ofereça o texto integral a um toque. Confira custos, gatilhos, duração, limites, exceções, exemplos e tabelas. Um resumo deve orientar a escolha sem apagar as condições da regra.
+- Mostre as condições no momento da decisão. Bazinga! exige internet ou fonte específica útil, custa 1 PA antes de rolar e vale uma vez por turno. O jogador sinaliza o próximo turno. A divulgação para toda a mesa exige escolha explícita em uma ficha privada.
+- Revise em 390 px e em desktop. Priorize a ação atual, mantenha a navegação curta e agrupe ações secundárias em menus. Use a engrenagem para preferências, texto legível nas regras e números alinhados. Deixe **Em breve** na consulta de regras.
+- Mantenha o corvo inteiro, facetado e voltado para fora do título. Use traços sutis nos corações ativos. Confira os estados de 1 para 0 PV e PA. Respeite movimento reduzido nas transições e nos dados.
+- Teste a rolagem rápida com DT e público escolhidos antes do toque, gasto posterior de PA, segredo do mestre e explosões consecutivas até o d20. Reutilize os valores já sorteados.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

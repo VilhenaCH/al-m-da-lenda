@@ -39,7 +39,7 @@ export function lancar(f: Ficha, c: Config, rng: Sorteio = rolar) {
     !c.itens.every(inteiro)
   )
     throw Error("Confira a ficha, a DT e os bônus.");
-  if (c.bazinga && (f.origem !== "Nerdola" || f.adv < 1))
+  if (c.bazinga && (f.origem !== "Nerdola" || f.adv < 1 || f.bazingaUsado))
     throw Error("Bazinga! indisponível.");
   const social = c.social && f.origem === "Patricinha";
   const h = c.bazinga || c.habilidade;

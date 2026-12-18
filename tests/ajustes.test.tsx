@@ -1,0 +1,65 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { lerAjustes, movimento, publicoInicial } from "../src/Ajustes";
+import { Poder } from "../src/Origem";
+import { origens } from "../src/regras/catalogo";
+import { duracaoDado, passoExplosao, progressoDado } from "../src/Bandeja";
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  localStorage.clear();
+});
+
+it("respeita o sistema em automático e preserva escolhas individuais", () => {
+  const p = { ...lerAjustes("a"), pontos: false };
+  const parado = { cenario: false, pontos: false, dados: false };
+  const ligado = { cenario: true, pontos: false, dados: true };
+  expect(movimento(p, true)).toEqual(parado);
+  expect(movimento(p, false)).toEqual(ligado);
+  expect(movimento({ ...p, modo: "completo" }, true)).toEqual(ligado);
+  expect(movimento({ ...p, modo: "reduzido" }, false)).toEqual(parado);
+});
+it("migra a preferência antiga de dados e separa as contas", () => {
+  localStorage.setItem("dados3d/a", "não");
+  expect(lerAjustes("a").dados).toBe(false);
+  localStorage.setItem(
+    "adl/ajustes/a",
+    JSON.stringify({ dados: true, rapida: true, publico: "mestre" }),
+  );
+  expect(lerAjustes("a")).toMatchObject({
+    dados: true,
+    rapida: true,
+    publico: "mestre",
+  });
+  expect(lerAjustes("b")).toMatchObject({ rapida: false, publico: "auto" });
+  vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
+    throw Error("bloqueado");
+  });
+  expect(lerAjustes("a").publico).toBe("auto");
+});
+it("protege rolagens privadas e fichas sem mesa", () => {
+  expect(publicoInicial("grupo", true, true)).toBe("dupla");
+  expect(publicoInicial("auto", true, false)).toBe("grupo");
+  expect(publicoInicial("mestre", false, true)).toBe("eu");
+});
+it("mantém as 15 aberturas, regras, resumos e a tabela do Repórter", () => {
+  expect(origens).toHaveLength(15);
+  for (const o of origens) {
+    expect(o.abertura.trim()).toBeTruthy();
+    expect(o.effect.length).toBeGreaterThan(o.resumo.length);
+  }
+  render(<Poder o={origens.find((o) => o.name === "Repórter")!} />);
+  expect(screen.getAllByRole("row").length).toBeGreaterThan(2);
+});
+it("sobrepõe a entrada do próximo dado à acomodação do anterior até o d20", () => {
+  expect(passoExplosao).toBeLessThan(duracaoDado);
+  for (let i = 1; i <= 5; i++) {
+    const t = i * passoExplosao;
+    expect(progressoDado(t - 1, i)).toBe(0);
+    expect(progressoDado(t + 16, i)).toBeGreaterThan(0);
+    expect(progressoDado(t + 16, i - 1)).toBeLessThan(1);
+    expect(progressoDado(t + duracaoDado, i)).toBe(1);
+  }
+});

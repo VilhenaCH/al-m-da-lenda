@@ -2,9 +2,25 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Revisão de interface e regras · 18/12/2026 · Codex
+
+Base [5ee84e8](https://github.com/VilhenaCH/al-m-da-lenda/commit/5ee84e8ca610781c87e15c7aa955dee8c38377f0). A versão para comparação fica em `codex/leitura-e-mesa-mobile`. O Pages acompanha a branch `main`.
+
+| O que comparar | Implementação e critério |
+| --- | --- |
+| Leitura | [Catálogo](src/regras/catalogo.ts) e [Origem](src/Origem.tsx). Conferidos 15 textos de abertura e 15 poderes com o livro fornecido. Abra a regra na criação e na ficha. Verifique a tabela do Repórter e as condições de Bazinga!. |
+| Celular | [Menus](src/Menu.tsx), [estilos](src/leitura.css) e [ficha](src/Mesa.tsx). Em 390 px, abra Habilidades, toque no saldo para acessar Perfil e veja os marcadores até zerar. Confira o [corvo](public/marca.svg) e a transição de 180 ms. |
+| Movimento | [Ajustes](src/Ajustes.tsx). Teste Automático, Reduzido e Completo. Preferências por conta e navegador em `adl/ajustes/{uid}`. Compatível com a escolha de dados 3D anterior. |
+| Rolagem | [Mesa](src/Mesa.tsx) e [motor](src/regras/testes.ts). Selecione DT e público, role no toque e gaste 1 PA. Bazinga! marca `ficha.bazingaUsado` até o jogador indicar Novo turno. O campo é opcional em fichas antigas. |
+| Explosões | [Bandeja](src/Bandeja.tsx), [poliedros](src/poliedros.ts) e [dados do mestre](src/DadosMestre.tsx). Entrada a cada 390 ms, com 590 ms de animação por dado. Os valores vêm do motor. |
+
+**Verificação da revisão** · 70 testes da aplicação, 14 testes no emulador, TypeScript e build aprovados. Em navegador com dados fictícios, conferidos desktop e largura móvel de 390 px, explosões até d20, gasto de PA e último PV. O desempenho em aparelho físico e o login real continuam sem medição nesta revisão. As regras do Firestore permanecem iguais.
+
+## Registro da versão anterior
+
 **Revisão de 18/12/2026** · Código examinado até [`eb42974`](https://github.com/VilhenaCH/al-m-da-lenda/commit/eb4297479c6f9a93249576f0d8fefdda8d26b0bd) · Regras do banco alteradas pela última vez em [`6abaf30`](https://github.com/VilhenaCH/al-m-da-lenda/commit/6abaf30687f38c5bdda8a4ee650da450c9399aae).
 
-## Diagnóstico
+### Diagnóstico anterior
 
 A aplicação publicada cobre criação, ficha, campanhas, Escudo do Mestre e persistência na nuvem. A revisão encontrou **63 testes da aplicação e 14 testes do emulador aprovados**. O Pages entregou os arquivos da correção do último PV e PA. As duas verificações que dependem do ambiente real são a versão das regras publicadas pelo administrador e o uso com contas Google distintas.
 
@@ -33,7 +49,7 @@ O plano inicial tinha seis etapas. As fases 7 e 8 foram extensões posteriores. 
 | Entrada e navegação | [main](src/main.tsx) conecta os serviços. [App](src/App.tsx) controla sessão, biblioteca, ficha selecionada e fila de gravação. [ui](src/ui.tsx) reúne diálogos e campos compartilhados. |
 | Criação | [Catálogo](src/regras/catalogo.ts) reúne 15 origens e 18 habilidades. [Ficha](src/regras/ficha.ts) valida cinco dados distintos, dois treinos de origem, quatro livres, quatro traços e nome. PV máximos são 12 mais os lados de Corpo. PA começam em zero e vão até cinco. |
 | Teste e animação | [Motor](src/regras/testes.ts) calcula a cadeia de dados até d20, bônus, 20 natural, dupla explosão e DT. [Bandeja](src/Bandeja.tsx) projeta os [poliedros](src/poliedros.ts) em canvas com os valores já sorteados. A animação é opcional. |
-| Adversidade | [Mesa](src/Mesa.tsx) usa o saldo após Bazinga! para mostrar chamas disponíveis. Gastar 1 PA acrescenta 1 ao teste. A falha pode conceder PA de volta. O custo de Bazinga! é separado. [Pontos](src/Pontos.tsx) desenha só contornos nos espaços vazios. |
+| Adversidade | [Mesa](src/Mesa.tsx) usa o saldo após Bazinga! para habilitar o gasto de PA. Gastar 1 PA acrescenta 1 ao teste. A falha pode conceder PA de volta. O custo de Bazinga! é separado. [Pontos](src/Pontos.tsx) desenha só contornos nos espaços vazios. |
 | Inventário e condições | [Grade](src/Inventario.tsx) e [catálogo de itens](src/regras/inventario.ts) separam equipamentos, quatro espaços de bolso e mochila equipada de um a oito espaços. [Traços](src/Tracos.tsx) preserva perdas e o texto legado de traumas. |
 | Dados do mestre | [Motor livre](src/regras/livre.ts) permite até 12 dados e modificador. Os atalhos iniciam em segredo. Essas rolagens não alteram PA da ficha. |
 | Identidade | [Corvo](src/Corvo.tsx) usa a [silhueta](public/marca.svg). [Paisagem](src/Paisagem.tsx) e [movimento](src/movimento.css) controlam a cena. Estilos de [base](src/style.css), [mesa](src/mesa.css), [escudo](src/escudo.css) e [personagem](src/personagem.css) mantêm grafite, vermelho e controles responsivos. |

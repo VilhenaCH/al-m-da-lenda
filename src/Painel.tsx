@@ -383,97 +383,105 @@ export function Painel({
                   </button>
                 ))}
               </div>
-              {(aba === 0 || (!gm && aba > 1)) && (
-                <>
-                  <h3>Sobreviventes · {fichas.length}</h3>
-                  {!fichas.length ? (
-                    <p>
-                      Abra uma ficha finalizada e use Acesso para vinculá-la a
-                      esta campanha.
-                    </p>
-                  ) : (
-                    <>
-                      <input
-                        type="search"
-                        aria-label="Buscar na campanha"
-                        placeholder="Buscar sobrevivente ou jogador"
-                        value={filtro}
-                        onChange={(e) => buscar(e.target.value)}
-                      />
-                      {fichas
-                        .filter((r) =>
-                          normal(
-                            r.f.nome +
-                              " " +
-                              r.f.jogador +
-                              " " +
-                              (perfis.find((p) => p.id === r.dono)?.nome || ""),
-                          ).includes(normal(filtro)),
-                        )
-                        .map((r) => {
-                          const f = r.f;
-                          return (
-                            <button
-                              className="line resumo"
-                              key={r.dono + f.id}
-                              onClick={() => abrir(r)}
-                            >
-                              {imagemSegura(f.foto) ? (
-                                <img className="retrato" src={f.foto} alt="" />
-                              ) : (
-                                <Avatar nome={f.nome} />
-                              )}
-                              <span>
-                                <strong>
-                                  {f.nome}{" "}
-                                  {f.privada && (
-                                    <LockKeyhole aria-label="Ficha privada" />
-                                  )}
-                                </strong>
-                                <small>
-                                  {perfis.find((p) => p.id === r.dono)?.nome ||
-                                    f.jogador ||
-                                    "Jogador"}{" "}
-                                  · {f.origem}
-                                </small>
-                                <span className="sinais">
-                                  <b>
-                                    {f.pv}/{maxPV(f)} PV
-                                  </b>
-                                  <b>{f.adv}/5 PA</b>
-                                  <b>Exposição {f.exposicao}/6</b>
+              <div className="conteudo-aba" key={aba}>
+                {(aba === 0 || (!gm && aba > 1)) && (
+                  <>
+                    <h3>Sobreviventes · {fichas.length}</h3>
+                    {!fichas.length ? (
+                      <p>
+                        Abra uma ficha finalizada e use Acesso para vinculá-la a
+                        esta campanha.
+                      </p>
+                    ) : (
+                      <>
+                        <input
+                          type="search"
+                          aria-label="Buscar na campanha"
+                          placeholder="Buscar sobrevivente ou jogador"
+                          value={filtro}
+                          onChange={(e) => buscar(e.target.value)}
+                        />
+                        {fichas
+                          .filter((r) =>
+                            normal(
+                              r.f.nome +
+                                " " +
+                                r.f.jogador +
+                                " " +
+                                (perfis.find((p) => p.id === r.dono)?.nome ||
+                                  ""),
+                            ).includes(normal(filtro)),
+                          )
+                          .map((r) => {
+                            const f = r.f;
+                            return (
+                              <button
+                                className="line resumo"
+                                key={r.dono + f.id}
+                                onClick={() => abrir(r)}
+                              >
+                                {imagemSegura(f.foto) ? (
+                                  <img
+                                    className="retrato"
+                                    src={f.foto}
+                                    alt=""
+                                  />
+                                ) : (
+                                  <Avatar nome={f.nome} />
+                                )}
+                                <span>
+                                  <strong>
+                                    {f.nome}{" "}
+                                    {f.privada && (
+                                      <LockKeyhole aria-label="Ficha privada" />
+                                    )}
+                                  </strong>
+                                  <small>
+                                    {perfis.find((p) => p.id === r.dono)
+                                      ?.nome ||
+                                      f.jogador ||
+                                      "Jogador"}{" "}
+                                    · {f.origem}
+                                  </small>
+                                  <span className="sinais">
+                                    <b>
+                                      {f.pv}/{maxPV(f)} PV
+                                    </b>
+                                    <b>{f.adv}/5 PA</b>
+                                    <b>Exposição {f.exposicao}/6</b>
+                                  </span>
+                                  <small>
+                                    Traços · {f.tracos.join(", ") || "—"}
+                                  </small>
+                                  <small>
+                                    Traumas ·{" "}
+                                    {marcas(f)
+                                      .map(
+                                        (x) =>
+                                          x.nome +
+                                          (x.perdida ? " (perdido)" : ""),
+                                      )
+                                      .join(", ") || "—"}
+                                  </small>
                                 </span>
-                                <small>
-                                  Traços · {f.tracos.join(", ") || "—"}
-                                </small>
-                                <small>
-                                  Traumas ·{" "}
-                                  {marcas(f)
-                                    .map(
-                                      (x) =>
-                                        x.nome +
-                                        (x.perdida ? " (perdido)" : ""),
-                                    )
-                                    .join(", ") || "—"}
-                                </small>
-                              </span>
-                            </button>
-                          );
-                        })}
-                    </>
-                  )}
-                </>
-              )}
-              {aba === 1 && (
-                <Participantes
-                  {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
-                />
-              )}
-              {gm && aba === 2 && <DadosMestre {...{ c, rede, docs }} />}
-              {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
-              {gm && aba === 4 && (
-                <Caderno key={c.id} {...{ c, rede, docs, executar }} />
-              )}
+                              </button>
+                            );
+                          })}
+                      </>
+                    )}
+                  </>
+                )}
+                {aba === 1 && (
+                  <Participantes
+                    {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
+                  />
+                )}
+                {gm && aba === 2 && <DadosMestre {...{ c, rede, docs }} />}
+                {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
+                {gm && aba === 4 && (
+                  <Caderno key={c.id} {...{ c, rede, docs, executar }} />
+                )}
+              </div>
             </article>
           </div>
         </>
