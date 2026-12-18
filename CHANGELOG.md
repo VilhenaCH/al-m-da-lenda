@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 18/12/2026
 
+### Sons da mesa · Codex
+
+- Adicionados oito efeitos originais para lançamento, explosão, sucesso, falha, 20 natural ou dupla explosão, PV, PA e abas. Rolagens restritas da campanha reproduzem apenas o lançamento neutro.
+- Adicionados controle de volume, opção de silenciar e amostra em **Ajustes → Áudio**. O movimento reduzido continua independente do som.
+- Compilação e 74 testes da aplicação aprovados. Conferidos os controles em 390 px. Verificação em aparelho físico pendente. Sem mudanças nas regras do banco ou nos sorteios.
+
 ### Leitura, ficha móvel e rolagem rápida · Codex
 
 - Recuperadas as introduções e regras completas das 15 Origens. Bazinga! mostra custo, fontes e limite de uma vez por turno, com reinício manual.

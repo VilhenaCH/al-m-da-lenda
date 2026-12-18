@@ -71,10 +71,14 @@ type Props = {
   set: (n: number) => void;
 };
 export function Pontos({ tipo, nome, n, max, set }: Props) {
-  const { pontos } = useAjustes();
+  const { pontos, som } = useAjustes();
   const id = useId(),
     vida = tipo === "pv",
     sigla = tipo.toUpperCase();
+  function escolher(valor: number) {
+    if (valor !== n) som.gesto(tipo);
+    set(valor);
+  }
   function tecla(e: KeyboardEvent<HTMLButtonElement>) {
     const delta: Record<string, number> = {
       ArrowLeft: -1,
@@ -87,7 +91,7 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
     if (!Object.hasOwn(delta, e.key)) return;
     e.preventDefault();
     const numero = Math.max(0, Math.min(max, n + delta[e.key]));
-    set(numero);
+    escolher(numero);
     const alvo = e.currentTarget.parentElement?.children[
       Math.max(0, numero - 1)
     ] as HTMLButtonElement;
@@ -132,7 +136,7 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
               aria-pressed={numero <= n}
               tabIndex={numero === Math.max(n, 1) ? 0 : -1}
               onKeyDown={tecla}
-              onClick={() => set(numero === n ? n - 1 : numero)}
+              onClick={() => escolher(numero === n ? n - 1 : numero)}
             >
               <svg viewBox="0 0 66 74" aria-hidden="true">
                 {numero <= n ? (

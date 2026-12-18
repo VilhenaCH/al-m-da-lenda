@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAjustes } from "./Ajustes";
 import { desenhar, solido } from "./poliedros";
 import type { Rolagem } from "./regras/testes";
 // Uma explosão entra enquanto o dado anterior termina de assentar.
@@ -10,11 +11,14 @@ export function Bandeja({
   r,
   fim,
   final = false,
+  restrita = false,
 }: {
   r: Rolagem;
   fim: () => void;
   final?: boolean;
+  restrita?: boolean;
 }) {
+  const { som } = useAjustes();
   const ref = useRef<HTMLCanvasElement>(null),
     [etapa, mudar] = useState(0);
   useEffect(() => {
@@ -97,6 +101,7 @@ export function Bandeja({
       });
       if (final) return;
       if (rodada !== anterior) {
+        if (rodada > 0 && !restrita) som.tocar("explosao");
         anterior = rodada;
         mudar(rodada);
       }
@@ -105,7 +110,7 @@ export function Bandeja({
     }
     render(inicio);
     return () => cancelAnimationFrame(quadro);
-  }, [r, fim, final]);
+  }, [r, fim, final, restrita, som]);
   return (
     <div className={final ? "bowl compacta" : "bowl"}>
       {!final && <strong>DT {r.c.dt}</strong>}

@@ -1,17 +1,29 @@
 import {
   createContext,
   useContext,
+  useEffect,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Dices, Flame, Trees, Settings2, Eye } from "lucide-react";
+import {
+  Dices,
+  Flame,
+  Trees,
+  Settings2,
+  Eye,
+  Volume2,
+  Play,
+} from "lucide-react";
 import { canais, type Canal } from "./campanha";
+import { Sons } from "./sons";
 import { Janela } from "./ui";
 
 type Movimento = "auto" | "reduzido" | "completo";
 export type Preferencias = {
   modo: Movimento;
+  sons: boolean;
+  volume: number;
   rapida: boolean;
   cenario: boolean;
   pontos: boolean;
@@ -20,6 +32,8 @@ export type Preferencias = {
 };
 const inicial: Preferencias = {
   modo: "auto",
+  sons: true,
+  volume: 45,
   rapida: false,
   cenario: true,
   pontos: true,
@@ -46,6 +60,11 @@ export function lerAjustes(uid: string): Preferencias {
         : p.dados !== false;
     return {
       modo: p.modo === "completo" || p.modo === "reduzido" ? p.modo : "auto",
+      sons: p.sons !== false,
+      volume:
+        Number.isInteger(p.volume) && p.volume >= 0 && p.volume <= 100
+          ? p.volume
+          : inicial.volume,
       rapida: p.rapida === true,
       cenario: p.cenario !== false,
       pontos: p.pontos !== false,
@@ -82,6 +101,7 @@ export function movimento(p: Preferencias, reduzir: boolean) {
 }
 const Contexto = createContext({
   ...movimento(inicial, true),
+  som: new Sons(),
   publico: inicial.publico,
   rapida: false,
   guardarRapida: (_rapida: boolean) => {},
@@ -96,6 +116,18 @@ export function PreferenciasDoSite({
   children: ReactNode;
 }) {
   const [p, set] = useState(() => lerAjustes(uid));
+  const [som] = useState(() => new Sons(p.sons ? p.volume : 0));
+  const [indisponivel, avisoSom] = useState(false);
+  useEffect(() => {
+    function pausar() {
+      if (document.hidden) som.parar();
+    }
+    document.addEventListener("visibilitychange", pausar);
+    return () => {
+      document.removeEventListener("visibilitychange", pausar);
+      som.fechar();
+    };
+  }, [som]);
   const [aberto, abrir] = useState(false),
     [falhou, falha] = useState(false);
   const reduzir = useSyncExternalStore(
@@ -105,6 +137,7 @@ export function PreferenciasDoSite({
   const ativos = movimento(p, reduzir);
   function mudar(d: Partial<Preferencias>) {
     const novo = { ...p, ...d };
+    som.ajustar(novo.sons ? novo.volume : 0);
     set(novo);
     try {
       localStorage.setItem(chave(uid), JSON.stringify(novo));
@@ -117,6 +150,7 @@ export function PreferenciasDoSite({
     <Contexto.Provider
       value={{
         ...ativos,
+        som,
         publico: p.publico,
         rapida: p.rapida,
         guardarRapida: (rapida) => mudar({ rapida }),
@@ -125,6 +159,13 @@ export function PreferenciasDoSite({
       <Abrir.Provider value={() => abrir(true)}>
         <div
           className="site"
+          onClickCapture={(e) => {
+            if (
+              e.target instanceof Element &&
+              e.target.closest('button[data-aba][aria-pressed="false"]')
+            )
+              som.gesto("aba");
+          }}
           data-suave={p.modo === "completo" || (p.modo === "auto" && !reduzir)}
         >
           {children}
@@ -186,6 +227,65 @@ export function PreferenciasDoSite({
                 />
               </label>
             ))}
+            <h3>
+              <Volume2 />
+              Áudio
+            </h3>
+            <label className="preferencia">
+              Efeitos sonoros
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Efeitos sonoros"
+                checked={p.sons}
+                onChange={(e) =>
+                  mudar({
+                    sons: e.target.checked,
+                    volume: p.volume || inicial.volume,
+                  })
+                }
+              />
+            </label>
+            <div className="volume-mesa">
+              <label>
+                Volume · {p.volume}%
+                <input
+                  type="range"
+                  aria-label="Volume dos efeitos"
+                  aria-valuetext={p.volume + "%"}
+                  min="0"
+                  max="100"
+                  step="1"
+                  disabled={!p.sons}
+                  value={p.volume}
+                  onChange={(e) => mudar({ volume: +e.target.value })}
+                />
+              </label>
+              <button
+                type="button"
+                disabled={!p.sons || !p.volume}
+                onClick={() => {
+                  const ok = som.ativar();
+                  avisoSom(!ok);
+                  if (ok) {
+                    som.parar();
+                    som.tocar("dados");
+                    som.tocar("explosao", 0.39);
+                    som.tocar("sucesso", 0.8);
+                  }
+                }}
+              >
+                <Play />
+                Testar
+              </button>
+            </div>
+            {indisponivel && (
+              <p role="alert">O áudio não está disponível neste navegador.</p>
+            )}
+            <p>
+              O som toca só no seu aparelho. Em testes restritos da campanha, o
+              som dos dados é sempre igual.
+            </p>
             {uid && (
               <>
                 <h3>

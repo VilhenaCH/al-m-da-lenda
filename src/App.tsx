@@ -332,6 +332,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           </button>
           <nav>
             <button
+              data-aba
               aria-pressed={tela !== "mestre"}
               onClick={() => navegar("fichas")}
             >
@@ -339,6 +340,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               Sobreviventes
             </button>
             <button
+              data-aba
               aria-pressed={tela === "mestre"}
               onClick={() => {
                 estadoRede.selecionar("");

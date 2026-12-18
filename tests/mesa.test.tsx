@@ -17,6 +17,7 @@ import {
   type Canal,
   type Evento,
 } from "../src/campanha";
+import { Sons } from "../src/sons";
 import { Mesa, Historico } from "../src/Mesa";
 import {
   inventario,
@@ -200,6 +201,7 @@ it("só permite edição dentro do público da ficha", () => {
 it.each(["grupo", "dupla", "eu", "mestre"] as Canal[])(
   "separa resultado para %s do documento da ficha",
   (canal) => {
+    const audio = vi.spyOn(Sons.prototype, "tocar");
     render(<F />);
     click(/^Luta/);
     fireEvent.change(screen.getByLabelText(/Quem vê/), {
@@ -207,6 +209,9 @@ it.each(["grupo", "dupla", "eu", "mestre"] as Canal[])(
     });
     vi.spyOn(Math, "random").mockReturnValue(0);
     click(/^Rolar d4/);
+    expect(audio.mock.calls.map(([efeito]) => efeito)).toEqual(
+      canal === "grupo" ? ["falha"] : [],
+    );
     if (canal === "mestre") {
       expect(screen.queryByText(/Falha · 2/)).toBeNull();
       click(/Confirmar e enviar/);

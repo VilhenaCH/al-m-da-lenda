@@ -2,6 +2,14 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Áudio da mesa · 18/12/2026 · Codex
+
+A base desta entrega é a [revisão de interface publicada](https://github.com/VilhenaCH/al-m-da-lenda/commit/4cf07bcbbaacc41ecf4e3f783a22a010ec655d9c). [Sons](src/sons.ts) sintetiza e reutiliza os efeitos no navegador com Web Audio e uma semente independente dos sorteios. [Ajustes](src/Ajustes.tsx) guarda `sons` e `volume` na chave de preferências existente. A página oculta interrompe a reprodução.
+
+- [Mesa](src/Mesa.tsx), [Bandeja](src/Bandeja.tsx) e [Dados do mestre](src/DadosMestre.tsx) associam o áudio à jogada de quem clicou. Preserve o lançamento neutro nas rolagens restritas, inclusive ao gastar PA. A atualização remota do histórico fica em silêncio.
+- [Pontos](src/Pontos.tsx) usa o mesmo efeito para ganho e perda de cada recurso. [Testes de áudio](tests/sons.test.tsx) cobrem síntese, preferências, cancelamento e indisponibilidade. [Testes da mesa](tests/mesa.test.tsx) verificam o sigilo por canal.
+- Controles conferidos em navegador a 390 px. A saída de áudio em aparelhos físicos depende do navegador e do volume do aparelho. Nenhuma nova coleção, regra ou credencial.
+
 ## Revisão de interface e regras · 18/12/2026 · Codex
 
 Base [5ee84e8](https://github.com/VilhenaCH/al-m-da-lenda/commit/5ee84e8ca610781c87e15c7aa955dee8c38377f0). A versão para comparação fica em `codex/leitura-e-mesa-mobile`. O Pages acompanha a branch `main`.

@@ -44,7 +44,12 @@ function Caderno({
       <h3>Caderno do mestre</h3>
       <div className="actions">
         {abas.map((t) => (
-          <button key={t} aria-pressed={tipo === t} onClick={() => trocar(t)}>
+          <button
+            key={t}
+            data-aba
+            aria-pressed={tipo === t}
+            onClick={() => trocar(t)}
+          >
             {t}
           </button>
         ))}
@@ -375,6 +380,7 @@ export function Painel({
                 {abas.slice(0, gm ? 5 : 2).map(([t, I], i) => (
                   <button
                     key={t}
+                    data-aba
                     aria-pressed={i === aba}
                     onClick={() => trocar(i)}
                   >

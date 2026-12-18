@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useAjustes, publicoInicial } from "./Ajustes";
 import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
 import { Dices, Zap, ChevronDown, ArrowLeft } from "lucide-react";
@@ -251,7 +251,7 @@ function Habilidades({
   dona,
   conectada,
 }: Jogo & { dona: boolean; conectada: boolean }) {
-  const { publico, rapida: inicial, guardarRapida } = useAjustes();
+  const { som, publico, rapida: inicial, guardarRapida } = useAjustes();
   const [rapida, trocar] = useState(inicial),
     [h, escolher] = useState<Habilidade>(),
     [r, resultado] = useState<Rolagem>();
@@ -275,6 +275,7 @@ function Habilidades({
   }
   function rolar(habilidade: Habilidade) {
     if (bloqueado || invalido || r) return;
+    som.gesto("dados");
     resultado(
       lancar(f, {
         ...c,
@@ -361,11 +362,22 @@ function Resultado({
   const c = r.c,
     h = c.habilidade,
     cego = canal === "mestre";
-  const { dados: animar } = useAjustes();
+  const { dados: animar, som } = useAjustes();
+  const restrita = !!f.mesa && canal !== "grupo";
   const [g, setG] = useState(0),
     [animando, rodar] = useState(animar && !cego);
   const pronto = useCallback(() => rodar(false), []);
   const fim = resolver(f, r, g);
+  const explosaoCurta = !animar && (r.a.explodiu || r.b.explodiu);
+  useEffect(() => {
+    if (!restrita && !cego && explosaoCurta) return som.tocar("explosao", 0.12);
+  }, [som, restrita, cego, explosaoCurta]);
+  useEffect(() => {
+    if (restrita || cego || animando) return;
+    const efeito =
+      r.natural || r.dupla ? "critico" : fim.sucesso ? "sucesso" : "falha";
+    return som.tocar(efeito, animar ? 0 : explosaoCurta ? 0.28 : 0.15);
+  }, [som, restrita, cego, animando, animar, r, fim.sucesso, explosaoCurta]);
   function confirmar() {
     if (fim) {
       const evento: Evento = {
@@ -401,7 +413,7 @@ function Resultado({
           </button>
         </>
       ) : animando ? (
-        <Bandeja r={r} fim={pronto} />
+        <Bandeja r={r} fim={pronto} restrita={restrita} />
       ) : (
         fim && (
           <>
@@ -436,7 +448,10 @@ function Resultado({
                 <button
                   className="gastar-pa"
                   disabled={g >= r.disponivel}
-                  onClick={() => setG((x) => Math.min(r.disponivel, x + 1))}
+                  onClick={() => {
+                    if (!restrita) som.gesto("pa");
+                    setG((x) => Math.min(r.disponivel, x + 1));
+                  }}
                 >
                   Gastar 1 PA
                 </button>
@@ -802,7 +817,12 @@ export function Mesa({
               "Evolução",
               "Descrição",
             ].map((t, i) => (
-              <button key={i} aria-pressed={i === aba} onClick={() => mudar(i)}>
+              <button
+                key={i}
+                data-aba
+                aria-pressed={i === aba}
+                onClick={() => mudar(i)}
+              >
                 {t}
               </button>
             ))}
@@ -858,6 +878,7 @@ export function Mesa({
         {["Perfil", "Habilidades", "Recursos"].map((t, j) => (
           <button
             key={j}
+            data-aba
             aria-pressed={sec === j}
             onClick={() => {
               ir(j);

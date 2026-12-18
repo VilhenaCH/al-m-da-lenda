@@ -32,6 +32,12 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - Só o mestre pode editar ou excluir a campanha. Após confirmação, a exclusão invalida o convite e apaga dados da mesa, inclusive rolagens e registros. Fichas e históricos pessoais ficam com os jogadores. Se a conexão cair durante a limpeza, use **Concluir exclusão**.
 - Publique o arquivo [firestore.rules](./firestore.rules) atualizado antes de usar as exclusões.
 
+## Sons da mesa
+
+Em **Ajustes → Áudio**, use **Testar** para ouvir a sequência de dados, explosão e sucesso. O volume inicial é 45%. É possível silenciar os efeitos e manter as animações, ou jogar com som e movimento reduzido. Cada navegador guarda a preferência da conta.
+
+Nas rolagens solo e públicas, o som acompanha os dados, as explosões e o resultado. O 20 natural e a dupla explosão têm um toque especial. Nas rolagens restritas da campanha, inclusive as secretas do mestre, toca apenas o lançamento neutro. Só o aparelho de quem fez a ação toca os efeitos. Trocar de aba no jogo e ajustar PV ou PA também têm sons breves.
+
 ## Inventário e rolagens
 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
