@@ -142,6 +142,25 @@ test("Convite, leitura da campanha e controle do mestre", async () => {
   await assertSucceeds(setDoc(nota(gm), { titulo: "segredo" }));
   await assertFails(getDoc(nota(dono)));
 });
+test("Somente o mestre conduz cenas válidas e transações antigas não voltam a cena", async () => {
+  const c = { ...(await getDoc(mesa(gm))).data(), id };
+  const cena = { numero: 1, tipo: "Investigação", pavor: "" };
+  await assertFails(updateDoc(mesa(dono), { cena }));
+  for (const patch of [
+    { tipo: "outra" },
+    { numero: 0 },
+    { numero: 2.5 },
+    { pavor: 7 },
+    { outra: true },
+  ])
+    await assertFails(updateDoc(mesa(gm), { cena: { ...cena, ...patch } }));
+  await assertSucceeds(campanha(gm).conduzir(c, cena));
+  await assert.rejects(campanha(gm).conduzir(c, { ...cena, tipo: "Combate" }));
+  const nova = { numero: 2, tipo: "Combate", pavor: crypto.randomUUID() };
+  await assertSucceeds(campanha(gm).conduzir({ ...c, cena }, nova));
+  await assertFails(updateDoc(mesa(dono), { cena: { ...nova, pavor: "" } }));
+  assert.deepEqual((await getDoc(mesa(dono))).data().cena, nova);
+});
 test("Visibilidade e delegação independentes, sem escalada de privilégios", async () => {
   await assertFails(salvar(dono, 3, { historico: [{ texto: "antigo" }] }));
   await assertSucceeds(salvar(dono, 3));
@@ -151,9 +170,20 @@ test("Visibilidade e delegação independentes, sem escalada de privilégios", a
   assert.equal((await assertSucceeds(listar(outro, false))).size, 0);
   await assertFails(listar(outro, true));
   await assertFails(salvar(gm, 4, { pv: 10 }));
+  const c = { ...(await getDoc(mesa(gm))).data(), id };
+  const medo = { pavor: 6, pavorAtivo: c.cena.pavor, cenaVinculo: id + "/2" };
+  await assertFails(salvar(dono, 4, medo));
+  const alvo = { dono: "jogador", f: vinculada, revisao: 3 };
+  await assert.rejects(campanha(gm).gerenciar(c, alvo, { usosTracos: [1] }));
   await assertSucceeds(salvar(dono, 4, { edicao: "mestre" }));
   await assertFails(salvar(gm, 5, { edicao: "grupo" }));
-  await assertSucceeds(salvar(gm, 5, { edicao: "mestre", pv: 19 }));
+  const ativa = { ...alvo, revisao: 4, f: { ...vinculada, edicao: "mestre" } };
+  await assertSucceeds(
+    campanha(gm).gerenciar(c, ativa, { usosTracos: [1], ...medo }),
+  );
+  await assert.rejects(campanha(gm).gerenciar(c, ativa, { usosTracos: [0] }));
+  assert.deepEqual((await getDoc(ref(dono))).data().ficha.usosTracos, [1]);
+  await assertFails(salvar(dono, 6, { ...medo, pavor: 12, edicao: "mestre" }));
   await assertSucceeds(salvar(dono, 6, { privada: false, edicao: "grupo" }));
   assert.equal((await listar(outro, false)).size, 1);
   await assertSucceeds(

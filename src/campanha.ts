@@ -19,7 +19,24 @@ import {
 } from "firebase/firestore";
 import type { Ficha } from "./regras/ficha";
 export type Jogador = { nome: string; avatar: string };
+export const tiposCena = [
+  "Livre",
+  "Investigação",
+  "Combate",
+  "Perseguição",
+  "Furtividade",
+] as const;
+export type CenaMesa = {
+  numero: number;
+  tipo: (typeof tiposCena)[number];
+  pavor: string;
+};
+export const inicioCena: CenaMesa = { numero: 1, tipo: "Livre", pavor: "" };
+export function mesmaCena(a: CenaMesa = inicioCena, b: CenaMesa = inicioCena) {
+  return a.numero === b.numero && a.tipo === b.tipo && a.pavor === b.pavor;
+}
 export type Campanha = {
+  cena?: CenaMesa;
   encerrando?: boolean;
   capa?: string;
   id: string;
@@ -115,6 +132,68 @@ export function campanha(db: Firestore) {
     doc(db, "usuarios", uid, "perfil", "principal");
   const participante = (id: string, uid: string) => doc(ref(id), "perfis", uid);
   return {
+    async conduzir(c: Campanha, cena: CenaMesa) {
+      const mesa = ref(c.id);
+      await runTransaction(db, async (tx) => {
+        const atual = (await tx.get(mesa)).data();
+        if (!atual || atual.encerrando || !mesmaCena(atual.cena, c.cena))
+          throw Error(
+            "A cena mudou. Confira a mesa antes de tentar novamente.",
+          );
+        tx.update(mesa, { cena });
+      });
+    },
+    async gerenciar(c: Campanha, r: Remota, patch: Partial<Ficha>) {
+      const alvo = doc(fichas(r.dono), r.f.id);
+      const campos = [
+        "itens",
+        "mochila",
+        "tracos",
+        "graus",
+        "grausDefinidos",
+        "usosTracos",
+        "marcas",
+        "traumas",
+        "superados",
+        "perdidos",
+        "pavor",
+        "pavorAtivo",
+        "cenaVinculo",
+        "consequencia",
+        "socialFalhou",
+        "adv",
+      ];
+      if (Object.keys(patch).some((k) => !campos.includes(k)))
+        throw Error("Campo fora dos controles de mesa.");
+      await runTransaction(db, async (tx) => {
+        const mesa = (await tx.get(ref(c.id))).data();
+        if (
+          !mesa ||
+          mesa.encerrando ||
+          mesa.mestre !== c.mestre ||
+          !mesmaCena(mesa.cena, c.cena)
+        )
+          throw Error("A cena mudou. Confira a mesa.");
+        const dados = (await tx.get(alvo)).data();
+        if (
+          !dados ||
+          dados.ficha.mesa !== c.id ||
+          !podeEditar(dados.ficha, r.dono, mesa.mestre, {
+            ...mesa,
+            id: c.id,
+          } as Campanha)
+        )
+          throw Error("O dono não liberou a edição desta ficha.");
+        if (dados.revisao !== r.revisao)
+          throw Error(
+            "A ficha mudou. Confira os valores antes de tentar novamente.",
+          );
+        tx.update(alvo, {
+          ficha: { ...dados.ficha, ...patch },
+          revisao: dados.revisao + 1,
+        });
+      });
+    },
     perfil(uid: string, fn: (p: Jogador | null) => void, erro: () => void) {
       return onSnapshot(
         pessoal(uid),

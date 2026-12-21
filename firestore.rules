@@ -37,9 +37,18 @@ service cloud.firestore {
     match /mesas/{id} {
       function ativa() { return !mesa(id).get('encerrando',false); }
       function limpando() { return mestre(id) && !ativa(); }
+      function cenaValida(c) {
+        return !('cena' in c) || (c.cena is map
+          && c.cena.keys().hasOnly(['numero','tipo','pavor'])
+          && c.cena.numero is int && c.cena.numero >= 1 && c.cena.numero <= 1000000
+          && c.cena.tipo in ['Livre','Investigação','Combate','Perseguição','Furtividade']
+          && c.cena.pavor is string
+          && (c.cena.pavor == '' || c.cena.pavor.matches('[0-9a-f-]{36}')));
+      }
       function valida() {
         let c = request.resource.data;
-        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa'])
+        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa','cena'])
+          && cenaValida(c)
           && imagem(c.get('capa',''),212000)
           && c.nome is string && c.nome.size() <= 90
           && c.circulo is int && c.circulo >= 1 && c.circulo <= 9
@@ -108,6 +117,15 @@ service cloud.firestore {
             && f.privada is bool && f.edicao in ['dono','mestre','grupo']
             && uid in mesa(f.mesa).membros && membro(f.mesa)));
       }
+      // Somente o mestre pode iniciar ou intensificar o Pavor vinculado à cena.
+      // O dono ainda pode registrar o encerramento ao tirar 1.
+      function pavorValido() {
+        let f = request.resource.data.ficha;
+        return f.get('mesa','') == '' || f.get('pavorAtivo','') == '' || f.get('pavor',0) == 0
+          || (resource != null && !f.diff(resource.data.ficha).affectedKeys()
+              .hasAny(['mesa','pavorAtivo','pavor','cenaVinculo']))
+          || (mestre(f.mesa) && f.pavorAtivo == mesa(f.mesa).cena.pavor && f.pavor in [6,8,10,12,20]);
+      }
       function visivel(f) {
         return membro(f.mesa) && uid in mesa(f.mesa).membros && (mestre(f.mesa) || f.privada == false);
       }
@@ -118,8 +136,8 @@ service cloud.firestore {
       }
       allow read: if dono() || visivel(resource.data.ficha);
       allow delete: if dono();
-      allow create: if dono() && valida() && request.resource.data.revisao == 1;
-      allow update: if (dono() || delegado()) && valida() && request.resource.data.revisao == resource.data.revisao + 1;
+      allow create: if dono() && valida() && pavorValido() && request.resource.data.revisao == 1;
+      allow update: if (dono() || delegado()) && valida() && pavorValido() && request.resource.data.revisao == resource.data.revisao + 1;
     }
   }
 }

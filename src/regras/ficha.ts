@@ -24,6 +24,8 @@ export type Ficha = {
   usosTracos?: number[];
   superados?: number[];
   pavor?: number;
+  cenaVinculo?: string;
+  pavorAtivo?: string;
   cena?: number;
   consequencia?: number;
   nome: string;
