@@ -205,7 +205,9 @@ export function EscolhaTracos({ f, alterar }: Editor) {
           </p>
           <div className="actions">
             <button onClick={() => abrir(undefined)}>Cancelar</button>
-            <Segurar executar={reduzir}>Remover seleção extra</Segurar>
+            <Segurar contexto={f} executar={reduzir}>
+              Remover seleção extra
+            </Segurar>
           </div>
         </Janela>
       ) : (

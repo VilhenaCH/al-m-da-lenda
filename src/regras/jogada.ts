@@ -86,7 +86,9 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
     extra = dano.texto;
     if (!consumo) {
       const info = prepararAtaque(f, a, p.dt);
-      if (info.fixo || dano.desgasta) {
+      if (canal === "mestre" && dano.desgasta && !info.fixo)
+        extra += " · Solicite o desgaste ao jogador";
+      if (info.fixo || (canal !== "mestre" && dano.desgasta)) {
         const itens = inventario(atual);
         if (info.preparo)
           itens[a.indice] = { ...itens[a.indice], preparada: false };
@@ -106,10 +108,16 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
         "Equipe uma proteção danificada e tenha um kit de Reparos com usos disponíveis.",
       );
     kit.usos = (kit.usos ?? 3) - 1;
-    peca.usos = (peca.usos ?? max) + Number(fim.sucesso);
+    // O custo da tentativa é público. O resultado do reparo cego fica com o mestre.
+    if (canal === "mestre")
+      peca.reparosPendentes = (peca.reparosPendentes ?? 0) + 1;
+    else peca.usos = (peca.usos ?? max) + Number(fim.sucesso);
     patch.itens = itens;
     patch.mochila = 0;
-    extra = peca.nome + " · " + peca.usos + "/" + max + " usos";
+    extra =
+      canal === "mestre"
+        ? peca.nome + " · Confirmar reparo com a mesa"
+        : peca.nome + " · " + peca.usos + "/" + max + " usos";
     consumo = "Kit de Reparos · " + kit.usos + "/3 usos";
     esgotado = !reparo({ ...f, ...patch }).kit || peca.usos === max;
   } else if (p.tipo === "defesa" && fim.sucesso) {

@@ -148,3 +148,25 @@ it("mostra Pavor com munição e ajusta o acerto sem consumir novamente", () => 
   expect(a.patch.itens).toEqual(j.patch.itens);
   expect(rng).toHaveBeenCalledTimes(4);
 });
+it("não revela sucesso por desgaste ou conserto no canal do mestre", () => {
+  const f = { ...equipado("Marreta"), pavor: 6 };
+  f.itens[0].desgaste = 4;
+  const acerto = jogar(f, ataque(), "mestre", dados(7, 4, 2, 1));
+  const erro = jogar(f, ataque(), "mestre", dados(1, 2, 4));
+  expect(acerto.sucesso).toBe(true);
+  expect(acerto.patch).toEqual(erro.patch);
+  expect(acerto.esgotado).toBe(erro.esgotado);
+  const g = { ...equipado("Proteção leve"), pavor: 6 };
+  g.itens[0].usos = 1;
+  g.itens.push({ nome: "Kit de Reparos", espacos: 1, usos: 3 });
+  const p: Pedido = { tipo: "reparo", dt: 7 };
+  const sim = jogar(g, p, "mestre", dados(9, 2, 5));
+  const nao = jogar(g, p, "mestre", dados(2, 1, 5));
+  expect(sim.sucesso).toBe(true);
+  expect(nao.sucesso).toBe(false);
+  expect(sim.patch).toEqual(nao.patch);
+  expect(sim.esgotado).toBe(nao.esgotado);
+  expect(sim.patch.itens?.[0].usos).toBe(1);
+  expect(sim.patch.itens?.[2].usos).toBe(2);
+  expect(sim.patch.itens?.[0]).toHaveProperty("reparosPendentes", 1);
+});

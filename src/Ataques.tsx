@@ -338,6 +338,13 @@ function Receber({ f, alterar, ctrl, dt }: Props & { dt: number }) {
     [bloqueio, bloquear] = useState(0),
     [rd, reduzir] = useState(0);
   const usos = protecao?.usos ?? max;
+  const pendentes = protecao?.reparosPendentes ?? 0;
+  function confirmarReparo(sucesso: boolean) {
+    if (!protecao || pendentes < 1 || ctrl.bloqueado) return;
+    protecao.reparosPendentes = pendentes - 1;
+    if (sucesso) protecao.usos = Math.min(max, usos + 1);
+    alterar({ itens, mochila: 0, consequencia: (f.consequencia ?? 0) + 1 });
+  }
   const gasto = !!usos && rd > 0 && bruto > bloqueio;
   const perda = Math.max(0, bruto - bloqueio - (gasto ? rd : 0));
   return (
@@ -372,6 +379,28 @@ function Receber({ f, alterar, ctrl, dt }: Props & { dt: number }) {
       >
         Aplicar −{perda} PV{gasto ? " · −1 uso" : ""}
       </button>
+      {pendentes > 0 && ctrl.dona && (
+        <>
+          <p>
+            Reparos reservados · {pendentes}. Registre o resultado informado
+            pelo mestre.
+          </p>
+          <div className="actions">
+            <button
+              disabled={ctrl.bloqueado}
+              onClick={() => confirmarReparo(true)}
+            >
+              Confirmar sucesso
+            </button>
+            <button
+              disabled={ctrl.bloqueado}
+              onClick={() => confirmarReparo(false)}
+            >
+              Confirmar falha
+            </button>
+          </div>
+        </>
+      )}
       {protecao && usos < max && (
         <>
           <p>

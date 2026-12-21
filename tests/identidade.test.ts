@@ -71,3 +71,13 @@ it("preserva índices de homônimos, legado e efeitos persistentes ao mudar de c
   expect(c.usosTracos[0] ?? 0).toBe(0);
   expect(c.perdidos).toEqual(["Leal"]);
 });
+it("conclui o rascunho antigo com homônimos sem liberá-los em novas fichas", () => {
+  const a = {
+    ...f,
+    tracos: ["Leal", "Leal", "Atento", "Generoso"],
+    graus: [1, 3, 1, 1],
+    catalogoInicial: undefined,
+  };
+  expect(etapas(a)[3]).toBe(true);
+  expect(etapas({ ...a, catalogoInicial: true })[3]).toBe(false);
+});

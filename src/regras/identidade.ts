@@ -558,7 +558,7 @@ export function prontaIdentidade(f: Ficha) {
         ts.length === 1 &&
         !ts[0].perdida &&
         traumas.some((t) => t.nome === ts[0].nome))) &&
-    new Set(nomes).size === nomes.length &&
+    (!f.catalogoInicial || new Set(nomes).size === nomes.length) &&
     nomes.every(Boolean) &&
     f.tracos.every(
       (n, i) =>

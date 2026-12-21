@@ -293,6 +293,9 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
       ) : cego ? (
         <p>
           Resultado reservado ao mestre.
+          {j.pedido.tipo === "reparo" && " Confirme o reparo em Combate."}
+          {j.pedido.tipo === "ataque" &&
+            " Se o mestre solicitar, role o desgaste em Combate."}
           {(j.pavor || j.pedido.tipo === "superar") &&
             " Confirme efeitos com o mestre."}
         </p>

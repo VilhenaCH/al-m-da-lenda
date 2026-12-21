@@ -517,3 +517,60 @@ it("distribui os dois aumentos antigos uma única vez", () => {
   expect(button(/Leal Ativo · Grau 3/)).toBeTruthy();
   expect(screen.queryByText("Distribuir aumentos iniciais")).toBeNull();
 }, 15000);
+it("interrompe perda quando a ficha remota muda durante a confirmação", () => {
+  const tela = (f: Ficha) => (
+    <Mesa
+      f={f}
+      uid="eu"
+      dona
+      leitura={false}
+      mesas={[c]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={registrar}
+    />
+  );
+  const { rerender } = render(tela(ficha));
+  click(/Leal Ativo/);
+  const b = button(/Confirmar perda/);
+  vi.useFakeTimers();
+  try {
+    fireEvent.keyDown(b, { key: " " });
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    rerender(tela({ ...ficha, adv: 4 }));
+    act(() => {
+      vi.advanceTimersByTime(2100);
+    });
+    expect(registrar).not.toHaveBeenCalled();
+  } finally {
+    vi.useRealTimers();
+  }
+});
+it("registra o conserto revelado sem descontar outro uso do kit", () => {
+  render(
+    <F
+      base={{
+        ...ficha,
+        itens: [
+          {
+            nome: "Proteção leve",
+            espacos: 1,
+            local: "equipado",
+            usos: 1,
+            reparosPendentes: 1,
+          },
+          { nome: "Kit de Reparos", espacos: 1, usos: 2 },
+        ],
+      }}
+    />,
+  );
+  click(/^Combate$/);
+  fireEvent.click(screen.getByText("Receber dano e reparar proteção"));
+  click(/Confirmar sucesso/);
+  const itens = registrar.mock.calls.at(-1)?.[0].itens;
+  expect(itens[0].usos).toBe(2);
+  expect(itens[1].usos).toBe(2);
+  expect(screen.queryByText("Confirmar sucesso")).toBeNull();
+}, 15000);

@@ -436,6 +436,7 @@ export function Tracos({
                           </button>
                         )}
                         <Segurar
+                          contexto={f}
                           executar={() => salvar(perder(f, i, troca), true)}
                         >
                           Confirmar perda permanente

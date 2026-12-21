@@ -45,6 +45,7 @@ export type Item = {
   modelo?: string;
   capacidade?: number;
   usos?: number;
+  reparosPendentes?: number;
   desgaste?: number;
   preparada?: boolean;
   dadoUso?: number;

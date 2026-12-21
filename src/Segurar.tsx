@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 type Props = {
+  contexto?: unknown;
   liberar?: boolean;
   children: ReactNode;
   className?: string;
@@ -10,6 +17,7 @@ type Props = {
 };
 
 export function Segurar({
+  contexto,
   liberar,
   executar,
   children,
@@ -27,6 +35,10 @@ export function Segurar({
     origem.current = "";
     marcar(false);
   }
+  // Uma revisão recebida durante os quatro segundos invalida a confirmação.
+  useLayoutEffect(() => {
+    if (timer.current !== undefined) cancelar();
+  }, [contexto]);
   function iniciar(id: string) {
     if (disabled || origem.current || botao.current?.matches(":disabled"))
       return;
