@@ -305,6 +305,7 @@ export function gastar(j: Jogada, f: Ficha, rng: Sorteio = rolar) {
   if (
     !j.r ||
     j.r.anulada ||
+    j.anterior.cenaVinculo !== f.cenaVinculo ||
     j.anterior.cena !== f.cena ||
     j.anterior.consequencia !== f.consequencia ||
     j.canal === "mestre" ||

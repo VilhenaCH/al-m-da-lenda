@@ -1,5 +1,6 @@
+import { alterarUsos } from "./regras/cena";
 import { useState } from "react";
-import { Plus, Dices, Flame, Eye, ChevronRight } from "lucide-react";
+import { Plus, Minus, Dices, Flame, Eye, ChevronRight } from "lucide-react";
 import { Segurar } from "./Segurar";
 import { Janela, type Editor } from "./ui";
 import { Catalogo, Graus } from "./EscolhaTracos";
@@ -33,7 +34,7 @@ export function Tracos({
   alterar,
   leitura,
   ctrl,
-}: Editor & { leitura: boolean; ctrl: Controle }) {
+}: Editor & { leitura: boolean; ctrl?: Controle }) {
   const [alvo, abrir] = useState<Alvo>(),
     [dt, definir] = useState(9);
   const [troca, trocar] = useState(""),
@@ -60,7 +61,7 @@ export function Tracos({
     trocar("");
   }
   function salvar(p: Partial<Ficha>, resolver = false) {
-    if (!pode || ctrl.registrando) return;
+    if (!pode || ctrl?.registrando) return;
     alterar({
       ...p,
       ...(resolver ? { consequencia: (f.consequencia ?? 0) + 1 } : {}),
@@ -68,12 +69,12 @@ export function Tracos({
     fechar();
   }
   function rolar(p: Pedido) {
-    if (ctrl.lancar(p)) fechar();
+    if (ctrl?.lancar(p)) fechar();
   }
   function aplicar() {
     salvar(avancarPavor(f), true);
   }
-  const publico = ctrl.dona ? <Publico ctrl={ctrl} /> : null;
+  const publico = ctrl?.dona ? <Publico ctrl={ctrl} /> : null;
   const titulo =
     detalhe?.tipo === "marca"
       ? "Trauma"
@@ -96,14 +97,14 @@ export function Tracos({
         />
       </label>
       <button
-        disabled={ctrl.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
+        disabled={ctrl?.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
         onClick={() => rolar({ tipo: "perigo", dt })}
       >
         <Dices />
         Perigo iminente
       </button>
       <button
-        disabled={ctrl.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
+        disabled={ctrl?.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
         onClick={() => rolar({ tipo: "resistencia", dt })}
       >
         <Dices />
@@ -125,12 +126,14 @@ export function Tracos({
   );
   return (
     <fieldset
-      disabled={ctrl.registrando}
+      disabled={ctrl?.registrando}
       className="tracos identidade-jogo registro"
     >
       <div className="linha-marca">
         <strong>Traços · {f.tracos.length}/6</strong>
-        {pode && <button onClick={() => salvar(novaCena(f))}>Nova cena</button>}
+        {ctrl && pode && (
+          <button onClick={() => salvar(novaCena(f))}>Nova cena</button>
+        )}
       </div>
       {pode && velha && !!f.tracos.length && (
         <button
@@ -147,38 +150,57 @@ export function Tracos({
           const g = grau(f, k),
             u = usados(f, k);
           return (
-            <button
-              key={k}
-              className="uso-traco"
-              aria-label={
-                t +
-                " Ativo · Grau " +
-                g +
-                " · " +
-                (g - u) +
-                " de " +
-                g +
-                " usos restantes"
-              }
-              onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
-            >
-              <span>
-                {t}
-                <small>
-                  Grau {g} · d{dadoTraco(f, k)}
-                </small>
-              </span>
-              <span>
-                <span className="pontos-traco" aria-hidden="true">
-                  {Array.from({ length: g }, (_, j) => (
-                    <i key={j} className={j >= g - u ? "gasto" : ""} />
-                  ))}
+            <div key={k} className="grupo-traco">
+              <button
+                className="uso-traco"
+                aria-label={
+                  t +
+                  " Ativo · Grau " +
+                  g +
+                  " · " +
+                  (g - u) +
+                  " de " +
+                  g +
+                  " usos restantes"
+                }
+                onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
+              >
+                <span>
+                  {t}
+                  <small>
+                    Grau {g} · d{dadoTraco(f, k)}
+                  </small>
                 </span>
-                <small>
-                  {g - u}/{g} usos
-                </small>
-              </span>
-            </button>
+                <span>
+                  <span className="pontos-traco" aria-hidden="true">
+                    {Array.from({ length: g }, (_, j) => (
+                      <i key={j} className={j >= g - u ? "gasto" : ""} />
+                    ))}
+                  </span>
+                  <small>
+                    {g - u}/{g} usos
+                  </small>
+                </span>
+              </button>
+              {!ctrl && pode && (
+                <>
+                  <button
+                    aria-label={"Gastar uso de " + t}
+                    disabled={u >= g}
+                    onClick={() => salvar(alterarUsos(f, k, 1))}
+                  >
+                    <Minus />
+                  </button>
+                  <button
+                    aria-label={"Devolver uso de " + t}
+                    disabled={u === 0}
+                    onClick={() => salvar(alterarUsos(f, k, -1))}
+                  >
+                    <Plus />
+                  </button>
+                </>
+              )}
+            </div>
           );
         })}
         {perdidos.map((t, k) => (
@@ -232,14 +254,16 @@ export function Tracos({
           Colapso · {ts.length} traumas acumulados. Consulte o mestre.
         </strong>
       )}
-      <button
-        className={f.pavor ? "alerta-pavor" : ""}
-        onClick={() => abrir("pavor")}
-      >
-        <Eye />
-        {f.pavor ? "Apavorado · d" + f.pavor : "Perigo e Pavor"}
-        <ChevronRight />
-      </button>
+      {ctrl && (
+        <button
+          className={f.pavor ? "alerta-pavor" : ""}
+          onClick={() => abrir("pavor")}
+        >
+          <Eye />
+          {f.pavor ? "Apavorado · d" + f.pavor : "Perigo e Pavor"}
+          <ChevronRight />
+        </button>
+      )}
 
       {(alvo === "novo" || alvo === "trauma") && pode && (
         <Catalogo
@@ -290,7 +314,10 @@ export function Tracos({
         <Catalogo trauma fechar={() => trocar("")} escolher={trocar} />
       )}
       {detalhe && atual === nome && troca !== "?" && (
-        <Janela titulo={titulo} fechar={fechar}>
+        <Janela
+          titulo={ctrl ? titulo : f.nome + " · " + titulo}
+          fechar={fechar}
+        >
           <div className="identidade-jogo acoes-marca">
             <strong>{nome}</strong>
             {detalhe.tipo === "marca" ? (
@@ -303,27 +330,32 @@ export function Tracos({
                   <>
                     {!m.perdida && !superado && (
                       <>
-                        <p>
-                          A manifestação aplica Pavor sem teste. A mesa decide o
-                          ganho de PA.
-                        </p>
-                        <button onClick={aplicar}>
-                          Manifestar trauma · d{avancarPavor(f).pavor}
-                        </button>
-                        <p>
-                          Gaste uma ação principal para superar a interferência
-                          nesta cena. Role somente Garra, sem Pavor.
-                        </p>
-                        {publico}
-                        <button
-                          disabled={ctrl.bloqueado}
-                          onClick={() =>
-                            rolar({ tipo: "superar", nome, indice: i })
-                          }
-                        >
-                          <Dices />
-                          Superar · Garra DT 9
-                        </button>
+                        {ctrl && (
+                          <>
+                            <p>
+                              A manifestação aplica Pavor sem teste. A mesa
+                              decide o ganho de PA.
+                            </p>
+                            <button onClick={aplicar}>
+                              Manifestar trauma · d{avancarPavor(f).pavor}
+                            </button>
+                            <p>
+                              Gaste uma ação principal para superar a
+                              interferência nesta cena. Role somente Garra, sem
+                              Pavor.
+                            </p>
+                            {publico}
+                            <button
+                              disabled={ctrl?.bloqueado}
+                              onClick={() =>
+                                rolar({ tipo: "superar", nome, indice: i })
+                              }
+                            >
+                              <Dices />
+                              Superar · Garra DT 9
+                            </button>
+                          </>
+                        )}
                         <button
                           onClick={() =>
                             salvar(
@@ -339,8 +371,10 @@ export function Tracos({
                     <small>
                       Traumas perdidos permanecem na contagem acumulada.
                     </small>
-                    <button
-                      onClick={() =>
+                    <Segurar
+                      liberar={!!ctrl || m.perdida}
+                      contexto={f}
+                      executar={() =>
                         salvar(
                           {
                             marcas: ts.map((t, j) =>
@@ -353,7 +387,7 @@ export function Tracos({
                       }
                     >
                       {m.perdida ? "Marcar como ativo" : "Marcar como perdido"}
-                    </button>
+                    </Segurar>
                   </>
                 )}
               </>
@@ -377,26 +411,30 @@ export function Tracos({
                     </strong>
                     {pode && (
                       <>
-                        {publico}
-                        <small>
-                          Com o aval do mestre, role o dado à parte ou registre
-                          a ativação. A mesa aplica o efeito.
-                        </small>
-                        <button
-                          disabled={!disponivel || ctrl.bloqueado}
-                          onClick={() =>
-                            rolar({ tipo: "traco", indice: i, nome })
-                          }
-                        >
-                          <Dices />
-                          Rolar traço · d{dadoTraco(f, i)}
-                        </button>
-                        <button
-                          disabled={!disponivel}
-                          onClick={() => salvar(ativar(f, i, nome))}
-                        >
-                          Registrar uso sem rolar
-                        </button>
+                        {ctrl && (
+                          <>
+                            {publico}
+                            <small>
+                              Com o aval do mestre, role o dado à parte ou
+                              registre a ativação. A mesa aplica o efeito.
+                            </small>
+                            <button
+                              disabled={!disponivel || ctrl?.bloqueado}
+                              onClick={() =>
+                                rolar({ tipo: "traco", indice: i, nome })
+                              }
+                            >
+                              <Dices />
+                              Rolar traço · d{dadoTraco(f, i)}
+                            </button>
+                            <button
+                              disabled={!disponivel}
+                              onClick={() => salvar(ativar(f, i, nome))}
+                            >
+                              Registrar uso sem rolar
+                            </button>
+                          </>
+                        )}
                         {!velha && grau(f, i) < 3 && (
                           <details>
                             <summary>Aumento de grau</summary>

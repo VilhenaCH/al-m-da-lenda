@@ -100,14 +100,23 @@ export function useRede(
       }
     }
     return () => parar.forEach((p) => p());
-  }, [uid, rede, atual, daFicha]);
+    // Uma troca de cena não muda as consultas. Não desmontar as fichas abertas.
+  }, [
+    uid,
+    rede,
+    atual?.id,
+    atual?.mestre,
+    JSON.stringify(atual?.membros),
+    daFicha?.id,
+    daFicha?.mestre,
+  ]);
   useEffect(() => {
     registros([]);
     if (atual && !atual.encerrando && atual.mestre === uid && rede)
       return rede.registros(atual, registros, () =>
         avisar("Falha ao ler o caderno."),
       );
-  }, [atual, rede, uid]);
+  }, [atual?.id, atual?.mestre, rede, uid]);
   const compartilhadas = Object.values(remotas)
     .flat()
     .filter(

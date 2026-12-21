@@ -1,3 +1,5 @@
+import { BarraCena, Gerenciar } from "./EscudoCena";
+import { emCena } from "./regras/cena";
 import { VincularFichas, type Propria, type Vincular } from "./VincularFichas";
 import { Segurar } from "./Segurar";
 import { useState } from "react";
@@ -363,6 +365,10 @@ export function Painel({
             )}
           </div>
 
+          <BarraCena
+            key={c.id + "/" + (c.cena?.numero ?? 1)}
+            {...{ c, rede, gm }}
+          />
           <div className="escudo" key={c.id}>
             <article className="historico">
               <h3>
@@ -430,81 +436,87 @@ export function Painel({
                             ).includes(normal(filtro)),
                           )
                           .map((r) => {
-                            const f = r.f;
+                            const f = emCena(r.f, c);
                             return (
-                              <button
-                                className="line resumo"
-                                key={r.dono + f.id}
-                                onClick={() => abrir(r)}
+                              <div
+                                className="sobrevivente-mesa"
+                                key={r.dono + "/" + f.id}
                               >
-                                {imagemSegura(f.foto) ? (
-                                  <img
-                                    className="retrato"
-                                    src={f.foto}
-                                    alt=""
-                                  />
-                                ) : (
-                                  <Avatar nome={f.nome} />
-                                )}
-                                <span>
-                                  <strong>
-                                    {f.nome}{" "}
-                                    {f.privada && (
-                                      <LockKeyhole aria-label="Ficha privada" />
-                                    )}
-                                  </strong>
-                                  <small>
-                                    {perfis.find((p) => p.id === r.dono)
-                                      ?.nome ||
-                                      f.jogador ||
-                                      (r.dono === c.mestre
-                                        ? "Mestre"
-                                        : "Jogador")}{" "}
-                                    · {f.origem}
-                                    {r.dono === uid && " · Minha ficha"}
-                                  </small>
-                                  <span className="sinais">
-                                    <b>
-                                      {f.pv}/{maxPV(f)} PV
-                                    </b>
-                                    <b>{f.adv}/5 PA</b>
-                                    <b>Exposição {f.exposicao}/6</b>
+                                <button
+                                  className="line resumo"
+                                  key={r.dono + f.id}
+                                  onClick={() => abrir(r)}
+                                >
+                                  {imagemSegura(f.foto) ? (
+                                    <img
+                                      className="retrato"
+                                      src={f.foto}
+                                      alt=""
+                                    />
+                                  ) : (
+                                    <Avatar nome={f.nome} />
+                                  )}
+                                  <span>
+                                    <strong>
+                                      {f.nome}{" "}
+                                      {f.privada && (
+                                        <LockKeyhole aria-label="Ficha privada" />
+                                      )}
+                                    </strong>
+                                    <small>
+                                      {perfis.find((p) => p.id === r.dono)
+                                        ?.nome ||
+                                        f.jogador ||
+                                        (r.dono === c.mestre
+                                          ? "Mestre"
+                                          : "Jogador")}{" "}
+                                      · {f.origem}
+                                      {r.dono === uid && " · Minha ficha"}
+                                    </small>
+                                    <span className="sinais">
+                                      <b>
+                                        {f.pv}/{maxPV(f)} PV
+                                      </b>
+                                      <b>{f.adv}/5 PA</b>
+                                      <b>Exposição {f.exposicao}/6</b>
+                                    </span>
+                                    <small>
+                                      Traços ·{" "}
+                                      {f.tracos
+                                        .map(
+                                          (t, i) =>
+                                            t +
+                                            " · G" +
+                                            grau(f, i) +
+                                            " (" +
+                                            (grau(f, i) - usados(f, i)) +
+                                            "/" +
+                                            grau(f, i) +
+                                            ")",
+                                        )
+                                        .join(", ") || "—"}
+                                    </small>
+                                    <small>
+                                      {(gm || r.dono === uid) && f.pavor
+                                        ? "Apavorado · d" + f.pavor + " · "
+                                        : ""}
+                                      Traumas ·{" "}
+                                      {marcas(f)
+                                        .map(
+                                          (x, i) =>
+                                            x.nome +
+                                            (x.perdida
+                                              ? " (perdido)"
+                                              : f.superados?.includes(i)
+                                                ? " (superado)"
+                                                : ""),
+                                        )
+                                        .join(", ") || "—"}
+                                    </small>
                                   </span>
-                                  <small>
-                                    Traços ·{" "}
-                                    {f.tracos
-                                      .map(
-                                        (t, i) =>
-                                          t +
-                                          " · G" +
-                                          grau(f, i) +
-                                          " (" +
-                                          (grau(f, i) - usados(f, i)) +
-                                          "/" +
-                                          grau(f, i) +
-                                          ")",
-                                      )
-                                      .join(", ") || "—"}
-                                  </small>
-                                  <small>
-                                    {f.pavor
-                                      ? "Apavorado · d" + f.pavor + " · "
-                                      : ""}
-                                    Traumas ·{" "}
-                                    {marcas(f)
-                                      .map(
-                                        (x, i) =>
-                                          x.nome +
-                                          (x.perdida
-                                            ? " (perdido)"
-                                            : f.superados?.includes(i)
-                                              ? " (superado)"
-                                              : ""),
-                                      )
-                                      .join(", ") || "—"}
-                                  </small>
-                                </span>
-                              </button>
+                                </button>
+                                {gm && <Gerenciar {...{ c, rede, uid, r }} />}
+                              </div>
                             );
                           })}
                       </>

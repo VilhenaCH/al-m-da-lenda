@@ -1,3 +1,7 @@
+import { useMemo } from "react";
+import { emCena, gravarCena } from "./regras/cena";
+import { PerfilCena } from "./PerfilCena";
+import { inicioCena } from "./campanha";
 import { useState } from "react";
 import { useAjustes } from "./Ajustes";
 import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
@@ -375,8 +379,8 @@ export function Historico({
   );
 }
 export function Mesa({
-  f,
-  alterar,
+  f: original,
+  alterar: persistir,
   sair,
   dona,
   leitura,
@@ -399,7 +403,24 @@ export function Mesa({
   }) {
   const [acesso, mostrar] = useState(false),
     [fotoAberta, mostrarFoto] = useState(false);
-  const campanha = mesas.find((c) => c.id === f.mesa);
+  const campanha = mesas.find((c) => c.id === original.mesa);
+  const f = useMemo(() => emCena(original, campanha), [original, campanha]);
+  const cena = campanha?.cena ?? inicioCena;
+  const alterar: Jogo["alterar"] = (p, evento) =>
+    persistir(
+      p.mesa !== undefined && p.mesa !== f.mesa
+        ? { ...p, pavor: 0, pavorAtivo: "", cenaVinculo: "" }
+        : campanha &&
+            (evento ||
+              "socialFalhou" in p ||
+              "usosTracos" in p ||
+              "superados" in p ||
+              "pavor" in p)
+          ? gravarCena(f, p)
+          : p,
+      evento,
+    );
+
   const [aba, mudar] = useState(0),
     [sec, ir] = useState(1);
   const o = origem(f)!;
@@ -525,6 +546,16 @@ export function Mesa({
           Campanha indisponível. Em Acesso, desvincule a ficha para continuar.
         </p>
       )}
+      {campanha && (
+        <div className="identidade-jogo cena-leitura" aria-live="polite">
+          <span>
+            Cena {cena.numero} · {cena.tipo}
+          </span>
+          {!!f.pavor && (dona || uid === campanha.mestre) && (
+            <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>
+          )}
+        </div>
+      )}
       <button
         className="resumo-vital"
         aria-controls="pontos-ficha"
@@ -569,7 +600,11 @@ export function Mesa({
             />
           </fieldset>
           <div className="perfil-detalhes">
-            <Tracos {...{ f, alterar, leitura, ctrl }} />
+            {f.mesa ? (
+              <PerfilCena {...{ f, alterar, ctrl }} />
+            ) : (
+              <Tracos {...{ f, alterar, leitura, ctrl }} />
+            )}
             <article className={"identity " + (sec === 0 ? "visible" : "")}>
               <div className="actions">
                 <Simbolo nome={o.name} />

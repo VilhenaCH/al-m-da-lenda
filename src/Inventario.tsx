@@ -28,7 +28,7 @@ export function Inventario({
   alterar,
   leitura = false,
   ctrl,
-}: Editor & { leitura?: boolean; ctrl: Controle }) {
+}: Editor & { leitura?: boolean; ctrl?: Controle }) {
   const itens = inventario(f),
     cap = capacidade(itens);
   const [indice, abrir] = useState<number>(),
@@ -135,16 +135,19 @@ export function Inventario({
       {!leitura && (
         <button className="wide primary" onClick={() => iniciar("bolso")}>
           <Plus />
-          Adicionar item
+          {ctrl ? "Adicionar item" : "Entregar item"}
         </button>
       )}
-      {ctrl.dona && ctrl.conectada && <Publico ctrl={ctrl} />}
+      {ctrl?.dona && ctrl.conectada && <Publico ctrl={ctrl} />}
       {grade("equipado")}
       {grade("bolso", 4)}
       {cap > 0 && grade("mochila", cap)}
       {indice !== undefined && (
         <Janela
-          titulo={atual?.nome || m?.nome || "Catálogo"}
+          titulo={
+            (ctrl ? "" : f.nome + " · ") +
+            (atual?.nome || m?.nome || "Catálogo")
+          }
           fechar={() => abrir(undefined)}
         >
           {!m ? (
@@ -219,18 +222,22 @@ export function Inventario({
                       </select>
                     </label>
                   )}
-                  {atual && indice !== undefined && !!recurso(atual) && (
-                    <button
-                      className="wide"
-                      disabled={ctrl.bloqueado}
-                      onClick={() => {
-                        abrir(undefined);
-                        ctrl.lancar({ tipo: "uso", indice });
-                      }}
-                    >
-                      Rolar {nomeRecurso(atual).toLowerCase()} d{recurso(atual)}
-                    </button>
-                  )}
+                  {ctrl &&
+                    atual &&
+                    indice !== undefined &&
+                    !!recurso(atual) && (
+                      <button
+                        className="wide"
+                        disabled={ctrl.bloqueado}
+                        onClick={() => {
+                          abrir(undefined);
+                          ctrl.lancar({ tipo: "uso", indice });
+                        }}
+                      >
+                        Rolar {nomeRecurso(atual).toLowerCase()} d
+                        {recurso(atual)}
+                      </button>
+                    )}
                   {atual && municao(atual) > 0 && municao(atual) < 12 && (
                     <button
                       className="wide"
@@ -327,6 +334,7 @@ export function Inventario({
                   {atual && (
                     <>
                       <Segurar
+                        contexto={f}
                         className="wide"
                         disabled={!!bolsa && !!dentro}
                         executar={() => salvar(resto)}

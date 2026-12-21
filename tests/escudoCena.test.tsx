@@ -1,0 +1,238 @@
+// @vitest-environment jsdom
+import { vi, it, afterEach, beforeAll, expect } from "vitest";
+import {
+  screen,
+  render,
+  cleanup,
+  fireEvent,
+  waitFor,
+} from "@testing-library/react";
+import type { Rede, Campanha, Remota } from "../src/campanha";
+import { BarraCena, Gerenciar } from "../src/EscudoCena";
+import { nova } from "../src/regras/ficha";
+import { Mesa } from "../src/Mesa";
+import { segurar } from "./segurar";
+
+const c: Campanha = {
+  id: "m",
+  nome: "Casa",
+  membros: ["gm", "p"],
+  bloqueados: [],
+  circulo: 1,
+  mestre: "gm",
+  cena: { numero: 2, tipo: "Combate", pavor: "x" },
+};
+const r: Remota = {
+  dono: "p",
+  revisao: 2,
+  f: {
+    ...nova(),
+    mesa: "m",
+    nome: "Lia",
+    pronta: true,
+    origem: "Militar",
+    privada: true,
+    edicao: "mestre",
+    tracos: ["Atento"],
+    graus: [2],
+    grausDefinidos: true,
+    dados: { Garra: 8 },
+    cenaVinculo: "m/2",
+    itens: [{ nome: "Kit de Reparos", local: "bolso", espacos: 1 }],
+  },
+};
+const gerenciar = vi.fn<
+    (c: Campanha, r: Remota, p: Partial<Remota["f"]>) => Promise<void>
+  >(async () => {}),
+  conduzir = vi.fn(async () => {});
+const rede = { gerenciar, conduzir } as unknown as Rede;
+const btn = (name: RegExp) =>
+  screen.getByRole("button", { name }) as HTMLButtonElement;
+const click = (n: RegExp) => fireEvent.click(btn(n));
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
+afterEach(() => {
+  cleanup();
+  vi.clearAllMocks();
+});
+it("troca o tipo sem avançar, confirma avanço e desliga o dado", async () => {
+  render(<BarraCena c={c} rede={rede} gm />);
+  fireEvent.change(screen.getByLabelText("Tipo de cena"), {
+    target: { value: "Perseguição" },
+  });
+  await waitFor(() =>
+    expect(conduzir).toHaveBeenCalledWith(c, {
+      numero: 2,
+      tipo: "Perseguição",
+      pavor: "x",
+    }),
+  );
+  click(/Próxima cena/);
+  click(/Confirmar avanço/);
+  await waitFor(() =>
+    expect(conduzir).toHaveBeenCalledWith(c, {
+      numero: 3,
+      tipo: "Livre",
+      pavor: "",
+    }),
+  );
+});
+it("só o mestre administra a cena e somente com permissão edita a ficha", () => {
+  render(
+    <>
+      <BarraCena c={c} rede={rede} gm={false} />
+      <Gerenciar
+        r={{ ...r, f: { ...r.f, edicao: "dono" } }}
+        c={c}
+        rede={rede}
+        uid="gm"
+      />
+    </>,
+  );
+  expect(screen.queryByLabelText("Tipo de cena")).toBeNull();
+  expect(screen.queryByText(/Aplicar Pavor/)).toBeNull();
+  expect(screen.getByText(/Somente leitura/)).toBeTruthy();
+});
+it("aplica apenas no alvo editável e desconta o uso pelo painel", async () => {
+  render(<Gerenciar r={r} c={c} rede={rede} uid="gm" />);
+  click(/Gerenciar/);
+  click(/Aplicar Pavor/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      r,
+      expect.objectContaining({ pavor: 6, pavorAtivo: "x" }),
+    ),
+  );
+  click(/Gastar uso de Atento/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      r,
+      expect.objectContaining({ usosTracos: [1] }),
+    ),
+  );
+  click(/^Itens$/);
+  click(/Gastar uso de Kit de Reparos/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      r,
+      expect.objectContaining({
+        itens: [expect.objectContaining({ usos: 2 })],
+      }),
+    ),
+  );
+});
+it("perfil vinculado só consulta e confirma perda sem controles de mestre", () => {
+  const alterar = vi.fn();
+  render(
+    <Mesa
+      f={{ ...r.f, pavor: 6 }}
+      uid="p"
+      dona
+      leitura={false}
+      mesas={[c]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={alterar}
+    />,
+  );
+  expect(screen.getByText(/Cena 2 · Combate/)).toBeTruthy();
+  expect(
+    screen.queryByText(/Nova cena|Adicionar traço|Apavorado|Perigo e Pavor/),
+  ).toBeNull();
+  click(/Atento Ativo/);
+  expect(screen.getByText(/pergunta ao mestre/)).toBeTruthy();
+  expect(
+    screen.queryByText(/Rolar traço|Registrar uso|Aumento de grau/),
+  ).toBeNull();
+  segurar(btn(/Confirmar perda/));
+  expect(alterar.mock.calls[0][0].perdidos).toEqual(["Atento"]);
+});
+it("mostra o dado apenas com a ativação correta e sem controles", () => {
+  const tela = (pavor: string) => (
+    <Mesa
+      f={{ ...r.f, pavor: 6, pavorAtivo: "x" }}
+      uid="p"
+      dona
+      leitura={false}
+      mesas={[{ ...c, cena: { ...c.cena!, pavor } }]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={() => {}}
+    />
+  );
+  const a = render(tela("x"));
+  expect(screen.getByText(/Apavorado · d6/)).toBeTruthy();
+  a.rerender(tela("outra"));
+  expect(screen.queryByText(/Apavorado|Pavor/)).toBeNull();
+});
+it("entrega pelo catálogo e exige segurar para retirar um item", async () => {
+  const tela = (alvo: Remota) => (
+    <Gerenciar r={alvo} c={c} rede={rede} uid="gm" />
+  );
+  const a = render(tela(r));
+  click(/Gerenciar/);
+  click(/^Itens$/);
+  click(/Entregar item/);
+  click(/^Mochila/);
+  click(/Adicionar ao inventário/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  const itens = gerenciar.mock.calls[0];
+  expect(itens[2].itens?.[1].nome).toBe("Mochila");
+  a.rerender(tela({ ...r, revisao: 3, f: { ...r.f, ...itens[2] } }));
+  click(/^Mochila/);
+  const remover = btn(/Remover item/);
+  fireEvent.click(remover);
+  expect(gerenciar).toHaveBeenCalledTimes(1);
+  segurar(remover);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));
+  expect(gerenciar.mock.calls[1][2].itens).toHaveLength(1);
+});
+it("preserva o canal e a cápsula ao mudar apenas o tipo, fecha ao trocar a cena ou desativar o dado", () => {
+  const tela = (
+    numero: number,
+    pavor: string,
+    tipo: "Combate" | "Livre" = "Livre",
+  ) => (
+    <Mesa
+      f={{
+        ...r.f,
+        pavor: 6,
+        pavorAtivo: "x",
+        dados: { Garra: 8, Conflito: 6, Corpo: 8, Mente: 10, Carisma: 4 },
+      }}
+      uid="p"
+      dona
+      leitura={false}
+      mesas={[{ ...c, cena: { numero, pavor, tipo } }]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={() => {}}
+    />
+  );
+  const a = render(tela(2, "x"));
+  click(/^Quem vê/);
+  click(/^Só eu$/);
+  click(/^Rolagem rápida$/);
+  click(/^Luta/);
+  const aberta = () =>
+    screen.queryByRole("complementary", { name: "Última rolagem" });
+  expect(aberta()).toBeTruthy();
+  a.rerender(tela(2, "x", "Combate"));
+  expect(aberta()).toBeTruthy();
+  a.rerender(tela(2, ""));
+  expect(aberta() === null).toBe(true);
+  click(/^Luta/);
+  expect(aberta()).toBeTruthy();
+  a.rerender(tela(3, ""));
+  expect(aberta() === null).toBe(true);
+  expect(btn(/^Quem vê/).textContent).toContain("Só eu");
+}, 15000);

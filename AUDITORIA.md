@@ -2,6 +2,14 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Escudo e cenas · 21/12/2026 · Codex · OpenAI
+
+[Desenho aprovado](docs/superpowers/specs/2026-12-21-escudo-cenas-design.md) · [Plano](docs/superpowers/plans/2026-12-21-escudo-cenas.md) · [Permissões](firestore.rules) · [Motor](src/regras/cena.ts) · [Painel](src/EscudoCena.tsx) · [Perfil vinculado](src/PerfilCena.tsx)
+
+A campanha tem uma cena opcional com número, tipo e identificador da ativação do Pavor. [Campanha](src/campanha.ts) confere a cena na transação e verifica revisão, vínculo e permissão antes de ajustar recursos. [Mesa](src/Mesa.tsx) e [Painel](src/Painel.tsx) calculam o estado pelo par campanha e número da cena. Fichas antigas mantêm o saldo inicial. O avanço dispensa escritas em lote. Um dado antigo perde efeito se o identificador mudar. A cápsula fecha sem apagar o evento. As ações exclusivas do mestre ficam no escudo. O proprietário conserva a permissão de salvar sua ficha.
+
+Para validar, consulte [cenas](tests/cena.test.ts), [interface](tests/escudoCena.test.tsx), [modo solo](tests/mesa.test.tsx) e [emulador](tests/firestore.mjs). Conferência visual no Edge com dados fictícios em 390 e 1366 px. O autor publica as regras. A validação no emulador não confirma a versão ativa no Firebase.
+
 ## Traços e Pavor · 21/12/2026 · Codex
 
 O [desenho](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md) registra a versão consolidada do Playtest 01 e as leituras provisórias. O [catálogo e as funções de identidade](src/regras/identidade.ts) preservam os nomes em `tracos`, `perdidos`, `marcas` e o campo antigo `traumas`. Graus e usos acompanham o índice na lista ativa. Ao perder um traço, remova a mesma posição nos três vetores. Não faça migração em lote. [Criação](src/EscolhaTracos.tsx) e [perfil](src/Tracos.tsx) compartilham busca, texto e distribuição. O painel do mestre exibe saldo, Pavor e superação.

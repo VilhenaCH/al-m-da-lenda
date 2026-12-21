@@ -25,6 +25,7 @@ export async function conectar() {
   const revisoes = new Map<string, number>();
   return {
     rede: campanha(db),
+    revisaoAtual: (uid: string, id: string) => revisoes.get(uid + "/" + id),
     versao(dono: string, id: string, n: number) {
       revisoes.set(dono + "/" + id, n);
     },

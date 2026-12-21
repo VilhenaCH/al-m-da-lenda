@@ -1,0 +1,200 @@
+.faixa-cena,
+.cena-leitura {
+  border: 1px solid var(--filete);
+  border-left: 3px solid var(--sinal);
+  padding: 12px 16px;
+  margin: 14px 0;
+}
+.faixa-cena fieldset,
+.cena-leitura,
+.recurso-escudo,
+.grupo-traco {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.faixa-cena fieldset > strong {
+  font-size: 18px;
+  margin-right: 6px;
+}
+.faixa-cena select,
+.faixa-cena button {
+  min-height: 44px;
+  padding: 8px 14px;
+}
+.faixa-cena select {
+  width: auto;
+  min-width: 174px;
+  background: var(--fundo);
+  margin-right: auto;
+}
+.faixa-cena button:last-child {
+  background: var(--sinal);
+  color: #000;
+  font-weight: 700;
+}
+.faixa-cena button:last-child:hover:enabled {
+  color: #fff;
+}
+.cena-leitura {
+  justify-content: space-between;
+  font-size: 14px;
+}
+.perfil-cena {
+  border: 1px solid var(--filete);
+  margin-top: 12px;
+}
+.registro.perfil-cena {
+  gap: 2px;
+}
+.perfil-cena > strong,
+.perfil-cena summary {
+  padding: 8px 4px;
+}
+.perfil-cena summary {
+  cursor: pointer;
+  color: #c7c5bf;
+}
+.perfil-cena details small {
+  display: block;
+  padding: 4px 8px;
+}
+.registro.perfil-cena .uso-traco > span:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.registro.perfil-cena .uso-traco > span:last-child {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.sobrevivente-mesa {
+  min-width: 0;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.sobrevivente-mesa .resumo {
+  margin-bottom: 0;
+}
+.edicao-fechada {
+  display: block;
+  padding: 10px;
+  border: 1px solid var(--line);
+}
+.controle-escudo {
+  border: 1px solid var(--filete);
+}
+.controle-escudo button.gerenciar {
+  width: 100%;
+  justify-content: start;
+  gap: 9px;
+  border: 0;
+  padding: 10px 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.gerenciar svg:last-child {
+  margin-left: auto;
+}
+.controle-escudo .gerenciar[aria-expanded="true"] {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #0b0c0a;
+  border-bottom: 1px solid var(--sinal);
+}
+.edicao-escudo {
+  padding: 12px;
+}
+.edicao-escudo fieldset {
+  min-width: 0;
+}
+.edicao-escudo .modos-tracos {
+  grid-template-columns: 3fr 2fr;
+}
+.edicao-escudo .recurso-escudo,
+.edicao-escudo .grupo-traco {
+  margin-bottom: 8px;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 6px;
+}
+.grupo-traco > button:first-child,
+.recurso-escudo > span,
+.recurso-escudo > strong {
+  min-width: 0;
+  flex: 1;
+}
+.grupo-traco > button:not(:first-child),
+.recurso-escudo button {
+  min-width: 44px;
+}
+.recurso-escudo > span small {
+  display: block;
+}
+.recurso-escudo > span {
+  padding: 6px 0;
+}
+.edicao-escudo .modos-tracos + div {
+  margin-top: 8px;
+}
+.edicao-escudo .registro {
+  padding: 0;
+  border: 0;
+}
+.edicao-escudo button svg,
+.faixa-cena button svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+.edicao-escudo .slot {
+  min-width: 0;
+}
+@media (max-width: 700px) {
+  .faixa-cena {
+    padding: 10px;
+  }
+  .faixa-cena fieldset {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .faixa-cena fieldset > strong {
+    font-size: 16px;
+  }
+  .faixa-cena select,
+  .faixa-cena button {
+    width: 100%;
+    min-width: 0;
+    font-size: 13px;
+    padding: 6px;
+    gap: 4px;
+  }
+  .edicao-escudo {
+    padding: 8px;
+  }
+  .edicao-escudo .modos-tracos {
+    grid-template-columns: 2fr 1fr;
+  }
+  .edicao-escudo .grupo-traco .uso-traco {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .edicao-escudo .grupo-traco .uso-traco > span:last-child {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .edicao-escudo .pontos-traco {
+    margin: 0;
+  }
+  .edicao-escudo .recurso-escudo {
+    flex-wrap: wrap;
+  }
+  .edicao-escudo .recurso-escudo strong {
+    flex-basis: 100%;
+  }
+}

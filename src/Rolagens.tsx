@@ -46,8 +46,10 @@ export function useRolagens(
   const bloqueado = !dona || registrando || !!(f.mesa && !conectada);
   useEffect(() => {
     mostrar(undefined);
-    trocar(undefined);
     avisar("");
+  }, [chave, f.cenaVinculo, f.pavorAtivo]);
+  useEffect(() => {
+    trocar(undefined);
   }, [chave]);
   function publicar(x: Jogada, prefixo: string) {
     const texto = prefixo + x.texto;
@@ -93,7 +95,9 @@ export function useRolagens(
   const p = j?.pedido;
   const mudouCena =
     !!j &&
-    (j.anterior.cena !== f.cena || j.anterior.consequencia !== f.consequencia);
+    (j.anterior.cenaVinculo !== f.cenaVinculo ||
+      j.anterior.cena !== f.cena ||
+      j.anterior.consequencia !== f.consequencia);
   const depende =
     j?.pedido.tipo === "ataque" ||
     j?.pedido.tipo === "reparo" ||

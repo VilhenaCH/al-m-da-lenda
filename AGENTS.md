@@ -32,6 +32,10 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 
 Confira o [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md). As 18 habilidades propostas continuam identificadas. Preserve os 19 traços e os 72 traumas. O dado de traço é independente. Pavor compara totais após explosões, mantém empates, anula sucessos das sequências excluídas e nunca explode. Não revele o resultado de rolagem cega por mudança automática na ficha. Teste PA, consumo, nova cena, fichas antigas e a perda permanente.
 
+## Escudo e cena · Codex · 21/12/2026
+
+Siga o [desenho do escudo](docs/superpowers/specs/2026-12-21-escudo-cenas-design.md). Em campanha, reserve os ajustes de traços e Pavor ao escudo e mantenha a ficha do jogador compacta. Respeite a permissão do dono até no escudo. Use `emCena` antes de exibir ou rolar. Trocar o tipo mantém tudo. Avançar renova usos, interferências e a primeira falha social. Desligar e religar o Pavor exige selecionar novamente cada alvo. Verifique também a ficha solo, os canais secretos e a entrada tardia. As regras do Firestore ficam a cargo do autor.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

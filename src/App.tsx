@@ -13,6 +13,7 @@ import { PreferenciasDoSite, useAjustes } from "./Ajustes";
 import { Engrenagem, Menu } from "./Menu";
 import { UserRound } from "lucide-react";
 import { Criar } from "./Criar";
+import { emCena } from "./regras/cena";
 import { Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
@@ -27,8 +28,11 @@ import { useRede } from "./useRede";
 import { podeEditar, type Remota, type Evento } from "./campanha";
 
 type Servico = Awaited<ReturnType<typeof conectar>>;
-type Nuvem = Omit<Servico, "rede" | "versao" | "excluirFicha"> &
-  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha">>;
+type Nuvem = Omit<
+  Servico,
+  "rede" | "versao" | "excluirFicha" | "revisaoAtual"
+> &
+  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual">>;
 type Pendente = { jogada?: boolean; dono: string; f: Ficha; eventos: Evento[] };
 
 type Tela = "fichas" | "mestre" | "editor";
@@ -52,13 +56,17 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     salvando = useRef(false);
   const [mudanca, agendar] = useState(0);
   const [autor, selecao] = useState("");
+  const revisoes = useRef(new Map<string, number>());
   const persistidas = useRef(new Set<string>());
   const receber = useCallback(
     (lista: Remota[]) => {
       const novas = lista.filter(
         (r) => !fila.current.has(r.dono + "/" + r.f.id),
       );
-      for (const r of novas) nuvem.versao?.(r.dono, r.f.id, r.revisao);
+      for (const r of novas) {
+        revisoes.current.set(r.dono + "/" + r.f.id, r.revisao);
+        nuvem.versao?.(r.dono, r.f.id, r.revisao);
+      }
       const ids = new Set(lista.map((r) => r.f.id));
       const removidas = new Set(
         [...persistidas.current].filter((id) => !ids.has(id)),
@@ -260,7 +268,14 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     for (const x of prontas) {
       if (!ids.includes(x.id) || x.mesa || fila.current.has(uid + "/" + x.id))
         continue;
-      salvar(x, uid, { mesa: mesa.id, privada, edicao: "dono" });
+      salvar(x, uid, {
+        mesa: mesa.id,
+        pavor: 0,
+        pavorAtivo: "",
+        cenaVinculo: "",
+        privada,
+        edicao: "dono",
+      });
     }
   }
   const sair = () => navegar(autor ? "mestre" : "fichas");
@@ -453,7 +468,10 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               proprias={prontas.map((f) => ({
                 f,
                 dono: uid,
-                revisao: 0,
+                revisao:
+                  nuvem.revisaoAtual?.(uid, f.id) ??
+                  revisoes.current.get(uid + "/" + f.id) ??
+                  0,
                 salvando: fila.current.has(uid + "/" + f.id),
               }))}
             />
@@ -602,10 +620,17 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 habilidade proposta.
               </p>
               <p>
-                Com Pavor, ignore sequências abaixo do dado após as explosões.
-                Se nenhuma restar, a falha é automática. Um 1 encerra o Pavor.
-                Superar um trauma exige uma ação e Garra pura contra DT 9, sem
-                Pavor. O quarto trauma causa colapso.
+                {(!f?.mesa ||
+                  ((dono === uid || campanha?.mestre === uid) &&
+                    !!emCena(f, campanha).pavor)) && (
+                  <>
+                    Com Pavor, ignore sequências abaixo do dado após as
+                    explosões. Se nenhuma restar, a falha é automática. Um 1
+                    encerra o Pavor.{" "}
+                  </>
+                )}
+                Superar um trauma exige uma ação e Garra pura contra DT 9. O
+                quarto trauma causa colapso.
               </p>
               <h3>Em breve</h3>
               <p>

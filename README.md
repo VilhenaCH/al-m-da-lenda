@@ -4,10 +4,21 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
-## Playtest assistido · Traços e Pavor
+## Escudo e cenas compartilhadas
+
+Abra uma campanha em **Campanhas**. A primeira cena começa em **Livre**. O mestre pode alternar entre Livre, Investigação, Combate, Perseguição e Furtividade sem mudar os usos nem os alvos. **Próxima cena** pede confirmação, renova os usos e as interferências de trauma, reinicia a primeira falha social e desliga o Pavor. Quem entrar depois verá a mesma cena.
+
+- **Mestre** — Em **Fichas**, procure o sobrevivente e abra **Gerenciar**. Use − e + para gastar e devolver usos. Toque no traço para subir o grau ou registrar a perda. Em **Itens**, entregue pelo catálogo, ajuste os recursos ou abra o item para retirá-lo. Segure por quatro segundos para confirmar perdas e remoções.
+- **Pavor** — Clique em **Habilitar Pavor** e depois em **Aplicar Pavor** em cada ficha afetada. Começa em d6 e chega a d20. É possível ajustar ou encerrar individualmente. Desligar e religar começa sem alvos. Um resultado 1 encerra o dado automaticamente, exceto na rolagem só para o mestre, que exige ajuste manual.
+- **Jogador** — Abaixo dos PA, toque no traço para consultar o efeito, grau e saldo ou segure a confirmação para perdê-lo. O trauma permite testar **Superar**. Só quem receber o Pavor verá o dado na ficha e o incluirá nos testes. O público das rolagens continua sendo escolhido na ficha.
+- **Permissões** — O mestre só ajusta recursos de fichas próprias ou com edição liberada para ele ou o grupo. A opção de edição exclusiva do dono também bloqueia a aplicação de Pavor pelo escudo.
+
+Para habilitar a gravação da cena, o responsável pelo Firebase precisa publicar [firestore.rules](firestore.rules) em **Firestore Database → Regras**.
+
+## Criação e playtest em ficha solo
 
 1. Na criação, escolha **4 traços** ou **5 e um trauma**. Distribua dois aumentos. Perspicaz está confirmado. As outras 18 habilidades estão em teste. Há 72 traumas com busca por nome ou descrição.
-2. Abra **Perfil**, abaixo dos PA. Cada traço mostra grau, dado e usos restantes na cena. Com o aval do mestre, role o dado em separado ou registre o uso sem rolar. A mesa aplica o efeito. Rerrolar o traço gasta outro uso. Em fichas anteriores, use **Distribuir aumentos iniciais** uma vez.
+2. Sem campanha, abra **Perfil**, abaixo dos PA. Cada traço mostra grau, dado e usos restantes na cena. Com o aval do mestre, role o dado em separado ou registre o uso sem rolar. A mesa aplica o efeito. Rerrolar o traço gasta outro uso. Em fichas anteriores, use **Distribuir aumentos iniciais** uma vez.
 3. Em **Perigo e Pavor**, indique a DT. Se falhar em **Perigo iminente**, ajuste os PA antes de aplicar Pavor. Se falhar em **Resistir à perda de traço**, abra o traço escolhido pela mesa, escolha o trauma e segure a confirmação por quatro segundos. O Teórico pode evitar os dois efeitos gastando 2 PA. O quarto trauma causa colapso.
 4. Para uma manifestação, abra o trauma. O Pavor começa em d6 e cresce até d20. Em testes, anula sequências abaixo do valor sorteado e termina ao sair 1. Use **Superar** para gastar uma ação e testar apenas Garra contra DT 9 sem Pavor. **Nova cena** renova usos e interferências e preserva o Pavor.
 5. O canal escolhido também vale nesses testes. Em rolagem só para o mestre, confirme com ele as mudanças de estado e os PA. O resultado fica no histórico do mestre. No canal só do mestre, **Combate → Receber dano e reparar proteção** permite registrar o resultado que ele informar, sem gastar outro uso do kit. Para um golpe corpo a corpo nesse canal, use **Rolar desgaste** quando o mestre solicitar. O dano usa os dados originais se o ataque acertar. Essas escolhas estão no [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md).
