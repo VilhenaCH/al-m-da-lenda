@@ -4,6 +4,14 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Playtest assistido · Traços e Pavor
+
+1. Na criação, escolha **4 traços** ou **5 e um trauma**. Distribua dois aumentos. Perspicaz está confirmado. As outras 18 habilidades estão em teste. Há 72 traumas com busca por nome ou descrição.
+2. Abra **Perfil**, abaixo dos PA. Cada traço mostra grau, dado e usos restantes na cena. Com o aval do mestre, role o dado em separado ou registre o uso sem rolar. A mesa aplica o efeito. Rerrolar o traço gasta outro uso. Em fichas anteriores, use **Distribuir aumentos iniciais** uma vez.
+3. Em **Perigo e Pavor**, indique a DT. Se falhar em **Perigo iminente**, ajuste os PA antes de aplicar Pavor. Se falhar em **Resistir à perda de traço**, abra o traço escolhido pela mesa, escolha o trauma e segure a confirmação por quatro segundos. O Teórico pode evitar os dois efeitos gastando 2 PA. O quarto trauma causa colapso.
+4. Para uma manifestação, abra o trauma. O Pavor começa em d6 e cresce até d20. Em testes, anula sequências abaixo do valor sorteado e termina ao sair 1. Use **Superar** para gastar uma ação e testar apenas Garra contra DT 9 sem Pavor. **Nova cena** renova usos e interferências e preserva o Pavor.
+5. O canal escolhido também vale nesses testes. Em rolagem só para o mestre, confirme com ele as mudanças de estado e os PA. O resultado fica no histórico do mestre. O dano usa os dados originais se o ataque acertar. Essas escolhas estão no [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md).
+
 ## Estado da aplicação
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível buscar por treino ou Origem, distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.

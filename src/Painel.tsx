@@ -19,7 +19,7 @@ import {
 import { Campo, Janela, normal } from "./ui";
 import type { useRede } from "./useRede";
 import { Historico } from "./Mesa";
-import { marcas } from "./Tracos";
+import { marcas, grau, usados } from "./regras/identidade";
 import { maxPV } from "./regras/ficha";
 import { Copy, Plus, LockKeyhole, Users } from "lucide-react";
 import { CartaoCampanha, circulos } from "./CartaoCampanha";
@@ -471,15 +471,35 @@ export function Painel({
                                     <b>Exposição {f.exposicao}/6</b>
                                   </span>
                                   <small>
-                                    Traços · {f.tracos.join(", ") || "—"}
+                                    Traços ·{" "}
+                                    {f.tracos
+                                      .map(
+                                        (t, i) =>
+                                          t +
+                                          " · G" +
+                                          grau(f, i) +
+                                          " (" +
+                                          (grau(f, i) - usados(f, i)) +
+                                          "/" +
+                                          grau(f, i) +
+                                          ")",
+                                      )
+                                      .join(", ") || "—"}
                                   </small>
                                   <small>
+                                    {f.pavor
+                                      ? "Apavorado · d" + f.pavor + " · "
+                                      : ""}
                                     Traumas ·{" "}
                                     {marcas(f)
                                       .map(
-                                        (x) =>
+                                        (x, i) =>
                                           x.nome +
-                                          (x.perdida ? " (perdido)" : ""),
+                                          (x.perdida
+                                            ? " (perdido)"
+                                            : f.superados?.includes(i)
+                                              ? " (superado)"
+                                              : ""),
                                       )
                                       .join(", ") || "—"}
                                   </small>

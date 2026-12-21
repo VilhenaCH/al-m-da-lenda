@@ -90,6 +90,10 @@ export function useRolagens(
       return false;
     }
   }
+  const p = j?.pedido;
+  const mudouCena =
+    !!j &&
+    (j.anterior.cena !== f.cena || j.anterior.consequencia !== f.consequencia);
   const depende =
     j?.pedido.tipo === "ataque" ||
     j?.pedido.tipo === "reparo" ||
@@ -102,6 +106,8 @@ export function useRolagens(
   const semRepetir =
     bloqueado ||
     mudou ||
+    mudouCena ||
+    (p?.tipo === "traco" && f.tracos[p.indice] !== p.nome) ||
     j?.esgotado ||
     !!(j?.r?.c.bazinga && (f.bazingaUsado || !f.adv));
   function gastarPA() {
@@ -124,6 +130,7 @@ export function useRolagens(
     erro,
     lancar,
     gastarPA,
+    mudouCena,
     semRepetir: !!semRepetir,
     mudou,
     repetir: () => {
@@ -258,11 +265,15 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
     if (restrita || animando || !efeito) return;
     return som.tocar(efeito, dados || j.gasto ? 0 : curta ? 0.16 : 0.08);
   }, [som, restrita, animando, efeito, dados, curta]);
-  const podeGastar = r && r.disponivel > 0 && !cego;
+  const podeGastar =
+    r && !r.anulada && r.disponivel > 0 && !cego && !ctrl.mudouCena;
   const falta = ctrl.registrando;
   const valor = useMemo(
     () =>
-      r ?? (j.isolado ? { a: j.isolado, b: j.segundo, c: { dt: 0 } } : null),
+      r?.puro
+        ? { a: r.a, c: r.c }
+        : (r ??
+          (j.isolado ? { a: j.isolado, b: j.segundo, c: { dt: 0 } } : null)),
     [r, j.isolado, j.segundo],
   );
   return (
@@ -271,6 +282,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
         <Bandeja
           r={valor}
           recurso={j.dadoRecurso}
+          pavor={j.pavor}
           fim={pronto}
           restrita={restrita}
           final={!animando}
@@ -279,7 +291,11 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
       {animando ? null : falta ? (
         <p role="status">Salvando no histórico…</p>
       ) : cego ? (
-        <p>Resultado reservado ao mestre.</p>
+        <p>
+          Resultado reservado ao mestre.
+          {(j.pavor || j.pedido.tipo === "superar") &&
+            " Confirme efeitos com o mestre."}
+        </p>
       ) : (
         <>
           <div
@@ -291,6 +307,11 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
           >
             {j.resultado}
           </div>
+          {j.pavor && r && (
+            <small className="leitura-pavor">
+              Pavor d{j.pavor.d} · {j.pavor.valor}
+            </small>
+          )}
           {j.detalhe && <div className="detalhe-jogada">{j.detalhe}</div>}
           {r && (
             <details>
@@ -300,13 +321,17 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                   : r.dupla
                     ? "Dupla explosão · "
                     : ""}
-                {r.c.atributo} {r.a.total} + {r.h} {r.b.total}
+                {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
                 {j.gasto > 0 && " · +" + j.gasto + " PA"}
               </summary>
               <p>
                 {r.c.atributo} · {linha(r.a)}
                 <br />
-                {r.h} · {linha(r.b)}
+                {!r.puro && (
+                  <>
+                    {r.h} · {linha(r.b)}
+                  </>
+                )}
               </p>
               {!!(r.c.bonus + r.item) && <p>Bônus · +{r.c.bonus + r.item}</p>}
               {r.c.bazinga && <p>Bazinga! · −1 PA</p>}

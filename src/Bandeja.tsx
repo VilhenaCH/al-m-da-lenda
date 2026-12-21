@@ -11,11 +11,13 @@ export function Bandeja({
   r,
   fim,
   recurso,
+  pavor,
   final = false,
   restrita = false,
 }: {
   r: { a: Rolagem["a"]; b?: Rolagem["b"]; c: { dt: number } };
   fim: () => void;
+  pavor?: { d: number; valor: number };
   recurso?: { d: number; valor: number };
   final?: boolean;
   restrita?: boolean;
@@ -35,7 +37,15 @@ export function Bandeja({
     }
     const linhas = r.b ? [r.a.faces, r.b.faces] : [r.a.faces],
       max = Math.max(...linhas.map((x) => x.length));
-    if (recurso) linhas.push([recurso]);
+    const rotulos = linhas.map(() => "d");
+    if (pavor) {
+      linhas.push([pavor]);
+      rotulos.push("Pavor d");
+    }
+    if (recurso) {
+      linhas.push([recurso]);
+      rotulos.push("Uso d");
+    }
     const duplaFila = linhas.reduce((s, l) => s + l.length, 0) > 5;
     const altura = duplaFila ? 460 : 266;
     const largura = Math.max(
@@ -112,7 +122,8 @@ export function Bandeja({
           ctx.fillStyle = "#e7d6b5";
           ctx.textAlign = "center";
           ctx.font = "bold 31px monospace";
-          const rotulo = l === 2 ? "Uso d" : "d";
+          const rotulo = rotulos[l];
+          if (rotulo === "Pavor d") ctx.fillStyle = "#ff766e";
           ctx.fillText(rotulo + d, x, y + raio + 34, raio * 2.25);
         });
       });
@@ -127,7 +138,7 @@ export function Bandeja({
     }
     render(inicio);
     return () => cancelAnimationFrame(quadro);
-  }, [r, fim, final, restrita, som, recurso]);
+  }, [r, fim, final, restrita, som, recurso, pavor]);
   return (
     <div className={final ? "bowl compacta" : "bowl"}>
       <canvas

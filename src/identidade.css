@@ -122,3 +122,104 @@
 .opcoes-marcas svg {
   color: var(--sinal);
 }
+.registro.identidade-jogo {
+  display: grid;
+  gap: 9px;
+  padding: 12px;
+  min-width: 0;
+}
+.registro > div:empty {
+  display: none;
+}
+.linha-marca,
+.registro button.uso-traco,
+.pontos-traco {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.registro button.uso-traco {
+  width: 100%;
+  padding: 9px 4px;
+  border-width: 1px 0 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.uso-traco small {
+  display: block;
+}
+.uso-traco > span + span {
+  text-align: right;
+  flex: none;
+}
+.pontos-traco {
+  justify-content: flex-end;
+  margin-bottom: 4px;
+}
+.pontos-traco i {
+  width: 10px;
+  height: 10px;
+  background: #e8e4da;
+  border: 1px solid #e8e4da;
+  transform: skew(-12deg);
+}
+.pontos-traco .gasto {
+  background: transparent;
+  border-color: #777972;
+}
+.registro button.alerta-pavor,
+.alerta-pavor,
+.leitura-pavor {
+  color: #ff8178;
+  border-color: var(--sinal, #ff3b30);
+}
+.acoes-marca {
+  display: grid;
+  gap: 10px;
+  overflow-wrap: anywhere;
+  padding: 10px;
+}
+.acoes-marca .publico-teste {
+  display: flex;
+  justify-content: flex-start;
+}
+.acoes-marca p {
+  margin: 0;
+  line-height: 1.5;
+}
+.acoes-marca hr {
+  width: 100%;
+  border: 0;
+  border-top: 1px solid var(--filete);
+}
+.acoes-marca summary {
+  cursor: pointer;
+  padding: 10px 0;
+}
+.acoes-marca label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.acoes-marca input {
+  width: 90px;
+}
+.registro button {
+  font-size: 13px;
+}
+.registro .linha-marca button {
+  padding: 6px 9px;
+}
+.registro.identidade-jogo {
+  width: 100%;
+  margin-inline: 0;
+}
+.acoes-marca .publico-teste .opcoes-menu {
+  left: 0;
+  right: auto;
+}
+.acoes-marca .opcoes-menu button {
+  width: 100%;
+  text-align: left;
+}

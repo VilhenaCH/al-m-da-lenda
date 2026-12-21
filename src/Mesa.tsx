@@ -569,7 +569,7 @@ export function Mesa({
             />
           </fieldset>
           <div className="perfil-detalhes">
-            <Tracos {...{ f, alterar, leitura }} />
+            <Tracos {...{ f, alterar, leitura, ctrl }} />
             <article className={"identity " + (sec === 0 ? "visible" : "")}>
               <div className="actions">
                 <Simbolo nome={o.name} />
@@ -593,14 +593,6 @@ export function Mesa({
               {dona && f.origem === "Nerdola" && f.bazingaUsado && (
                 <button onClick={() => alterar({ bazingaUsado: false })}>
                   Novo turno
-                </button>
-              )}
-              {f.origem === "Patricinha" && (
-                <button
-                  disabled={leitura || !f.socialFalhou}
-                  onClick={() => alterar({ socialFalhou: false })}
-                >
-                  Nova cena
                 </button>
               )}
             </article>

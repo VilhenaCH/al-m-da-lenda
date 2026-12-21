@@ -179,7 +179,17 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   clicar(/Continuar/);
   for (const t of [/^Amparo/, /^Condução/, /^Luta/, /^Medicina/]) clicar(t);
   clicar(/Continuar/);
-  for (const t of [/Atento/, /Generoso/, /Teimoso/, /Audacioso/]) clicar(t);
+  for (const [i, t] of [
+    "Atento",
+    "Generoso",
+    "Teimoso",
+    "Audacioso",
+  ].entries()) {
+    clicar(new RegExp("Escolher traço " + (i + 1)));
+    fireEvent.click(screen.getByText(t));
+  }
+  clicar(/^Aumentar grau de Atento$/);
+  clicar(/^Aumentar grau de Teimoso$/);
   clicar(/Continuar/);
   fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
     target: { value: "Lia" },

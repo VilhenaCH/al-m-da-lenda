@@ -594,10 +594,23 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 controle próprio são administrados pela mesa nos contadores e
                 anotações.
               </p>
+              <h3>Traços e traumas</h3>
+              <p>
+                Escolha quatro traços ou cinco e um trauma. Distribua dois
+                aumentos. Graus 1, 2 e 3 permitem um, dois e três usos por cena
+                com d4, d6 e d8. O dado de traço é separado. A mesa aplica a
+                habilidade proposta.
+              </p>
+              <p>
+                Com Pavor, ignore sequências abaixo do dado após as explosões.
+                Se nenhuma restar, a falha é automática. Um 1 encerra o Pavor.
+                Superar um trauma exige uma ação e Garra pura contra DT 9, sem
+                Pavor. O quarto trauma causa colapso.
+              </p>
               <h3>Em breve</h3>
               <p>
-                Catálogo de traumas, cartas de Convergência, rituais, desgaste
-                automático de armas e testes opostos.
+                Cartas de Convergência, rituais, desgaste automático de armas e
+                testes opostos.
               </p>
             </>
           )}

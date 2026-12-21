@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 21/12/2026
 
+### Playtest assistido · Codex · OpenAI
+
+- [Criação e identidade](https://github.com/VilhenaCH/al-m-da-lenda/commit/62eed894dbc20bf9f9bbf3b92edd9f85508a56a2) com 19 traços, 72 traumas, dois caminhos iniciais e dois aumentos de grau.
+- [Motor de Pavor](https://github.com/VilhenaCH/al-m-da-lenda/commit/42394aad30c4add20f37fbfef3b5f10b13577a0b) com filtragem após explosões, falha automática, dado de traço separado, consumo e ajustes de PA.
+- Perfil, cápsula 3D, consulta de regras e painel da campanha mostram a identidade em cena. A mesa decide efeitos propostos, confirma perdas e administra consequências de jogadas cegas. Testes de criação, identidade, combate, histórico e interface. Sem migração obrigatória ou novas regras do Firestore.
+
 ### Histórico de rolagens · Codex
 
 - A ficha e a campanha mostram uma linha por jogada com ação, personagem, hora e resultado. Cada linha abre os dados por atributo e habilidade, subtotais, modificadores e consequências.

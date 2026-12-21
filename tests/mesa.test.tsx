@@ -52,11 +52,12 @@ const ficha: Ficha = {
   traumas: "Escuro",
 };
 const registrar = vi.fn();
-function F({ dona = true }) {
-  const [f, set] = useState(ficha);
+function F({ dona = true, base = ficha, registrando = false }) {
+  const [f, set] = useState(base);
   return (
     <Mesa
       f={f}
+      registrando={registrando}
       uid="eu"
       dona={dona}
       leitura={!dona}
@@ -449,4 +450,70 @@ it("exige novo turno após Bazinga! e não repete uma divulgação pública de f
   expect((screen.getByLabelText("Bazinga!") as HTMLSelectElement).value).toBe(
     "",
   );
+}, 15000);
+it("ativa um dado separado, bloqueia excesso e repõe na próxima cena", () => {
+  render(<F />);
+  click(/Atento Ativo/);
+  click(/Rolar traço/);
+  expect(registrar.mock.calls.at(-1)?.[0].usosTracos[0]).toBe(1);
+  expect(registrar.mock.calls.at(-1)?.[1].texto).toContain("Dado separado");
+  expect(button(/Rerrolar/).disabled).toBe(true);
+  click(/Atento Ativo/);
+  expect(button(/Rolar traço/).disabled).toBe(true);
+  click(/Fechar janela|^Fechar$/);
+  click(/Nova cena/);
+  expect(registrar.mock.calls.at(-1)?.[0].usosTracos).toEqual([]);
+}, 15000);
+it("manifesta sem rolar e supera com Garra sem apagar Pavor", () => {
+  render(<F />);
+  click(/Escuro Ativo/);
+  click(/Manifestar trauma/);
+  expect(registrar.mock.calls.at(-1)?.[0].pavor).toBe(6);
+  expect(registrar.mock.calls.at(-1)?.[1]).toBeUndefined();
+  vi.spyOn(Math, "random").mockReturnValue(0.8);
+  click(/Escuro Ativo/);
+  click(/Superar.*DT 9/);
+  expect(registrar.mock.calls.at(-1)?.[0].superados).toEqual([0]);
+  expect(screen.getByText(/Apavorado · d6/)).toBeTruthy();
+}, 15000);
+it("protege o traço do Teórico antes da perda e registra o quarto trauma", () => {
+  render(
+    <F
+      base={{
+        ...ficha,
+        origem: "Teórico da Conspiração",
+        adv: 2,
+        marcas: ["A", "B", "C"].map((nome) => ({ nome, perdida: false })),
+      }}
+    />,
+  );
+  click(/Leal Ativo/);
+  click(/Eu já sabia!.*2 PA/);
+  expect(registrar.mock.calls.at(-1)?.[0].adv).toBe(0);
+  click(/Leal Ativo/);
+  click(/Escolher trauma/);
+  fireEvent.click(screen.getByText("Medo do fogo"));
+  segurar(button(/Confirmar perda/));
+  expect(screen.getByText(/Colapso/)).toBeTruthy();
+  expect(button(/Leal Perdido/)).toBeTruthy();
+}, 15000);
+it("não expõe ações de trauma em leitura", () => {
+  render(<F dona={false} />);
+  click(/Escuro Ativo/);
+  expect(screen.queryByText(/Manifestar trauma/)).toBeNull();
+  expect(screen.queryByText(/Superar.*DT 9/)).toBeNull();
+});
+it("mantém ações visíveis mas bloqueadas durante a gravação", () => {
+  render(<F registrando />);
+  expect(button(/Nova cena/).matches(":disabled")).toBe(true);
+  expect(button(/Adicionar traço/).matches(":disabled")).toBe(true);
+});
+it("distribui os dois aumentos antigos uma única vez", () => {
+  render(<F />);
+  click(/Distribuir aumentos iniciais/);
+  click(/Aumentar grau de Leal/);
+  click(/Aumentar grau de Leal/);
+  click(/Confirmar graus/);
+  expect(button(/Leal Ativo · Grau 3/)).toBeTruthy();
+  expect(screen.queryByText("Distribuir aumentos iniciais")).toBeNull();
 }, 15000);

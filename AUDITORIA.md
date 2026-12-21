@@ -2,6 +2,12 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Traços e Pavor · 21/12/2026 · Codex
+
+O [desenho](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md) registra a versão consolidada do Playtest 01 e as leituras provisórias. O [catálogo e as funções de identidade](src/regras/identidade.ts) preservam os nomes em `tracos`, `perdidos`, `marcas` e o campo antigo `traumas`. Graus e usos acompanham o índice na lista ativa. Ao perder um traço, remova a mesma posição nos três vetores. Não faça migração em lote. [Criação](src/EscolhaTracos.tsx) e [perfil](src/Tracos.tsx) compartilham busca, texto e distribuição. O painel do mestre exibe saldo, Pavor e superação.
+
+[Testes](src/regras/testes.ts) separa totais brutos de valores válidos. [Jogada](src/regras/jogada.ts) preserva faces e consumos ao ajustar PA. A bandeja identifica o Pavor separadamente do uso. Os marcadores de cena e consequência impedem ajustes retroativos. Em canal mestre o estado decorrente da face é manual para preservar o sigilo. Sem mudança de permissões. A progressão depende de decisão do mestre, registrada por quem já pode editar. Consulte [testes de Pavor](tests/pavor.test.ts), [identidade](tests/identidade.test.ts) e [mesa](tests/mesa.test.tsx).
+
 ## Histórico de rolagens · 21/12/2026 · Codex
 
 [Histórico](src/Mesa.tsx) organiza as cinco jogadas recentes e até quarenta anteriores na ficha e na campanha. Cada [entrada](src/EntradaHistorico.tsx) mantém sua própria expansão ao receber novas jogadas. O [leitor de registros](src/regras/historico.ts) separa dados, ajustes e efeitos para exibição. Ele preserva o resultado registrado, inclusive em sucessos automáticos. Formatos desconhecidos mantêm o texto original nos detalhes. Ao alterar o formato das rolagens, confira os [testes do histórico](tests/historico.test.tsx) e a leitura de versões anteriores. Sem migração do Firestore.
@@ -83,7 +89,7 @@ O plano inicial tinha seis etapas. As fases 7 e 8 foram extensões posteriores. 
 | Área | Arquivos e pontos de atenção |
 | --- | --- |
 | Entrada e navegação | [main](src/main.tsx) conecta os serviços. [App](src/App.tsx) controla sessão, biblioteca, ficha selecionada e fila de gravação. [ui](src/ui.tsx) reúne diálogos e campos compartilhados. |
-| Criação | [Catálogo](src/regras/catalogo.ts) reúne 15 origens e 18 habilidades. [Ficha](src/regras/ficha.ts) valida cinco dados distintos, dois treinos de origem, quatro livres, quatro traços e nome. PV máximos são 12 mais os lados de Corpo. PA começam em zero e vão até cinco. |
+| Criação | [Catálogo](src/regras/catalogo.ts) reúne 15 origens e 18 habilidades. [Ficha](src/regras/ficha.ts) valida cinco dados distintos, dois treinos de origem, quatro livres, quatro traços ou cinco com trauma, dois aumentos e nome. PV máximos são 12 mais os lados de Corpo. PA começam em zero e vão até cinco. |
 | Teste e animação | [Motor](src/regras/testes.ts) calcula a cadeia de dados até d20, bônus, 20 natural, dupla explosão e DT. [Bandeja](src/Bandeja.tsx) projeta os [poliedros](src/poliedros.ts) em canvas com os valores já sorteados. A animação é opcional. |
 | Adversidade | [Mesa](src/Mesa.tsx) usa o saldo após Bazinga! para habilitar o gasto de PA. Gastar 1 PA acrescenta 1 ao teste. A falha pode conceder PA de volta. O custo de Bazinga! é separado. [Pontos](src/Pontos.tsx) desenha só contornos nos espaços vazios. |
 | Inventário e condições | [Grade](src/Inventario.tsx) e [catálogo de itens](src/regras/inventario.ts) separam equipamentos, quatro espaços de bolso e mochila equipada de um a oito espaços. [Traços](src/Tracos.tsx) preserva perdas e o texto legado de traumas. |
@@ -126,7 +132,7 @@ O [cliente](src/campanha.ts) determina o destino da gravação. As [regras do Fi
 1. **Ambiente real.** A publicação do Pages não instala regras do Firebase. A última versão ativa do banco ainda precisa ser confirmada pelo administrador. Roteiro de aceite com dados descartáveis em três contas — dono, mestre e outro jogador. Conferir convite, ficha privada, delegação, quatro públicos de rolagem, recarga e perda de acesso após remoção. O console fica sob controle do autor.
 2. **Limite das rolagens secretas.** O sorteio é feito no navegador. “Só o mestre” restringe a leitura do histórico e oculta o resultado na interface do jogador. O cliente que sorteia ainda pode inspecioná-lo. O mestre orienta o ajuste manual de PA nesse modo.
 3. **Regras manuais.** A ficha registra evolução, exposição, cartas e traumas. A mesa decide efeitos contextuais, novas tentativas, manobras e consequências de zero PV. A calculadora de dano recebe totais já rolados.
-4. **Em breve.** Catálogo de traumas, cartas de Convergência automatizadas, rituais, desgaste automático de armas, testes opostos, mapas de investigação, iniciativa automática e fichas de criaturas com ataques roláveis. A próxima fase continua sem escopo aprovado.
+4. **Em breve.** Cartas de Convergência automatizadas, rituais, testes opostos, mapas de investigação, iniciativa automática e fichas de criaturas com ataques roláveis. A próxima fase continua sem escopo aprovado.
 5. **Desempenho.** O JavaScript principal ficou em aproximadamente 903 kB antes de compressão e 280 kB com gzip. O Vite emitiu aviso de tamanho. Avaliar carregamento sob demanda antes de adicionar novos módulos pesados.
 
 Para repetir a verificação, consulte o [guia para agentes](AGENTS.md). O [changelog](CHANGELOG.md) liga cada entrega ao código que a introduziu.

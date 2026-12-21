@@ -28,6 +28,10 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 - Use [Segurar](src/Segurar.tsx) nas exclusões. São quatro segundos contínuos com indicação visível de progresso e cancelamento ao interromper. Diferencie exclusão de consumo por regra de jogo.
 - Use gravações de dados reais e instrumentos acústicos coerentes com o cenário. Evite bipes, graves isolados e cliques genéricos. Preserve as abas silenciosas e os sons de PV e PA opcionais. Ouça cada faixa, compare os volumes e confira o sigilo das jogadas antes de publicar. Consulte [os créditos](CREDITOS-SONS.md).
 
+## Playtest assistido · Codex · 21/12/2026
+
+Confira o [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md). As 18 habilidades propostas continuam identificadas. Preserve os 19 traços e os 72 traumas. O dado de traço é independente. Pavor compara totais após explosões, mantém empates, anula sucessos das sequências excluídas e nunca explode. Não revele o resultado de rolagem cega por mudança automática na ficha. Teste PA, consumo, nova cena, fichas antigas e a perda permanente.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

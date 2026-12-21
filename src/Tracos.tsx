@@ -1,152 +1,455 @@
-import { Segurar } from "./Segurar";
 import { useState } from "react";
-import { Plus } from "lucide-react";
-import { Campo, Janela, type Editor } from "./ui";
+import { Plus, Dices, Flame, Eye, ChevronRight } from "lucide-react";
+import { Segurar } from "./Segurar";
+import { Janela, type Editor } from "./ui";
+import { Catalogo, Graus } from "./EscolhaTracos";
+import { Publico, type Controle } from "./Rolagens";
 import type { Ficha } from "./regras/ficha";
-export const marcas = (f: Ficha) =>
-  f.marcas ?? (f.traumas.trim() ? [{ nome: f.traumas, perdida: false }] : []);
-export function Tracos({ f, alterar, leitura }: Editor & { leitura: boolean }) {
-  const [alvo, abrir] = useState<{ trauma: boolean; i: number }>(),
-    [nome, set] = useState("");
+import type { Pedido } from "./regras/jogada";
+import {
+  ativar,
+  avancarPavor,
+  aumentos,
+  dadoTraco,
+  grau,
+  marcas,
+  novaCena,
+  perder,
+  tracos,
+  traumas,
+  usados,
+  chave,
+} from "./regras/identidade";
+
+type Alvo =
+  | "pavor"
+  | "graus"
+  | "novo"
+  | "trauma"
+  | { tipo: "traco" | "marca" | "perdido"; i: number; nome: string };
+
+export function Tracos({
+  f,
+  alterar,
+  leitura,
+  ctrl,
+}: Editor & { leitura: boolean; ctrl: Controle }) {
+  const [alvo, abrir] = useState<Alvo>(),
+    [dt, definir] = useState(9);
+  const [troca, trocar] = useState(""),
+    [graus, ajustar] = useState<number[]>([]);
   const ts = marcas(f),
-    perdidos = f.perdidos ?? [];
-  function grupo(trauma: boolean) {
-    const lista = trauma
-      ? ts
-      : f.tracos
-          .map((nome) => ({ nome, perdida: false }))
-          .concat(perdidos.map((nome) => ({ nome, perdida: true })));
-    const titulo = trauma ? "Traumas" : "Traços";
-    return (
-      <div>
-        <div className="row">
-          <h3>
-            {titulo}{" "}
-            <small>{trauma ? ts.length + "/4" : f.tracos.length + "/6"}</small>
-          </h3>
-          {!leitura && (
-            <button
-              aria-label={"Adicionar " + (trauma ? "trauma" : "traço")}
-              disabled={!trauma && f.tracos.length >= 6}
-              onClick={() => {
-                abrir({ trauma, i: -1 });
-                set("");
-              }}
-            >
-              <Plus />
-            </button>
-          )}
-        </div>
-        <div className="marcas">
-          {lista.map(({ nome, perdida }, i) => (
-            <button
-              key={i}
-              aria-label={nome + (perdida ? " Perdido" : " Ativo")}
-              className={perdida ? "perdido" : ""}
-              onClick={() => {
-                abrir({ trauma, i });
-                set(nome);
-              }}
-            >
-              <span>{nome}</span>
-              <small>{perdida ? "Perdido" : "Ativo"}</small>
-            </button>
-          ))}
-        </div>
-        {!lista.length && <small>Nenhum registro</small>}
-      </div>
-    );
-  }
-  const trauma = alvo?.trauma,
-    i = alvo?.i ?? -1,
-    novo = i < 0;
-  const perdido = !novo && (trauma ? ts[i]?.perdida : i >= f.tracos.length);
-  function salvar(p: Partial<Ficha>) {
-    alterar(p);
+    perdidos = f.perdidos ?? [],
+    pode = !leitura;
+  const detalhe = typeof alvo === "object" ? alvo : undefined;
+  const i = detalhe?.i ?? -1,
+    nome = detalhe?.nome ?? "";
+  const m = ts[i],
+    superado = f.superados?.includes(i);
+  const info = tracos.find((t) => chave(t.nome) === chave(nome));
+  const velha = !f.grausDefinidos;
+  const atual =
+    detalhe?.tipo === "marca"
+      ? m?.nome
+      : detalhe?.tipo === "perdido"
+        ? perdidos[i]
+        : f.tracos[i];
+  const disponivel = usados(f, i) < grau(f, i);
+  function fechar() {
     abrir(undefined);
+    trocar("");
   }
-  return (
-    <div className="tracos">
-      {grupo(false)}
-      {grupo(true)}
-      {ts.length >= 4 && <p>Quatro traumas acumulados. Consulte o mestre.</p>}
-      {alvo && (
-        <Janela
-          titulo={
-            (trauma ? "Trauma" : "Traço") +
-            (novo ? "" : perdido ? " perdido" : " ativo")
-          }
-          fechar={() => abrir(undefined)}
-        >
-          {!novo && <p>{nome}</p>}
-          <p>
-            {trauma
-              ? "Garra contra DT 9 supera a interferência nesta ação. Traumas perdidos continuam na contagem acumulada."
-              : "A perda de um traço é permanente. Em uma falha traumática, registre também o trauma adquirido."}
-          </p>
-          {!leitura &&
-            (novo ? (
-              <>
-                <Campo
-                  titulo={trauma ? "Novo trauma" : "Novo traço"}
-                  valor={nome}
-                  set={set}
-                />
-                <button
-                  className="primary wide"
-                  disabled={
-                    !nome.trim() ||
-                    (!trauma &&
-                      [...f.tracos, ...perdidos].includes(nome.trim()))
-                  }
-                  onClick={() =>
-                    salvar(
-                      trauma
-                        ? {
-                            marcas: [
-                              ...ts,
-                              { nome: nome.trim(), perdida: false },
-                            ],
-                            traumas: "",
-                          }
-                        : { tracos: [...f.tracos, nome.trim()] },
-                    )
-                  }
-                >
-                  Adicionar
-                </button>
-              </>
-            ) : trauma ? (
-              <button
-                className="wide"
-                onClick={() =>
-                  salvar({
-                    marcas: ts.map((x, j) =>
-                      j === i ? { ...x, perdida: !perdido } : x,
-                    ),
-                    traumas: "",
-                  })
-                }
-              >
-                {perdido ? "Marcar como ativo" : "Marcar como perdido"}
-              </button>
-            ) : (
-              !perdido && (
-                <Segurar
-                  className="wide"
-                  executar={() =>
-                    salvar({
-                      tracos: f.tracos.filter((_, j) => j !== i),
-                      perdidos: [...perdidos, nome],
-                    })
-                  }
-                >
-                  Confirmar perda permanente
-                </Segurar>
-              )
-            ))}
-        </Janela>
+  function salvar(p: Partial<Ficha>, resolver = false) {
+    if (!pode || ctrl.registrando) return;
+    alterar({
+      ...p,
+      ...(resolver ? { consequencia: (f.consequencia ?? 0) + 1 } : {}),
+    });
+    fechar();
+  }
+  function rolar(p: Pedido) {
+    if (ctrl.lancar(p)) fechar();
+  }
+  function aplicar() {
+    salvar(avancarPavor(f), true);
+  }
+  const publico = ctrl.dona ? <Publico ctrl={ctrl} /> : null;
+  const titulo =
+    detalhe?.tipo === "marca"
+      ? "Trauma"
+      : detalhe?.tipo === "perdido"
+        ? "Traço perdido"
+        : "Traço ativo";
+  const risco = (
+    <div className="acoes-marca">
+      <p>
+        Risco de perda e perigo iminente usam Garra + Sangue-frio. A mesa decide
+        as consequências após ajustar PA.
+      </p>
+      <label>
+        DT do mestre
+        <input
+          type="number"
+          min={1}
+          value={dt || ""}
+          onChange={(e) => definir(Number(e.target.value))}
+        />
+      </label>
+      <button
+        disabled={ctrl.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
+        onClick={() => rolar({ tipo: "perigo", dt })}
+      >
+        <Dices />
+        Perigo iminente
+      </button>
+      <button
+        disabled={ctrl.bloqueado || !Number.isSafeInteger(dt) || dt < 1}
+        onClick={() => rolar({ tipo: "resistencia", dt })}
+      >
+        <Dices />
+        Resistir à perda de traço
+      </button>
+      <small>
+        Falhou no perigo? Aplique Pavor. Se falhou ao resistir à perda, abra o
+        traço em risco e escolha o trauma.
+      </small>
+      <button onClick={aplicar}>
+        Aplicar Pavor · d{avancarPavor(f).pavor}
+      </button>
+      {!!f.pavor && (
+        <button onClick={() => salvar({ pavor: 0 }, true)}>
+          Encerrar Pavor
+        </button>
       )}
     </div>
+  );
+  return (
+    <fieldset
+      disabled={ctrl.registrando}
+      className="tracos identidade-jogo registro"
+    >
+      <div className="linha-marca">
+        <strong>Traços · {f.tracos.length}/6</strong>
+        {pode && <button onClick={() => salvar(novaCena(f))}>Nova cena</button>}
+      </div>
+      {pode && velha && !!f.tracos.length && (
+        <button
+          onClick={() => {
+            ajustar(f.tracos.map((_, k) => grau(f, k)));
+            abrir("graus");
+          }}
+        >
+          Distribuir aumentos iniciais
+        </button>
+      )}
+      <div>
+        {f.tracos.map((t, k) => {
+          const g = grau(f, k),
+            u = usados(f, k);
+          return (
+            <button
+              key={k}
+              className="uso-traco"
+              aria-label={
+                t +
+                " Ativo · Grau " +
+                g +
+                " · " +
+                (g - u) +
+                " de " +
+                g +
+                " usos restantes"
+              }
+              onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
+            >
+              <span>
+                {t}
+                <small>
+                  Grau {g} · d{dadoTraco(f, k)}
+                </small>
+              </span>
+              <span>
+                <span className="pontos-traco" aria-hidden="true">
+                  {Array.from({ length: g }, (_, j) => (
+                    <i key={j} className={j >= g - u ? "gasto" : ""} />
+                  ))}
+                </span>
+                <small>
+                  {g - u}/{g} usos
+                </small>
+              </span>
+            </button>
+          );
+        })}
+        {perdidos.map((t, k) => (
+          <button
+            key={k}
+            className="uso-traco"
+            aria-label={t + " Perdido"}
+            onClick={() => abrir({ tipo: "perdido", nome: t, i: k })}
+          >
+            <s>{t}</s>
+            <small>Perdido</small>
+          </button>
+        ))}
+      </div>
+      {pode && f.tracos.length < 6 && (
+        <button onClick={() => abrir("novo")}>
+          <Plus />
+          Adicionar traço
+        </button>
+      )}
+      <div className="linha-marca">
+        <strong>Traumas · {ts.length}/4</strong>
+        {pode && ts.length < 4 && (
+          <button aria-label="Adicionar trauma" onClick={() => abrir("trauma")}>
+            <Plus />
+          </button>
+        )}
+      </div>
+      <div>
+        {ts.map(({ nome, perdida }, k) => {
+          const status = perdida
+            ? "Perdido"
+            : f.superados?.includes(k)
+              ? "Superado na cena"
+              : "Ativo";
+          return (
+            <button
+              key={k}
+              className="uso-traco"
+              aria-label={nome + " " + status}
+              onClick={() => abrir({ tipo: "marca", i: k, nome })}
+            >
+              <span>{nome}</span>
+              <small>{status}</small>
+            </button>
+          );
+        })}
+      </div>
+      {ts.length >= 4 && (
+        <strong role="status" className="alerta-pavor">
+          Colapso · {ts.length} traumas acumulados. Consulte o mestre.
+        </strong>
+      )}
+      <button
+        className={f.pavor ? "alerta-pavor" : ""}
+        onClick={() => abrir("pavor")}
+      >
+        <Eye />
+        {f.pavor ? "Apavorado · d" + f.pavor : "Perigo e Pavor"}
+        <ChevronRight />
+      </button>
+
+      {(alvo === "novo" || alvo === "trauma") && pode && (
+        <Catalogo
+          trauma={alvo === "trauma"}
+          ocupados={alvo === "novo" ? [...f.tracos, ...perdidos] : []}
+          fechar={fechar}
+          escolher={(t) => {
+            if (alvo === "novo" && f.tracos.length < 6)
+              salvar({
+                tracos: [...f.tracos, t],
+                graus: [...f.tracos.map((_, j) => grau(f, j)), 1],
+              });
+            else if (alvo === "trauma" && ts.length < 4)
+              salvar(
+                { marcas: [...ts, { nome: t, perdida: false }], traumas: "" },
+                true,
+              );
+          }}
+        />
+      )}
+      {alvo === "graus" && pode && velha && (
+        <Janela titulo="Aumentos iniciais" fechar={fechar}>
+          <div className="identidade-jogo">
+            <Graus f={{ ...f, graus }} alterar={(p) => ajustar(p.graus!)} />
+            <button
+              disabled={aumentos({ ...f, graus }) !== 2}
+              onClick={() => salvar({ graus, grausDefinidos: true })}
+            >
+              Confirmar graus
+            </button>
+          </div>
+        </Janela>
+      )}
+      {alvo === "pavor" && (
+        <Janela titulo="Perigo e Pavor" fechar={fechar}>
+          <div className="identidade-jogo acoes-marca">
+            <p>
+              Um Pavor começa em d6 e sobe a cada novo efeito, até d20. Anula
+              sequências abaixo dele após explosões. Se sair 1, o Pavor acaba.
+            </p>
+            {publico}
+            {pode && risco}
+          </div>
+        </Janela>
+      )}
+
+      {detalhe && atual === nome && troca === "?" && pode && (
+        <Catalogo trauma fechar={() => trocar("")} escolher={trocar} />
+      )}
+      {detalhe && atual === nome && troca !== "?" && (
+        <Janela titulo={titulo} fechar={fechar}>
+          <div className="identidade-jogo acoes-marca">
+            <strong>{nome}</strong>
+            {detalhe.tipo === "marca" ? (
+              <>
+                <p>{traumas.find((t) => t.nome === nome)?.texto}</p>
+                {superado && (
+                  <small>Interferência superada até a próxima cena.</small>
+                )}
+                {pode && (
+                  <>
+                    {!m.perdida && !superado && (
+                      <>
+                        <p>
+                          A manifestação aplica Pavor sem teste. A mesa decide o
+                          ganho de PA.
+                        </p>
+                        <button onClick={aplicar}>
+                          Manifestar trauma · d{avancarPavor(f).pavor}
+                        </button>
+                        <p>
+                          Gaste uma ação principal para superar a interferência
+                          nesta cena. Role somente Garra, sem Pavor.
+                        </p>
+                        {publico}
+                        <button
+                          disabled={ctrl.bloqueado}
+                          onClick={() =>
+                            rolar({ tipo: "superar", nome, indice: i })
+                          }
+                        >
+                          <Dices />
+                          Superar · Garra DT 9
+                        </button>
+                        <button
+                          onClick={() =>
+                            salvar(
+                              { superados: [...(f.superados ?? []), i] },
+                              true,
+                            )
+                          }
+                        >
+                          Registrar superação manual
+                        </button>
+                      </>
+                    )}
+                    <small>
+                      Traumas perdidos permanecem na contagem acumulada.
+                    </small>
+                    <button
+                      onClick={() =>
+                        salvar(
+                          {
+                            marcas: ts.map((t, j) =>
+                              j === i ? { ...t, perdida: !t.perdida } : t,
+                            ),
+                            traumas: "",
+                          },
+                          true,
+                        )
+                      }
+                    >
+                      {m.perdida ? "Marcar como ativo" : "Marcar como perdido"}
+                    </button>
+                  </>
+                )}
+              </>
+            ) : (
+              <>
+                {info && (
+                  <>
+                    <small>
+                      {info.proposta ? "Habilidade proposta" : "Confirmado"}
+                    </small>
+                    <p>{info.texto}</p>
+                  </>
+                )}
+                {detalhe.tipo === "perdido" ? (
+                  <p>A perda deste traço é permanente.</p>
+                ) : (
+                  <>
+                    <strong>
+                      Grau {grau(f, i)} · {grau(f, i) - usados(f, i)}/
+                      {grau(f, i)} usos restantes
+                    </strong>
+                    {pode && (
+                      <>
+                        {publico}
+                        <small>
+                          Com o aval do mestre, role o dado à parte ou registre
+                          a ativação. A mesa aplica o efeito.
+                        </small>
+                        <button
+                          disabled={!disponivel || ctrl.bloqueado}
+                          onClick={() =>
+                            rolar({ tipo: "traco", indice: i, nome })
+                          }
+                        >
+                          <Dices />
+                          Rolar traço · d{dadoTraco(f, i)}
+                        </button>
+                        <button
+                          disabled={!disponivel}
+                          onClick={() => salvar(ativar(f, i, nome))}
+                        >
+                          Registrar uso sem rolar
+                        </button>
+                        {!velha && grau(f, i) < 3 && (
+                          <details>
+                            <summary>Aumento de grau</summary>
+                            <p>Somente por decisão do mestre.</p>
+                            <button
+                              onClick={() =>
+                                salvar({
+                                  graus: f.tracos.map(
+                                    (_, j) => grau(f, j) + Number(i === j),
+                                  ),
+                                })
+                              }
+                            >
+                              Confirmar grau {grau(f, i) + 1}
+                            </button>
+                          </details>
+                        )}
+                        <hr />
+                        <strong>Perda permanente</strong>
+                        {f.origem === "Teórico da Conspiração" && (
+                          <button
+                            disabled={f.adv < 2}
+                            onClick={() => salvar({ adv: f.adv - 2 }, true)}
+                          >
+                            <Flame />
+                            Eu já sabia! · 2 PA
+                          </button>
+                        )}
+                        <small>
+                          Em falha traumática, escolha o trauma antes de
+                          confirmar. Outras perdas podem ser registradas sem
+                          trauma.
+                        </small>
+                        {ts.length < 4 && (
+                          <button onClick={() => trocar("?")}>
+                            {troca || "Escolher trauma"}
+                          </button>
+                        )}
+                        <Segurar
+                          executar={() => salvar(perder(f, i, troca), true)}
+                        >
+                          Confirmar perda permanente
+                          {troca ? " e trauma" : " sem trauma"}
+                        </Segurar>
+                      </>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </div>
+        </Janela>
+      )}
+    </fieldset>
   );
 }
