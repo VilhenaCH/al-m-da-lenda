@@ -1,3 +1,5 @@
+import { ativar, dadoTraco, marcas, usados, grau } from "./identidade";
+import { rolarPavor, faceSimples } from "./testes";
 import { dado, type Ficha } from "./ficha";
 import {
   cadeia,
@@ -24,6 +26,8 @@ import {
 import type { Canal } from "../campanha";
 
 export type Pedido =
+  | { tipo: "traco" | "superar"; indice: number; nome: string }
+  | { tipo: "perigo" | "resistencia"; dt: number }
   | { tipo: "teste"; config: Config }
   | { tipo: "atributo"; atributo: Atributo }
   | { tipo: "uso"; indice: number }
@@ -53,6 +57,7 @@ export type Jogada = {
   esgotado?: boolean;
   isolado?: Rolagem["a"];
   segundo?: Rolagem["a"];
+  pavor?: { d: number; valor: number };
   dadoRecurso?: { d: number; valor: number };
 };
 function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
@@ -62,6 +67,13 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
     canal === "mestre"
       ? { adv: r.disponivel }
       : { adv: fim.adv, socialFalhou: fim.socialFalhou };
+  if (r.pavor?.valor === 1 && canal !== "mestre" && !gasto) patch.pavor = 0;
+  if (p.tipo === "superar" && fim.sucesso && canal !== "mestre") {
+    patch.superados = Array.from(
+      new Set([...(atual.superados ?? []), p.indice]),
+    );
+    j.esgotado = true;
+  }
   if (r.c.bazinga && !gasto) patch.bazingaUsado = true;
   // Um ajuste de PA usa o inventário que já recebeu o consumo original.
   if (j.consumo) patch.itens = atual.itens;
@@ -110,6 +122,14 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
             Math.max(r.a.total, r.b.total)
           : "Reduza " + Math.max(r.a.total, r.b.total) + " do disparo";
   }
+  if (p.tipo === "ataque" && r.pavor && (!r.va || !r.vb))
+    extra += " · Dano pelos dados originais";
+  if (p.tipo === "superar")
+    extra = fim.sucesso ? "Superado nesta cena" : "Interferência mantida";
+  if (!fim.sucesso && p.tipo === "perigo")
+    extra = "Após os ajustes, aplique Pavor na ficha.";
+  if (!fim.sucesso && p.tipo === "resistencia")
+    extra = "Após os ajustes, selecione o traço em risco na ficha.";
   const detalhe = [extra, consumo].filter(Boolean).join(" · ");
   const resultado =
     (fim.sucesso ? "Sucesso" : "Falha") + " · " + fim.total + " / DT " + r.c.dt;
@@ -121,7 +141,8 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
     patch,
     r,
     resultado,
-    detalhe,
+    detalhe: [r.aviso, detalhe].filter(Boolean).join(" · "),
+    pavor: r.pavor,
     texto,
     sucesso: fim.sucesso,
     consumo,
@@ -146,7 +167,20 @@ export function jogar(
     patch: {},
     gasto: 0,
   };
-  if (p.tipo === "uso") {
+  if (p.tipo === "traco") {
+    j.patch = ativar(f, p.indice, p.nome);
+    const face = faceSimples(dadoTraco(f, p.indice), rng);
+    j.titulo = "Traço — " + p.nome.replaceAll(" · ", " / ");
+    j.isolado = {
+      faces: [face],
+      total: face.valor,
+      natural: false,
+      explodiu: false,
+    };
+    j.resultado = "Total " + face.valor;
+    j.detalhe = linha(j.isolado) + " · Dado separado";
+    j.esgotado = usados(f, p.indice) + 1 >= grau(f, p.indice);
+  } else if (p.tipo === "uso") {
     const itens = inventario(f),
       c = consumir(itens, p.indice, rng);
     j.titulo = itens[p.indice].nome;
@@ -163,8 +197,22 @@ export function jogar(
     const seq = cadeia(dado(f, p.atributo), false, rng);
     j.titulo = p.atributo;
     j.isolado = seq;
-    j.detalhe = linha(seq);
-    j.resultado = "Total " + seq.total + (seq.natural ? " · 20 natural" : "");
+    const medo = rolarPavor(f, rng);
+    j.pavor = medo;
+    const anulado = medo && seq.total < medo.valor;
+    if (medo?.valor === 1 && canal !== "mestre") j.patch.pavor = 0;
+    j.detalhe = [
+      linha(seq),
+      medo && "Pavor d" + medo.d + " [" + medo.valor + "]",
+      anulado && "Atributo anulado pelo Pavor",
+      medo?.valor === 1 && "Pavor encerrado",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    j.resultado =
+      "Total " +
+      (anulado ? 0 : seq.total) +
+      (!anulado && seq.natural ? " · 20 natural" : "");
   } else if (p.tipo === "pausa") {
     if (f.pausa || !f.pv) throw Error("Pausa indisponível.");
     const a = rng(6),
@@ -215,11 +263,31 @@ export function jogar(
         bonus: bonusReacao[p.mult],
         dt: p.dt + ajusteDT[p.mult],
       };
-    } else {
+    } else if (p.tipo === "teste") {
       j.titulo = p.config.habilidade;
       c = p.config;
+    } else {
+      if (p.tipo === "superar") {
+        const m = marcas(f)[p.indice];
+        if (
+          !m ||
+          m.perdida ||
+          m.nome !== p.nome ||
+          f.superados?.includes(p.indice)
+        )
+          throw Error("Trauma indisponível.");
+        j.titulo = "Superar — " + p.nome.replaceAll(" · ", " / ");
+      } else
+        j.titulo = p.tipo === "perigo" ? "Perigo iminente" : "Resistir à perda";
+      c = {
+        ...base,
+        atributo: "Garra",
+        habilidade: "Sangue-frio",
+        bonus: 0,
+        dt: "dt" in p ? p.dt : 9,
+      };
     }
-    return concluir(j, lancar(f, c, rng), f, rng);
+    return concluir(j, lancar(f, c, rng, p.tipo === "superar"), f, rng);
   }
   j.texto = [j.titulo, j.resultado, j.detalhe].filter(Boolean).join(" · ");
   return j;
@@ -228,6 +296,9 @@ export function jogar(
 export function gastar(j: Jogada, f: Ficha, rng: Sorteio = rolar) {
   if (
     !j.r ||
+    j.r.anulada ||
+    j.anterior.cena !== f.cena ||
+    j.anterior.consequencia !== f.consequencia ||
     j.canal === "mestre" ||
     j.gasto >= j.r.disponivel ||
     j.patch.adv !== f.adv ||

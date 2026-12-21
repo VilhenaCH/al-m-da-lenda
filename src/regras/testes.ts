@@ -30,7 +30,20 @@ export type Config = {
   itens: number[];
 };
 const inteiro = (n: number) => Number.isSafeInteger(n) && n >= 0;
-export function lancar(f: Ficha, c: Config, rng: Sorteio = rolar) {
+export function faceSimples(d: number, rng: Sorteio) {
+  const valor = rng(d);
+  if (!escala.includes(d) || !Number.isInteger(valor) || valor < 1 || valor > d)
+    throw Error("Face inválida");
+  return { d, valor };
+}
+export const rolarPavor = (f: Ficha, rng: Sorteio) =>
+  f.pavor ? faceSimples(f.pavor, rng) : undefined;
+export function lancar(
+  f: Ficha,
+  c: Config,
+  rng: Sorteio = rolar,
+  puro = false,
+) {
   if (
     !f.pronta ||
     !inteiro(c.dt) ||
@@ -44,9 +57,25 @@ export function lancar(f: Ficha, c: Config, rng: Sorteio = rolar) {
   const social = c.social && f.origem === "Patricinha";
   const h = c.bazinga || c.habilidade;
   const a = cadeia(dado(f, c.atributo), social, rng),
-    b = cadeia(treino(f, h), social, rng);
-  const dupla = [a, b].every((x) => x.faces[0].d >= 6 && x.explodiu);
-  const natural = a.natural || b.natural;
+    b = puro
+      ? { faces: [], total: 0, explodiu: false, natural: false }
+      : cadeia(treino(f, h), social, rng);
+  const pavor = puro ? undefined : rolarPavor(f, rng);
+  const limite = pavor?.valor ?? 0,
+    va = a.total >= limite ? a.total : 0,
+    vb = b.total >= limite ? b.total : 0;
+  const anulada = !va && !vb;
+  const dupla =
+    !!va && !!vb && [a, b].every((x) => x.faces[0].d >= 6 && x.explodiu);
+  const natural = (!!va && a.natural) || (!!vb && b.natural);
+  const aviso = [
+    !va && c.atributo + " anulado pelo Pavor",
+    !vb && !puro && h + " anulado pelo Pavor",
+    anulada && "Falha automática",
+    pavor?.valor === 1 && "Pavor encerrado",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   const item = Math.max(0, ...c.itens);
   return {
     a,
@@ -56,7 +85,13 @@ export function lancar(f: Ficha, c: Config, rng: Sorteio = rolar) {
     h,
     c,
     item,
-    base: a.total + b.total + c.bonus + item,
+    puro,
+    pavor,
+    va,
+    vb,
+    anulada,
+    aviso,
+    base: anulada ? 0 : va + vb + c.bonus + item,
     disponivel: f.adv - Number(!!c.bazinga),
   };
 }
@@ -64,11 +99,11 @@ export type Rolagem = ReturnType<typeof lancar>;
 export const linha = (r: Rolagem["a"]) =>
   r.faces.map((x) => "d" + x.d + " [" + x.valor + "]").join(" → ");
 export function resolver(f: Ficha, r: Rolagem, gasto: number) {
-  if (!inteiro(gasto) || gasto > r.disponivel)
+  if (!inteiro(gasto) || gasto > r.disponivel || (r.anulada && gasto > 0))
     throw Error("Adversidade insuficiente.");
   const { c, h, dupla, natural, a, b, item } = r;
   const total = r.base + gasto;
-  const sucesso = natural || dupla || total >= c.dt;
+  const sucesso = !r.anulada && (natural || dupla || total >= c.dt);
   const primeira = c.social && f.origem === "Patricinha" && !f.socialFalhou;
   const ganho = sucesso
     ? 0
@@ -77,10 +112,11 @@ export function resolver(f: Ficha, r: Rolagem, gasto: number) {
       : 1;
   const adv = Math.min(5, r.disponivel - gasto + ganho);
   const texto = [
-    c.habilidade,
+    !r.puro && c.habilidade,
     c.bazinga && "Bazinga! −1 PA",
     c.atributo + " " + linha(a),
-    h + " " + linha(b),
+    !r.puro && h + " " + linha(b),
+    r.pavor && "Pavor d" + r.pavor.d + " [" + r.pavor.valor + "]",
     item && "Item +" + item,
     c.bonus && "Bônus +" + c.bonus,
     gasto && "PA +" + gasto,
@@ -88,6 +124,7 @@ export function resolver(f: Ficha, r: Rolagem, gasto: number) {
     dupla && "Dupla explosão",
     total + " / DT " + c.dt,
     sucesso ? "Sucesso" : "Falha",
+    r.aviso,
   ]
     .filter(Boolean)
     .join(" · ");

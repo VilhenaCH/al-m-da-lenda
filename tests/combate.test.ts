@@ -136,3 +136,15 @@ it("combina acuidade, esquiva e ataques sem armas", () => {
   expect(d.detalhe).toContain("Dano 2");
   expect(d.patch.itens).toBeUndefined();
 });
+it("mostra Pavor com munição e ajusta o acerto sem consumir novamente", () => {
+  const f = { ...equipado("Pistola"), pavor: 6 };
+  const rng = dados(6, 3, 4, 1);
+  const j = jogar(f, ataque(), "grupo", rng);
+  expect(j.sucesso).toBe(false);
+  expect(j.pavor?.valor).toBe(4);
+  expect(j.dadoRecurso?.valor).toBe(1);
+  const a = gastar(j, { ...f, ...j.patch }, rng);
+  expect(a.sucesso).toBe(true);
+  expect(a.patch.itens).toEqual(j.patch.itens);
+  expect(rng).toHaveBeenCalledTimes(4);
+});

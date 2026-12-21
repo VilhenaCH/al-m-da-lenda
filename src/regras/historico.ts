@@ -151,7 +151,9 @@ export function lerRolagem(texto: string, livre = false): Leitura {
     r.titulo = partes[0];
     r.total = total[1];
     for (const p of partes.slice(2)) {
-      const g = grupo(r.titulo, p);
+      const g = p.startsWith("Pavor d")
+        ? grupo("Pavor", p.slice(6))
+        : grupo(r.titulo, p);
       if (g) r.dados.push(g);
       else r.notas.push(p);
     }
