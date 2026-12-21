@@ -207,10 +207,3 @@ export const origens = [
 }[];
 export type Origem = (typeof origens)[number];
 export const militar = ["Luta", "Pontaria", "Sangue-frio"] as const;
-export const exemplos = [
-  "Atento",
-  "Teimoso",
-  "Generoso",
-  "Audacioso",
-  "Brincalhão",
-];

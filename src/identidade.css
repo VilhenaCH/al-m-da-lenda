@@ -1,0 +1,124 @@
+.identidade-jogo {
+  --sinal: #ff3b30;
+  --fundo: #0b0c0a;
+  --filete: #393b37;
+  background: var(--fundo);
+  color: #efeee6;
+  min-width: 0;
+  font:
+    400 14px/1.5 "IBM Plex Mono",
+    monospace;
+  font-variant-numeric: tabular-nums;
+}
+.identidade-jogo :is(button, select, input, strong, small, h3, p) {
+  font-family: inherit;
+  border-radius: 0;
+  box-shadow: none;
+  letter-spacing: normal;
+}
+.identidade-jogo button {
+  min-height: 44px;
+  border: 1px solid var(--filete);
+  background: var(--fundo);
+  color: inherit;
+  padding: 8px;
+  line-height: 1.35;
+}
+.identidade-jogo button:is(:hover, :focus-visible):enabled {
+  border-color: var(--sinal);
+  background: #1d1715;
+}
+.identidade-jogo button:disabled {
+  opacity: 0.52;
+}
+.identidade-jogo small {
+  font-size: 12px;
+  color: #bebeb5;
+}
+.identidade-jogo button[aria-pressed="true"] {
+  border-color: var(--sinal);
+  background: #281511;
+}
+.construir {
+  border: 1px solid var(--filete);
+  padding: clamp(10px, 3vw, 25px);
+  max-width: 740px;
+}
+.modos-tracos {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 6px;
+}
+.distribuir {
+  margin-top: 16px;
+}
+.distribuir > strong {
+  display: block;
+  padding-bottom: 10px;
+}
+.linha-grau {
+  border-top: 1px solid var(--filete);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 42px 60px 42px;
+  align-items: center;
+  gap: 3px;
+  padding: 8px 0;
+}
+.linha-grau > span {
+  text-align: center;
+  font-size: 13px;
+}
+.linha-grau small {
+  display: block;
+}
+.linha-grau .selecionar-traco {
+  justify-content: space-between;
+  text-align: left;
+  border: 0;
+}
+.linha-grau :is(button, strong) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.selecao-marcas {
+  display: grid;
+  gap: 10px;
+  grid-template-rows: auto;
+  padding: 4px;
+}
+.selecao-marcas label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 8px;
+}
+.opcoes-marcas {
+  overflow-y: auto;
+  max-height: min(48dvh, 480px);
+  overscroll-behavior: contain;
+  scrollbar-color: #676860 var(--fundo);
+}
+.opcoes-marcas button {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  justify-content: stretch;
+  width: 100%;
+  padding: 12px;
+  border-width: 1px 0 0;
+  white-space: normal;
+}
+.opcoes-marcas button > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.opcoes-marcas button > span:last-child {
+  font-size: 13px;
+  color: #d2d0c7;
+  line-height: 1.55;
+}
+.opcoes-marcas svg {
+  color: var(--sinal);
+}

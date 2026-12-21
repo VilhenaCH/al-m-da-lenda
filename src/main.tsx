@@ -9,6 +9,7 @@ import "./personagem.css";
 import "./leitura.css";
 import "./jogo.css";
 import "./historico.css";
+import "./identidade.css";
 import { conectar } from "./nuvem";
 const root = createRoot(document.getElementById("root")!);
 root.render(<main className="wrap library">Conectando ao Além da Lenda…</main>);

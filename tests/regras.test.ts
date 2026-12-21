@@ -21,7 +21,8 @@ const exemplo = (n = 0) => {
   const o = origens[n],
     f = escolher(nova(), o, o.options[0]);
   f.livres = lista.filter((t) => !fixos(f).includes(t)).slice(0, 4);
-  f.tracos = ["A", "B", "C", "D"];
+  f.tracos = ["Atento", "Perspicaz", "Teimoso", "Generoso"];
+  f.graus = [2, 1, 2, 1];
   f.nome = "Teste";
   if (o.name === "Militar") f.promocao = "Pontaria";
   atributos.forEach((a, i) => (f.dados = distribuir(f, a, 4 + i * 2)));

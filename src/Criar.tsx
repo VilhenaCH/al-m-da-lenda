@@ -1,3 +1,5 @@
+import { EscolhaTracos } from "./EscolhaTracos";
+import { grau, marcas } from "./regras/identidade";
 import { imagemSegura } from "./Fotos";
 import { IconeAtributo } from "./IconeAtributo";
 import { Poder, Destaques } from "./Origem";
@@ -14,7 +16,6 @@ import {
 } from "lucide-react";
 import {
   atributos,
-  exemplos,
   habilidades,
   lista,
   militar,
@@ -34,7 +35,6 @@ import {
   treino,
 } from "./regras/ficha";
 import {
-  Campo,
   campos,
   chaves,
   Janela,
@@ -55,7 +55,7 @@ const titulos = [
   "Escolha sua origem",
   "Distribua os dados",
   "Escolha quatro treinos livres",
-  "Defina quatro traços",
+  "Traços e trauma inicial",
   "Quem sobreviveu?",
   "Confira a ficha",
 ];
@@ -63,7 +63,7 @@ const dicas = [
   "Escolha uma origem e confirme os treinos.",
   "Use cada dado uma vez.",
   "Complete os treinos e o efeito da origem.",
-  "Preencha os quatro traços.",
+  "Complete a seleção e distribua dois aumentos.",
   "Informe o nome do sobrevivente.",
 ];
 function Escolha({ f, alterar }: Editor) {
@@ -192,13 +192,15 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
     alterar({ etapa: n });
     window.scrollTo(0, 0);
   };
-  const traco = (k: number, v: string) =>
-    alterar({ tracos: f.tracos.map((t, j) => (j === k ? v : t)) });
+
   const contagem = [
     f.origem || "Nenhuma origem",
     f.dados.Corpo ? maxPV(f) + " PV" : "Corpo pendente",
     f.livres.length + " / 4 livres",
-    f.tracos.filter((t) => t.trim()).length + " / 4 traços",
+    f.tracos.filter((t) => t.trim()).length +
+      " / " +
+      f.tracos.length +
+      " traços",
     f.nome || "Sem nome",
     pronto ? "Ficha completa" : "Há pendências",
   ][i];
@@ -214,7 +216,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                 "Sua vida antes do incidente define dois treinos e uma habilidade própria.",
                 "Ao escolher um dado já usado, os atributos trocam de dado.",
                 "Os treinos de origem estão reservados. As demais habilidades começam em d4.",
-                "Cada traço pode ajudar uma vez por cena.",
+                "Escolha quatro traços ou cinco com um trauma. Distribua dois aumentos de grau.",
                 "Só o nome do sobrevivente é obrigatório.",
                 "Revise as escolhas antes de começar a jogar.",
               ][i]
@@ -330,37 +332,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             </div>
           </>
         )}
-        {i === 3 && (
-          <>
-            <div className="form">
-              {f.tracos.map((t, k) => (
-                <Campo
-                  key={k}
-                  titulo={"Traço " + (k + 1)}
-                  valor={t}
-                  set={(v) => traco(k, v)}
-                />
-              ))}
-            </div>
-            <h3>Exemplos</h3>
-            <div className="actions">
-              {exemplos.map((t) => (
-                <button
-                  key={t}
-                  disabled={f.tracos.includes(t) || ok[3]}
-                  onClick={() =>
-                    traco(
-                      f.tracos.findIndex((x) => !x.trim()),
-                      t,
-                    )
-                  }
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
+        {i === 3 && <EscolhaTracos {...{ f, alterar }} />}
         {i === 4 && <Perfil {...{ f, alterar }} />}
         {i === 5 && (
           <>
@@ -388,7 +360,14 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                   </p>
                 ))}
                 <h3>Traços</h3>
-                {f.tracos.join(" · ")}
+                {f.tracos.map((t, j) => (
+                  <p key={j}>
+                    {t || "Pendente"} · Grau {grau(f, j)}
+                  </p>
+                ))}
+                {marcas(f).map((m, j) => (
+                  <p key={j}>Trauma · {m.nome}</p>
+                ))}
               </article>
               <article>
                 <h3>Treinos</h3>

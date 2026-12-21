@@ -1,3 +1,4 @@
+import { prontaIdentidade } from "./identidade";
 import {
   atributos,
   lista,
@@ -17,6 +18,14 @@ export type Ficha = {
   livres: Habilidade[];
   promocao: Habilidade | null;
   tracos: string[];
+  catalogoInicial?: boolean;
+  graus?: number[];
+  grausDefinidos?: boolean;
+  usosTracos?: number[];
+  superados?: number[];
+  pavor?: number;
+  cena?: number;
+  consequencia?: number;
   nome: string;
   jogador: string;
   foto?: string;
@@ -54,6 +63,7 @@ export function nova(): Ficha {
     dados: {},
     livres: [],
     promocao: null,
+    catalogoInicial: true,
     tracos: ["", "", "", ""],
     nome: "",
     jogador: "",
@@ -129,14 +139,21 @@ export function etapas(f: Ficha) {
       new Set(todos).size === 6 &&
       todos.every((s) => lista.includes(s)) &&
       (f.origem !== "Militar" || militar.some((s) => s === f.promocao)),
-    f.tracos.length === 4 && f.tracos.every((s) => !!s.trim()),
+    prontaIdentidade(f),
     !!f.nome.trim(),
   ];
 }
 export function finalizar(f: Ficha) {
   if (f.pronta || !etapas(f).every(Boolean))
     throw Error("Revise as etapas pendentes.");
-  return { ...f, nome: f.nome.trim(), pv: maxPV(f), adv: 0, pronta: true };
+  return {
+    ...f,
+    nome: f.nome.trim(),
+    pv: maxPV(f),
+    adv: 0,
+    pronta: true,
+    grausDefinidos: true,
+  };
 }
 export const carga = (f: Ficha) =>
   f.itens.reduce((a, b) => a + (b.local === "equipado" ? 0 : b.espacos), 0);
