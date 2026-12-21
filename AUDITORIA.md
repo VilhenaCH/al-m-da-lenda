@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Histórico de rolagens · 21/12/2026 · Codex
+
+[Histórico](src/Mesa.tsx) organiza as cinco jogadas recentes e até quarenta anteriores na ficha e na campanha. Cada [entrada](src/EntradaHistorico.tsx) mantém sua própria expansão ao receber novas jogadas. O [leitor de registros](src/regras/historico.ts) separa dados, ajustes e efeitos para exibição. Ele preserva o resultado registrado, inclusive em sucessos automáticos. Formatos desconhecidos mantêm o texto original nos detalhes. Ao alterar o formato das rolagens, confira os [testes do histórico](tests/historico.test.tsx) e a leitura de versões anteriores. Sem migração do Firestore.
+
 ## Fichas do mestre · 18/12/2026 · Codex
 
 Em [Painel](src/Painel.tsx), o mestre abre [Minhas fichas](src/VincularFichas.tsx) pela aba Fichas da campanha atual. [App](src/App.tsx) confere de novo o mestre, a campanha ativa e as fichas próprias finalizadas sem vínculo ou gravação pendente. Cada ficha usa a fila de salvamento existente com edição do dono e acesso privado por padrão. A seleção em lote gera uma transação por ficha. O histórico solo continua com o dono, conforme [nuvem](src/nuvem.ts). A transferência de outra mesa permanece disponível em Acesso. [Testes de fluxo](tests/fluxo.test.tsx) cobrem seleção múltipla, busca por nome sem acento, permissões, duplicatas e retorno à campanha.

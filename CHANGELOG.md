@@ -4,6 +4,14 @@
 
 As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
 
+## 21/12/2026
+
+### Histórico de rolagens · Codex
+
+- A ficha e a campanha mostram uma linha por jogada com ação, personagem, hora e resultado. Cada linha abre os dados por atributo e habilidade, subtotais, modificadores e consequências.
+- Rerrolagens e ajustes de PA continuam separados, com referência à jogada original nos detalhes. Os registros e as regras de acesso foram preservados.
+- Compilação e 97 testes aprovados sobre a [revisão de áudio anterior](https://github.com/VilhenaCH/al-m-da-lenda/commit/be3f7278753df4b04548927e2c22047ee92953ee).
+
 ## 18/12/2026
 
 ### Som de explosão e resultado nas rolagens privadas · Claude (revisão pendente)

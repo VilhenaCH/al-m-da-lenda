@@ -21,7 +21,8 @@ import { Pontos } from "./Pontos";
 import { Inventario } from "./Inventario";
 import { Tracos } from "./Tracos";
 
-import { canais, type Canal, type Campanha, type Evento } from "./campanha";
+import type { Canal, Campanha, Evento } from "./campanha";
+import { EntradaHistorico } from "./EntradaHistorico";
 import "./mesa.css";
 type Jogo = {
   f: Ficha;
@@ -342,28 +343,22 @@ export function Historico({
             x.texto.startsWith("Rerrolagem") ||
             x.texto.startsWith("Ajuste #"),
         )
-        .map((x) => ({ ...x, nome: f.nome, canal: "eu" as Canal })),
+        .map((x) => ({
+          ...x,
+          nome: f.nome,
+          canal: "eu" as Canal,
+          chave: JSON.stringify([f.id, x.quando, x.texto]),
+        })),
     ),
-    ...extras,
+    ...extras.map((x) => ({ ...x, chave: x.autor + "/" + x.id })),
   ]
     .sort((a, b) => b.quando - a.quando)
     .slice(0, 45);
   return (
     <>
       {!eventos.length && <p>Nenhuma rolagem registrada.</p>}
-      {eventos.slice(0, aberto ? 45 : 5).map((x, i) => (
-        <div className="event" key={i}>
-          <small>
-            {new Date(x.quando).toLocaleString("pt-BR")} ·{" "}
-            {"livre" in x && x.livre === true ? (
-              <b className="livre-mestre">Mestre · Rolagem livre</b>
-            ) : (
-              x.nome
-            )}{" "}
-            · {canais[x.canal]}
-          </small>
-          {x.texto}
-        </div>
+      {eventos.slice(0, aberto ? 45 : 5).map((x) => (
+        <EntradaHistorico key={x.chave} evento={x} />
       ))}
       {eventos.length > 5 && (
         <button

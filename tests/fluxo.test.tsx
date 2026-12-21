@@ -192,9 +192,13 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   clicar(/Rolar d8/);
   expect(await screen.findByText(/Falha · 2/)).toBeTruthy();
   clicar(/Fechar rolagem/);
-  expect(screen.getByText(/DT 9 · Falha/)).toBeTruthy();
+  expect(
+    botao(/Investigação.*Lia.*DT 9.*Falha/).getAttribute("aria-expanded"),
+  ).toBe("false");
   clicar(/^Campanhas$/);
-  expect(screen.queryByText(/DT 9 · Falha/)).toBeNull();
+  expect(
+    screen.queryByRole("button", { name: /Investigação.*Lia.*DT 9.*Falha/ }),
+  ).toBeNull();
   expect(screen.queryByText(/Histórico da mesa/)).toBeNull();
   clicar(/^Sobreviventes$/);
   expect(botao(/24\/24 PV/)).toBeTruthy();
