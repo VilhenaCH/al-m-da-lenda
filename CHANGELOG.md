@@ -8,7 +8,7 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ### DT personalizada · Codex · OpenAI
 
-- O campo de DT ocupa a quarta coluna da mesma grade de Fácil, Média e Difícil. O fundo âmbar, o lápis e o destaque de foco sinalizam a edição. O celular solicita teclado numérico.
+- O campo de DT ocupa a quarta coluna da mesma grade de Fácil, Média e Difícil. O fundo âmbar, o lápis e o destaque de foco sinalizam a edição. O celular solicita teclado numérico. Os botões anunciam o número e o nome do nível separadamente.
 
 ### Transições nativas · Codex · OpenAI
 

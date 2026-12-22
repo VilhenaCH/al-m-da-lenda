@@ -58,6 +58,11 @@ const opcoesIniciais: Opcoes = {
   social: false,
   bazinga: "",
 };
+const dificuldades = [
+  [7, "Fácil"],
+  [9, "Média"],
+  [12, "Difícil"],
+] as const;
 function Preparar({
   f,
   alterar,
@@ -68,15 +73,16 @@ function Preparar({
   return (
     <div className="rolar-teste">
       <div className="actions valores-dt">
-        {[7, 9, 12].map((d) => (
+        {dificuldades.map(([d, nome]) => (
           <button
             key={d}
             type="button"
+            aria-label={"DT " + d + " " + nome}
             aria-pressed={c.dt === d}
             onClick={() => config({ ...c, dt: d })}
           >
             <b>{d}</b>
-            <small>{d === 7 ? "Fácil" : d === 9 ? "Média" : "Difícil"}</small>
+            <small>{nome}</small>
           </button>
         ))}
         <label className="dt-livre" title="Editar DT">
