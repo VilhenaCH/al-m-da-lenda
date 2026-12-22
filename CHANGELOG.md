@@ -6,6 +6,10 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 22/12/2026
 
+### DT personalizada · Codex · OpenAI
+
+- O campo de DT ocupa a quarta coluna da mesma grade de Fácil, Média e Difícil. O fundo âmbar, o lápis e o destaque de foco sinalizam a edição. O celular solicita teclado numérico.
+
 ### Transições nativas · Codex · OpenAI
 
 - Abertura em sequência, títulos revelados por linha, indicadores deslizantes, sublinhado no cabeçalho e entrada dos cartões conforme a rolagem. Elevação e zoom dependem de mouse.

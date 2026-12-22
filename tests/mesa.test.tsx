@@ -400,6 +400,18 @@ it.each([3, 9])(
   },
   15000,
 );
+it("mantém a DT em sincronia com o nível selecionado e permite editar o valor", () => {
+  render(<F />);
+  click(/^Luta/);
+  const dt = screen.getByLabelText("DT personalizada") as HTMLInputElement;
+  expect(dt.inputMode).toBe("numeric");
+  click(/12 Difícil/);
+  expect(dt.value).toBe("12");
+  fireEvent.change(dt, { target: { value: "17" } });
+  expect(button(/12 Difícil/).getAttribute("aria-pressed")).toBe("false");
+  click(/7 Fácil/);
+  expect(dt.value).toBe("7");
+});
 it("rola no toque, conserva DT e público e aplica PA sem sortear de novo", () => {
   render(<F />);
   click(/^1 PA$/);

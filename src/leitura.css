@@ -367,35 +367,80 @@ header nav button {
 }
 .rolar-teste .valores-dt {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(64px, 1.05fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
   gap: 5px;
 }
-.valores-dt button {
-  padding: 5px;
-  flex-direction: column;
+.valores-dt :is(button, .dt-livre) {
+  display: grid;
+  grid-template-rows: 24px 17px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 58px;
+  margin: 0;
+  padding: 6px 2px;
   gap: 1px;
-  font-size: 16px;
+  text-align: center;
+}
+.valores-dt button b,
+.valores-dt .dt-livre input[type="number"] {
+  font: 700 17px/24px var(--numeros);
+  font-variant-numeric: tabular-nums;
 }
 .valores-dt small {
-  font:
-    12px "IBM Plex Mono",
-    monospace;
+  font: 400 12px/17px var(--numeros);
 }
 .valores-dt .dt-livre {
-  min-width: 0;
-  margin: 0;
-  display: grid;
-  gap: 0;
-  text-align: center;
-  font-size: 12px;
+  background: var(--carvao);
+  border: 1px solid var(--bronze);
+  cursor: text;
+  color: var(--ambar);
 }
-.valores-dt input {
+.valores-dt .dt-livre:focus-within {
+  outline: 2px solid var(--ambar);
+  outline-offset: 1px;
+}
+.valores-dt .dt-livre:has(input:invalid) {
+  border-color: var(--red);
+  color: #ff9189;
+}
+.valores-dt .dt-livre small {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 600;
+}
+.dt-livre small svg {
+  width: 12px;
+  height: 12px;
+}
+.valores-dt .dt-livre input[type="number"] {
   min-width: 0;
-  height: 36px;
+  min-height: 0;
+  height: 24px;
   width: 100%;
-  padding: 6px 3px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  outline: 0;
+  background: none;
   text-align: center;
-  font: 16px var(--numeros);
+  color: inherit;
+  appearance: textfield;
+}
+.dt-livre input::-webkit-inner-spin-button,
+.dt-livre input::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
+}
+@media (max-width: 360px) {
+  .valores-dt small {
+    font-size: 11px;
+  }
 }
 .antes-rolar {
   margin-block: 12px;

@@ -1,3 +1,4 @@
+import { Pencil } from "./Icones";
 import { useIndicador, useRealce } from "./Transicoes";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { emCena, gravarCena, novoVinculo } from "./regras/cena";
@@ -74,13 +75,14 @@ function Preparar({
             aria-pressed={c.dt === d}
             onClick={() => config({ ...c, dt: d })}
           >
-            {d}
+            <b>{d}</b>
             <small>{d === 7 ? "Fácil" : d === 9 ? "Média" : "Difícil"}</small>
           </button>
         ))}
-        <label className="dt-livre">
-          DT
+        <label className="dt-livre" title="Editar DT">
           <input
+            inputMode="numeric"
+            onFocus={(e) => e.currentTarget.select()}
             aria-label="DT personalizada"
             type="number"
             required
@@ -89,6 +91,9 @@ function Preparar({
             value={c.dt || ""}
             onChange={(e) => config({ ...c, dt: +e.target.value })}
           />
+          <small>
+            <Pencil /> DT
+          </small>
         </label>
       </div>
       <details className="opcoes-teste">

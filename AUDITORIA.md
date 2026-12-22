@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Alinhamento da DT · 22/12/2026 · Codex · OpenAI
+
+[Preparar](src/Mesa.tsx) compartilha a mesma grade entre os modos normal e rápido. [leitura.css](src/leitura.css) alinha as quatro colunas e separa o valor do rótulo em duas linhas. [Teste de mesa](tests/mesa.test.tsx) confere a troca entre níveis e o valor manual. No celular, abra Luta, escolha Difícil, digite 123 no bloco âmbar e volte a Fácil. Repita com Rolagem rápida antes de tocar em uma habilidade.
+
 ## Movimento nativo · 22/12/2026 · Codex · OpenAI
 
 | Arquivos | O que conferir |
