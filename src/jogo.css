@@ -20,8 +20,8 @@ button.segurar {
 }
 .segurar-tempo {
   font:
-    500 11px "IBM Plex Sans",
-    sans-serif;
+    500 11px "IBM Plex Mono",
+    monospace;
   letter-spacing: 0.03em;
 }
 .segurar::after {
@@ -31,12 +31,12 @@ button.segurar {
   left: 0;
   width: 100%;
   height: 5px;
-  background: #ffd9a0;
+  background: #ebebe7;
   transform: scaleX(0);
   transform-origin: left;
 }
 button.segurar[data-ativo="true"] {
-  background: #82261f;
+  background: #86332e;
   color: white;
 }
 button.segurar[data-ativo="true"]::after {
@@ -45,7 +45,7 @@ button.segurar[data-ativo="true"]::after {
 }
 .sinopse strong,
 .resumo-poder strong {
-  color: #eed6ac;
+  color: #ebebe7;
   display: inline;
   font: inherit;
   font-weight: 600;
@@ -55,7 +55,7 @@ button.segurar[data-ativo="true"]::after {
   height: 18px;
   vertical-align: middle;
   margin-right: 4px;
-  color: var(--ouro);
+  color: var(--destaque);
 }
 button.teste-isolado {
   display: flex;
@@ -102,8 +102,8 @@ button.teste-isolado {
   gap: 3px;
   letter-spacing: 0;
   font:
-    400 12px "IBM Plex Sans",
-    sans-serif;
+    400 12px "IBM Plex Mono",
+    monospace;
   min-height: 27px;
   min-width: 82px;
   margin: 0;
@@ -125,15 +125,15 @@ button.teste-isolado {
   padding: 0;
 }
 .troca-atributo:focus-within {
-  outline: 1px solid var(--ouro);
+  outline: 1px solid var(--destaque);
   outline-offset: 2px;
 }
 .linha-hab .troca-atributo:is(:hover, .escolhido) {
-  color: #efc38d;
+  color: #ebebe7;
 }
 .ajuste-habilidade {
   background: #1a1a16;
-  border-left: 2px solid #975943;
+  border-left: 2px solid #86332e;
   padding: 1px 11px 12px;
 }
 .ajuste-habilidade button.wide {
@@ -154,13 +154,13 @@ button.teste-isolado {
   gap: 6px;
   padding: 5px 9px;
   font:
-    500 13px "IBM Plex Sans",
-    sans-serif;
+    500 13px "IBM Plex Mono",
+    monospace;
   background: #191916;
 }
 .publico-teste .gatilho svg {
   width: 15px;
-  color: var(--ouro);
+  color: var(--destaque);
 }
 .publico-teste .gatilho svg:last-child {
   width: 11px;
@@ -174,8 +174,8 @@ button.teste-isolado {
   right: auto;
 }
 .publico-teste .opcoes-menu button[aria-pressed="true"] {
-  color: #f7c78d;
-  background: #31291e;
+  color: #ebebe7;
+  background: #292a27;
 }
 .combate h3 {
   margin: 0;
@@ -190,9 +190,9 @@ button.teste-isolado {
   padding: 7px;
 }
 .combate button[aria-pressed="true"] {
-  background: #361e19;
-  color: #ffab96;
-  border-color: #964639;
+  background: #292a27;
+  color: #ff8981;
+  border-color: #86332e;
 }
 .arma-pronta,
 .defesa {
@@ -200,7 +200,6 @@ button.teste-isolado {
   padding: 13px;
   background: #141512;
   margin: 12px 0;
-  border-radius: 6px;
 }
 .arma-pronta .row b,
 .combate summary {
@@ -211,13 +210,13 @@ button.teste-isolado {
 .arma-pronta .row b svg,
 .combate summary svg {
   width: 18px;
-  color: var(--ouro);
+  color: var(--destaque);
 }
 .arma-pronta p,
 .combate details p {
   font-size: 14px;
   line-height: 1.45;
-  color: #cac0ac;
+  color: #c3c4be;
 }
 .arma-pronta small,
 .defesa small {
@@ -234,7 +233,7 @@ button.teste-isolado {
 }
 .combate summary::after {
   content: "+";
-  color: var(--ouro);
+  color: var(--destaque);
   margin-left: auto;
 }
 .combate details[open] > summary::after {
@@ -249,7 +248,7 @@ button.teste-isolado {
 .arma-pronta .dado-uso {
   padding: 6px 8px;
   min-height: 36px;
-  color: #e5c693;
+  color: #ebebe7;
   font-size: 13px;
 }
 .par-ataque {
@@ -280,13 +279,11 @@ button.teste-isolado {
   right: clamp(14px, 3vw, 48px);
   width: min(374px, 94vw);
   background: #151613;
-  color: #f4ecde;
-  border: 1px solid #68513b;
-  box-shadow:
-    0 10px 30px #000a,
-    inset 0 2px 0 #c18051;
+  color: #ebebe7;
+  border: 1px solid #777873;
+
   padding: 8px 13px 12px;
-  border-radius: 14px;
+
   max-height: min(48dvh, 440px);
   overflow: auto;
   overscroll-behavior: contain;
@@ -316,7 +313,7 @@ button.teste-isolado {
 }
 .barra-capsula button {
   border: 0;
-  color: #c9bcaa;
+  color: #c3c4be;
 }
 .barra-capsula .titulo-jogada {
   flex: 1;
@@ -333,7 +330,7 @@ button.teste-isolado {
 .titulo-jogada small {
   margin-left: auto;
   font-size: 12px;
-  color: #d9bd95;
+  color: #ebebe7;
 }
 .capsula .placar {
   font: 600 20px var(--numeros);
@@ -342,10 +339,10 @@ button.teste-isolado {
   margin: 2px 0 5px;
 }
 .placar.acerto {
-  color: #b2dab2;
+  color: #c3c4be;
 }
 .placar.erro {
-  color: #ff8576;
+  color: #ff8981;
 }
 .capsula :is(p, summary, small, .detalhe-jogada) {
   font-size: 13px;
@@ -354,15 +351,15 @@ button.teste-isolado {
   overflow-wrap: anywhere;
 }
 .capsula summary {
-  color: #d5ccbc;
+  color: #ebebe7;
   cursor: pointer;
 }
 .capsula .bowl {
   margin: 1px 0;
   padding: 2px 5px;
   border: 0;
-  box-shadow: none;
-  background: radial-gradient(ellipse, #382c20, #151613 74%);
+
+  background: radial-gradient(ellipse, #292a27, #151613 74%);
 }
 .capsula .bowl strong {
   white-space: nowrap;
@@ -387,10 +384,10 @@ button.teste-isolado {
   flex: 1;
   min-height: 40px;
   background: #24241f;
-  border-color: #484539;
+  border-color: #41423e;
 }
 .comandos-jogada button:first-child:not(:only-child) {
-  color: #ffc68c;
+  color: #ebebe7;
 }
 .site[data-suave="true"] .capsula {
   animation: alternar-aba 0.16s ease-out;

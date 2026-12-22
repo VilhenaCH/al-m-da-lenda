@@ -32,14 +32,9 @@ function Serra({ id }: { id: string }) {
       <rect
         width="360"
         height="112"
-        fill={["#393530", "#343b3c", "#433632"][tom]}
+        fill={["#383936", "#4a4b48", "#2c2d2b"][tom]}
       />
-      <circle
-        cx="255"
-        cy="56"
-        r="44"
-        fill={["#d94a35", "#9dbfbb", "#e1a564"][tom]}
-      />
+      <circle cx={[245, 196, 140][tom]} cy="56" r="44" fill="#FF3B30" />
       <path
         d="M0 68L53 53 118 67 172 46 219 60 279 70 360 39V112H0Z"
         fill="#252722"
@@ -56,7 +51,7 @@ function Serra({ id }: { id: string }) {
           stroke="#0e100f"
           strokeWidth="4"
         />
-        <path d="M285 41h7v6h-7zm10 0h7v6h-7z" fill="#dc7a49" />
+        <path d="M285 41h7v6h-7zm10 0h7v6h-7z" fill="#ff3b30" />
         {Array.from({ length: 52 }, (_, i) => {
           const x = i * 7.2,
             h = 16 + ((i * 37) % 25) + Math.abs(x - 225) * 0.16;

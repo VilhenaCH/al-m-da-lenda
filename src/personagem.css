@@ -15,7 +15,7 @@
 }
 .nome-personagem small {
   display: block;
-  color: #c2bcaf;
+  color: #c3c4be;
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
@@ -25,21 +25,21 @@
   font-size: 13px;
 }
 button.editar-ficha {
-  color: #f5dac1;
+  color: #ebebe7;
   background: #211d18;
-  border-color: #614836;
+  border-color: #41423e;
 }
 button.editar-ficha:hover:enabled {
-  border-color: #d99f71;
-  background: #30251e;
+  border-color: #ebebe7;
+  background: #292a27;
 }
 button.perigo {
-  color: #ef9b93;
+  color: #ff8981;
 }
 button.perigo:hover:enabled {
-  color: #ffcfc8;
-  background: #351817;
-  border-color: #ba5346;
+  color: #ff8981;
+  background: #292a27;
+  border-color: #ff3b30;
 }
 .cartao-personagem {
   min-width: 0;
@@ -70,7 +70,7 @@ button.perigo:hover:enabled {
   background: transparent;
 }
 .campanha:has(.abrir-mesa:hover) {
-  border-color: #aa6253;
+  border-color: #86332e;
 }
 .campanha .abrir-mesa:hover {
   background: #1d1e1b;
@@ -101,7 +101,7 @@ button.perigo:hover:enabled {
   background: #0b0c0be6;
   padding: 6px 9px;
   font-size: 12px;
-  color: #ede4d8;
+  color: #ebebe7;
 }
 .campanha .abrir-mesa strong {
   font-size: 19px;
@@ -130,7 +130,7 @@ button.perigo:hover:enabled {
 }
 .abrir-rotulo {
   justify-content: space-between;
-  color: #ff947f;
+  color: #ff8981;
 }
 .cartao-personagem .origin {
   width: 100%;
@@ -150,16 +150,7 @@ button.perigo:hover:enabled {
   gap: 6px;
   margin-top: 3px;
 }
-.lista-tracos span {
-  background: #21251f;
-  color: #d2dfca;
-  font-size: 12px;
-  letter-spacing: 0;
-  padding: 5px 9px;
-  border-left: 2px solid #899c7e;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
+
 .rodape-personagem {
   display: flex;
   border-top: 1px solid var(--line);
@@ -223,7 +214,7 @@ dialog:has(.editar-personagem) {
   grid-template-columns: minmax(0, 1fr);
   padding: 12px 14px 10px;
   border: 1px solid var(--line);
-  background: linear-gradient(145deg, #191615, #111210 70%);
+  background: var(--panel);
   gap: 10px;
 }
 .pontos {
@@ -247,7 +238,7 @@ dialog:has(.editar-personagem) {
 }
 .cabecalho-pontos output {
   font-size: 18px;
-  color: #ff857c;
+  color: #ff8981;
   white-space: nowrap;
   margin-left: auto;
 }
@@ -258,7 +249,7 @@ dialog:has(.editar-personagem) {
   letter-spacing: -0.02em;
 }
 .pa .cabecalho-pontos output {
-  color: #ffbb63;
+  color: #ebebe7;
 }
 .pontos .marcadores {
   display: grid;
@@ -277,7 +268,7 @@ dialog:has(.editar-personagem) {
   background: none;
   border: 0;
   opacity: 1;
-  border-radius: 5px;
+
   margin: 0;
   min-height: 34px;
   padding: 2px;
@@ -306,7 +297,7 @@ dialog:has(.editar-personagem) {
   transform: scale(0.9);
 }
 .pa .marcadores button[aria-pressed="true"] svg {
-  color: #e45a2d;
+  color: #ebebe7;
 }
 .marcadores button:nth-child(2n) {
   --inicio: -0.48s;

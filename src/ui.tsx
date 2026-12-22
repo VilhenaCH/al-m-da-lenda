@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import {
   X,
   Minus,
@@ -63,10 +63,19 @@ export function Janela({
   children: ReactNode;
 }) {
   const el = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = el.current!;
+    const origem = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      if (
+        origem instanceof HTMLElement &&
+        origem.isConnected &&
+        document.activeElement === document.body
+      )
+        origem.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog

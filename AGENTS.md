@@ -36,6 +36,10 @@ Confira o [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-de
 
 Siga o [desenho do escudo](docs/superpowers/specs/2026-12-21-escudo-cenas-design.md). Em campanha, reserve os ajustes de traços e Pavor ao escudo e mantenha a ficha do jogador compacta. Respeite a permissão do dono até no escudo. Use `emCena` antes de exibir ou rolar. Trocar o tipo mantém tudo. Avançar renova usos, interferências e a primeira falha social. Desligar e religar o Pavor exige selecionar novamente cada alvo. Verifique também a ficha solo, os canais secretos e a entrada tardia. As regras do Firestore ficam a cargo do autor.
 
+## Navegação da ficha · Codex · 22/12/2026
+
+Preserve o filtro e o foco ao voltar de uma ficha. Confira a grade e a lista com nomes longos e rascunhos. No celular, mantenha combate e itens acessíveis na barra inferior e confira a cápsula 3D com a gaveta aberta e fechada. No computador, teste o modo de duas colunas e o de três. Reutilize [Busca](src/Busca.tsx) e confira os estilos responsivos em [layout.css](src/layout.css).
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

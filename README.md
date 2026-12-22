@@ -4,6 +4,13 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Como encontrar os comandos da ficha
+
+- Em **Sobreviventes**, use a grade para comparar traços ou a lista para ver mais personagens. Filtre pelo nome ou pela origem, mesmo sem acentos. Ao voltar de uma ficha, a busca e o modo de exibição continuam como estavam.
+- Toque no dado de um atributo para testá-lo sozinho. Em **Habilidades**, busque pelo nome ou pelo atributo. Escolha o público e a rolagem rápida acima da busca. Para trocar o atributo, toque no nome dele abaixo da habilidade.
+- No celular, toque no resumo de PV e PA para abrir ou recolher os marcadores. A barra inferior dá acesso a **Perfil**, **Habilidades**, **Combate**, **Itens** e **Recursos**. Em Recursos, consulte o histórico, a evolução e a descrição. No computador, essas abas ficam junto da ficha.
+- Em **Campanhas**, abra uma mesa para ver os controles de cena. No escudo, expanda **Traços e traumas** para consultar um personagem ou use **Gerenciar** para ajustar os recursos permitidos.
+
 ## Escudo e cenas compartilhadas
 
 Abra uma campanha em **Campanhas**. A primeira cena começa em **Livre**. O mestre pode alternar entre Livre, Investigação, Combate, Perseguição e Furtividade sem mudar os usos nem os alvos. **Próxima cena** pede confirmação, renova os usos e as interferências de trauma, reinicia a primeira falha social e desliga o Pavor. Quem entrar depois verá a mesma cena.

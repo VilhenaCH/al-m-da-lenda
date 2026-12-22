@@ -4,6 +4,15 @@
 
 As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
 
+## 22/12/2026
+
+### Navegação e leitura da ficha · Codex · OpenAI
+
+- A entrada destaca o corvo e a paisagem. A biblioteca alterna entre grade com traços e lista compacta. Ao voltar, mantém a busca, a posição e o foco no personagem.
+- A ficha agrupa os cinco atributos, filtra habilidades pelo nome ou atributo e mantém público e rolagem rápida juntos. O celular ganhou atalhos de combate e itens. As anotações são recolhíveis.
+- O escudo reúne controles de cena e permite consultar traços e traumas sob demanda. As permissões e as regras de jogo permanecem iguais.
+- Compilação e 139 testes passaram. Verificação visual com fichas fictícias no Edge em 320, 390, 820, 1024 e 1366 px. Falta validar em aparelho físico. [Mapa da revisão](AUDITORIA.md).
+
 ## 21/12/2026
 
 ### Escudo e cenas compartilhadas · Codex · OpenAI

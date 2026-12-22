@@ -2,6 +2,12 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Organização da interface · 22/12/2026 · Codex · OpenAI
+
+- [App](src/App.tsx) controla a entrada, a biblioteca e a volta ao sobrevivente selecionado. [Busca](src/Busca.tsx) atende à biblioteca e às habilidades. [Janela](src/ui.tsx) devolve o foco ao fechar. Busca e modo de exibição ficam na sessão da interface.
+- [Mesa](src/Mesa.tsx) organiza atributos, marcadores, habilidades, recursos e atalhos móveis. [Painel](src/Painel.tsx) organiza os comandos do mestre e a consulta de traços por personagem. [Layout](src/layout.css) reúne a composição das telas e os ajustes de largura.
+- [Fluxo](tests/fluxo.test.tsx) testa o retorno e a limpeza da busca. [Mesa](tests/mesa.test.tsx) testa a busca e a troca entre habilidades, combate e itens. As verificações visuais no Edge usaram dados fictícios. Esta revisão preserva o formato das fichas, as regras de jogo e as permissões do Firestore.
+
 ## Escudo e cenas · 21/12/2026 · Codex · OpenAI
 
 [Desenho aprovado](docs/superpowers/specs/2026-12-21-escudo-cenas-design.md) · [Plano](docs/superpowers/plans/2026-12-21-escudo-cenas.md) · [Permissões](firestore.rules) · [Motor](src/regras/cena.ts) · [Painel](src/EscudoCena.tsx) · [Perfil vinculado](src/PerfilCena.tsx)

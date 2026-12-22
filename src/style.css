@@ -1,54 +1,15 @@
-.access .hero {
-  min-height: 100dvh;
-}
-.access .hero .land {
-  height: clamp(315px, 37vw, 650px);
-  width: 100%;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
-  mask-image: linear-gradient(transparent, #000 14% 85%, transparent);
-}
-.access .hero h1 {
-  margin: 20px 0;
-}
-.access .hero p {
-  max-width: min(440px, 85%);
-  font-size: 15px;
-  margin-bottom: 24px;
-  color: #eee;
-}
-@media (max-width: 800px) {
-  .access .hero .land {
-    top: 0;
-    left: 50%;
-    right: auto;
-    transform: translateX(-67%);
-    height: clamp(230px, 39vh, 330px);
-    width: clamp(976px, 165.36vh, 1400px);
-    mask-image: linear-gradient(black 60%, transparent);
-  }
-  .access .hero .wrap {
-    padding-top: clamp(220px, 37vh, 330px);
-    padding-bottom: 36px;
-  }
-  .access .hero h1 {
-    max-width: 100%;
-    font-size: clamp(28px, 7vw, 46px);
-  }
-}
 * {
   box-sizing: border-box;
 }
 :root {
-  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 14px;
   color: #efefeb;
   background: #0b0c0a;
   --bg: #0b0c0a;
-  --panel: #141512;
+  --panel: #141513;
   --muted: #a8aaa4;
-  --line: #32342f;
+  --line: #30312e;
   --red: #ff3b30;
   font-variant-numeric: tabular-nums;
   color-scheme: dark;
@@ -85,7 +46,7 @@ textarea {
   color: inherit;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 0;
+
   padding: 11px 15px;
   min-height: 44px;
   min-width: 0;
@@ -109,7 +70,7 @@ button:disabled {
 }
 button[aria-pressed="true"],
 button[aria-pressed="true"]:hover:enabled {
-  background: #241411;
+  background: #171815;
   border-color: var(--red);
   color: #fff;
 }
@@ -400,25 +361,6 @@ header .logo {
   background: #1e201b;
   border: 1px solid #363932;
 }
-.icon:before,
-.icon:after {
-  content: "";
-  width: 6px;
-  height: 6px;
-  position: absolute;
-}
-.icon:before {
-  left: -1px;
-  top: -1px;
-  border-top: 1px solid var(--red);
-  border-left: 1px solid var(--red);
-}
-.icon:after {
-  right: -1px;
-  bottom: -1px;
-  border-bottom: 1px solid var(--red);
-  border-right: 1px solid var(--red);
-}
 .icon svg {
   width: 27px;
   height: 27px;
@@ -497,8 +439,8 @@ footer {
   border-color: #30322e;
 }
 .primary:hover:enabled {
-  background: #ff675e;
-  border-color: #ff675e;
+  background: #ff3b30;
+  border-color: #ff3b30;
 }
 dialog {
   background: #131411;
@@ -625,7 +567,6 @@ meter {
 meter::-webkit-meter-bar {
   background: #32332e;
   border: 0;
-  border-radius: 0;
 }
 meter::-webkit-meter-optimum-value {
   background: var(--red);

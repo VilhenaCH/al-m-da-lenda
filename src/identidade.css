@@ -12,8 +12,7 @@
 }
 .identidade-jogo :is(button, select, input, strong, small, h3, p) {
   font-family: inherit;
-  border-radius: 0;
-  box-shadow: none;
+
   letter-spacing: normal;
 }
 .identidade-jogo button {
@@ -37,7 +36,7 @@
 }
 .identidade-jogo button[aria-pressed="true"] {
   border-color: var(--sinal);
-  background: #281511;
+  background: #171815;
 }
 .construir {
   border: 1px solid var(--filete);
@@ -171,7 +170,7 @@
 .registro button.alerta-pavor,
 .alerta-pavor,
 .leitura-pavor {
-  color: #ff8178;
+  color: #ff8981;
   border-color: var(--sinal, #ff3b30);
 }
 .acoes-marca {

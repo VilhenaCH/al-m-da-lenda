@@ -32,16 +32,16 @@ function Coracao() {
 function Fogo() {
   return (
     <g className="labareda" strokeLinejoin="round" strokeLinecap="round">
-      <path d={chama} fill="currentColor" stroke="#ffae74" strokeWidth="2.5" />
+      <path d={chama} fill="currentColor" stroke="#ff9389" strokeWidth="2.5" />
       <path
         d="M27 65Q14 53 21 44L27 49Q26 37 36 27Q36 43 44 46L49 40Q54 54 39 64"
-        stroke="#883120"
+        stroke="#6a1a15"
         strokeWidth="3.5"
         fill="none"
       />
       <path
         d="M29 61Q29 54 34 50M27 31L32 23"
-        stroke="#ffc394"
+        stroke="#ffbcb6"
         strokeWidth="3"
         fill="none"
       />

@@ -333,3 +333,29 @@ it("descarta o custo de uma jogada atrasada e libera a próxima tentativa", asyn
   await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2));
   expect(gravar.mock.calls[1][1].adv).toBe(gravar.mock.calls[0][1].adv);
 }, 15000);
+it("mantém busca, modo de exibição e acesso aos PV ao abrir e voltar da ficha", async () => {
+  const f: Ficha = {
+    ...nova(),
+    nome: "Ágata",
+    pronta: true,
+    origem: "Militar",
+    pv: 12,
+  };
+  render(<App nuvem={{ ...conta, ler: async () => [f, nova()] }} />);
+  const buscar = await screen.findByLabelText("Filtrar fichas");
+  fireEvent.change(buscar, { target: { value: "agata" } });
+  clicar(/^Ver em lista$/);
+  expect(screen.queryByText("Sem nome")).toBeNull();
+  clicar(/^Ágata · Militar · 12\//);
+  clicar(/^Fichas$/);
+  expect(botao(/^Ver em lista$/).getAttribute("aria-pressed")).toBe("true");
+  expect(document.activeElement).toBe(botao(/^Ágata · Militar · 12\//));
+  expect(screen.getByDisplayValue("agata")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Filtrar fichas"), {
+    target: { value: "inexistente" },
+  });
+  expect(screen.getByText("Nenhuma ficha encontrada.")).toBeTruthy();
+  clicar(/Limpar · Filtrar fichas/);
+  expect(screen.getByText("Sem nome")).toBeTruthy();
+  expect(document.activeElement).toBe(screen.getByLabelText("Filtrar fichas"));
+});

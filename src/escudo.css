@@ -10,7 +10,7 @@
   place-items: center;
   object-fit: cover;
   background: #22231e;
-  color: #e7c49c;
+  color: #ebebe7;
   flex: none;
   width: 58px;
   height: 58px;
@@ -20,7 +20,7 @@
 .avatar-jogador {
   width: 40px;
   height: 40px;
-  border-radius: 50%;
+
   font-size: 14px;
 }
 .avatar-jogador img {
@@ -57,7 +57,6 @@
   margin: 18px 0;
 }
 .foto-editor.avatar .miniatura {
-  border-radius: 50%;
 }
 .miniatura {
   width: 84px;
@@ -83,7 +82,6 @@
   max-width: 100%;
 }
 .avatar .corte canvas {
-  border-radius: 50%;
   max-width: 185px;
 }
 .corte label {
@@ -210,14 +208,14 @@
   font-size: 12px;
 }
 .abas-mesa button[aria-pressed="true"] {
-  background: #251915;
-  border-color: #844033;
-  color: #ffb6a3;
+  background: #171815;
+  border-color: #86332e;
+  color: #ff8981;
 }
 .operacoes .resumo {
   align-items: start;
   gap: 15px;
-  border-left: 2px solid #705838;
+  border-left: 2px solid #777873;
 }
 .resumo > span:last-child {
   min-width: 0;
@@ -232,7 +230,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  color: #eed2ac;
+  color: #ebebe7;
   font-size: 12px;
   margin: 10px 0;
 }
@@ -274,7 +272,7 @@
 }
 .pessoa .actions button,
 .formula .actions button {
-  color: #e0c096;
+  color: #ebebe7;
 }
 .convite,
 .formula,
@@ -286,7 +284,7 @@
 }
 .convite code {
   display: block;
-  color: #eacba7;
+  color: #ebebe7;
   line-height: 1.6;
   margin: 8px 0 14px;
   user-select: all;
@@ -301,7 +299,7 @@
   margin: 5px 0;
 }
 .nota svg {
-  color: #efc796;
+  color: #ebebe7;
 }
 .dados-botoes {
   display: grid;
@@ -311,9 +309,9 @@
 .dados-botoes button {
   font-size: 17px;
   padding: 10px 0;
-  color: #efc796;
+  color: #ebebe7;
   background: linear-gradient(#2c2c24, #191a16);
-  border-color: #4b4538;
+  border-color: #41423e;
 }
 .formula .actions:not(:empty) {
   margin-top: 12px;
@@ -329,14 +327,14 @@
   margin: 15px 0 0;
 }
 .total-livre {
-  border-top: 2px solid #cfad80;
+  border-top: 2px solid #c3c4be;
   text-align: center;
 }
 .total-livre strong {
   display: block;
   font-size: 23px;
   margin-top: 12px;
-  color: #efc796;
+  color: #ebebe7;
 }
 .total-livre p {
   font-size: 12px;
@@ -489,14 +487,13 @@
   }
 }
 .banner .eyebrow {
-  color: #ff9684;
-  text-shadow: 0 1px 4px #000;
+  color: #ff8981;
 }
 .banner .eyebrow:before {
-  background: #ff6755;
+  background: #ff3b30;
 }
 .escudo .historico .event .livre-mestre {
-  color: #efc796;
+  color: #ebebe7;
 }
 .topo-vinculos,
 .acesso-vinculo,
@@ -516,9 +513,9 @@
 .topo-vinculos .adicionar-ficha {
   padding: 8px 12px;
   min-height: 40px;
-  background: #251915;
-  border-color: #844033;
-  color: #ffb6a3;
+  background: #171815;
+  border-color: #86332e;
+  color: #ff8981;
   font-size: 14px;
 }
 .vincular-fichas {
@@ -562,17 +559,16 @@
   height: 22px;
   flex: none;
   margin-left: auto;
-  border: 1px solid #766e5d;
-  border-radius: 5px;
+  border: 1px solid #777873;
 }
 .vincular-fichas button[aria-pressed="true"] {
-  background: #2d211b;
-  border-color: #b06a4e;
-  color: #ffe0b5;
+  background: #292a27;
+  border-color: #86332e;
+  color: #ebebe7;
 }
 .opcao-vinculo[aria-pressed="true"] .marca-vinculo {
-  background: #a73829;
-  border-color: #ec8a72;
+  background: #86332e;
+  border-color: #ff8981;
   color: #fff;
 }
 .acesso-vinculo {

@@ -1,11 +1,25 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { emCena, gravarCena, novoVinculo } from "./regras/cena";
 import { PerfilCena } from "./PerfilCena";
 import { inicioCena } from "./campanha";
 
 import { useAjustes } from "./Ajustes";
 import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
-import { Dices, Zap, ChevronDown, ArrowLeft } from "lucide-react";
+import { Busca } from "./Busca";
+import { normal } from "./ui";
+import {
+  History,
+  Swords,
+  Backpack,
+  TrendingUp,
+  NotebookPen,
+  UserRound,
+  LayoutGrid,
+  Dices,
+  Zap,
+  ChevronDown,
+  ArrowLeft,
+} from "lucide-react";
 import {
   atributos,
   habilidades,
@@ -184,7 +198,20 @@ function Habilidades({
   const { rapida: inicial, guardarRapida } = useAjustes();
   const [rapida, trocar] = useState(inicial),
     [h, escolher] = useState<Habilidade>();
+  const ajuste = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!h || !ajuste.current) return;
+    const el = ajuste.current;
+    if (el.getBoundingClientRect().bottom > window.innerHeight - 78)
+      el.parentElement?.scrollIntoView?.({ block: "center" });
+  }, [h]);
+  const [busca, buscar] = useState("");
   const [trocas, mudar] = useState<Partial<Record<Habilidade, Atributo>>>({});
+  const visiveis = lista.filter((s) =>
+    normal(s + " " + habilidades[s] + " " + (trocas[s] || "")).includes(
+      normal(busca.trim()),
+    ),
+  );
   const [c, config] = useState<Opcoes>(opcoesIniciais);
   const invalido =
     ![c.dt, c.bonus, ...c.itens].every(
@@ -232,66 +259,79 @@ function Habilidades({
       )}
       {rapida && ctrl.dona && <div className="rapida">{preparacao}</div>}
       {invalido && <small role="alert">Confira a DT, os bônus e os PA.</small>}
-      {lista.map((s) => {
-        const a = trocas[s] || habilidades[s],
-          ativo = !rapida && h === s;
-        const dados = "d" + dado(f, a) + " + d" + treino(f, c.bazinga || s);
-        return (
-          <div key={s} className="habilidade">
-            <div className="linha-hab">
-              <button
-                className="line"
-                aria-label={s + " · " + a + " · " + dados}
-                disabled={ctrl.bloqueado || (rapida && invalido)}
-                aria-expanded={rapida ? undefined : ativo}
-                onClick={() =>
-                  rapida ? jogar(s) : escolher(ativo ? undefined : s)
-                }
-              >
-                <span>{s}</span>
-                <b>{dados}</b>
-                <Dices />
-              </button>
-              <label
-                className={
-                  "troca-atributo" + (a !== habilidades[s] ? " escolhido" : "")
-                }
-              >
-                {a}
-                <ChevronDown />
-                <select
-                  aria-label={"Atributo de " + s}
-                  disabled={!ctrl.dona}
-                  value={a}
-                  onChange={(e) =>
-                    mudar({ ...trocas, [s]: e.target.value as Atributo })
+      <Busca
+        nome="Filtrar habilidades"
+        dica="Habilidade ou atributo"
+        valor={busca}
+        mudar={(v) => {
+          buscar(v);
+          escolher(undefined);
+        }}
+      />
+      {!visiveis.length && <p role="status">Nenhuma habilidade encontrada.</p>}
+      <div className="lista-habilidades">
+        {visiveis.map((s) => {
+          const a = trocas[s] || habilidades[s],
+            ativo = !rapida && h === s;
+          const dados = "d" + dado(f, a) + " + d" + treino(f, c.bazinga || s);
+          return (
+            <div key={s} className="habilidade">
+              <div className="linha-hab">
+                <button
+                  className="line"
+                  aria-label={s + " · " + a + " · " + dados}
+                  disabled={ctrl.bloqueado || (rapida && invalido)}
+                  aria-expanded={rapida ? undefined : ativo}
+                  onClick={() =>
+                    rapida ? jogar(s) : escolher(ativo ? undefined : s)
                   }
                 >
-                  {atributos.map((t) => (
-                    <option key={t} value={t}>
-                      {t} · d{dado(f, t)}
-                      {t === habilidades[s] ? " · padrão" : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            {ativo && (
-              <div className="ajuste-habilidade">
-                {preparacao}
-                <button
-                  className="primary wide"
-                  disabled={ctrl.bloqueado || invalido}
-                  onClick={() => jogar(s)}
-                >
+                  <span>{s}</span>
+                  <b>{dados}</b>
                   <Dices />
-                  Rolar {dados}
                 </button>
+                <label
+                  className={
+                    "troca-atributo" +
+                    (a !== habilidades[s] ? " escolhido" : "")
+                  }
+                >
+                  {a}
+                  <ChevronDown />
+                  <select
+                    aria-label={"Atributo de " + s}
+                    disabled={!ctrl.dona}
+                    value={a}
+                    onChange={(e) =>
+                      mudar({ ...trocas, [s]: e.target.value as Atributo })
+                    }
+                  >
+                    {atributos.map((t) => (
+                      <option key={t} value={t}>
+                        {t} · d{dado(f, t)}
+                        {t === habilidades[s] ? " · padrão" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
               </div>
-            )}
-          </div>
-        );
-      })}
+              {ativo && (
+                <div className="ajuste-habilidade" ref={ajuste}>
+                  {preparacao}
+                  <button
+                    className="primary wide"
+                    disabled={ctrl.bloqueado || invalido}
+                    onClick={() => jogar(s)}
+                  >
+                    <Dices />
+                    Rolar {dados}
+                  </button>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
     </>
   );
 }
@@ -360,7 +400,12 @@ export function Historico({
     .slice(0, 45);
   return (
     <>
-      {!eventos.length && <p>Nenhuma rolagem registrada.</p>}
+      {!eventos.length && (
+        <div className="sem-rolagem">
+          <Dices aria-hidden="true" />
+          <p>Nenhuma rolagem registrada.</p>
+        </div>
+      )}
       {eventos.slice(0, aberto ? 45 : 5).map((x) => (
         <EntradaHistorico key={x.chave} evento={x} />
       ))}
@@ -440,6 +485,7 @@ export function Mesa({
     <main className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
       <div className="row topo-personagem">
         <div className="actions identidade">
+          {!imagemSegura(f.foto) && <Simbolo nome={o.name} />}
           {imagemSegura(f.foto) && (
             <button
               className="ampliar"
@@ -566,6 +612,25 @@ export function Mesa({
           )}
         </div>
       )}
+      <div
+        className="atributos-rapidos"
+        role="group"
+        aria-label="Rolar atributo"
+      >
+        {atributos.map((a) => (
+          <button
+            key={a}
+            title={a + " · d" + dado(f, a)}
+            className="row attr teste-isolado"
+            disabled={ctrl.bloqueado}
+            onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
+          >
+            <IconeAtributo a={a} />
+            <span>{a}</span>
+            <b>d{dado(f, a)}</b>
+          </button>
+        ))}
+      </div>
       <button
         className="resumo-vital"
         aria-controls="pontos-ficha"
@@ -621,19 +686,6 @@ export function Mesa({
                 <strong>{o.name}</strong>
               </div>
               {!f.pv && <h3>0 PV · Role 1d20 para gravidade</h3>}
-              {atributos.map((a) => (
-                <button
-                  key={a}
-                  className="row attr teste-isolado"
-                  disabled={ctrl.bloqueado}
-                  onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
-                >
-                  <IconeAtributo a={a} />
-                  <span>{a}</span>
-                  <b>d{dado(f, a)}</b>
-                  <Dices />
-                </button>
-              ))}
               <Poder o={o} />
               {dona && f.origem === "Nerdola" && f.bazingaUsado && (
                 <button onClick={() => alterar({ bazingaUsado: false })}>
@@ -654,28 +706,40 @@ export function Mesa({
               "Inventário",
               "Evolução",
               "Descrição",
-            ].map((t, i) => (
-              <button key={i} aria-pressed={i === aba} onClick={() => mudar(i)}>
-                {t}
-              </button>
-            ))}
+            ].map((t, i) => {
+              const I = [History, Swords, Backpack, TrendingUp, NotebookPen][i];
+              return (
+                <button
+                  key={t}
+                  title={t}
+                  aria-label={t}
+                  aria-pressed={i === aba}
+                  onClick={() => mudar(i)}
+                >
+                  <I />
+                  <span>{t}</span>
+                </button>
+              );
+            })}
           </div>
-          <div key={aba} className="conteudo-aba">
-            {aba === 0 && (
-              <Historico key={f.mesa} dados={[f]} extras={eventos} />
-            )}
-            {aba === 1 && (
-              <fieldset disabled={leitura}>
-                <Ataques {...{ f, alterar, ctrl }} />
-                <Recuperar {...{ f, alterar, ctrl }} />
-              </fieldset>
-            )}
-            {aba === 2 && (
-              <Inventario
-                key={JSON.stringify([f.mochila, f.itens])}
-                {...{ f, alterar, leitura, ctrl }}
-              />
-            )}
+          <div className="conteudo-aba">
+            <div key={aba} className="secao-atual">
+              {aba === 0 && (
+                <Historico key={f.mesa} dados={[f]} extras={eventos} />
+              )}
+              {aba === 1 && (
+                <fieldset disabled={leitura}>
+                  <Ataques {...{ f, alterar, ctrl }} />
+                  <Recuperar {...{ f, alterar, ctrl }} />
+                </fieldset>
+              )}
+              {aba === 2 && (
+                <Inventario
+                  key={JSON.stringify([f.mochila, f.itens])}
+                  {...{ f, alterar, leitura, ctrl }}
+                />
+              )}
+            </div>
             <fieldset disabled={leitura}>
               {aba === 3 && (
                 <>
@@ -703,31 +767,48 @@ export function Mesa({
                 </>
               )}
               {aba === 4 && <Perfil {...{ f, alterar }} />}
-              <Campo
-                longo
-                titulo="Anotações"
-                valor={f.notas}
-                set={(notas) => alterar({ notas })}
-              />
+              <details className="notas-ficha" key={f.id}>
+                <summary>
+                  <NotebookPen />
+                  Anotações
+                </summary>
+                <textarea
+                  aria-label="Anotações"
+                  value={f.notas}
+                  onChange={(e) => alterar({ notas: e.target.value })}
+                />
+              </details>
             </fieldset>
           </div>
         </article>
       </div>
       <Capsula {...{ ctrl, f }} />
       <footer className="mobile">
-        {["Perfil", "Habilidades", "Recursos"].map((t, j) => (
-          <button
-            key={j}
-            aria-pressed={sec === j}
-            onClick={() => {
-              ir(j);
-              abrirGaveta(j === 0);
-              window.scrollTo(0, 0);
-            }}
-          >
-            {t}
-          </button>
-        ))}
+        {["Perfil", "Habilidades", "Combate", "Itens", "Recursos"].map(
+          (t, j) => {
+            const I = [UserRound, Dices, Swords, Backpack, LayoutGrid][j];
+            const ativo = sec === 2 ? (aba === 1 ? 2 : aba === 2 ? 3 : 4) : sec;
+            return (
+              <button
+                key={t}
+                aria-label={
+                  j === 2 ? "Abrir combate" : j === 3 ? "Abrir itens" : t
+                }
+                aria-pressed={ativo === j}
+                onClick={() => {
+                  ir(Math.min(2, j));
+                  if (j >= 2)
+                    mudar(j === 4 ? (aba === 1 || aba === 2 ? 0 : aba) : j - 1);
+                  abrirGaveta(j === 0);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                <I />
+                {t}
+              </button>
+            );
+          },
+        )}
       </footer>
     </main>
   );

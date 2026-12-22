@@ -208,7 +208,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
     <>
       <Cena>
         <div className="wrap">
-          <div className="eyebrow">Etapa 0{i + 1} / 06</div>
+          <div className="eyebrow">Etapa {i + 1} de 6</div>
           <h1>Novo sobrevivente</h1>
           <p>
             {
@@ -232,7 +232,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
               aria-current={i === j ? "step" : undefined}
               onClick={() => ir(j)}
             >
-              <span>{ok[j] ? <Check /> : "0" + (j + 1)}</span>
+              <span>{ok[j] ? <Check /> : j + 1}</span>
               {p}
             </button>
           ))}

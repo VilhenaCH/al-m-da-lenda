@@ -577,3 +577,19 @@ it("registra o conserto revelado sem descontar outro uso do kit", () => {
   expect(itens[1].usos).toBe(2);
   expect(screen.queryByText("Confirmar sucesso")).toBeNull();
 }, 15000);
+it("filtra habilidades e troca de ferramenta sem perder a busca nem criar rolagens", () => {
+  render(<F />);
+  const filtro = screen.getByLabelText("Filtrar habilidades");
+  fireEvent.change(filtro, { target: { value: "investigacao" } });
+  expect(screen.queryByRole("button", { name: /^Luta ·/ })).toBeNull();
+  expect(button(/^Investigação ·/)).toBeTruthy();
+  click(/^Abrir itens$/);
+  expect(button(/^Adicionar item/)).toBeTruthy();
+  click(/^Abrir combate$/);
+  expect(button(/^Combate$/).getAttribute("aria-pressed")).toBe("true");
+  click(/^Habilidades$/);
+  expect(screen.getByDisplayValue("investigacao")).toBeTruthy();
+  fireEvent.change(filtro, { target: { value: "conflito" } });
+  expect(button(/^Luta · Conflito/)).toBeTruthy();
+  expect(registrar).not.toHaveBeenCalled();
+});

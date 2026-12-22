@@ -1,17 +1,26 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import {
+  useState,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useCallback,
+} from "react";
 import {
   BookOpen,
+  Heart,
+  LayoutGrid,
+  Rows3,
   Users,
   Shield,
   Plus,
   LogIn,
   LogOut,
   Cloud,
-  ChevronRight,
 } from "lucide-react";
 import { PreferenciasDoSite, useAjustes } from "./Ajustes";
 import { Engrenagem, Menu } from "./Menu";
 import { UserRound } from "lucide-react";
+import { Busca } from "./Busca";
 import { Criar } from "./Criar";
 import { emCena, novoVinculo } from "./regras/cena";
 import { Mesa } from "./Mesa";
@@ -58,6 +67,20 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     [q, buscar] = useState("");
   const [uid, conta] = useState(""),
     [estado, status] = useState("Conectando…");
+  const [lista, emLista] = useState(false);
+  const retorno = useRef<{ id: string; y: number } | null>(null);
+  useLayoutEffect(() => {
+    if (tela !== "fichas" || !retorno.current) return;
+    const { id, y } = retorno.current;
+    retorno.current = null;
+    const origem = Array.from(
+      document.querySelectorAll<HTMLButtonElement>("[data-ficha]"),
+    ).find((b) => b.dataset.ficha === id);
+    if (origem) {
+      origem.focus({ preventScroll: true });
+      window.scrollTo(0, y);
+    }
+  }, [tela]);
   const fila = useRef(new Map<string, Pendente>()),
     salvando = useRef(false);
   const [cancelamentos, cancelar] = useState<Record<string, number>>({});
@@ -130,6 +153,8 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       sessao.current++;
       ver("");
       buscar("");
+      emLista(false);
+      retorno.current = null;
       informar("");
       set([]);
       abrir("");
@@ -232,11 +257,13 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
     if (t === "fichas") estadoRede.selecionar("");
+    if (t === "mestre") retorno.current = null;
     ir(t);
-    buscar("");
     window.scrollTo(0, 0);
   }
   function editar(x: Ficha, quem = "") {
+    retorno.current =
+      tela === "fichas" ? { id: x.id, y: window.scrollY } : null;
     selecao(quem);
     abrir(x.id);
     navegar("editor");
@@ -299,6 +326,9 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       },
     };
   }
+  const filtradas = minhas.filter((x) =>
+    normal(x.nome + " " + x.origem).includes(normal(q.trim())),
+  );
   const prontas = minhas.filter((x) => x.pronta);
   function vincular(ids: string[], privada: boolean) {
     const mesa = estadoRede.atual;
@@ -332,10 +362,12 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           <Cena>
             <div className="wrap">
               <Corvo />
-              <h1>Além da Lenda</h1>
+              <h1>
+                Além da <span>Lenda</span>
+              </h1>
               <p>
-                Entre para criar sobreviventes e acessar suas fichas em qualquer
-                aparelho.
+                Crie sobreviventes e jogue suas campanhas em qualquer
+                dispositivo.
               </p>
               {bloquear ? (
                 <>
@@ -477,12 +509,44 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         )
       ) : (
         <main key={tela} className="wrap library">
-          <div className="row">
-            <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
-            {tela !== "mestre" && (
+          {(tela !== "mestre" || !estadoRede.atual) && (
+            <Cena>
+              <div className="titulo-acervo">
+                <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
+              </div>
+            </Cena>
+          )}
+          {tela !== "mestre" && (
+            <div className="barra-acervo">
+              <Busca
+                nome="Filtrar fichas"
+                dica="Nome ou origem"
+                valor={q}
+                mudar={buscar}
+              />
+              <div className="alternar-lista">
+                <button
+                  onClick={() => emLista(false)}
+                  aria-label="Ver em grade"
+                  title="Ver em grade"
+                  aria-pressed={!lista}
+                >
+                  <LayoutGrid />
+                </button>
+                <button
+                  onClick={() => emLista(true)}
+                  aria-label="Ver em lista"
+                  title="Ver em lista"
+                  aria-pressed={lista}
+                >
+                  <Rows3 />
+                </button>
+              </div>
               <button
                 className="primary"
+                aria-label="Criar sobrevivente"
                 onClick={() => {
+                  buscar("");
                   const x = nova();
                   x.jogador = estadoRede.jogador?.nome || "";
                   set([...dados, x]);
@@ -490,11 +554,11 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 }}
               >
                 <Plus />
-                Criar sobrevivente
+                <span>Criar sobrevivente</span>
               </button>
-            )}
-          </div>
-          {tela === "mestre" ? (
+            </div>
+          )}
+          {tela === "mestre" && (
             <Painel
               estado={estadoRede}
               uid={uid}
@@ -511,71 +575,79 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 salvando: fila.current.has(uid + "/" + f.id),
               }))}
             />
-          ) : (
-            <input
-              aria-label="Filtrar fichas"
-              placeholder="Buscar por nome ou origem"
-              value={q}
-              onChange={(e) => buscar(e.target.value)}
-            />
           )}
           {tela !== "mestre" && (
-            <div className="grid">
-              {minhas
-                .filter((x) =>
-                  normal(x.nome + " " + x.origem).includes(normal(q)),
-                )
-                .map((x) => (
-                  <div key={x.id} className="cartao-personagem">
-                    <button className="origin" onClick={() => editar(x)}>
-                      {imagemSegura(x.foto) ? (
-                        <img
-                          loading="lazy"
-                          className="retrato"
-                          alt=""
-                          src={x.foto}
-                        />
-                      ) : (
-                        <Simbolo nome={x.origem} />
-                      )}
-                      <span>
-                        <strong>{x.nome || "Sem nome"}</strong>
-                        <small>{x.origem || "Origem pendente"}</small>
-                        {x.pronta ? (
-                          <>
-                            {x.pv}/{maxPV(x)} PV
-                          </>
-                        ) : (
-                          <>Rascunho · Etapa {x.etapa + 1}</>
-                        )}
-                      </span>
-                      <ChevronRight />
-                      {x.pronta && (
-                        <span
-                          className="lista-tracos"
-                          aria-label="Traços ativos"
-                        >
-                          {x.tracos.length
-                            ? x.tracos.map((t, i) => <span key={i}>{t}</span>)
-                            : "Sem traços ativos"}
-                        </span>
-                      )}
-                    </button>
-                    <div className="rodape-personagem">
-                      {!x.pronta && (
-                        <button onClick={() => editar(x)}>
-                          Continuar criação
-                        </button>
-                      )}
-                      <AcoesFicha
-                        cartao
-                        f={x}
-                        alterar={(p) => salvar(x, uid, p)}
-                        {...exclusao(x)}
+            <div className={"grid fichas-acervo" + (lista ? " em-lista" : "")}>
+              {!filtradas.length && (
+                <p role="status">
+                  {q
+                    ? "Nenhuma ficha encontrada."
+                    : "Crie um sobrevivente para começar."}
+                </p>
+              )}
+              {filtradas.map((x) => (
+                <div key={x.id} className="cartao-personagem">
+                  <button
+                    className="origin"
+                    data-ficha={x.id}
+                    aria-label={[
+                      x.nome || "Sem nome",
+                      x.origem || "Origem pendente",
+                      x.pronta
+                        ? x.pv + "/" + maxPV(x) + " PV"
+                        : "Rascunho · Etapa " + (x.etapa + 1),
+                      x.pronta ? x.tracos.join(", ") : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onClick={() => editar(x)}
+                  >
+                    {imagemSegura(x.foto) ? (
+                      <img
+                        loading="lazy"
+                        className="retrato"
+                        alt=""
+                        src={x.foto}
                       />
-                    </div>
+                    ) : (
+                      <Simbolo nome={x.origem} />
+                    )}
+                    <span>
+                      <strong>{x.nome || "Sem nome"}</strong>
+                      <small>{x.origem || "Origem pendente"}</small>
+                    </span>
+
+                    {x.pronta && (
+                      <span className="lista-tracos" aria-label="Traços ativos">
+                        {x.tracos.length
+                          ? x.tracos.map((t, i) => <span key={i}>{t}</span>)
+                          : "Sem traços ativos"}
+                      </span>
+                    )}
+                  </button>
+                  <div className="rodape-personagem">
+                    {x.pronta ? (
+                      <span className="pv-acervo">
+                        <Heart />
+                        {x.pv}/{maxPV(x)} PV
+                      </span>
+                    ) : (
+                      <span className="rascunho">Etapa {x.etapa + 1}/6</span>
+                    )}
+                    {!x.pronta && (
+                      <button onClick={() => editar(x)}>
+                        Continuar criação
+                      </button>
+                    )}
+                    <AcoesFicha
+                      cartao
+                      f={x}
+                      alterar={(p) => salvar(x, uid, p)}
+                      {...exclusao(x)}
+                    />
                   </div>
-                ))}
+                </div>
+              ))}
             </div>
           )}
         </main>
