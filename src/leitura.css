@@ -672,15 +672,7 @@ header nav button {
   }
 }
 .site[data-suave="true"]
-  :is(
-    .conteudo-aba,
-    .library,
-    .mesa,
-    .opcoes-menu,
-    .campanhas,
-    .escudo,
-    dialog[open]
-  ) {
+  :is(.operacoes > .conteudo-aba, .library, .mesa, .escudo) {
   animation: alternar-aba 0.18s ease-out;
 }
 @media (max-width: 800px) {

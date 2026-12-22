@@ -1,3 +1,4 @@
+import { Grade, useIndicador, useRetrato } from "./Transicoes";
 import {
   useState,
   useEffect,
@@ -81,6 +82,8 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       window.scrollTo(0, y);
     }
   }, [tela]);
+  const prepararRetrato = useRetrato(tela, uid);
+  const principal = useIndicador<HTMLElement>(uid + tela);
   const fila = useRef(new Map<string, Pendente>()),
     salvando = useRef(false);
   const [cancelamentos, cancelar] = useState<Record<string, number>>({});
@@ -256,6 +259,8 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     return () => clearTimeout(timer);
   }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
+    if (t === "fichas" && tela === "editor" && retorno.current?.id === id)
+      prepararRetrato(id);
     if (t === "fichas") estadoRede.selecionar("");
     if (t === "mestre") retorno.current = null;
     ir(t);
@@ -264,6 +269,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   function editar(x: Ficha, quem = "") {
     retorno.current =
       tela === "fichas" ? { id: x.id, y: window.scrollY } : null;
+    if (tela === "fichas" && x.pronta) prepararRetrato(x.id);
     selecao(quem);
     abrir(x.id);
     navegar("editor");
@@ -358,12 +364,17 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   if (!uid)
     return (
       <PreferenciasDoSite key="visitante" uid="">
-        <main className="access">
+        <main className="access" data-pronto={!bloquear}>
           <Cena>
             <div className="wrap">
               <Corvo />
               <h1>
-                Além da <span>Lenda</span>
+                <span className="linha-titulo">
+                  <b>Além da</b>
+                </span>{" "}
+                <span className="linha-titulo">
+                  <b>Lenda</b>
+                </span>
               </h1>
               <p>
                 Crie sobreviventes e jogue suas campanhas em qualquer
@@ -429,7 +440,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             <Marca />
             <span className="nome-site">ALÉM DA LENDA</span>
           </button>
-          <nav>
+          <nav ref={principal}>
             <button
               aria-pressed={tela !== "mestre"}
               onClick={() => navegar("fichas")}
@@ -577,7 +588,10 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             />
           )}
           {tela !== "mestre" && (
-            <div className={"grid fichas-acervo" + (lista ? " em-lista" : "")}>
+            <Grade
+              filtrando={!!q || lista}
+              classe={"grid fichas-acervo" + (lista ? " em-lista" : "")}
+            >
               {!filtradas.length && (
                 <p role="status">
                   {q
@@ -603,12 +617,14 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     onClick={() => editar(x)}
                   >
                     {imagemSegura(x.foto) ? (
-                      <img
-                        loading="lazy"
-                        className="retrato"
-                        alt=""
-                        src={x.foto}
-                      />
+                      <span className="moldura-retrato">
+                        <img
+                          loading="lazy"
+                          className="retrato"
+                          alt=""
+                          src={x.foto}
+                        />
+                      </span>
                     ) : (
                       <Simbolo nome={x.origem} />
                     )}
@@ -648,7 +664,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                   </div>
                 </div>
               ))}
-            </div>
+            </Grade>
           )}
         </main>
       )}

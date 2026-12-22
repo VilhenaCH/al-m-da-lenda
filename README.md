@@ -4,6 +4,12 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Movimento da interface
+
+A entrada revela o título em duas linhas. Ao abrir uma ficha pela grade, o retrato acompanha a troca de tela. Ao voltar, a busca e a posição são preservadas. Nas abas, a linha vermelha indica a opção ativa. O destaque âmbar sinaliza mudança de usos ou uma nova rolagem no histórico visível. Os valores das jogadas aparecem sem contagem intermediária.
+
+Para reduzir os efeitos, use **Ajustes → Movimento → Reduzido**. A interface também acompanha o pedido de movimento reduzido do aparelho. A confirmação de exclusão continua exigindo quatro segundos contínuos, com o tempo restante em texto.
+
 ## Instalar no celular
 
 Abra o [site](https://vilhenach.github.io/al-m-da-lenda/) no navegador. Em **Ajustes**, procure **Instalar Além da Lenda**. Quando o navegador não oferece instalação direta, a seção **Instalar no dispositivo** mostra as instruções. No Android, procure a opção de instalação no menu do navegador. No iPhone, use **Compartilhar → Adicionar à Tela de Início**.

@@ -126,7 +126,9 @@ it("cancela exclusões interrompidas e exige quatro segundos contínuos", () => 
     act(() => {
       vi.advanceTimersByTime(3999);
     });
+    expect(b.textContent).toContain("Segure 1 s");
     fireEvent.pointerUp(b);
+    expect(b.textContent).toContain("Segure 4 s");
     fireEvent.keyDown(b, { key: "Enter" });
     fireEvent.blur(b);
     act(() => {

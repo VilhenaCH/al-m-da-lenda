@@ -2,6 +2,21 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Movimento nativo · 22/12/2026 · Codex · OpenAI
+
+| Arquivos | O que conferir |
+|---|---|
+| [Transicoes.tsx](src/Transicoes.tsx), [transicoes.css](src/transicoes.css), [main.tsx](src/main.tsx) | Indicadores medidos por ResizeObserver, revelação da grade com IntersectionObserver, retrato por FLIP, contagem de participantes e realce por mudança. Verifique a limpeza ao trocar de tela durante um efeito. |
+| [App.tsx](src/App.tsx) | No login, confira as duas linhas e o botão acessível. Abra e volte de uma ficha com foto. Repita sem foto, filtrando e em lista. |
+| [Painel.tsx](src/Painel.tsx), [Criar.tsx](src/Criar.tsx) | Abra uma campanha com vários participantes, alterne abas e percorra as etapas de criação. A contagem é visual e guarda espaço para o valor final. |
+| [Mesa.tsx](src/Mesa.tsx), [EntradaHistorico.tsx](src/EntradaHistorico.tsx) | Abra, recolha e reabra uma habilidade, alterne os recursos e role. O destaque deve acompanhar a entrada mais recente e respeitar o canal. |
+| [Etiqueta.tsx](src/Etiqueta.tsx), [Tracos.tsx](src/Tracos.tsx), [PerfilCena.tsx](src/PerfilCena.tsx) | Altere um uso e confira o destaque do traço individual. |
+| [Ajustes.tsx](src/Ajustes.tsx), [Segurar.tsx](src/Segurar.tsx) | Teste o modo reduzido e interrompa uma exclusão antes de quatro segundos. O texto volta ao início. |
+| [cenas.css](src/cenas.css), [hud.css](src/hud.css), [jogo.css](src/jogo.css), [leitura.css](src/leitura.css) | Confira que menus, cápsula, histórico, saldos e gaveta usam os efeitos previstos para a preferência atual, sem duas entradas concorrentes. |
+| [transicoes.test.tsx](tests/transicoes.test.tsx), [mesa.test.tsx](tests/mesa.test.tsx) | Exercitam cancelamento de observadores, contagem, redução de movimento, saldo e tempo de confirmação. |
+
+A solução usa APIs do navegador. O ensaio isolado de tamanho com Vite comparou importações mínimas e combinações de pacotes. A medição é de transferência com gzip e não representa uma medição de FPS. Não houve alteração em persistência, Firebase ou dependências.
+
 ## HUD, sessão e instalação · 22/12/2026 · Codex · OpenAI
 
 - [Ícones](src/Icones.tsx) substitui a dependência Lucide por matrizes SVG próprias para controles, origens, habilidades, atributos, inventário e dados. [Poliedros](src/poliedros.ts) desenha os numerais nas faces 3D. [Pontos](src/Pontos.tsx) cria as animações SVG apenas para PA ativos com movimento ligado. [Etiqueta](src/Etiqueta.tsx) usa o saldo da ficha. [HUD](src/hud.css), [Menu](src/Menu.tsx) e [Janela](src/ui.tsx) controlam as transições.

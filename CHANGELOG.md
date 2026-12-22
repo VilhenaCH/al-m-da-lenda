@@ -6,6 +6,13 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 22/12/2026
 
+### Transições nativas · Codex · OpenAI
+
+- Abertura em sequência, títulos revelados por linha, indicadores deslizantes, sublinhado no cabeçalho e entrada dos cartões conforme a rolagem. Elevação e zoom dependem de mouse.
+- O retrato acompanha a abertura da ficha e a volta à biblioteca. A contagem inicial fica restrita aos participantes da campanha. Ficha, histórico e traços preservam valores de jogo imediatos.
+- A habilidade abre e recolhe com transição. O saldo de traço e a rolagem nova recebem destaque. A confirmação de quatro segundos exibe o tempo restante inclusive com movimento reduzido.
+- 146 testes passaram. Revisão visual no Edge em 320, 390, 820, 1024 e 1366 px com dados fictícios. Falta testar em celular físico. [Arquivos e roteiro de verificação](AUDITORIA.md).
+
 ### HUD, sessão e instalação · Codex · OpenAI
 
 - Traços em etiquetas âmbar abaixo de PV e PA, navegação animada, chamas com contorno variável e faíscas. O movimento reduzido mantém os marcadores estáticos.

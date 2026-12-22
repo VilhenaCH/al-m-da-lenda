@@ -1,3 +1,4 @@
+import { useIndicador, useRealce } from "./Transicoes";
 import { useState, useMemo, useRef, useEffect } from "react";
 import { emCena, gravarCena, novoVinculo } from "./regras/cena";
 import { PerfilCena } from "./PerfilCena";
@@ -196,16 +197,45 @@ function Habilidades({
   alterar: Jogo["alterar"];
   ctrl: Controle;
 }) {
-  const { rapida: inicial, guardarRapida } = useAjustes();
+  const { suave, rapida: inicial, guardarRapida } = useAjustes();
   const [rapida, trocar] = useState(inicial),
     [h, escolher] = useState<Habilidade>();
   const ajuste = useRef<HTMLDivElement>(null);
+  const [fechando, recolher] = useState(false);
+  function selecionar(nova?: Habilidade) {
+    if (!nova && h && suave) {
+      recolher(true);
+      return;
+    }
+    recolher(false);
+    escolher(nova);
+  }
+  useEffect(() => {
+    if (!fechando) return;
+    const t = setTimeout(
+      () => {
+        escolher(undefined);
+        recolher(false);
+      },
+      suave ? 155 : 0,
+    );
+    return () => clearTimeout(t);
+  }, [fechando, suave]);
   useEffect(() => {
     if (!h || !ajuste.current) return;
     const el = ajuste.current;
-    if (el.getBoundingClientRect().bottom > window.innerHeight - 78)
-      el.parentElement?.scrollIntoView?.({ block: "center" });
-  }, [h]);
+    const delta =
+      el.getBoundingClientRect().top +
+      el.scrollHeight -
+      window.innerHeight +
+      95;
+    const limite = (el.parentElement?.getBoundingClientRect().top ?? 0) - 78;
+    if (delta > 0 && limite > 0)
+      window.scrollBy({
+        top: Math.min(delta, limite),
+        behavior: suave ? "smooth" : "instant",
+      });
+  }, [h, suave]);
   const [busca, buscar] = useState("");
   const [trocas, mudar] = useState<Partial<Record<Habilidade, Atributo>>>({});
   const visiveis = lista.filter((s) =>
@@ -282,9 +312,11 @@ function Habilidades({
                   className="line"
                   aria-label={s + " · " + a + " · " + dados}
                   disabled={ctrl.bloqueado || (rapida && invalido)}
-                  aria-expanded={rapida ? undefined : ativo}
+                  aria-expanded={rapida ? undefined : ativo && !fechando}
                   onClick={() =>
-                    rapida ? jogar(s) : escolher(ativo ? undefined : s)
+                    rapida
+                      ? jogar(s)
+                      : selecionar(ativo && !fechando ? undefined : s)
                   }
                 >
                   <SeloHabilidade nome={s} />
@@ -318,7 +350,13 @@ function Habilidades({
                 </label>
               </div>
               {ativo && (
-                <div className="ajuste-habilidade" ref={ajuste}>
+                <div
+                  className="ajuste-habilidade"
+                  data-saindo={fechando}
+                  inert={fechando}
+                  aria-hidden={fechando}
+                  ref={ajuste}
+                >
                   {preparacao}
                   <button
                     className="primary wide"
@@ -400,6 +438,11 @@ export function Historico({
   ]
     .sort((a, b) => b.quando - a.quando)
     .slice(0, 45);
+  const [inicio] = useState(() => Date.now());
+  const realce = useRealce<HTMLSpanElement>(
+    eventos[0]?.chave ?? "",
+    !!eventos.length && eventos[0].quando >= inicio,
+  );
   return (
     <>
       {!eventos.length && (
@@ -408,8 +451,12 @@ export function Historico({
           <p>Nenhuma rolagem registrada.</p>
         </div>
       )}
-      {eventos.slice(0, aberto ? 45 : 5).map((x) => (
-        <EntradaHistorico key={x.chave} evento={x} />
+      {eventos.slice(0, aberto ? 45 : 5).map((x, i) => (
+        <EntradaHistorico
+          realce={i === 0 ? realce : undefined}
+          key={x.chave}
+          evento={x}
+        />
       ))}
       {eventos.length > 5 && (
         <button
@@ -473,6 +520,8 @@ export function Mesa({
   const [aba, mudar] = useState(0),
     [sec, ir] = useState(1);
   const o = origem(f)!;
+  const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
+  const rodapeRef = useIndicador<HTMLElement>(aba + ":" + sec, true);
   const [gaveta, abrirGaveta] = useState(false);
   const ctrl = useRolagens(
     f,
@@ -702,7 +751,7 @@ export function Mesa({
           <Habilidades {...{ f, alterar, ctrl }} />
         </article>
         <article className={"tools " + (sec === 2 ? "visible" : "")}>
-          <div className="actions abas-recursos">
+          <div ref={recursosRef} className="actions abas-recursos">
             {[
               "Histórico",
               "Combate",
@@ -786,7 +835,7 @@ export function Mesa({
         </article>
       </div>
       <Capsula {...{ ctrl, f }} />
-      <footer className="mobile">
+      <footer ref={rodapeRef} className="mobile">
         {["Perfil", "Habilidades", "Combate", "Itens", "Recursos"].map(
           (t, j) => {
             const I = [UserRound, Dices, Swords, Backpack, LayoutGrid][j];

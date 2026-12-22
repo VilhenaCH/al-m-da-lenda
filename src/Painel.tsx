@@ -1,3 +1,4 @@
+import { useIndicador, Grade, Contagem } from "./Transicoes";
 import { Busca } from "./Busca";
 import { BarraCena, Gerenciar } from "./EscudoCena";
 import { emCena } from "./regras/cena";
@@ -169,6 +170,9 @@ export function Painel({
     [filtro, buscar] = useState(""),
     [ocupado, travar] = useState(false);
   const gm = c?.mestre === uid;
+  const abasRef = useIndicador<HTMLDivElement>(
+    (c?.id ?? "") + ":" + aba + ":" + gm,
+  );
   const emEdicao = mesas.find((m) => m.id === config && m.mestre === uid);
   const opcoes = mesas.filter((m) =>
     normal(m.nome).includes(normal(consulta.trim())),
@@ -234,7 +238,7 @@ export function Painel({
           <b className="numero-sessao">Sessão {c.sessao ?? 1}</b>
         )}
         <span>
-          <Users /> {c.membros.length}{" "}
+          <Users /> <Contagem key={c.id} total={c.membros.length} />{" "}
           {c.membros.length === 1 ? "participante" : "participantes"}
         </span>
       </div>
@@ -297,7 +301,7 @@ export function Painel({
             valor={consulta}
             mudar={pesquisar}
           />
-          <div className="grid campanhas">
+          <Grade classe="grid campanhas" filtrando={!!consulta}>
             {opcoes.map((m) => (
               <CartaoCampanha
                 key={m.id}
@@ -308,7 +312,7 @@ export function Painel({
                 excluir={() => apagar(m)}
               />
             ))}
-          </div>
+          </Grade>
           {!opcoes.length && <p>Nenhuma campanha encontrada.</p>}
         </>
       )}
@@ -390,7 +394,7 @@ export function Painel({
               />
             </article>
             <article className="operacoes">
-              <div className="abas-mesa">
+              <div ref={abasRef} className="abas-mesa">
                 {abas.slice(0, gm ? 5 : 2).map(([t, I], i) => (
                   <button
                     key={t}

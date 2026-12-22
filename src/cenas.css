@@ -202,7 +202,7 @@
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .saldo-cena {
+  .site[data-suave="true"] .saldo-cena {
     animation: saldo-cena 700ms ease-out;
   }
   @keyframes saldo-cena {

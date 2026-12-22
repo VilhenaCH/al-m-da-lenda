@@ -44,6 +44,10 @@ Preserve o filtro e o foco ao voltar de uma ficha. Confira a grade e a lista com
 
 Use âmbar para recursos, contexto e traços. Desenhe novos ícones em [Icones.tsx](src/Icones.tsx). Mantenha a leitura em telas de 320 px e o nome acessível nos botões. Confira o último PA, a preferência de movimento e o foco na saída dos menus. A sessão pertence à campanha e aceita zero. Nunca renove a cena ou os recursos ao definir o número da sessão. Preserve o escopo relativo do manifesto e do worker no Pages. Mantenha as fichas e os segredos fora dos caches da PWA.
 
+## Movimento nativo · Codex · 22/12/2026
+
+O autor escolheu manter a rolagem e as transições nativas após a comparação de bibliotecas. Evite adicionar dependências de animação sem revisar a necessidade com ele. Preserve a volta à ficha com o foco, a busca e a posição restaurados. Mantenha os valores de jogo imediatos. Use o efeito de contagem somente no total inicial de participantes. Confira o modo reduzido, a confirmação de 4 segundos e o cancelamento de efeitos ao desmontar componentes.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

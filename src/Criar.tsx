@@ -1,3 +1,4 @@
+import { useIndicador } from "./Transicoes";
 import { EscolhaTracos } from "./EscolhaTracos";
 import { grau, marcas } from "./regras/identidade";
 import { imagemSegura } from "./Fotos";
@@ -189,6 +190,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
     ok = etapas(f),
     pendente = ok.indexOf(false),
     pronto = pendente === -1;
+  const etapasRef = useIndicador<HTMLElement>(i);
   const ir = (n: number) => {
     alterar({ etapa: n });
     window.scrollTo(0, 0);
@@ -226,7 +228,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
         </div>
       </Cena>
       <div className="wrap wizard">
-        <nav className="steps" aria-label="Etapas">
+        <nav ref={etapasRef} className="steps" aria-label="Etapas">
           {passos.map((p, j) => (
             <button
               key={p}

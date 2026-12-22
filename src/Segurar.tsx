@@ -26,11 +26,14 @@ export function Segurar({
   "aria-label": nome,
 }: Props) {
   const [ativo, marcar] = useState(false);
+  const [restante, tempo] = useState(4);
+  const contagem = useRef<number | undefined>(undefined);
   const botao = useRef<HTMLButtonElement>(null);
   const timer = useRef<number | undefined>(undefined);
   const origem = useRef<string>("");
   function cancelar() {
     clearTimeout(timer.current);
+    clearInterval(contagem.current);
     timer.current = undefined;
     origem.current = "";
     marcar(false);
@@ -44,6 +47,11 @@ export function Segurar({
       return;
     origem.current = id;
     marcar(true);
+    tempo(4);
+    let segundos = 4;
+    contagem.current = window.setInterval(() => {
+      if (segundos > 1) tempo(--segundos);
+    }, 1000);
     timer.current = window.setTimeout(() => {
       cancelar();
       if (
@@ -60,6 +68,7 @@ export function Segurar({
     document.addEventListener("visibilitychange", cancelar);
     return () => {
       clearTimeout(timer.current);
+      clearInterval(contagem.current);
       window.removeEventListener("blur", cancelar);
       document.removeEventListener("visibilitychange", cancelar);
     };
@@ -121,7 +130,7 @@ export function Segurar({
     >
       <span className="segurar-texto">{children}</span>
       <span className="segurar-tempo" aria-hidden="true">
-        Segure 4 s
+        {ativo ? "Segure " + restante + " s" : "Segure 4 s"}
       </span>
     </button>
   );

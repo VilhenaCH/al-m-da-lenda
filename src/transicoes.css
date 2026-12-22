@@ -1,0 +1,239 @@
+/* Uma única abertura para o login. Os dois recortes incluem acentos e descendentes. */
+.access .hero h1 .linha-titulo {
+  overflow: clip;
+  padding-top: 0.25em;
+  margin-top: -0.25em;
+  pointer-events: none;
+}
+.access .hero h1 .linha-titulo:first-child {
+  color: inherit;
+}
+.access .hero h1 .linha-titulo b {
+  display: block;
+  font-weight: inherit;
+}
+@keyframes linha-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(112%);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes aparecer-entrada {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .site[data-suave="true"] .access .hero {
+    --curva: cubic-bezier(0.16, 1, 0.3, 1);
+    --intervalo: 100ms;
+    --duracao: 480ms;
+  }
+  .site[data-suave="true"] .access .hero .corvo {
+    animation: aparecer-entrada var(--duracao) var(--curva) var(--intervalo)
+      backwards;
+  }
+  .site[data-suave="true"] .access h1 .linha-titulo b {
+    animation: linha-entrada var(--duracao) var(--curva)
+      calc(var(--intervalo) * 1.8) backwards;
+  }
+  .site[data-suave="true"] .access h1 .linha-titulo:last-child b {
+    animation-delay: calc(var(--intervalo) * 2.8);
+  }
+  .site[data-suave="true"] .access h1 + p {
+    animation: aparecer-entrada 340ms var(--curva) calc(var(--intervalo) * 4.2)
+      backwards;
+  }
+  .site[data-suave="true"] .access[data-pronto="true"] .primary {
+    animation: aparecer-entrada 350ms var(--curva) calc(var(--intervalo) * 5)
+      backwards;
+  }
+}
+@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
+  .site[data-suave="true"] .access[data-pronto="true"] .hero {
+    --intervalo: 60ms;
+    --duracao: 350ms;
+  }
+  .site[data-suave="true"] .access :is(h1 + p, .primary) {
+    animation-duration: 250ms;
+  }
+}
+/* O seletor original continua visível até a primeira medição. */
+[data-trilho]:not(footer) {
+  position: relative;
+}
+[data-trilho]::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  width: 100px;
+  height: 2px;
+  background: var(--red);
+  transform-origin: left top;
+  transform: var(--trilho);
+}
+.site[data-suave="true"] [data-trilho]::before {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+header nav[data-trilho] button[aria-pressed="true"]::after,
+.steps[data-trilho] button[aria-current]::after {
+  content: none;
+}
+.site .mesa .tools .abas-recursos[data-trilho] button[aria-pressed="true"],
+.site .escudo .abas-mesa[data-trilho] button[aria-pressed="true"] {
+  border-bottom-color: transparent;
+}
+.site .mesa .mobile[data-trilho] button[aria-pressed="true"] {
+  border-top-color: transparent;
+}
+@media (max-width: 800px) {
+  .site[data-suave="true"] [data-trilho]::before {
+    transition-duration: 180ms;
+  }
+}
+.moldura-retrato {
+  display: block;
+  overflow: hidden;
+  max-width: max-content;
+  line-height: 0;
+}
+.moldura-retrato img {
+  display: block;
+}
+.viagem-retrato {
+  pointer-events: none;
+  position: fixed;
+  z-index: 60;
+  object-fit: cover;
+  transform-origin: top left;
+}
+@media (max-width: 370px) {
+  .em-lista .origin .moldura-retrato:has(img) {
+    display: none;
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .site[data-suave="true"] header nav button[aria-pressed="false"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--ambar);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.18s ease-out;
+  }
+  .site[data-suave="true"]
+    header
+    nav
+    button[aria-pressed="false"]:hover::after {
+    transform: scaleX(1);
+  }
+  .site[data-suave="true"] .grid:not(.em-lista) .cartao-personagem,
+  .site[data-suave="true"]
+    .grid:not(.em-lista)
+    .cartao-personagem
+    :is(.moldura-retrato img, .paisagem-card > img) {
+    transition: transform 0.24s ease-out;
+  }
+  .site[data-suave="true"]
+    .grid:not(.em-lista)
+    .cartao-personagem:has(> .origin:hover, > .abrir-mesa:hover) {
+    transform: translateY(-3px);
+  }
+  .site[data-suave="true"]
+    .grid:not(.em-lista)
+    :is(.origin, .abrir-mesa):hover
+    :is(.moldura-retrato img, .paisagem-card > img) {
+    transform: scale(1.045);
+  }
+}
+.site .dados-mesa .contagem-mesa {
+  display: inline-grid;
+  gap: 0;
+  font-variant-numeric: tabular-nums;
+}
+.site .dados-mesa .contagem-mesa span {
+  grid-area: 1/1;
+  justify-content: end;
+  font: inherit;
+  color: inherit;
+}
+.contagem-mesa .total-real {
+  opacity: 0;
+}
+.resumo-rolagem {
+  position: relative;
+}
+.site :is(.tag-traco, .resumo-rolagem) > .realce {
+  position: absolute;
+  inset: 0;
+  background: var(--ambar);
+  opacity: 0;
+  pointer-events: none;
+}
+.site[data-suave="true"] .ajuste-habilidade {
+  animation: desdobrar 0.18s ease-out;
+}
+.site[data-suave="true"] .ajuste-habilidade[data-saindo="true"] {
+  animation: fechar-menu 0.15s ease-in forwards;
+  pointer-events: none;
+}
+.site[data-suave="false"] .segurar::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .segurar::after {
+    display: none;
+  }
+  .site [data-trilho]::before {
+    transition: none;
+  }
+}
+
+.site .access .hero .primary:focus-visible {
+  opacity: 1 !important;
+  transform: none !important;
+}
+.site .mesa .skills .habilidade {
+  scroll-margin-block: 78px 100px;
+}
+.site .mesa .perfil-col .reservas {
+  min-block-size: 0;
+}
+@supports (interpolate-size: allow-keywords) {
+  .site[data-suave="true"] .ajuste-habilidade {
+    interpolate-size: allow-keywords;
+    block-size: auto;
+    overflow: clip;
+    transition:
+      block-size 0.18s ease-out,
+      padding-block 0.18s ease-out;
+  }
+  .site[data-suave="true"] .ajuste-habilidade[data-saindo="true"] {
+    transition-duration: 0.14s;
+    block-size: 0;
+    padding-block: 0;
+  }
+  @starting-style {
+    .site[data-suave="true"] .ajuste-habilidade {
+      block-size: 0;
+      padding-block: 0;
+    }
+  }
+}
+.site[data-suave="false"] .segurar::after {
+  transition: none;
+}

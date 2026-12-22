@@ -1,3 +1,4 @@
+import { useRealce } from "./Transicoes";
 import { grau, usados, dadoTraco } from "./regras/identidade";
 import type { Ficha } from "./regras/ficha";
 
@@ -12,6 +13,7 @@ export function Etiqueta({
 }) {
   const g = grau(f, i),
     saldo = g - usados(f, i);
+  const realce = useRealce<HTMLSpanElement>(saldo + "/" + g);
   const titulo =
     f.tracos[i] +
     " Ativo · Grau " +
@@ -30,6 +32,7 @@ export function Etiqueta({
       title={titulo + " · d" + dadoTraco(f, i)}
       onClick={abrir}
     >
+      <span ref={realce} aria-hidden="true" className="realce" />
       <span>{f.tracos[i]}</span>
       <b aria-live="polite">
         {saldo}/{g}

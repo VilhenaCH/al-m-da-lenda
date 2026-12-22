@@ -31,7 +31,7 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
       <div className="tags-tracos">
         {f.tracos.map((nome, i) => (
           <Etiqueta
-            key={i}
+            key={nome + i}
             f={f}
             i={i}
             abrir={() => abrir({ i, trauma: false, nome })}

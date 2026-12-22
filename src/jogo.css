@@ -389,9 +389,7 @@ button.teste-isolado {
 .comandos-jogada button:first-child:not(:only-child) {
   color: #ebebe7;
 }
-.site[data-suave="true"] .capsula {
-  animation: alternar-aba 0.16s ease-out;
-}
+
 @media (max-width: 800px) {
   .mesa .resumo-vital:has(+ .cols .perfil-col.visivel) {
     display: flex;

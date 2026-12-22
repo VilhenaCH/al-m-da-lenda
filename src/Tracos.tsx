@@ -153,7 +153,7 @@ export function Tracos({
           if (ctrl)
             return (
               <Etiqueta
-                key={k}
+                key={t + k}
                 f={f}
                 i={k}
                 abrir={() => abrir({ tipo: "traco", nome: t, i: k })}

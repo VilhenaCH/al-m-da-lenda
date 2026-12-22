@@ -276,8 +276,7 @@ dialog[data-saindo] {
 dialog[data-saindo]::backdrop {
   animation: fundo-janela 0.125s ease-in reverse forwards !important;
 }
-.site[data-suave="true"]
-  :is(.ajuste-habilidade, .secao-atual, .edicao-escudo, .capsula) {
+.site[data-suave="true"] :is(.secao-atual, .edicao-escudo, .capsula) {
   animation: desdobrar 0.2s ease-out;
 }
 .site[data-suave="true"]

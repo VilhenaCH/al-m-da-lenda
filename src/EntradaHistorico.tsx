@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type Ref } from "react";
 import { ArrowRight, ChevronDown, LockKeyhole } from "./Icones";
 import { canais, type Evento } from "./campanha";
 import { lerRolagem, type Grupo } from "./regras/historico";
@@ -26,7 +26,13 @@ function Dados({ g }: { g: Grupo }) {
   );
 }
 
-export function EntradaHistorico({ evento }: { evento: Registro }) {
+export function EntradaHistorico({
+  evento,
+  realce,
+}: {
+  evento: Registro;
+  realce?: Ref<HTMLSpanElement>;
+}) {
   const [aberta, abrir] = useState(false);
   const id = useId();
   const { texto, nome, quando, livre, canal } = evento;
@@ -47,6 +53,7 @@ export function EntradaHistorico({ evento }: { evento: Registro }) {
         aria-controls={aberta ? id : undefined}
         onClick={() => abrir(!aberta)}
       >
+        {realce && <span ref={realce} className="realce" aria-hidden="true" />}
         <span className="acao-historico">
           <strong>{acao}</strong>
           <span className="autor-historico">

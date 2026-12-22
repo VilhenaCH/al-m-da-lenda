@@ -108,6 +108,7 @@ export function movimento(p: Preferencias, reduzir: boolean) {
   };
 }
 const Contexto = createContext({
+  suave: false,
   ...movimento(inicial, true),
   som: new Sons(),
   posicao: "baixo" as "baixo" | "alto",
@@ -161,6 +162,7 @@ export function PreferenciasDoSite({
     () => window.matchMedia?.(consulta).matches ?? false,
   );
   const ativos = movimento(p, reduzir);
+  const suave = p.modo !== "reduzido" && !reduzir;
   function mudar(d: Partial<Preferencias>) {
     const novo = { ...p, ...d };
     som.ajustar(novo.sons ? novo.volume : 0, novo);
@@ -177,6 +179,7 @@ export function PreferenciasDoSite({
     <Contexto.Provider
       value={{
         ...ativos,
+        suave,
         som,
         posicao: p.posicao,
         fixar: (posicao) => mudar({ posicao }),
@@ -185,10 +188,7 @@ export function PreferenciasDoSite({
       }}
     >
       <Abrir.Provider value={() => abrir(true)}>
-        <div
-          className="site"
-          data-suave={p.modo === "completo" || (p.modo === "auto" && !reduzir)}
-        >
+        <div className="site" data-suave={suave}>
           {children}
         </div>
       </Abrir.Provider>
@@ -224,7 +224,7 @@ export function PreferenciasDoSite({
                     : "As animações selecionadas estão ativas.")
                 : p.modo === "reduzido"
                   ? "As animações estão pausadas. Suas escolhas serão mantidas."
-                  : "Usa as animações selecionadas mesmo se o aparelho reduzir movimento."}
+                  : "Ativa os efeitos de jogo selecionados. As transições da interface respeitam o aparelho."}
             </p>
             {(
               [
