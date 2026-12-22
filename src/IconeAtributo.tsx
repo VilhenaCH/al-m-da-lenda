@@ -1,4 +1,4 @@
-import { BicepsFlexed, Brain, HeartPulse, Swords, Drama } from "lucide-react";
+import { BicepsFlexed, Brain, HeartPulse, Swords, Drama } from "./Icones";
 import type { Atributo } from "./regras/catalogo";
 const icones = {
   Corpo: BicepsFlexed,

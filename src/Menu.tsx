@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Settings } from "lucide-react";
+import { Settings } from "./Icones";
 import { useAbrirAjustes } from "./Ajustes";
 
 export function Engrenagem() {
@@ -26,13 +26,23 @@ export function Menu({
   children: ReactNode;
 }) {
   const [aberto, mudar] = useState(false);
+  const [saindo, sair] = useState(false);
+  function recolher() {
+    sair(!!raiz.current?.closest('[data-suave="true"]'));
+    mudar(false);
+  }
+  useEffect(() => {
+    if (!saindo) return;
+    const timer = setTimeout(() => sair(false), 150);
+    return () => clearTimeout(timer);
+  }, [saindo]);
   const raiz = useRef<HTMLDivElement>(null),
     botao = useRef<HTMLButtonElement>(null),
     id = useId();
   useEffect(() => {
     if (!aberto) return;
     function fora(e: Event) {
-      if (!raiz.current?.contains(e.target as Node)) mudar(false);
+      if (!raiz.current?.contains(e.target as Node)) recolher();
     }
     document.addEventListener("pointerdown", fora);
     document.addEventListener("focusin", fora);
@@ -48,7 +58,7 @@ export function Menu({
       onKeyDown={(e) => {
         if (e.key === "Escape" && aberto) {
           e.stopPropagation();
-          mudar(false);
+          recolher();
           botao.current?.focus();
         }
       }}
@@ -61,20 +71,29 @@ export function Menu({
         aria-label={titulo}
         title={titulo}
         aria-expanded={aberto}
-        onClick={() => mudar(!aberto)}
+        onClick={() => {
+          if (aberto) recolher();
+          else {
+            sair(false);
+            mudar(true);
+          }
+        }}
       >
         {icone}
       </button>
-      {aberto && (
+      {(aberto || saindo) && (
         <div
           className="opcoes-menu"
+          data-saindo={saindo}
+          inert={saindo}
+          aria-hidden={saindo}
           role="group"
           aria-label={titulo}
           id={id}
           onClick={(e) => {
             if ((e.target as Element).closest("button")) {
               botao.current?.focus();
-              mudar(false);
+              recolher();
             }
           }}
         >

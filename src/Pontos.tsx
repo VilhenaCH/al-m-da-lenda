@@ -29,22 +29,71 @@ function Coracao() {
     </g>
   );
 }
-function Fogo() {
+// Cada quadro mantém a raiz do fogo no mesmo lugar. O calor sobe pelo miolo
+// e altera o contorno em outro ritmo, sem mover o marcador inteiro.
+const borda = [
+  "M32 70C11 68 1 50 15 26C14 36 20 42 20 35C19 21 36 20 29 2C48 13 40 27 48 34C52 31 53 26 52 21C67 43 56 68 32 70Z",
+  "M32 70C9 68 4 50 12 34C14 42 21 47 21 35C26 24 22 14 39 8C32 23 49 26 44 40C52 38 52 29 55 27C65 46 55 68 32 70Z",
+  "M32 70C10 68 2 46 19 20C14 37 25 42 23 29C23 17 40 15 37 1C50 18 36 29 46 34C50 34 54 20 48 15C68 34 56 68 32 70Z",
+  "M32 70C10 68 3 48 11 29C16 39 22 40 21 31C21 22 33 21 26 12C43 16 47 24 43 37C52 33 49 25 50 21C69 43 53 68 32 70Z",
+  "M32 70C11 68 1 50 17 23C15 34 22 41 23 32C28 20 35 18 24 4C46 12 36 24 47 29C50 25 50 21 48 17C64 36 58 68 32 70Z",
+];
+const calor = [
+  "M32 68C19 67 11 52 19 39Q19 48 26 45Q23 35 36 22Q33 36 46 45Q50 45 51 38C56 55 48 66 32 68Z",
+  "M32 68C15 65 16 48 21 34Q21 48 28 43Q32 35 27 20Q46 35 41 49Q45 51 51 44C52 57 47 66 32 68Z",
+  "M32 68C19 67 14 54 17 43Q21 52 25 50Q19 39 35 30Q33 38 42 42Q46 42 48 33C58 52 44 67 32 68Z",
+];
+function Fogo({ animar, i }: { animar: boolean; i: number }) {
+  function onda(quadros: string[], cor: string, tempo: number) {
+    return (
+      <path d={quadros[0]} fill={cor}>
+        {animar && (
+          <animate
+            attributeName="d"
+            values={[...quadros, quadros[0]].join(";")}
+            begin={-i * 0.27 + "s"}
+            dur={tempo + i * 0.041 + "s"}
+            repeatCount="indefinite"
+          />
+        )}
+      </path>
+    );
+  }
   return (
-    <g className="labareda" strokeLinejoin="round" strokeLinecap="round">
-      <path d={chama} fill="currentColor" stroke="#ff9389" strokeWidth="2.5" />
+    <g className="labareda">
+      {onda(borda, "#ff4a24", 1.03)}
+      {onda(calor, "#ff9f28", 0.64)}
       <path
-        d="M27 65Q14 53 21 44L27 49Q26 37 36 27Q36 43 44 46L49 40Q54 54 39 64"
-        stroke="#6a1a15"
-        strokeWidth="3.5"
-        fill="none"
+        fill="#ffedab"
+        d="M32 67Q19 61 30 49L32 55Q37 49 36 42Q53 61 32 67Z"
       />
-      <path
-        d="M29 61Q29 54 34 50M27 31L32 23"
-        stroke="#ffbcb6"
-        strokeWidth="3"
-        fill="none"
-      />
+      {animar &&
+        [14, 49].map((x, j) => (
+          <path key={x} d="M0 3Q-4 1 0 -5Q4 1 0 3Z" fill="#ffbc53" opacity="0">
+            <animateMotion
+              begin={-(i * 0.31 + j * 0.68) + "s"}
+              dur={1.3 + j * 0.27 + "s"}
+              repeatCount="indefinite"
+              path={
+                "M" +
+                x +
+                " 39q" +
+                (j ? -12 : 10) +
+                " -19 " +
+                (j ? 3 : 5) +
+                " -37"
+              }
+            />
+            <animate
+              attributeName="opacity"
+              values="0;1;0;0"
+              keyTimes="0;.2;.53;1"
+              begin={-(i * 0.31 + j * 0.68) + "s"}
+              dur={1.3 + j * 0.27 + "s"}
+              repeatCount="indefinite"
+            />
+          </path>
+        ))}
     </g>
   );
 }
@@ -122,7 +171,7 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
                   vida ? (
                     <Coracao />
                   ) : (
-                    <Fogo />
+                    <Fogo animar={pontos} i={i} />
                   )
                 ) : (
                   <path

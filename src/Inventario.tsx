@@ -9,7 +9,7 @@ import {
 import { Publico, type Controle } from "./Rolagens";
 import { Segurar } from "./Segurar";
 import { useState } from "react";
-import { Plus, Trash2, ChevronLeft } from "lucide-react";
+import { Plus, Trash2, ChevronLeft } from "./Icones";
 import { Janela, Campo, Contador, normal, type Editor } from "./ui";
 import {
   inventario,

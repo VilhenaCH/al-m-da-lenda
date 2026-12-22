@@ -1,6 +1,6 @@
 import { Segurar } from "./Segurar";
 import { useState } from "react";
-import { LockKeyhole, Pin, Plus, Save, Trash2 } from "lucide-react";
+import { LockKeyhole, Pin, Plus, Save, Trash2 } from "./Icones";
 import type { Relato, Rede, Campanha } from "./campanha";
 import { Campo, Janela, normal } from "./ui";
 export function Notas({

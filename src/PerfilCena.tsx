@@ -1,3 +1,4 @@
+import { Etiqueta } from "./Etiqueta";
 import { useState } from "react";
 import {
   marcas,
@@ -10,7 +11,7 @@ import {
 } from "./regras/identidade";
 import { type Editor, Janela } from "./ui";
 import { Segurar } from "./Segurar";
-import { Dices } from "lucide-react";
+import { Dices } from "./Icones";
 import { Publico, type Controle } from "./Rolagens";
 export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
   const [det, abrir] = useState<{ trauma: boolean; i: number; nome: string }>();
@@ -27,35 +28,16 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
       aria-label="Traços e traumas"
     >
       <strong>Traços · {f.tracos.length}/6</strong>
-      {f.tracos.map((t, k) => (
-        <button
-          key={k}
-          className="uso-traco"
-          aria-label={
-            t +
-            " Ativo · Grau " +
-            grau(f, k) +
-            " · " +
-            (grau(f, k) - usados(f, k)) +
-            " de " +
-            grau(f, k) +
-            " usos restantes"
-          }
-          onClick={() => abrir({ i: k, trauma: false, nome: t })}
-        >
-          <span>
-            {t}
-            <small>Grau {grau(f, k)}</small>
-          </span>
-          <span
-            className="saldo-cena"
-            aria-live="polite"
-            key={grau(f, k) + "/" + usados(f, k)}
-          >
-            {grau(f, k) - usados(f, k)}/{grau(f, k)} usos
-          </span>
-        </button>
-      ))}
+      <div className="tags-tracos">
+        {f.tracos.map((nome, i) => (
+          <Etiqueta
+            key={i}
+            f={f}
+            i={i}
+            abrir={() => abrir({ i, trauma: false, nome })}
+          />
+        ))}
+      </div>
       {!!f.perdidos?.length && (
         <details>
           <summary>Traços perdidos · {f.perdidos.length}</summary>

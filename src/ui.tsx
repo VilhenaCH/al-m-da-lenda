@@ -1,26 +1,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import {
-  X,
-  Minus,
-  Plus,
-  Monitor,
-  Flame,
-  Diamond,
-  Activity,
-  HeartPulse,
-  Crosshair,
-  Wrench,
-  NotebookPen,
-  Car,
-  Flashlight,
-  Network,
-  Orbit,
-  Dumbbell,
-  Medal,
-  Dices,
-} from "lucide-react";
+import { X, Minus, Plus, Dices, insignias } from "./Icones";
 import { Foto } from "./Fotos";
-import { origens } from "./regras/catalogo";
+
 import type { Ficha } from "./regras/ficha";
 export type Editor = { f: Ficha; alterar: (patch: Partial<Ficha>) => void };
 export const normal = (s: string) =>
@@ -29,24 +10,7 @@ export const normal = (s: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
 export function Simbolo({ nome }: { nome: string }) {
-  const Icon =
-    [
-      Monitor,
-      Flame,
-      Diamond,
-      Activity,
-      HeartPulse,
-      Crosshair,
-      Wrench,
-      NotebookPen,
-      Car,
-      Flashlight,
-      Network,
-      Orbit,
-      Dumbbell,
-      Medal,
-      Dices,
-    ][origens.findIndex((o) => o.name === nome)] ?? Dices;
+  const Icon = Object.hasOwn(insignias, nome) ? insignias[nome] : Dices;
   return (
     <span className="icon">
       <Icon size={29} strokeWidth={1.5} />
@@ -63,6 +27,27 @@ export function Janela({
   children: ReactNode;
 }) {
   const el = useRef<HTMLDialogElement>(null);
+  const fecharAtual = useRef(fechar);
+  useLayoutEffect(() => {
+    fecharAtual.current = fechar;
+  }, [fechar]);
+  function dispensar() {
+    const d = el.current;
+    if (!d?.animate || !document.querySelector('.site[data-suave="true"]'))
+      return fechar();
+    if (d.dataset.saindo) return;
+    d.dataset.saindo = "true";
+    d.animate(
+      [
+        { opacity: 1, transform: "none" },
+        { opacity: 0, transform: "translateY(8px) scale(.98)" },
+      ],
+      { duration: 125, easing: "ease-in" },
+    ).onfinish = () => {
+      delete d.dataset.saindo;
+      if (d.isConnected) fecharAtual.current();
+    };
+  }
   useLayoutEffect(() => {
     const d = el.current!;
     const origem = document.activeElement;
@@ -83,12 +68,12 @@ export function Janela({
       aria-label={titulo}
       onCancel={(e) => {
         e.preventDefault();
-        fechar();
+        dispensar();
       }}
     >
       <div className="row">
         <h2>{titulo}</h2>
-        <button aria-label="Fechar" onClick={fechar}>
+        <button aria-label="Fechar" onClick={dispensar}>
           <X />
         </button>
       </div>

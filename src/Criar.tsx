@@ -1,6 +1,7 @@
 import { EscolhaTracos } from "./EscolhaTracos";
 import { grau, marcas } from "./regras/identidade";
 import { imagemSegura } from "./Fotos";
+import { SeloHabilidade } from "./Icones";
 import { IconeAtributo } from "./IconeAtributo";
 import { Poder, Destaques } from "./Origem";
 import { Cena } from "./Paisagem";
@@ -13,7 +14,7 @@ import {
   LockKeyhole,
   Search,
   X,
-} from "lucide-react";
+} from "./Icones";
 import {
   atributos,
   habilidades,
@@ -320,6 +321,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                       })
                     }
                   >
+                    <SeloHabilidade nome={t} />
                     <span>
                       {t}
                       <small>{habilidades[t]}</small>

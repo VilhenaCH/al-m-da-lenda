@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, LockKeyhole, Plus, Users } from "lucide-react";
+import { Check, LockKeyhole, Plus, Users } from "./Icones";
 import type { Remota } from "./campanha";
 import { Avatar } from "./Fotos";
 import { Janela, normal } from "./ui";

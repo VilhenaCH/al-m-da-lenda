@@ -6,9 +6,10 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Dices, Flame, Trees, Settings2, Volume2, Play } from "lucide-react";
+import { Dices, Flame, Trees, Settings2, Volume2, Play } from "./Icones";
 import { canais, type Canal } from "./campanha";
 import { Sons, grupos, opcoesSom, type Efeito } from "./sons";
+import { Instalar } from "./Instalar";
 import { Janela } from "./ui";
 
 type Movimento = "auto" | "reduzido" | "completo";
@@ -348,6 +349,7 @@ export function PreferenciasDoSite({
                   ? "Preferências desta conta neste navegador."
                   : "Preferências deste navegador para a entrada e contas sem ajustes."}
             </small>
+            <Instalar />
             <button className="primary wide" onClick={() => abrir(false)}>
               Concluir
             </button>

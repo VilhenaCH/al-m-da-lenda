@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { Save } from "./Icones";
 import type { Jogador, Rede, Campanha } from "./campanha";
 import { Foto } from "./Fotos";
 export function Conta({

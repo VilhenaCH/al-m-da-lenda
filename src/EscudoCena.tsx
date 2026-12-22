@@ -3,11 +3,12 @@ import {
   ChevronDown,
   ChevronUp,
   CirclePlus,
+  Claquete,
   Eye,
   Minus,
   Plus,
   SlidersHorizontal,
-} from "lucide-react";
+} from "./Icones";
 import {
   inicioCena,
   podeEditar,
@@ -25,7 +26,7 @@ import {
   limiteItem,
   ajusteItem,
 } from "./regras/cena";
-import { inventario } from "./regras/inventario";
+import { inventario, modelo } from "./regras/inventario";
 import { armaCurta, recurso } from "./regras/combate";
 import { Janela, type Editor } from "./ui";
 import { Tracos } from "./Tracos";
@@ -77,6 +78,79 @@ function Tipo({
         <option key={t}>{t}</option>
       ))}
     </select>
+  );
+}
+
+export function Sessao({ c, rede }: { c: Campanha; rede: Rede }) {
+  const [edicao, editar] = useState<{ base: Campanha; valor: string }>();
+  const { ocupado, executar, erro } = useComando();
+  const n = Number(edicao?.valor);
+  const valido = !!edicao && /^\d{1,4}$/.test(edicao.valor);
+  const mudou = edicao?.base.sessao !== c.sessao;
+  return (
+    <>
+      <button
+        className="numero-sessao"
+        aria-label={"Definir sessão · Sessão " + (c.sessao ?? 1)}
+        onClick={() => editar({ base: c, valor: String(c.sessao ?? 1) })}
+      >
+        <Claquete /> Sessão {c.sessao ?? 1}
+      </button>
+      {edicao && (
+        <Janela
+          titulo="Definir sessão"
+          fechar={() => {
+            if (!ocupado) editar(undefined);
+          }}
+        >
+          <form
+            className="edita-sessao"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                valido &&
+                !mudou &&
+                (await executar(() => rede.definirSessao(edicao.base, n)))
+              )
+                editar(undefined);
+            }}
+          >
+            <label>
+              Número da sessão
+              <input
+                inputMode="numeric"
+                pattern="[0-9]{1,4}"
+                required
+                maxLength={4}
+                value={edicao.valor}
+                disabled={ocupado}
+                onFocus={(e) => e.target.select()}
+                onChange={(e) => editar({ ...edicao, valor: e.target.value })}
+              />
+            </label>
+            <p>
+              Visível para toda a mesa. A cena, o Pavor e os usos dos traços
+              continuam como estão.
+            </p>
+            {mudou ? (
+              <p role="alert">
+                A sessão mudou. Feche e abra de novo para editar.
+              </p>
+            ) : erro ? (
+              <p role="alert">{erro}</p>
+            ) : (
+              !valido && <small>Use um número de 0 a 9999.</small>
+            )}
+            <button
+              className="primary wide"
+              disabled={ocupado || !valido || mudou}
+            >
+              {ocupado ? "Salvando…" : "Salvar sessão"}
+            </button>
+          </form>
+        </Janela>
+      )}
+    </>
   );
 }
 
@@ -167,11 +241,13 @@ function Recursos({ f, alterar }: Editor) {
             return undefined;
           }
         }
+        const { Icon } = modelo(item);
         const menos = opcao(-1),
           mais = opcao(1);
         return (
           <div className="recurso-escudo" key={i}>
             <span>
+              <Icon />
               {item.nome}
               <small
                 className="saldo-cena"

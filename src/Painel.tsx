@@ -5,26 +5,20 @@ import { VincularFichas, type Propria, type Vincular } from "./VincularFichas";
 import { Segurar } from "./Segurar";
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
-import { Trash2, Pencil, ArrowLeft } from "lucide-react";
+import { Trash2, Pencil, ArrowLeft } from "./Icones";
 import { ConfirmarExclusao } from "./Personagem";
 import { Cena } from "./Paisagem";
 import { Foto, Avatar, imagemSegura } from "./Fotos";
 import { DadosMestre } from "./DadosMestre";
 import { Notas } from "./Notas";
-import {
-  Shield,
-  BookOpen,
-  Dices,
-  NotebookPen,
-  Contact,
-  Radio,
-} from "lucide-react";
+import { Shield, BookOpen, Dices, NotebookPen, Contact, Radio } from "./Icones";
 import { Campo, Janela, normal } from "./ui";
 import type { useRede } from "./useRede";
 import { Historico } from "./Mesa";
 import { marcas, grau, usados } from "./regras/identidade";
 import { maxPV } from "./regras/ficha";
-import { Copy, Plus, LockKeyhole, Users } from "lucide-react";
+import { Copy, Plus, LockKeyhole, Users } from "./Icones";
+import { Sessao } from "./EscudoCena";
 import { CartaoCampanha, circulos } from "./CartaoCampanha";
 function Caderno({
   c,
@@ -233,10 +227,17 @@ export function Painel({
         {circulos[c.circulo - 1]}
       </div>
       <h1>{c.nome}</h1>
-      <span>
-        <Users /> {c.membros.length}{" "}
-        {c.membros.length === 1 ? "participante" : "participantes"}
-      </span>
+      <div className="dados-mesa">
+        {gm && rede ? (
+          <Sessao key={c.id} c={c} rede={rede} />
+        ) : (
+          <b className="numero-sessao">Sessão {c.sessao ?? 1}</b>
+        )}
+        <span>
+          <Users /> {c.membros.length}{" "}
+          {c.membros.length === 1 ? "participante" : "participantes"}
+        </span>
+      </div>
     </div>
   );
   const abas = [

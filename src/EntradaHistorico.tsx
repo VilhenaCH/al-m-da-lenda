@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { ArrowRight, ChevronDown, LockKeyhole } from "lucide-react";
+import { ArrowRight, ChevronDown, LockKeyhole } from "./Icones";
 import { canais, type Evento } from "./campanha";
 import { lerRolagem, type Grupo } from "./regras/historico";
 

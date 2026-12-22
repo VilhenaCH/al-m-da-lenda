@@ -143,6 +143,21 @@ test("Convite, leitura da campanha e controle do mestre", async () => {
   await assertSucceeds(setDoc(nota(gm), { titulo: "segredo" }));
   await assertFails(getDoc(nota(dono)));
 });
+test("Sessão compartilhada só aceita o mestre e não altera a cena", async () => {
+  const inicial = { ...(await getDoc(mesa(gm))).data(), id };
+  await assertFails(updateDoc(mesa(dono), { sessao: 3 }));
+  for (const sessao of [-1, 1.2, 10000, "3", null])
+    await assertFails(updateDoc(mesa(gm), { sessao }));
+  await assertSucceeds(campanha(gm).definirSessao(inicial, 0));
+  await assert.rejects(campanha(gm).definirSessao(inicial, 8));
+  await assertSucceeds(
+    campanha(gm).definirSessao({ ...inicial, sessao: 0 }, 7),
+  );
+  assert.deepEqual(
+    { ...(await getDoc(mesa(dono))).data(), id },
+    { ...inicial, sessao: 7 },
+  );
+});
 test("Somente o mestre conduz cenas válidas e transações antigas não voltam a cena", async () => {
   const c = { ...(await getDoc(mesa(gm))).data(), id };
   const cena = { numero: 1, tipo: "Investigação", pavor: "" };
@@ -161,6 +176,7 @@ test("Somente o mestre conduz cenas válidas e transações antigas não voltam 
   await assertSucceeds(campanha(gm).conduzir({ ...c, cena }, nova));
   await assertFails(updateDoc(mesa(dono), { cena: { ...nova, pavor: "" } }));
   assert.deepEqual((await getDoc(mesa(dono))).data().cena, nova);
+  assert.equal((await getDoc(mesa(dono))).data().sessao, 7);
 });
 test("Visibilidade e delegação independentes, sem escalada de privilégios", async () => {
   await assertFails(salvar(dono, 3, { historico: [{ texto: "antigo" }] }));

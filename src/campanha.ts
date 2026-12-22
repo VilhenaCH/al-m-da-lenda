@@ -37,6 +37,7 @@ export function mesmaCena(a: CenaMesa = inicioCena, b: CenaMesa = inicioCena) {
   return a.numero === b.numero && a.tipo === b.tipo && a.pavor === b.pavor;
 }
 export type Campanha = {
+  sessao?: number;
   cena?: CenaMesa;
   encerrando?: boolean;
   capa?: string;
@@ -164,6 +165,19 @@ export function campanha(db: Firestore) {
     doc(db, "usuarios", uid, "perfil", "principal");
   const participante = (id: string, uid: string) => doc(ref(id), "perfis", uid);
   return {
+    async definirSessao(c: Campanha, sessao: number) {
+      if (!Number.isSafeInteger(sessao) || sessao < 0 || sessao > 9999)
+        throw Error("Use um número inteiro de 0 a 9999.");
+      const mesa = ref(c.id);
+      await runTransaction(db, async (tx) => {
+        const atual = (await tx.get(mesa)).data();
+        if (!atual || atual.encerrando || atual.sessao !== c.sessao)
+          throw Error(
+            "A sessão mudou. Confira o número atual e tente novamente.",
+          );
+        tx.update(mesa, { sessao });
+      });
+    },
     async conduzir(c: Campanha, cena: CenaMesa) {
       const mesa = ref(c.id);
       await runTransaction(db, async (tx) => {

@@ -1,7 +1,7 @@
 import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { Menu } from "./Menu";
-import { Ellipsis, LockKeyhole, Pencil, Save, Trash2 } from "lucide-react";
+import { Ellipsis, LockKeyhole, Pencil, Save, Trash2 } from "./Icones";
 import { Janela, Perfil, type Editor } from "./ui";
 import type { Ficha } from "./regras/ficha";
 

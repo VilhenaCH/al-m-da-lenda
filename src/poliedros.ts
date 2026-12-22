@@ -80,6 +80,39 @@ export function solido(d: number) {
   if (!cache.has(d)) cache.set(d, casco(pontos(d)));
   return cache.get(d)!;
 }
+// Numerais recortados na face. A mesma matriz é usada na cápsula e no escudo.
+const algarismos = [
+  "M1 2L8 0 11 3 10 15 2 16 0 13ZM4 4L3 13 7 12 8 3Z",
+  "M0 5L7 0 9 0 8 15 4 16 5 5 0 8Z",
+  "M0 1L9 0 11 2 10 7 4 13 11 12 10 16 0 16 0 12 7 5 7 3 1 5Z",
+  "M0 1L11 0 10 6 8 8 11 10 10 15 0 16 1 13 7 12 7 10 3 9 3 7 7 6 8 3 0 5Z",
+  "M3 0L7 0 3 9 7 9 8 5 11 4 10 16 6 16 7 12 0 13 0 9Z",
+  "M1 1L11 0 10 4 4 4 4 7 10 6 11 13 8 16 0 16 1 13 7 12 7 9 0 10Z",
+  "M10 0L9 3 5 4 4 7 10 6 11 14 8 16 1 16 0 10 2 3ZM4 10L4 13 8 13 7 9Z",
+  "M0 1L11 0 10 4 5 16 1 16 7 4 0 5Z",
+  "M1 1L10 0 11 6 9 8 11 10 10 15 1 16 0 10 2 8 0 6ZM4 4V7L7 6 8 3ZM4 10L3 13 7 13 7 10Z",
+  "M1 1L10 0 11 6 9 14 1 16 2 13 6 12 7 9 1 10 0 4ZM4 4L4 7 7 6 7 3Z",
+];
+let glifos: Path2D[] | undefined;
+function gravar(
+  ctx: CanvasRenderingContext2D,
+  valor: number,
+  altura: number,
+  frente: boolean,
+) {
+  glifos ??= algarismos.map((d) => new Path2D(d));
+  const texto = String(valor);
+  ctx.scale(altura / 16, altura / 16);
+  ctx.translate(texto.length === 1 ? -5.5 : -12, -8);
+  ctx.lineWidth = 1.6;
+  ctx.strokeStyle = "#170c08";
+  for (const digito of texto) {
+    const marca = glifos[+digito];
+    if (frente) ctx.stroke(marca);
+    ctx.fill(marca, "evenodd");
+    ctx.translate(13, 0);
+  }
+}
 export function desenhar(
   ctx: CanvasRenderingContext2D,
   d: number,
@@ -134,7 +167,7 @@ export function desenhar(
     ctx.fillStyle = grad;
     ctx.fill();
     ctx.strokeStyle = "rgba(240,191,139," + (0.38 + 0.56 * luz) + ")";
-    ctx.lineJoin = "round";
+    ctx.lineJoin = "bevel";
     ctx.lineWidth = 0.026;
     ctx.stroke();
     if (n[2] < 0.23) continue;
@@ -151,46 +184,43 @@ export function desenhar(
       ctx.beginPath();
       for (const [ix, iy] of internos) ctx.lineTo(ix, iy);
       ctx.closePath();
-      ctx.strokeStyle = "#ffdb9d9c";
+      ctx.strokeStyle = "#ffd58da6";
       ctx.lineWidth = 0.014;
       ctx.stroke();
-      ctx.fillStyle = "#ffe3b3";
-      for (const [ix, iy] of internos) {
-        ctx.save();
-        ctx.translate(ix, iy);
-        ctx.rotate(Math.atan2(iy - y, ix - x));
+      // Três incisões na aresta superior, sempre longe do numeral.
+      const [ax, ay] = internos.reduce((a, b) => (a[1] < b[1] ? a : b));
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(Math.atan2(y - ay, x - ax) - Math.PI / 2);
+      ctx.fillStyle = "#ffc361";
+      for (let i = -1; i <= 1; i++) {
         ctx.beginPath();
-        ctx.moveTo(-0.065, 0);
-        ctx.lineTo(0, -0.029);
-        ctx.lineTo(0.05, 0);
-        ctx.lineTo(0, 0.029);
+        ctx.moveTo(i * 0.045 - 0.005, -0.06);
+        ctx.lineTo(i * 0.045 + 0.023, -0.06);
+        ctx.lineTo(i * 0.045 - 0.016, i === 0 ? 0.086 : 0.05);
         ctx.fill();
-        ctx.restore();
       }
+      ctx.restore();
     }
     ctx.transform(r[0], r[1], s[0], s[1], x, y);
-    ctx.scale(0.01, 0.01);
-    ctx.font =
-      "bold " +
-      100 *
-        (d === 4
-          ? 0.56
-          : d <= 8
-            ? 0.7
-            : d === 10
-              ? 0.44
-              : d === 12
-                ? 0.5
-                : 0.38) +
-      "px Georgia";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = frente ? "#fff3d4" : "#ddc8aa";
+    ctx.fillStyle = frente ? "#fff0c3" : "#dfb689";
     ctx.globalAlpha = Math.min(1, n[2] * 1.1);
-    ctx.strokeStyle = "#210d08";
-    ctx.lineWidth = 2.4;
-    if (frente) ctx.strokeText(String(j + 1), 0, 3.5);
-    ctx.fillText(String(j + 1), 0, 3.5);
+    gravar(
+      ctx,
+      j + 1,
+      d === 4
+        ? 0.43
+        : d === 6
+          ? 0.54
+          : d === 8
+            ? 0.49
+            : d === 10
+              ? 0.31
+              : d === 12
+                ? 0.36
+                : 0.265,
+      frente,
+    );
     ctx.restore();
   }
 }

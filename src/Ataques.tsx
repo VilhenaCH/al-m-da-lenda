@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Dices, Shield, Swords } from "lucide-react";
+import { Dices, Shield, Swords } from "./Icones";
 import { dado, treino } from "./regras/ficha";
 import { inventario, modelo, impedimento } from "./regras/inventario";
 import {

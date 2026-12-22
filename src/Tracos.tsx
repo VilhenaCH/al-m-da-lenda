@@ -1,6 +1,7 @@
+import { Etiqueta } from "./Etiqueta";
 import { alterarUsos } from "./regras/cena";
 import { useState } from "react";
-import { Plus, Minus, Dices, Flame, Eye, ChevronRight } from "lucide-react";
+import { Plus, Minus, Dices, Flame, Eye, ChevronRight } from "./Icones";
 import { Segurar } from "./Segurar";
 import { Janela, type Editor } from "./ui";
 import { Catalogo, Graus } from "./EscolhaTracos";
@@ -145,10 +146,19 @@ export function Tracos({
           Distribuir aumentos iniciais
         </button>
       )}
-      <div>
+      <div className={ctrl ? "tags-tracos" : "controle-tracos"}>
         {f.tracos.map((t, k) => {
           const g = grau(f, k),
             u = usados(f, k);
+          if (ctrl)
+            return (
+              <Etiqueta
+                key={k}
+                f={f}
+                i={k}
+                abrir={() => abrir({ tipo: "traco", nome: t, i: k })}
+              />
+            );
           return (
             <div key={k} className="grupo-traco">
               <button

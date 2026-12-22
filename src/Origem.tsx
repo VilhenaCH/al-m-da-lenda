@@ -1,4 +1,4 @@
-import { BookOpen } from "lucide-react";
+import { BookOpen } from "./Icones";
 import type { Origem } from "./regras/catalogo";
 
 export const fonteBazinga =

@@ -1,11 +1,4 @@
-import {
-  ChevronRight,
-  Pencil,
-  Trash2,
-  Users,
-  Shield,
-  Contact,
-} from "lucide-react";
+import { ChevronRight, Pencil, Trash2, Users, Shield, Contact } from "./Icones";
 import { imagemSegura } from "./Fotos";
 import type { Campanha } from "./campanha";
 
@@ -101,7 +94,8 @@ export function CartaoCampanha({
         </span>
         <strong>{c.nome}</strong>
         <span className="resumo-card">
-          Círculo {circulos[c.circulo - 1]} <Users /> {c.membros.length}{" "}
+          Círculo {circulos[c.circulo - 1]} · Sessão {c.sessao ?? 1} <Users />{" "}
+          {c.membros.length}{" "}
           {c.membros.length === 1 ? "participante" : "participantes"}
         </span>
         <span className="abrir-rotulo">

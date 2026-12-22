@@ -1,6 +1,6 @@
 import { Segurar } from "./Segurar";
 import { useState, useEffect, useRef } from "react";
-import { Camera, UserRound, Trash2, Crop, ImagePlus } from "lucide-react";
+import { Camera, UserRound, Trash2, Crop, ImagePlus } from "./Icones";
 
 export const formatos = {
   avatar: { largura: 192, altura: 192, max: 32000, nome: "avatar" },

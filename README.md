@@ -4,6 +4,18 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Instalar no celular
+
+Abra o [site](https://vilhenach.github.io/al-m-da-lenda/) no navegador. Em **Ajustes**, procure **Instalar Além da Lenda**. Quando o navegador não oferece instalação direta, a seção **Instalar no dispositivo** mostra as instruções. No Android, procure a opção de instalação no menu do navegador. No iPhone, use **Compartilhar → Adicionar à Tela de Início**.
+
+A aplicação abre em janela própria quando instalada em um navegador compatível. É preciso internet para acessar as fichas e a mesa. O modo sem conexão mostra uma tela para tentar novamente.
+
+## Sessão e traços
+
+Abra uma campanha como mestre e toque em **Sessão** ao lado do número de participantes. Informe um inteiro entre 0 e 9999. A sessão aparece para toda a mesa, inclusive na ficha vinculada. O valor inicial é 1. Alterar a sessão conserva a cena, o Pavor e os usos. Para salvar, o administrador precisa publicar as [regras do Firestore](firestore.rules) com o campo opcional `sessao`.
+
+Abaixo dos PV e PA, cada etiqueta mostra o nome do traço e os usos restantes sobre o total. Toque para consultar grau e efeito. Uma etiqueta esgotada continua acessível. Em **Ajustes → Movimento**, escolha o modo reduzido para deixar as chamas estáticas e desligar as transições.
+
 ## Como encontrar os comandos da ficha
 
 - Em **Sobreviventes**, use a grade para comparar traços ou a lista para ver mais personagens. Filtre pelo nome ou pela origem, mesmo sem acentos. Ao voltar de uma ficha, a busca e o modo de exibição continuam como estavam.

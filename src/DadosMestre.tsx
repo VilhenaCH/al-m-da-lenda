@@ -1,7 +1,15 @@
 import { Segurar } from "./Segurar";
 import { useAjustes } from "./Ajustes";
 import { useState, useRef, useEffect } from "react";
-import { Dice5, Globe, LockKeyhole, X, Bookmark, Trash2 } from "lucide-react";
+import {
+  IconeDado,
+  Dice5,
+  Globe,
+  LockKeyhole,
+  X,
+  Bookmark,
+  Trash2,
+} from "./Icones";
 import type { Campanha, Rede, Relato, Evento } from "./campanha";
 import { escala } from "./regras/ficha";
 import {
@@ -210,7 +218,7 @@ export function DadosMestre({
                 disabled={f.dados.length >= limiteDados}
                 onClick={() => mudar({ ...f, dados: [...f.dados, d] })}
               >
-                d{d}
+                <IconeDado d={d} />d{d}
               </button>
             ))}
           </div>

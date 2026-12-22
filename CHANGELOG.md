@@ -6,6 +6,14 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 22/12/2026
 
+### HUD, sessão e instalação · Codex · OpenAI
+
+- Traços em etiquetas âmbar abaixo de PV e PA, navegação animada, chamas com contorno variável e faíscas. O movimento reduzido mantém os marcadores estáticos.
+- Ícones próprios para a interface, 15 origens, 5 atributos, 18 habilidades e todo o catálogo. Seis silhuetas de dados e numerais próprios nas faces 3D.
+- O mestre define a sessão para toda a campanha. O autor precisa publicar [as regras](firestore.rules). A sessão não altera cena, Pavor nem recursos.
+- [Instalação](README.md) por manifesto, ícones do corvo e instruções em Ajustes. As fichas continuam online.
+- 141 testes do app e 17 do emulador passaram. Conferência no Edge com dados fictícios em 320, 390, 820, 1024 e 1366 px. Instalação em aparelho físico pendente.
+
 ### Navegação e leitura da ficha · Codex · OpenAI
 
 - A entrada destaca o corvo e a paisagem. A biblioteca alterna entre grade com traços e lista compacta. Ao voltar, mantém a busca, a posição e o foco no personagem.

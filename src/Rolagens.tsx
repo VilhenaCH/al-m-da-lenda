@@ -17,7 +17,7 @@ import {
   X,
   Flame,
   Dices,
-} from "lucide-react";
+} from "./Icones";
 import { useAjustes, publicoInicial } from "./Ajustes";
 import { canais, type Canal, type Evento } from "./campanha";
 import { registrar, type Ficha } from "./regras/ficha";

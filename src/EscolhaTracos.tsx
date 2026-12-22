@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Search, Plus, Minus, Check, ChevronDown } from "lucide-react";
+import { Search, Plus, Minus, Check, ChevronDown } from "./Icones";
 import { Janela, type Editor } from "./ui";
 import { Segurar } from "./Segurar";
 import {

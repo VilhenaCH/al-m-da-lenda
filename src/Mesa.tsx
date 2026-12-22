@@ -19,7 +19,7 @@ import {
   Zap,
   ChevronDown,
   ArrowLeft,
-} from "lucide-react";
+} from "./Icones";
 import {
   atributos,
   habilidades,
@@ -30,6 +30,7 @@ import {
 import { dado, maxPV, origem, treino, type Ficha } from "./regras/ficha";
 import { Capsula, Publico, useRolagens, type Controle } from "./Rolagens";
 import { Ataques } from "./Ataques";
+import { IconeDado, SeloHabilidade } from "./Icones";
 import { IconeAtributo } from "./IconeAtributo";
 import { Campo, Contador, Janela, Perfil, Simbolo, type Editor } from "./ui";
 
@@ -286,9 +287,10 @@ function Habilidades({
                     rapida ? jogar(s) : escolher(ativo ? undefined : s)
                   }
                 >
+                  <SeloHabilidade nome={s} />
                   <span>{s}</span>
                   <b>{dados}</b>
-                  <Dices />
+                  <IconeDado d={dado(f, a)} />
                 </button>
                 <label
                   className={
@@ -605,6 +607,7 @@ export function Mesa({
       {campanha && (
         <div className="identidade-jogo cena-leitura" aria-live="polite">
           <span>
+            <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
             Cena {cena.numero} · {cena.tipo}
           </span>
           {!!f.pavor && (dona || uid === campanha.mestre) && (

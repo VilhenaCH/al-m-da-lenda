@@ -12,6 +12,7 @@ import "./historico.css";
 import "./identidade.css";
 import "./cenas.css";
 import "./layout.css";
+import "./hud.css";
 import { conectar } from "./nuvem";
 const root = createRoot(document.getElementById("root")!);
 root.render(<main className="wrap library">Conectando ao Além da Lenda…</main>);
@@ -31,3 +32,15 @@ conectar()
       </main>,
     ),
   );
+
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener(
+    "load",
+    () => {
+      void navigator.serviceWorker
+        .register("./sw.js", { scope: "./" })
+        .catch(() => console.warn("Instalação indisponível neste navegador."));
+    },
+    { once: true },
+  );
+}

@@ -47,7 +47,8 @@ service cloud.firestore {
       }
       function valida() {
         let c = request.resource.data;
-        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa','cena'])
+        return c.keys().hasOnly(['mestre','nome','membros','bloqueados','circulo','capa','cena','sessao'])
+          && (!('sessao' in c) || (c.sessao is int && c.sessao >= 0 && c.sessao <= 9999))
           && cenaValida(c)
           && imagem(c.get('capa',''),212000)
           && c.nome is string && c.nome.size() <= 90

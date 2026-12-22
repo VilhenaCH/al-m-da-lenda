@@ -2,6 +2,13 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## HUD, sessão e instalação · 22/12/2026 · Codex · OpenAI
+
+- [Ícones](src/Icones.tsx) substitui a dependência Lucide por matrizes SVG próprias para controles, origens, habilidades, atributos, inventário e dados. [Poliedros](src/poliedros.ts) desenha os numerais nas faces 3D. [Pontos](src/Pontos.tsx) cria as animações SVG apenas para PA ativos com movimento ligado. [Etiqueta](src/Etiqueta.tsx) usa o saldo da ficha. [HUD](src/hud.css), [Menu](src/Menu.tsx) e [Janela](src/ui.tsx) controlam as transições.
+- [Escudo](src/EscudoCena.tsx) inicia uma [transação](src/campanha.ts) que confere o número anterior e atualiza apenas `mesas/{id}.sessao`. O campo é opcional. Campanhas antigas exibem 1. Os membros acompanham pela consulta existente. **O autor publica [firestore.rules](firestore.rules) antes de salvar uma sessão.** A mudança não exige migração.
+- [Manifesto](public/manifest.webmanifest) e [worker](public/sw.js) usam o diretório do Pages. [Instalar](src/Instalar.tsx) oferece o convite ou instruções do navegador. O worker só trata falhas na navegação para a entrada, sem armazenar dados da mesa.
+- [HUD](tests/hud.test.tsx) verifica as matrizes. [Escudo](tests/escudoCena.test.tsx) testa a edição da sessão. [Emulador](tests/firestore.mjs) cobre autorização, intervalo, concorrência e independência da cena.
+
 ## Organização da interface · 22/12/2026 · Codex · OpenAI
 
 - [App](src/App.tsx) controla a entrada, a biblioteca e a volta ao sobrevivente selecionado. [Busca](src/Busca.tsx) atende à biblioteca e às habilidades. [Janela](src/ui.tsx) devolve o foco ao fechar. Busca e modo de exibição ficam na sessão da interface.

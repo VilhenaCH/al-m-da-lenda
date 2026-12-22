@@ -16,10 +16,10 @@ import {
   LogIn,
   LogOut,
   Cloud,
-} from "lucide-react";
+} from "./Icones";
 import { PreferenciasDoSite, useAjustes } from "./Ajustes";
 import { Engrenagem, Menu } from "./Menu";
-import { UserRound } from "lucide-react";
+import { UserRound } from "./Icones";
 import { Busca } from "./Busca";
 import { Criar } from "./Criar";
 import { emCena, novoVinculo } from "./regras/cena";

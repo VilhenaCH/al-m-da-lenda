@@ -8,7 +8,7 @@ import {
   waitFor,
 } from "@testing-library/react";
 import type { Rede, Campanha, Remota } from "../src/campanha";
-import { BarraCena, Gerenciar } from "../src/EscudoCena";
+import { Sessao, BarraCena, Gerenciar } from "../src/EscudoCena";
 import { nova } from "../src/regras/ficha";
 import { Mesa } from "../src/Mesa";
 import { segurar } from "./segurar";
@@ -323,4 +323,18 @@ it("limpa saldos ao mudar de campanha mesmo se o destino está na cena 1", () =>
     pavorAtivo: "",
     cenaVinculo: "",
   });
+});
+
+it("aceita sessão zero, impede números fracionários e mantém a cena", async () => {
+  const definirSessao = vi.fn(async () => {});
+  render(<Sessao c={c} rede={{ ...rede, definirSessao }} />);
+  click(/^Definir sessão · Sessão 1$/);
+  const campo = screen.getByLabelText("Número da sessão");
+  fireEvent.change(campo, { target: { value: "2.5" } });
+  expect(btn(/Salvar sessão/).disabled).toBe(true);
+  fireEvent.change(campo, { target: { value: "0" } });
+  click(/^Salvar sessão$/);
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  expect(definirSessao).toHaveBeenCalledWith(c, 0);
+  expect(conduzir).not.toHaveBeenCalled();
 });

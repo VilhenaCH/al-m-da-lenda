@@ -299,18 +299,6 @@ dialog:has(.editar-personagem) {
 .pa .marcadores button[aria-pressed="true"] svg {
   color: #ebebe7;
 }
-.marcadores button:nth-child(2n) {
-  --inicio: -0.48s;
-}
-.marcadores button:nth-child(3n) {
-  --inicio: -0.23s;
-}
-.marcadores button:nth-child(5n) {
-  --inicio: -0.73s;
-}
-.marcadores button:nth-child(4n) {
-  --inicio: -0.36s;
-}
 .marcadores svg path {
   transform-origin: 50% 95%;
 }
@@ -330,26 +318,8 @@ dialog:has(.editar-personagem) {
     transform: scale(1.04, 1.07);
   }
 }
-@keyframes queimar-pa {
-  0%,
-  100% {
-    transform: skewX(-4deg) scale(0.99, 0.94);
-  }
-  24% {
-    transform: skewX(6deg) scale(0.9, 1.02);
-  }
-  55% {
-    transform: skewX(-1deg) scale(1.07, 0.87);
-  }
-  81% {
-    transform: skewX(3deg) scale(0.95, 1.04);
-  }
-}
 .pv[data-animar="true"] button[aria-pressed="true"] svg {
   animation: pulso-pv 1.62s ease-in-out infinite;
-}
-.pa[data-animar="true"] button[aria-pressed="true"] .labareda {
-  animation: queimar-pa 1.07s ease-in-out var(--inicio, 0s) infinite;
 }
 dialog .pontos {
   margin-top: 16px;

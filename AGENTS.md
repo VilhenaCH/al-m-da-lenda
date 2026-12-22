@@ -40,6 +40,10 @@ Siga o [desenho do escudo](docs/superpowers/specs/2026-12-21-escudo-cenas-design
 
 Preserve o filtro e o foco ao voltar de uma ficha. Confira a grade e a lista com nomes longos e rascunhos. No celular, mantenha combate e itens acessíveis na barra inferior e confira a cápsula 3D com a gaveta aberta e fechada. No computador, teste o modo de duas colunas e o de três. Reutilize [Busca](src/Busca.tsx) e confira os estilos responsivos em [layout.css](src/layout.css).
 
+## HUD, sessão e PWA · Codex · 22/12/2026
+
+Use âmbar para recursos, contexto e traços. Desenhe novos ícones em [Icones.tsx](src/Icones.tsx). Mantenha a leitura em telas de 320 px e o nome acessível nos botões. Confira o último PA, a preferência de movimento e o foco na saída dos menus. A sessão pertence à campanha e aceita zero. Nunca renove a cena ou os recursos ao definir o número da sessão. Preserve o escopo relativo do manifesto e do worker no Pages. Mantenha as fichas e os segredos fora dos caches da PWA.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |
