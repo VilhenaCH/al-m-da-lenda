@@ -198,3 +198,19 @@
     flex-basis: 100%;
   }
 }
+.saldo-cena {
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saldo-cena {
+    animation: saldo-cena 700ms ease-out;
+  }
+  @keyframes saldo-cena {
+    from {
+      color: #ff776e;
+    }
+    to {
+      color: inherit;
+    }
+  }
+}

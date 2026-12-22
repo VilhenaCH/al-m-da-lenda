@@ -173,7 +173,11 @@ function Recursos({ f, alterar }: Editor) {
           <div className="recurso-escudo" key={i}>
             <span>
               {item.nome}
-              <small>
+              <small
+                className="saldo-cena"
+                aria-live="polite"
+                key={d + "/" + item.usos}
+              >
                 {max
                   ? (item.usos ?? max) + "/" + max + " usos"
                   : d
@@ -262,7 +266,13 @@ export function Gerenciar({
               <div className="recurso-escudo">
                 {medo ? (
                   <>
-                    <strong>Pavor · d{medo}</strong>
+                    <strong
+                      className="saldo-cena"
+                      aria-live="polite"
+                      key={medo}
+                    >
+                      Pavor · d{medo}
+                    </strong>
                     <button
                       aria-label="Reduzir Pavor"
                       disabled={medo === 6}

@@ -1,8 +1,8 @@
-import { useMemo } from "react";
-import { emCena, gravarCena } from "./regras/cena";
+import { useState, useMemo } from "react";
+import { emCena, gravarCena, novoVinculo } from "./regras/cena";
 import { PerfilCena } from "./PerfilCena";
 import { inicioCena } from "./campanha";
-import { useState } from "react";
+
 import { useAjustes } from "./Ajustes";
 import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
 import { Dices, Zap, ChevronDown, ArrowLeft } from "lucide-react";
@@ -391,6 +391,7 @@ export function Mesa({
   salvando,
   voltarParaMesa = false,
   registrando = false,
+  cancelamento = 0,
 }: Jogo &
   Exclusao & {
     sair: () => void;
@@ -400,6 +401,7 @@ export function Mesa({
     eventos: Evento[];
     voltarParaMesa?: boolean;
     registrando?: boolean;
+    cancelamento?: number;
   }) {
   const [acesso, mostrar] = useState(false),
     [fotoAberta, mostrarFoto] = useState(false);
@@ -409,7 +411,7 @@ export function Mesa({
   const alterar: Jogo["alterar"] = (p, evento) =>
     persistir(
       p.mesa !== undefined && p.mesa !== f.mesa
-        ? { ...p, pavor: 0, pavorAtivo: "", cenaVinculo: "" }
+        ? { ...p, ...novoVinculo(p.mesa) }
         : campanha &&
             (evento ||
               "socialFalhou" in p ||
@@ -425,7 +427,15 @@ export function Mesa({
     [sec, ir] = useState(1);
   const o = origem(f)!;
   const [gaveta, abrirGaveta] = useState(false);
-  const ctrl = useRolagens(f, uid, alterar, dona, !!campanha, registrando);
+  const ctrl = useRolagens(
+    f,
+    uid,
+    alterar,
+    dona,
+    !!campanha,
+    registrando,
+    cancelamento,
+  );
   return (
     <main className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
       <div className="row topo-personagem">
@@ -660,7 +670,12 @@ export function Mesa({
                 <Recuperar {...{ f, alterar, ctrl }} />
               </fieldset>
             )}
-            {aba === 2 && <Inventario {...{ f, alterar, leitura, ctrl }} />}
+            {aba === 2 && (
+              <Inventario
+                key={JSON.stringify([f.mochila, f.itens])}
+                {...{ f, alterar, leitura, ctrl }}
+              />
+            )}
             <fieldset disabled={leitura}>
               {aba === 3 && (
                 <>

@@ -74,6 +74,17 @@ export function lerRolagem(texto: string, livre = false): Leitura {
     efeitos: [],
     notas: [],
   };
+  if (
+    !livre &&
+    partes[0] === "Sem efeito" &&
+    partes[1] === "A cena ou o Pavor mudou"
+  ) {
+    return {
+      ...r,
+      titulo: partes[0],
+      notas: [partes[1], partes.slice(2).join(" · ")],
+    };
+  }
   if (!livre) {
     const ref = /^(Ajuste|Rerrolagem de) (#[0-9a-f]+)$/i.exec(partes[0]);
     if (ref) {

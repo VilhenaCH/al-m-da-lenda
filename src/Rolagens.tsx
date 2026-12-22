@@ -33,6 +33,7 @@ export function useRolagens(
   dona: boolean,
   conectada: boolean,
   registrando: boolean,
+  cancelamento = 0,
 ) {
   const { som } = useAjustes();
   const [j, mostrar] = useState<Jogada>();
@@ -44,10 +45,10 @@ export function useRolagens(
       ? escolha.canal
       : publicoInicial("auto", conectada, !!f.privada);
   const bloqueado = !dona || registrando || !!(f.mesa && !conectada);
-  useEffect(() => {
+  useLayoutEffect(() => {
     mostrar(undefined);
     avisar("");
-  }, [chave, f.cenaVinculo, f.pavorAtivo]);
+  }, [chave, f.cenaVinculo, f.pavorAtivo, cancelamento]);
   useEffect(() => {
     trocar(undefined);
   }, [chave]);

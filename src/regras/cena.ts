@@ -4,6 +4,17 @@ import { grau, usados } from "./identidade";
 import { inventario, impedimento, modelo, type Item } from "./inventario";
 import { armaCurta, municao, recurso, usosMax, degraus } from "./combate";
 
+export function novoVinculo(mesa: string) {
+  return {
+    mesa,
+    pavor: 0,
+    pavorAtivo: "",
+    cenaVinculo: "",
+    usosTracos: [],
+    superados: [],
+    socialFalhou: false,
+  };
+}
 export const chaveCena = (c: Campanha) =>
   c.id + "/" + (c.cena ?? inicioCena).numero;
 export function avancar(c: CenaMesa, tipo: CenaMesa["tipo"]): CenaMesa {
@@ -52,7 +63,7 @@ export function limiteItem(item: Item) {
   const m = modelo(item);
   return m.tipo === "proteção"
     ? usosMax(item.nome)
-    : item.nome.startsWith("Kit de ") || m.nome.startsWith("Kit de ")
+    : m.nome === "Kit de Reparos"
       ? 3
       : 0;
 }

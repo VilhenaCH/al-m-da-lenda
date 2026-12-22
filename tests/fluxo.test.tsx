@@ -287,3 +287,49 @@ it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", a
   expect(screen.queryByText("Rui")).toBeNull();
   expect(screen.getByText("Sem nome")).toBeTruthy();
 });
+it("descarta o custo de uma jogada atrasada e libera a próxima tentativa", async () => {
+  const c: Campanha = {
+    id: "a",
+    mestre: "gm",
+    membros: ["gm", "dono"],
+    nome: "Lago",
+    circulo: 1,
+    bloqueados: [],
+  };
+  const escutar = () => () => {};
+  const rede = {
+    listar: (_: string, fn: (lista: Campanha[]) => void) => {
+      fn([c]);
+      return () => {};
+    },
+    perfil: escutar,
+    perfis: escutar,
+    pessoal: escutar,
+    acompanhar: escutar,
+    historico: escutar,
+    registros: escutar,
+  } as unknown as Rede;
+  const f: Ficha = {
+    ...nova(),
+    pronta: true,
+    nome: "Lia",
+    mesa: "a",
+    origem: "Nerdola",
+    dados: { Mente: 10, Garra: 12, Conflito: 4, Corpo: 8, Carisma: 6 },
+  };
+  const gravar = vi
+    .fn(async (_uid: string, _f: Ficha): Promise<void | "atrasada"> => {})
+    .mockResolvedValueOnce("atrasada");
+  render(<App nuvem={{ ...conta, rede, gravar, ler: async () => [f] }} />);
+  fireEvent.click(await screen.findByText("Lia"));
+  clicar(/^Rolagem rápida$/);
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  clicar(/^Luta/);
+  await screen.findByText(/Jogada sem efeito/, {}, { timeout: 2000 });
+  expect(
+    screen.queryByRole("complementary", { name: "Última rolagem" }) === null,
+  ).toBe(true);
+  clicar(/^Luta/);
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2));
+  expect(gravar.mock.calls[1][1].adv).toBe(gravar.mock.calls[0][1].adv);
+}, 15000);

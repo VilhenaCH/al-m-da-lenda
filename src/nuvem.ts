@@ -15,7 +15,7 @@ import {
 } from "firebase/auth";
 import type { Ficha } from "./regras/ficha";
 
-import { campanha, destino, type Evento } from "./campanha";
+import { campanha, registrarEventos, type Evento } from "./campanha";
 import { projeto } from "./config";
 export async function conectar() {
   const app = initializeApp(projeto);
@@ -55,13 +55,19 @@ export async function conectar() {
       });
       revisoes.delete(chave);
     },
-    async gravar(uid: string, f: Ficha, eventos: Evento[] = []) {
+    async gravar(
+      uid: string,
+      f: Ficha,
+      eventos: Evento[] = [],
+      semJogada?: Ficha,
+    ): Promise<void | "atrasada"> {
       const ref = doc(db, "usuarios", uid, "fichas", f.id);
       const anterior = revisoes.get(uid + "/" + f.id) ?? 0;
-      await runTransaction(db, async (tx) => {
+      const registrada = await runTransaction(db, async (tx) => {
         const snap = await tx.get(ref);
         if ((snap.data()?.revisao ?? 0) !== anterior) throw Error("Conflito");
         const antiga = snap.data()?.ficha as Ficha | undefined;
+        const valida = await registrarEventos(db, tx, f, eventos);
         if (f.mesa && antiga && !antiga.mesa) {
           for (const x of antiga.historico
             .filter(
@@ -83,14 +89,16 @@ export async function conectar() {
             });
           }
         }
-        for (const e of eventos)
-          for (const p of destino(e)) tx.set(doc(db, p, e.id), e);
+        const salvar = valida ? f : semJogada;
+        if (!salvar) throw Error("Conflito");
         tx.set(ref, {
           revisao: anterior + 1,
-          ficha: f.mesa ? { ...f, historico: [] } : f,
+          ficha: salvar.mesa ? { ...salvar, historico: [] } : salvar,
         });
+        return valida;
       });
       revisoes.set(uid + "/" + f.id, anterior + 1);
+      if (!registrada) return "atrasada";
     },
   };
 }

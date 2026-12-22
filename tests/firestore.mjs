@@ -7,6 +7,7 @@ import { readFile } from "node:fs/promises";
 import {
   doc,
   getDoc,
+  runTransaction,
   setDoc,
   deleteDoc,
   collection,
@@ -22,7 +23,7 @@ import {
 } from "firebase/firestore";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { campanha } from "../src/campanha.ts";
+import { campanha, registrarEventos } from "../src/campanha.ts";
 
 const projectId = "demo-alem-da-lenda";
 if (!/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? ""))
@@ -232,6 +233,36 @@ test("Resultados separados por destinatário e remoção de participante", async
   await assertFails(entrada(outro, "terceiro"));
   await assertFails(ler(outro, pub));
   await assertFails(getDoc(ref(outro)));
+});
+test("confere a cena na transação e mantém tentativas atrasadas somente no canal escolhido", async () => {
+  const ev = {
+    autor: "jogador",
+    mesa: id,
+    ficha: "sobrevivente",
+    canal: "mestre",
+    quando: 3,
+    nome: "Lia",
+    texto: "Ajuste #123",
+  };
+  const gravar = (numero, token = "") =>
+    runTransaction(dono, (tx) =>
+      registrarEventos(
+        dono,
+        tx,
+        { ...vinculada, cenaVinculo: id + "/" + numero, pavorAtivo: token },
+        [{ ...ev, id: "atraso" + numero + token }],
+      ),
+    );
+  assert.equal(await gravar(1), false);
+  assert.equal(await gravar(2, "antigo"), false);
+  assert.equal(await gravar(2), true);
+  const path = (db) => doc(mesa(db), "segredos", "atraso1");
+  assert.match((await getDoc(path(gm))).data().texto, /Sem efeito/);
+  await assertFails(getDoc(path(dono)));
+  assert.equal(
+    (await getDoc(doc(mesa(gm), "segredos", "atraso2"))).data().texto,
+    ev.texto,
+  );
 });
 test("Nome e avatar ficam restritos à conta e às campanhas do jogador", async () => {
   const perfil = (db) => doc(db, "usuarios/jogador/perfil/principal");

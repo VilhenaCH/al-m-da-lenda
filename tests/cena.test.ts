@@ -72,3 +72,15 @@ it("respeita os limites de usos e não aumenta a munição sem espaço", () => {
     "Munição 1d8",
   );
 });
+it("preserva o dado de uso de itens personalizados com nome de kit", () => {
+  const item = {
+    nome: "Kit de viagem",
+    espacos: 1,
+    local: "bolso" as const,
+    dadoUso: 8,
+  };
+  expect(ajusteItem({ ...f, itens: [item] }, 0, -1).itens[0]).toEqual({
+    ...item,
+    dadoUso: 6,
+  });
+});

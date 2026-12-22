@@ -13,7 +13,7 @@ import { PreferenciasDoSite, useAjustes } from "./Ajustes";
 import { Engrenagem, Menu } from "./Menu";
 import { UserRound } from "lucide-react";
 import { Criar } from "./Criar";
-import { emCena } from "./regras/cena";
+import { emCena, novoVinculo } from "./regras/cena";
 import { Mesa } from "./Mesa";
 import { nova, maxPV, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
@@ -33,7 +33,13 @@ type Nuvem = Omit<
   "rede" | "versao" | "excluirFicha" | "revisaoAtual"
 > &
   Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual">>;
-type Pendente = { jogada?: boolean; dono: string; f: Ficha; eventos: Evento[] };
+type Pendente = {
+  semJogada?: Ficha;
+  jogada?: boolean;
+  dono: string;
+  f: Ficha;
+  eventos: Evento[];
+};
 
 type Tela = "fichas" | "mestre" | "editor";
 function Marca() {
@@ -54,6 +60,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     [estado, status] = useState("Conectando…");
   const fila = useRef(new Map<string, Pendente>()),
     salvando = useRef(false);
+  const [cancelamentos, cancelar] = useState<Record<string, number>>({});
   const [mudanca, agendar] = useState(0);
   const [autor, selecao] = useState("");
   const revisoes = useRef(new Map<string, number>());
@@ -95,7 +102,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     x.mesa &&
     estadoRede.confirmadas &&
     !estadoRede.mesas.some((c) => c.id === x.mesa)
-      ? { ...x, mesa: "", privada: true, edicao: "dono" as const }
+      ? { ...x, ...novoVinculo(""), privada: true, edicao: "dono" as const }
       : x,
   );
   const f =
@@ -118,6 +125,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       conta("");
       selecao("");
       fila.current.clear();
+      revisoes.current.clear();
       persistidas.current.clear();
       sessao.current++;
       ver("");
@@ -170,19 +178,41 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         if (salvando.current || atual !== sessao.current) return;
         salvando.current = true;
         try {
+          let atrasada = false;
           while (fila.current.size) {
             const [k, p] = fila.current.entries().next().value!;
-            if (p.eventos.length) await nuvem.gravar(p.dono, p.f, p.eventos);
-            else await nuvem.gravar(p.dono, p.f);
+            const resultado = p.eventos.length
+              ? await nuvem.gravar(p.dono, p.f, p.eventos, p.semJogada)
+              : await nuvem.gravar(p.dono, p.f);
             if (sessao.current !== atual) return;
             const ainda = fila.current.get(k);
+            if (resultado === "atrasada" && ainda?.semJogada) {
+              const restaurar = ainda.semJogada;
+              atrasada = true;
+              cancelar((v) => ({ ...v, [k]: (v[k] ?? 0) + 1 }));
+              set((lista) =>
+                lista.map((x) => (x.id === restaurar.id ? restaurar : x)),
+              );
+              if (ainda === p) fila.current.delete(k);
+              else
+                fila.current.set(k, {
+                  dono: p.dono,
+                  f: restaurar,
+                  eventos: [],
+                });
+              continue;
+            }
             if (ainda === p) fila.current.delete(k);
             else if (ainda)
               ainda.eventos = ainda.eventos.filter(
                 (e) => !p.eventos.includes(e),
               );
           }
-          status("Na nuvem");
+          status(
+            atrasada
+              ? "Jogada sem efeito · A cena ou o Pavor mudou"
+              : "Na nuvem",
+          );
         } catch (e) {
           if (sessao.current !== atual) return;
           status(
@@ -228,8 +258,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     if (dono === uid)
       set((antes) => antes.map((x) => (x.id === id ? proxima : x)));
     if (uid) {
-      const eventos = fila.current.get(chave)?.eventos ?? [];
+      const pendente = fila.current.get(chave);
+      const eventos = pendente?.eventos ?? [];
+      // Preserva edições manuais se a virada invalidar a tentativa em trânsito.
+      const semJogada = evento
+        ? f
+        : pendente?.semJogada
+          ? { ...pendente.semJogada, ...patch }
+          : undefined;
       fila.current.set(chave, {
+        semJogada,
         dono,
         jogada:
           !!evento ||
@@ -269,10 +307,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       if (!ids.includes(x.id) || x.mesa || fila.current.has(uid + "/" + x.id))
         continue;
       salvar(x, uid, {
-        mesa: mesa.id,
-        pavor: 0,
-        pavorAtivo: "",
-        cenaVinculo: "",
+        ...novoVinculo(mesa.id),
         privada,
         edicao: "dono",
       });
@@ -423,6 +458,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           <Mesa
             key={chave}
             voltarParaMesa={!!autor}
+            cancelamento={cancelamentos[chave]}
             registrando={!!fila.current.get(chave)?.jogada}
             {...props}
             uid={uid}

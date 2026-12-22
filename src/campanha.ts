@@ -15,6 +15,7 @@ import {
   setDoc,
   updateDoc,
   type Firestore,
+  type Transaction,
   type Query,
 } from "firebase/firestore";
 import type { Ficha } from "./regras/ficha";
@@ -101,6 +102,37 @@ export function destino(e: Evento) {
     case "dupla":
       return [proprio, base + "segredos"];
   }
+}
+// O avanço de cena não escreve nas fichas. Leia a campanha na mesma
+// transação da rolagem para não aplicar um custo depois da virada.
+export async function registrarEventos(
+  db: Firestore,
+  tx: Transaction,
+  f: Ficha,
+  eventos: Evento[],
+) {
+  if (!eventos.length) return true;
+  if (!f.mesa || eventos.some((e) => e.mesa !== f.mesa || e.ficha !== f.id))
+    throw Error("Conflito");
+  const mesa = (await tx.get(doc(db, "mesas", f.mesa))).data();
+  if (!mesa || mesa.encerrando) throw Error("Conflito");
+  const cena: CenaMesa = mesa.cena ?? inicioCena;
+  const valida =
+    f.cenaVinculo === f.mesa + "/" + cena.numero &&
+    (!f.pavorAtivo || f.pavorAtivo === cena.pavor);
+  for (const e of eventos) {
+    const registro = valida
+      ? e
+      : {
+          ...e,
+          texto: ("Sem efeito · A cena ou o Pavor mudou · " + e.texto).slice(
+            0,
+            3000,
+          ),
+        };
+    for (const p of destino(e)) tx.set(doc(db, p, e.id), registro);
+  }
+  return valida;
 }
 export function campanha(db: Firestore) {
   const ref = (id: string) => doc(db, "mesas", id);

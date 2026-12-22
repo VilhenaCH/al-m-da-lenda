@@ -9,8 +9,9 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 ### Escudo e cenas compartilhadas · Codex · OpenAI
 
 - [Cena da campanha e permissões](https://github.com/VilhenaCH/al-m-da-lenda/commit/f256d9689813a4817255429675ef92162e422178) com cinco tipos de cena, avanço confirmado e seleção individual de Pavor.
-- [Escudo](src/EscudoCena.tsx) com ajustes de traços, traumas, itens e usos por sobrevivente. A edição respeita a permissão de cada ficha.
+- [Escudo](https://github.com/VilhenaCH/al-m-da-lenda/commit/7d75603d9237d6035ffbb9fad629d40a1c8c54e2) com ajustes de traços, traumas, itens e usos por sobrevivente. A edição respeita a permissão de cada ficha.
 - [Perfil vinculado](src/PerfilCena.tsx) com saldo, consulta do efeito, perda por confirmação contínua e superação. As fichas solo conservam os controles originais.
+- A troca de campanha limpa os efeitos da cena anterior. Tentativas atrasadas ficam no histórico do canal escolhido como **Sem efeito** e não gastam recursos. Itens personalizados preservam seu dado de uso mesmo quando o nome começa com “Kit de”.
 - O responsável pelo Firebase deve publicar as [regras atualizadas](firestore.rules).
 
 ### Playtest assistido · Codex · OpenAI

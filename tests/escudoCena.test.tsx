@@ -236,3 +236,91 @@ it("preserva o canal e a cápsula ao mudar apenas o tipo, fecha ao trocar a cena
   expect(aberta() === null).toBe(true);
   expect(btn(/^Quem vê/).textContent).toContain("Só eu");
 }, 15000);
+it("fecha a edição do item que saiu da ficha quando o mestre alterou a grade", () => {
+  const tela = (itens: Remota["f"]["itens"]) => (
+    <Mesa
+      f={{ ...r.f, itens }}
+      uid="p"
+      dona
+      leitura={false}
+      mesas={[c]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={() => {}}
+    />
+  );
+  const lanterna = { nome: "Lanterna", espacos: 1, local: "bolso" as const };
+  const a = render(tela([...r.f.itens, lanterna]));
+  click(/Inventário/);
+  click(/^Kit de Reparos/);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  a.rerender(tela([lanterna]));
+  expect(screen.queryByRole("dialog") === null).toBe(true);
+  expect(btn(/^Lanterna/)).toBeTruthy();
+});
+it("mestre pode subir o grau e registrar perda de trauma apenas com confirmação contínua", async () => {
+  const alvo = {
+    ...r,
+    f: { ...r.f, marcas: [{ nome: "Escuro", perdida: false }] },
+  };
+  render(<Gerenciar r={alvo} c={c} rede={rede} uid="gm" />);
+  click(/Gerenciar/);
+  click(/^Atento Ativo/);
+  fireEvent.click(screen.getByText(/Aumento de grau/));
+  click(/Confirmar grau 3/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      alvo,
+      expect.objectContaining({ graus: [3] }),
+    ),
+  );
+  click(/^Escuro Ativo/);
+  const perda = btn(/Marcar como perdido/);
+  fireEvent.click(perda);
+  expect(gerenciar).toHaveBeenCalledTimes(1);
+  segurar(perda);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      alvo,
+      expect.objectContaining({ marcas: [{ nome: "Escuro", perdida: true }] }),
+    ),
+  );
+});
+it("limpa saldos ao mudar de campanha mesmo se o destino está na cena 1", () => {
+  const alterar = vi.fn();
+  render(
+    <Mesa
+      f={{
+        ...r.f,
+        pavor: 6,
+        pavorAtivo: "x",
+        usosTracos: [1],
+        superados: [0],
+        socialFalhou: true,
+      }}
+      uid="p"
+      dona
+      leitura={false}
+      mesas={[c, { ...c, id: "b", cena: undefined }]}
+      eventos={[]}
+      sair={() => {}}
+      alterar={alterar}
+    />,
+  );
+  click(/^Ações do personagem$/);
+  click(/^Acesso$/);
+  fireEvent.change(screen.getByLabelText(/^Campanha/), {
+    target: { value: "b" },
+  });
+  expect(alterar.mock.calls[0][0]).toMatchObject({
+    mesa: "b",
+    usosTracos: [],
+    superados: [],
+    socialFalhou: false,
+    pavor: 0,
+    pavorAtivo: "",
+    cenaVinculo: "",
+  });
+});

@@ -10,6 +10,8 @@ A campanha tem uma cena opcional com número, tipo e identificador da ativação
 
 Para validar, consulte [cenas](tests/cena.test.ts), [interface](tests/escudoCena.test.tsx), [modo solo](tests/mesa.test.tsx) e [emulador](tests/firestore.mjs). Conferência visual no Edge com dados fictícios em 390 e 1366 px. O autor publica as regras. A validação no emulador não confirma a versão ativa no Firebase.
 
+A revisão independente identificou saldo residual na troca de campanha, consumo após uma virada no servidor e classificação incorreta de kits personalizados. As correções centralizam a troca em `novoVinculo`, conferem a cena na transação de [gravação](src/nuvem.ts) e identificam o kit pelo catálogo. A tentativa atrasada aparece no canal original como **Sem efeito**, sem aplicar custos ou ganhos. O editor de itens fecha quando outra pessoa muda a grade. A suíte passou com 137 testes da aplicação e 16 no emulador.
+
 ## Traços e Pavor · 21/12/2026 · Codex
 
 O [desenho](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md) registra a versão consolidada do Playtest 01 e as leituras provisórias. O [catálogo e as funções de identidade](src/regras/identidade.ts) preservam os nomes em `tracos`, `perdidos`, `marcas` e o campo antigo `traumas`. Graus e usos acompanham o índice na lista ativa. Ao perder um traço, remova a mesma posição nos três vetores. Não faça migração em lote. [Criação](src/EscolhaTracos.tsx) e [perfil](src/Tracos.tsx) compartilham busca, texto e distribuição. O painel do mestre exibe saldo, Pavor e superação.

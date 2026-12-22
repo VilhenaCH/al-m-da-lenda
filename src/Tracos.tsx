@@ -177,7 +177,11 @@ export function Tracos({
                       <i key={j} className={j >= g - u ? "gasto" : ""} />
                     ))}
                   </span>
-                  <small>
+                  <small
+                    className="saldo-cena"
+                    aria-live="polite"
+                    key={g + "/" + u}
+                  >
                     {g - u}/{g} usos
                   </small>
                 </span>

@@ -47,7 +47,11 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
             {t}
             <small>Grau {grau(f, k)}</small>
           </span>
-          <span>
+          <span
+            className="saldo-cena"
+            aria-live="polite"
+            key={grau(f, k) + "/" + usados(f, k)}
+          >
             {grau(f, k) - usados(f, k)}/{grau(f, k)} usos
           </span>
         </button>
