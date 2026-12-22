@@ -1,3 +1,4 @@
+import { Cartao } from "./Movimento";
 import { ChevronRight, Pencil, Trash2, Users, Shield, Contact } from "./Icones";
 import { imagemSegura } from "./Fotos";
 import type { Campanha } from "./campanha";
@@ -62,12 +63,14 @@ function Serra({ id }: { id: string }) {
 }
 export function CartaoCampanha({
   c,
+  ordem,
   gm,
   abrir,
   editar,
   excluir,
 }: {
   c: Campanha;
+  ordem: number;
   gm: boolean;
   abrir: () => void;
   editar: () => void;
@@ -75,7 +78,7 @@ export function CartaoCampanha({
 }) {
   const Papel = gm ? Shield : Contact;
   return (
-    <div className="cartao-personagem campanha">
+    <Cartao campanha ordem={ordem}>
       <button
         className="abrir-mesa"
         onClick={abrir}
@@ -122,6 +125,6 @@ export function CartaoCampanha({
           </button>
         </div>
       )}
-    </div>
+    </Cartao>
   );
 }

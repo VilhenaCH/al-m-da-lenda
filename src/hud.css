@@ -222,22 +222,6 @@
     transform: none;
   }
 }
-@keyframes revelar-menu {
-  from {
-    opacity: 0;
-    transform: translateY(-6px) scale(0.96);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes fechar-menu {
-  to {
-    opacity: 0;
-    transform: translateY(-5px) scale(0.96);
-  }
-}
 @keyframes fundo-janela {
   from {
     opacity: 0;
@@ -258,12 +242,8 @@
 }
 .site[data-suave="true"] .menu-acoes .opcoes-menu {
   transform-origin: top center;
-  animation: revelar-menu 180ms cubic-bezier(0.18, 0.78, 0.32, 1);
 }
-.site[data-suave="true"] .menu-acoes .opcoes-menu[data-saindo="true"] {
-  animation: fechar-menu 125ms ease-in forwards;
-  pointer-events: none;
-}
+
 body:has(.site[data-suave="true"]) dialog[open]:not([data-saindo]) {
   animation: entrar-painel 0.22s cubic-bezier(0.16, 0.82, 0.28, 1);
 }
@@ -276,14 +256,13 @@ dialog[data-saindo] {
 dialog[data-saindo]::backdrop {
   animation: fundo-janela 0.125s ease-in reverse forwards !important;
 }
-.site[data-suave="true"] :is(.secao-atual, .edicao-escudo, .capsula) {
+.site[data-suave="true"] .edicao-escudo {
   animation: desdobrar 0.2s ease-out;
 }
 .site[data-suave="true"]
   :is(
     .resumo-vital svg,
     .notas-ficha summary::after,
-    button.tag-traco,
     .mobile button svg,
     .abas-recursos button svg
   ) {
@@ -292,9 +271,7 @@ dialog[data-saindo]::backdrop {
     color 0.18s,
     background-color 0.18s;
 }
-.site[data-suave="true"] .tag-traco:active {
-  transform: scale(0.96);
-}
+
 .site[data-suave="true"] .mobile button[aria-pressed="true"] svg {
   transform: translateY(-2px) scale(1.09);
 }
@@ -313,35 +290,6 @@ dialog[data-saindo]::backdrop {
     block-size: auto;
     opacity: 1;
     overflow: visible;
-  }
-}
-@media (max-width: 800px) {
-  .site[data-suave="true"] .mesa .perfil-col.aberta .reservas {
-    animation: desdobrar 0.22s ease-out;
-  }
-  @supports (interpolate-size: allow-keywords) {
-    .site[data-suave="true"] .mesa .perfil-col .reservas {
-      interpolate-size: allow-keywords;
-      block-size: auto;
-      overflow: clip;
-      transition:
-        block-size 0.22s ease,
-        padding 0.22s ease,
-        opacity 0.18s ease,
-        display 0.22s allow-discrete;
-    }
-    .site[data-suave="true"] .mesa .perfil-col:not(.aberta) .reservas {
-      block-size: 0;
-      opacity: 0;
-      padding-block: 0;
-    }
-    @starting-style {
-      .site[data-suave="true"] .mesa .perfil-col.aberta .reservas {
-        block-size: 0;
-        opacity: 0;
-        padding-block: 0;
-      }
-    }
   }
 }
 

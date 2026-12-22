@@ -8,6 +8,10 @@ Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e Ty
 
 A entrada revela o título em duas linhas. Ao abrir uma ficha pela grade, o retrato acompanha a troca de tela. Ao voltar, a busca e a posição são preservadas. Nas abas, a linha vermelha indica a opção ativa. O destaque âmbar sinaliza mudança de usos ou uma nova rolagem no histórico visível. Os valores das jogadas aparecem sem contagem intermediária.
 
+No celular, toque em PV e PA para abrir ou recolher a gaveta. Ao equipar um item, acompanhe a mudança entre os bolsos, a mochila e o equipamento. Na cápsula, toque no título para recolher os dados e na seta para mudar de posição. A jogada permanece a mesma.
+
+Mudanças de cena recebem um destaque breve. O aviso de Pavor reage quando o dado aparece ou aumenta para um personagem afetado. Em conexões lentas, a abertura pode aparecer direto na posição final.
+
 Para reduzir os efeitos, use **Ajustes → Movimento → Reduzido**. A interface também acompanha o pedido de movimento reduzido do aparelho. A confirmação de exclusão continua exigindo quatro segundos contínuos, com o tempo restante em texto.
 
 ## Instalar no celular

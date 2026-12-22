@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+import { useAjustes } from "./Ajustes";
+import { mola } from "./Movimento";
 import {
   recurso,
   regraArma,
@@ -29,6 +32,7 @@ export function Inventario({
   leitura = false,
   ctrl,
 }: Editor & { leitura?: boolean; ctrl?: Controle }) {
+  const { suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
   const [indice, abrir] = useState<number>(),
@@ -89,7 +93,10 @@ export function Inventario({
             if (x.local !== l) return null;
             const { Icon } = modelo(x);
             return (
-              <button
+              <motion.button
+                layout={suave && "position"}
+                layoutId={suave ? JSON.stringify([f.id, i, x.nome]) : undefined}
+                transition={mola}
                 className="slot"
                 style={{
                   gridColumn:
@@ -106,7 +113,7 @@ export function Inventario({
                 {!!x.dadoUso && <small>d{x.dadoUso}</small>}
                 {x.usos !== undefined && <small>{x.usos} usos</small>}
                 {l !== "equipado" && <small>{x.espacos} esp.</small>}
-              </button>
+              </motion.button>
             );
           })}
           {Array.from(

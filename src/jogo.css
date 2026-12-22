@@ -400,8 +400,14 @@ button.teste-isolado {
   .mesa .perfil-col.aberta:not(.visivel) {
     display: block;
   }
-  .mesa .perfil-col:not(.visivel) .perfil-detalhes,
-  .mesa .perfil-col:not(.aberta) .stats.reservas {
+  .mesa .gaveta-pontos {
+    overflow: clip;
+  }
+  .mesa .gaveta-pontos[aria-hidden="true"] {
+    visibility: hidden;
+    transition: visibility 0s linear 0.13s;
+  }
+  .mesa .perfil-col:not(.visivel) .perfil-detalhes {
     display: none;
   }
   .mesa .mobile {

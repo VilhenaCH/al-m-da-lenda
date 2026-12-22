@@ -1,3 +1,6 @@
+import { motion } from "motion/react";
+import { useAjustes } from "./Ajustes";
+import { mola } from "./Movimento";
 import { useId, useState, type Ref } from "react";
 import { ArrowRight, ChevronDown, LockKeyhole } from "./Icones";
 import { canais, type Evento } from "./campanha";
@@ -28,11 +31,14 @@ function Dados({ g }: { g: Grupo }) {
 
 export function EntradaHistorico({
   evento,
+  recentes,
   realce,
 }: {
   evento: Registro;
+  recentes?: string;
   realce?: Ref<HTMLSpanElement>;
 }) {
+  const { suave } = useAjustes();
   const [aberta, abrir] = useState(false);
   const id = useId();
   const { texto, nome, quando, livre, canal } = evento;
@@ -46,7 +52,12 @@ export function EntradaHistorico({
   const acao = r.tipo ? r.tipo + " · " + r.titulo : r.titulo;
   const canalVisivel = canais[canal];
   return (
-    <div className="event entrada-historico">
+    <motion.div
+      layout={suave && !!recentes && "position"}
+      layoutDependency={recentes}
+      transition={mola}
+      className="event entrada-historico"
+    >
       <button
         className="resumo-rolagem"
         aria-expanded={aberta}
@@ -120,6 +131,6 @@ export function EntradaHistorico({
           </div>
         </div>
       )}
-    </div>
+    </motion.div>
   );
 }

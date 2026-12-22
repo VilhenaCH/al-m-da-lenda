@@ -12,60 +12,8 @@
   display: block;
   font-weight: inherit;
 }
-@keyframes linha-entrada {
-  from {
-    opacity: 0;
-    transform: translateY(112%);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes aparecer-entrada {
-  from {
-    opacity: 0;
-    transform: translateY(9px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .site[data-suave="true"] .access .hero {
-    --curva: cubic-bezier(0.16, 1, 0.3, 1);
-    --intervalo: 100ms;
-    --duracao: 480ms;
-  }
-  .site[data-suave="true"] .access .hero .corvo {
-    animation: aparecer-entrada var(--duracao) var(--curva) var(--intervalo)
-      backwards;
-  }
-  .site[data-suave="true"] .access h1 .linha-titulo b {
-    animation: linha-entrada var(--duracao) var(--curva)
-      calc(var(--intervalo) * 1.8) backwards;
-  }
-  .site[data-suave="true"] .access h1 .linha-titulo:last-child b {
-    animation-delay: calc(var(--intervalo) * 2.8);
-  }
-  .site[data-suave="true"] .access h1 + p {
-    animation: aparecer-entrada 340ms var(--curva) calc(var(--intervalo) * 4.2)
-      backwards;
-  }
-  .site[data-suave="true"] .access[data-pronto="true"] .primary {
-    animation: aparecer-entrada 350ms var(--curva) calc(var(--intervalo) * 5)
-      backwards;
-  }
-}
-@media (max-width: 800px) and (prefers-reduced-motion: no-preference) {
-  .site[data-suave="true"] .access[data-pronto="true"] .hero {
-    --intervalo: 60ms;
-    --duracao: 350ms;
-  }
-  .site[data-suave="true"] .access :is(h1 + p, .primary) {
-    animation-duration: 250ms;
-  }
+.access[data-abrindo] :is(.corvo, .linha-titulo b, h1 + p) {
+  opacity: 0;
 }
 /* O seletor original continua visível até a primeira medição. */
 [data-trilho]:not(footer) {
@@ -102,6 +50,11 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
   .site[data-suave="true"] [data-trilho]::before {
     transition-duration: 180ms;
   }
+}
+/* O cartão pode cruzar uma coluna durante a busca. Preserve o contorno do foco. */
+.grid:is(.fichas-acervo, .campanhas) {
+  overflow-x: clip;
+  overflow-clip-margin: 4px;
 }
 .moldura-retrato {
   display: block;
@@ -141,7 +94,9 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
     button[aria-pressed="false"]:hover::after {
     transform: scaleX(1);
   }
-  .site[data-suave="true"] .grid:not(.em-lista) .cartao-personagem,
+  .site[data-suave="true"] .grid:not(.em-lista) .cartao-personagem {
+    transition: translate 0.24s ease-out;
+  }
   .site[data-suave="true"]
     .grid:not(.em-lista)
     .cartao-personagem
@@ -151,7 +106,7 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
   .site[data-suave="true"]
     .grid:not(.em-lista)
     .cartao-personagem:has(> .origin:hover, > .abrir-mesa:hover) {
-    transform: translateY(-3px);
+    translate: 0 -3px;
   }
   .site[data-suave="true"]
     .grid:not(.em-lista)
@@ -184,13 +139,6 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
   opacity: 0;
   pointer-events: none;
 }
-.site[data-suave="true"] .ajuste-habilidade {
-  animation: desdobrar 0.18s ease-out;
-}
-.site[data-suave="true"] .ajuste-habilidade[data-saindo="true"] {
-  animation: fechar-menu 0.15s ease-in forwards;
-  pointer-events: none;
-}
 .site[data-suave="false"] .segurar::after {
   display: none;
 }
@@ -212,27 +160,6 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
 }
 .site .mesa .perfil-col .reservas {
   min-block-size: 0;
-}
-@supports (interpolate-size: allow-keywords) {
-  .site[data-suave="true"] .ajuste-habilidade {
-    interpolate-size: allow-keywords;
-    block-size: auto;
-    overflow: clip;
-    transition:
-      block-size 0.18s ease-out,
-      padding-block 0.18s ease-out;
-  }
-  .site[data-suave="true"] .ajuste-habilidade[data-saindo="true"] {
-    transition-duration: 0.14s;
-    block-size: 0;
-    padding-block: 0;
-  }
-  @starting-style {
-    .site[data-suave="true"] .ajuste-habilidade {
-      block-size: 0;
-      padding-block: 0;
-    }
-  }
 }
 .site[data-suave="false"] .segurar::after {
   transition: none;

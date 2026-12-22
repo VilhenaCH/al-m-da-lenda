@@ -1,3 +1,6 @@
+import { useCritico } from "./Cinematica";
+import { motion } from "motion/react";
+import { mola } from "./Movimento";
 import {
   useState,
   useEffect,
@@ -180,7 +183,7 @@ export function Publico({ ctrl }: { ctrl: Controle }) {
 
 export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
   const { j, fechar, erro } = ctrl;
-  const { posicao, fixar } = useAjustes();
+  const { posicao, fixar, suave } = useAjustes();
   const [mini, recolher] = useState(false);
   useEffect(() => recolher(false), [j?.id, erro]);
   const painel = useRef<HTMLElement>(null);
@@ -203,7 +206,12 @@ export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
   const alto = posicao === "alto";
   const cego = j?.canal === "mestre";
   return (
-    <aside
+    <motion.aside
+      layout={suave && "position"}
+      layoutDependency={posicao + mini}
+      initial={suave ? { opacity: 0, y: alto ? -12 : 12 } : false}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ ...mola, opacity: { duration: 0.14 } }}
       ref={painel}
       className={"capsula " + posicao}
       aria-label="Última rolagem"
@@ -236,11 +244,18 @@ export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
       </div>
       {erro && <p role="alert">{erro}</p>}
       {j && (
-        <div hidden={mini}>
+        <motion.div
+          initial={false}
+          style={{ overflow: "clip" }}
+          aria-hidden={mini}
+          inert={mini}
+          animate={{ height: mini ? 0 : "auto", opacity: mini ? 0 : 1 }}
+          transition={{ duration: suave ? 0.17 : 0 }}
+        >
           <Resultado key={j.id} j={j} ctrl={ctrl} f={f} />
-        </div>
+        </motion.div>
       )}
-    </aside>
+    </motion.aside>
   );
 }
 
@@ -273,6 +288,9 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const podeGastar =
     r && !r.anulada && r.disponivel > 0 && !cego && !ctrl.mudouCena;
   const falta = ctrl.registrando;
+  const placar = useCritico(
+    !cego && !animando && !falta && efeito === "critico",
+  );
   const valor = useMemo(
     () =>
       r?.puro
@@ -307,6 +325,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
       ) : (
         <>
           <div
+            ref={placar}
             className={
               "placar " +
               (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")

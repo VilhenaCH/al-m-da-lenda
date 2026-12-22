@@ -716,8 +716,7 @@ header nav button {
     opacity: 1;
   }
 }
-.site[data-suave="true"]
-  :is(.operacoes > .conteudo-aba, .library, .mesa, .escudo) {
+.site[data-suave="true"] :is(.library, .mesa, .escudo) {
   animation: alternar-aba 0.18s ease-out;
 }
 @media (max-width: 800px) {

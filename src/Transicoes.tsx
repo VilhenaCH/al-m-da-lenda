@@ -1,3 +1,4 @@
+import { animate } from "motion/react";
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
 import { useAjustes } from "./Ajustes";
 
@@ -174,27 +175,18 @@ export function useRetrato(tela: string, uid: string) {
     });
     document.body.append(imagem);
     destino.style.opacity = "0";
-    const a = imagem.animate(
-      [
-        {
-          transform:
-            "translate(" +
-            (ini.left - fim.left) +
-            "px," +
-            (ini.top - fim.top) +
-            "px) scale(" +
-            ini.width / fim.width +
-            "," +
-            ini.height / fim.height +
-            ")",
-        },
-        { transform: "none" },
-      ],
-      { duration: curto() ? 280 : 380, easing: "cubic-bezier(.22,1,.36,1)" },
+    const a = animate(
+      imagem,
+      {
+        x: [ini.left - fim.left, 0],
+        y: [ini.top - fim.top, 0],
+        scaleX: [ini.width / fim.width, 1],
+        scaleY: [ini.height / fim.height, 1],
+      },
+      { type: "spring", duration: curto() ? 0.29 : 0.39, bounce: 0 },
     );
     const cancelar = () => {
-      a.onfinish = null;
-      a.cancel();
+      a.stop();
       imagem.remove();
       destino.style.removeProperty("opacity");
       window.removeEventListener("scroll", rolou);
@@ -206,7 +198,7 @@ export function useRetrato(tela: string, uid: string) {
     }
     window.addEventListener("scroll", rolou, { passive: true });
     window.addEventListener("resize", cancelar);
-    a.onfinish = cancelar;
+    void a.then(cancelar);
     return cancelar;
   }, [tela, uid]);
   return (id: string) => {

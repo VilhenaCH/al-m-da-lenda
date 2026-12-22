@@ -1,3 +1,5 @@
+import { Cartao } from "./Movimento";
+import { Abertura } from "./Cinematica";
 import { Grade, useIndicador, useRetrato } from "./Transicoes";
 import {
   useState,
@@ -364,7 +366,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   if (!uid)
     return (
       <PreferenciasDoSite key="visitante" uid="">
-        <main className="access" data-pronto={!bloquear}>
+        <Abertura pronta={!bloquear}>
           <Cena>
             <div className="wrap">
               <Corvo />
@@ -425,7 +427,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               {erroLogin && <p role="alert">{erroLogin}</p>}
             </div>
           </Cena>
-        </main>
+        </Abertura>
       </PreferenciasDoSite>
     );
   return (
@@ -599,8 +601,8 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     : "Crie um sobrevivente para começar."}
                 </p>
               )}
-              {filtradas.map((x) => (
-                <div key={x.id} className="cartao-personagem">
+              {filtradas.map((x, i) => (
+                <Cartao key={x.id} ordem={i}>
                   <button
                     className="origin"
                     data-ficha={x.id}
@@ -662,7 +664,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                       {...exclusao(x)}
                     />
                   </div>
-                </div>
+                </Cartao>
               ))}
             </Grade>
           )}

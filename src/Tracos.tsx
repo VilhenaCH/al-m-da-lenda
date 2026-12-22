@@ -1,3 +1,4 @@
+import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
 import { alterarUsos } from "./regras/cena";
 import { useState } from "react";
@@ -147,76 +148,78 @@ export function Tracos({
         </button>
       )}
       <div className={ctrl ? "tags-tracos" : "controle-tracos"}>
-        {f.tracos.map((t, k) => {
-          const g = grau(f, k),
-            u = usados(f, k);
-          if (ctrl)
+        <Presenca ativa={!!ctrl}>
+          {f.tracos.map((t, k) => {
+            const g = grau(f, k),
+              u = usados(f, k);
+            if (ctrl)
+              return (
+                <Etiqueta
+                  key={t}
+                  f={f}
+                  i={k}
+                  abrir={() => abrir({ tipo: "traco", nome: t, i: k })}
+                />
+              );
             return (
-              <Etiqueta
-                key={t + k}
-                f={f}
-                i={k}
-                abrir={() => abrir({ tipo: "traco", nome: t, i: k })}
-              />
-            );
-          return (
-            <div key={k} className="grupo-traco">
-              <button
-                className="uso-traco"
-                aria-label={
-                  t +
-                  " Ativo · Grau " +
-                  g +
-                  " · " +
-                  (g - u) +
-                  " de " +
-                  g +
-                  " usos restantes"
-                }
-                onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
-              >
-                <span>
-                  {t}
-                  <small>
-                    Grau {g} · d{dadoTraco(f, k)}
-                  </small>
-                </span>
-                <span>
-                  <span className="pontos-traco" aria-hidden="true">
-                    {Array.from({ length: g }, (_, j) => (
-                      <i key={j} className={j >= g - u ? "gasto" : ""} />
-                    ))}
+              <div key={k} className="grupo-traco">
+                <button
+                  className="uso-traco"
+                  aria-label={
+                    t +
+                    " Ativo · Grau " +
+                    g +
+                    " · " +
+                    (g - u) +
+                    " de " +
+                    g +
+                    " usos restantes"
+                  }
+                  onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
+                >
+                  <span>
+                    {t}
+                    <small>
+                      Grau {g} · d{dadoTraco(f, k)}
+                    </small>
                   </span>
-                  <small
-                    className="saldo-cena"
-                    aria-live="polite"
-                    key={g + "/" + u}
-                  >
-                    {g - u}/{g} usos
-                  </small>
-                </span>
-              </button>
-              {!ctrl && pode && (
-                <>
-                  <button
-                    aria-label={"Gastar uso de " + t}
-                    disabled={u >= g}
-                    onClick={() => salvar(alterarUsos(f, k, 1))}
-                  >
-                    <Minus />
-                  </button>
-                  <button
-                    aria-label={"Devolver uso de " + t}
-                    disabled={u === 0}
-                    onClick={() => salvar(alterarUsos(f, k, -1))}
-                  >
-                    <Plus />
-                  </button>
-                </>
-              )}
-            </div>
-          );
-        })}
+                  <span>
+                    <span className="pontos-traco" aria-hidden="true">
+                      {Array.from({ length: g }, (_, j) => (
+                        <i key={j} className={j >= g - u ? "gasto" : ""} />
+                      ))}
+                    </span>
+                    <small
+                      className="saldo-cena"
+                      aria-live="polite"
+                      key={g + "/" + u}
+                    >
+                      {g - u}/{g} usos
+                    </small>
+                  </span>
+                </button>
+                {!ctrl && pode && (
+                  <>
+                    <button
+                      aria-label={"Gastar uso de " + t}
+                      disabled={u >= g}
+                      onClick={() => salvar(alterarUsos(f, k, 1))}
+                    >
+                      <Minus />
+                    </button>
+                    <button
+                      aria-label={"Devolver uso de " + t}
+                      disabled={u === 0}
+                      onClick={() => salvar(alterarUsos(f, k, -1))}
+                    >
+                      <Plus />
+                    </button>
+                  </>
+                )}
+              </div>
+            );
+          })}
+        </Presenca>
         {perdidos.map((t, k) => (
           <button
             key={k}

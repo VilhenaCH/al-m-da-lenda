@@ -1,3 +1,4 @@
+import { Opcoes, Presenca } from "./Movimento";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Settings } from "./Icones";
 import { useAbrirAjustes } from "./Ajustes";
@@ -26,16 +27,9 @@ export function Menu({
   children: ReactNode;
 }) {
   const [aberto, mudar] = useState(false);
-  const [saindo, sair] = useState(false);
   function recolher() {
-    sair(!!raiz.current?.closest('[data-suave="true"]'));
     mudar(false);
   }
-  useEffect(() => {
-    if (!saindo) return;
-    const timer = setTimeout(() => sair(false), 150);
-    return () => clearTimeout(timer);
-  }, [saindo]);
   const raiz = useRef<HTMLDivElement>(null),
     botao = useRef<HTMLButtonElement>(null),
     id = useId();
@@ -71,35 +65,25 @@ export function Menu({
         aria-label={titulo}
         title={titulo}
         aria-expanded={aberto}
-        onClick={() => {
-          if (aberto) recolher();
-          else {
-            sair(false);
-            mudar(true);
-          }
-        }}
+        onClick={() => mudar(!aberto)}
       >
         {icone}
       </button>
-      {(aberto || saindo) && (
-        <div
-          className="opcoes-menu"
-          data-saindo={saindo}
-          inert={saindo}
-          aria-hidden={saindo}
-          role="group"
-          aria-label={titulo}
-          id={id}
-          onClick={(e) => {
-            if ((e.target as Element).closest("button")) {
+      <Presenca>
+        {aberto && (
+          <Opcoes
+            key={id}
+            id={id}
+            titulo={titulo}
+            concluir={() => {
               botao.current?.focus();
               recolher();
-            }
-          }}
-        >
-          {children}
-        </div>
-      )}
+            }}
+          >
+            {children}
+          </Opcoes>
+        )}
+      </Presenca>
     </div>
   );
 }

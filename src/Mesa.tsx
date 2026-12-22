@@ -1,3 +1,5 @@
+import { useCena } from "./Cinematica";
+import { ConteudoAba, Preparacao, Presenca, Reservas } from "./Movimento";
 import { Pencil } from "./Icones";
 import { useIndicador, useRealce } from "./Transicoes";
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -212,26 +214,6 @@ function Habilidades({
   const [rapida, trocar] = useState(inicial),
     [h, escolher] = useState<Habilidade>();
   const ajuste = useRef<HTMLDivElement>(null);
-  const [fechando, recolher] = useState(false);
-  function selecionar(nova?: Habilidade) {
-    if (!nova && h && suave) {
-      recolher(true);
-      return;
-    }
-    recolher(false);
-    escolher(nova);
-  }
-  useEffect(() => {
-    if (!fechando) return;
-    const t = setTimeout(
-      () => {
-        escolher(undefined);
-        recolher(false);
-      },
-      suave ? 155 : 0,
-    );
-    return () => clearTimeout(t);
-  }, [fechando, suave]);
   useEffect(() => {
     if (!h || !ajuste.current) return;
     const el = ajuste.current;
@@ -323,11 +305,9 @@ function Habilidades({
                   className="line"
                   aria-label={s + " · " + a + " · " + dados}
                   disabled={ctrl.bloqueado || (rapida && invalido)}
-                  aria-expanded={rapida ? undefined : ativo && !fechando}
+                  aria-expanded={rapida ? undefined : ativo}
                   onClick={() =>
-                    rapida
-                      ? jogar(s)
-                      : selecionar(ativo && !fechando ? undefined : s)
+                    rapida ? jogar(s) : escolher(ativo ? undefined : s)
                   }
                 >
                   <SeloHabilidade nome={s} />
@@ -360,25 +340,21 @@ function Habilidades({
                   </select>
                 </label>
               </div>
-              {ativo && (
-                <div
-                  className="ajuste-habilidade"
-                  data-saindo={fechando}
-                  inert={fechando}
-                  aria-hidden={fechando}
-                  ref={ajuste}
-                >
-                  {preparacao}
-                  <button
-                    className="primary wide"
-                    disabled={ctrl.bloqueado || invalido}
-                    onClick={() => jogar(s)}
-                  >
-                    <Dices />
-                    Rolar {dados}
-                  </button>
-                </div>
-              )}
+              <Presenca ativa={!rapida}>
+                {ativo && (
+                  <Preparacao key={s} alvo={ajuste}>
+                    {preparacao}
+                    <button
+                      className="primary wide"
+                      disabled={ctrl.bloqueado || invalido}
+                      onClick={() => jogar(s)}
+                    >
+                      <Dices />
+                      Rolar {dados}
+                    </button>
+                  </Preparacao>
+                )}
+              </Presenca>
             </div>
           );
         })}
@@ -464,6 +440,7 @@ export function Historico({
       )}
       {eventos.slice(0, aberto ? 45 : 5).map((x, i) => (
         <EntradaHistorico
+          recentes={i < 5 ? eventos[0].chave : undefined}
           realce={i === 0 ? realce : undefined}
           key={x.chave}
           evento={x}
@@ -513,6 +490,13 @@ export function Mesa({
   const campanha = mesas.find((c) => c.id === original.mesa);
   const f = useMemo(() => emCena(original, campanha), [original, campanha]);
   const cena = campanha?.cena ?? inicioCena;
+  const verPavor = dona || uid === campanha?.mestre;
+  const palco = useCena<HTMLElement>({
+    id: JSON.stringify([f.id, campanha?.id]),
+    cena,
+    pavor: verPavor ? f.pavor : 0,
+    perdas: f.perdidos?.length,
+  });
   const alterar: Jogo["alterar"] = (p, evento) =>
     persistir(
       p.mesa !== undefined && p.mesa !== f.mesa
@@ -544,7 +528,7 @@ export function Mesa({
     cancelamento,
   );
   return (
-    <main className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
+    <main ref={palco} className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
       <div className="row topo-personagem">
         <div className="actions identidade">
           {!imagemSegura(f.foto) && <Simbolo nome={o.name} />}
@@ -670,7 +654,7 @@ export function Mesa({
             <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
             Cena {cena.numero} · {cena.tipo}
           </span>
-          {!!f.pavor && (dona || uid === campanha.mestre) && (
+          {!!f.pavor && verPavor && (
             <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>
           )}
         </div>
@@ -717,11 +701,7 @@ export function Mesa({
             (gaveta ? " aberta" : "")
           }
         >
-          <fieldset
-            id="pontos-ficha"
-            disabled={leitura}
-            className="stats reservas"
-          >
+          <Reservas aberta={gaveta} leitura={leitura}>
             <Pontos
               tipo="pv"
               nome="Pontos de vida"
@@ -736,7 +716,7 @@ export function Mesa({
               max={5}
               set={(adv) => alterar({ adv })}
             />
-          </fieldset>
+          </Reservas>
           <div className="perfil-detalhes">
             {f.mesa ? (
               <PerfilCena {...{ f, alterar, ctrl }} />
@@ -786,7 +766,7 @@ export function Mesa({
             })}
           </div>
           <div className="conteudo-aba">
-            <div key={aba} className="secao-atual">
+            <ConteudoAba key={aba} className="secao-atual">
               {aba === 0 && (
                 <Historico key={f.mesa} dados={[f]} extras={eventos} />
               )}
@@ -802,34 +782,36 @@ export function Mesa({
                   {...{ f, alterar, leitura, ctrl }}
                 />
               )}
-            </div>
+              <fieldset disabled={leitura}>
+                {aba === 3 && (
+                  <>
+                    <Contador
+                      nome="Evolução própria"
+                      n={f.evolucao}
+                      max={6}
+                      set={(evolucao) => alterar({ evolucao })}
+                    />
+                    <Contador
+                      nome="Exposição"
+                      n={f.exposicao}
+                      max={6}
+                      set={(exposicao) => alterar({ exposicao })}
+                    />
+                    {[3, 5, 6].includes(f.exposicao) && (
+                      <p>Marco de transformação · registre as mudanças.</p>
+                    )}
+                    <Campo
+                      longo
+                      titulo="Cartas e Convergência"
+                      valor={f.cartas}
+                      set={(cartas) => alterar({ cartas })}
+                    />
+                  </>
+                )}
+                {aba === 4 && <Perfil {...{ f, alterar }} />}
+              </fieldset>
+            </ConteudoAba>
             <fieldset disabled={leitura}>
-              {aba === 3 && (
-                <>
-                  <Contador
-                    nome="Evolução própria"
-                    n={f.evolucao}
-                    max={6}
-                    set={(evolucao) => alterar({ evolucao })}
-                  />
-                  <Contador
-                    nome="Exposição"
-                    n={f.exposicao}
-                    max={6}
-                    set={(exposicao) => alterar({ exposicao })}
-                  />
-                  {[3, 5, 6].includes(f.exposicao) && (
-                    <p>Marco de transformação · registre as mudanças.</p>
-                  )}
-                  <Campo
-                    longo
-                    titulo="Cartas e Convergência"
-                    valor={f.cartas}
-                    set={(cartas) => alterar({ cartas })}
-                  />
-                </>
-              )}
-              {aba === 4 && <Perfil {...{ f, alterar }} />}
               <details className="notas-ficha" key={f.id}>
                 <summary>
                   <NotebookPen />

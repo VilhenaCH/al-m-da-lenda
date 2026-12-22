@@ -1,3 +1,4 @@
+import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
 import { useState } from "react";
 import {
@@ -29,14 +30,16 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
     >
       <strong>Traços · {f.tracos.length}/6</strong>
       <div className="tags-tracos">
-        {f.tracos.map((nome, i) => (
-          <Etiqueta
-            key={nome + i}
-            f={f}
-            i={i}
-            abrir={() => abrir({ i, trauma: false, nome })}
-          />
-        ))}
+        <Presenca>
+          {f.tracos.map((nome, i) => (
+            <Etiqueta
+              key={nome}
+              f={f}
+              i={i}
+              abrir={() => abrir({ i, trauma: false, nome })}
+            />
+          ))}
+        </Presenca>
       </div>
       {!!f.perdidos?.length && (
         <details>

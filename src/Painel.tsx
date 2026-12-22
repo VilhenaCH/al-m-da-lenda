@@ -1,3 +1,6 @@
+import { useCena } from "./Cinematica";
+import { inicioCena } from "./campanha";
+import { ConteudoAba } from "./Movimento";
 import { useIndicador, Grade, Contagem } from "./Transicoes";
 import { Busca } from "./Busca";
 import { BarraCena, Gerenciar } from "./EscudoCena";
@@ -170,6 +173,10 @@ export function Painel({
     [filtro, buscar] = useState(""),
     [ocupado, travar] = useState(false);
   const gm = c?.mestre === uid;
+  const palco = useCena<HTMLDivElement>({
+    id: c?.id ?? "",
+    cena: c?.cena ?? inicioCena,
+  });
   const abasRef = useIndicador<HTMLDivElement>(
     (c?.id ?? "") + ":" + aba + ":" + gm,
   );
@@ -252,7 +259,10 @@ export function Painel({
     ["Caderno", BookOpen],
   ] as const;
   return (
-    <div className={c ? "painel em-sessao" : "painel acervo-campanhas"}>
+    <div
+      ref={palco}
+      className={c ? "painel em-sessao" : "painel acervo-campanhas"}
+    >
       {erro && <p role="alert">{erro}</p>}
       {rede && !c && (
         <details className="nova-campanha" open={!mesas.length}>
@@ -302,8 +312,9 @@ export function Painel({
             mudar={pesquisar}
           />
           <Grade classe="grid campanhas" filtrando={!!consulta}>
-            {opcoes.map((m) => (
+            {opcoes.map((m, i) => (
               <CartaoCampanha
+                ordem={i}
                 key={m.id}
                 c={m}
                 gm={m.mestre === uid}
@@ -406,7 +417,7 @@ export function Painel({
                   </button>
                 ))}
               </div>
-              <div className="conteudo-aba" key={aba}>
+              <ConteudoAba className="conteudo-aba" key={aba}>
                 {(aba === 0 || (!gm && aba > 1)) && (
                   <>
                     <div className="topo-vinculos">
@@ -539,7 +550,7 @@ export function Painel({
                 {gm && aba === 4 && (
                   <Caderno key={c.id} {...{ c, rede, docs, executar }} />
                 )}
-              </div>
+              </ConteudoAba>
             </article>
           </div>
         </>

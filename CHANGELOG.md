@@ -6,6 +6,13 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 22/12/2026
 
+### Movimento com Motion e GSAP · Codex · OpenAI
+
+- Motion acompanha as mudanças de posição nos cartões, no inventário e no histórico recente. Menus, habilidades, traços, abas, gaveta e cápsula podem mudar de estado durante a transição.
+- GSAP conduz a abertura e realça mudanças de cena, combate, aumento de Pavor, perda de traço e resultados críticos visíveis. O botão de entrada e as ações de jogo seguem disponíveis durante o efeito.
+- A cápsula conserva os mesmos dados ao mudar de posição ou recolher. A rolagem da página, o desenho dos dados, os sons e as regras de acesso foram preservados.
+- 154 testes passaram. Conferência no Edge com dados fictícios, incluindo movimento reduzido. Falta medir o desempenho em celular físico. [Detalhes por arquivo e roteiro de teste](AUDITORIA.md).
+
 ### DT personalizada · Codex · OpenAI
 
 - O campo de DT ocupa a quarta coluna da mesma grade de Fácil, Média e Difícil. O fundo âmbar, o lápis e o destaque de foco sinalizam a edição. O celular solicita teclado numérico. Os botões anunciam o número e o nome do nível separadamente.

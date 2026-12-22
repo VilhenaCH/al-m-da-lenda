@@ -2,6 +2,28 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Motion e GSAP · 22/12/2026 · Codex · OpenAI
+
+A integração parte da [versão nativa com a DT alinhada](https://github.com/VilhenaCH/al-m-da-lenda/commit/2279526c021df261ecc750bf023d77bf395aa1fc). A seção de movimento nativo abaixo registra a etapa anterior.
+
+| Arquivos | Alterações e teste manual |
+|---|---|
+| [package.json](package.json) e [package-lock.json](package-lock.json) | Motion 15.0.3 e GSAP 3.15.1. O pacote Motion inclui Framer Motion. Use `npm ci` e `npm run build` para conferir as versões travadas. |
+| [Cinematica.tsx](src/Cinematica.tsx) | GSAP sob demanda com limpeza na saída. Confira sol, corvo e título no login. O botão responde durante a sequência. Se o módulo atrasar mais de 180 ms, o conteúdo aparece sem aguardar a animação. |
+| [Movimento.tsx](src/Movimento.tsx) e [Menu.tsx](src/Menu.tsx) | Motion controla entrada, saída e posição. Use Escape e reabra o menu imediatamente. Durante a saída, as ações ficam inativas e fora da navegação por teclado. |
+| [App.tsx](src/App.tsx), [CartaoCampanha.tsx](src/CartaoCampanha.tsx) e [Transicoes.tsx](src/Transicoes.tsx) | Filtre campanhas e personagens, mude a visualização e abra uma ficha com foto. Confira a volta do retrato, a preservação do foco e o cancelamento ao rolar. |
+| [Mesa.tsx](src/Mesa.tsx) e [Painel.tsx](src/Painel.tsx) | Alterne abas, abra Luta, feche e reabra a gaveta. Troque o tipo da cena para Combate e avance. Atribua Pavor a um alvo. Habilitar a mecânica por si só não deve dar sinal aos jogadores. |
+| [PerfilCena.tsx](src/PerfilCena.tsx), [Tracos.tsx](src/Tracos.tsx) e [Etiqueta.tsx](src/Etiqueta.tsx) | Compare a ficha solo com a vinculada. Altere usos e confira a saída da etiqueta após confirmar a perda em uma ficha de teste. |
+| [Inventario.tsx](src/Inventario.tsx) | Equipe um facão guardado. A posição acompanha o item por ficha, índice e nome. Nenhum identificador novo é salvo. |
+| [EntradaHistorico.tsx](src/EntradaHistorico.tsx) e [Rolagens.tsx](src/Rolagens.tsx) | Confira o reposicionamento das cinco entradas mais recentes. Recolha a cápsula, fixe no alto e reabra. O Canvas permanece montado. Verifique que a rolagem para o mestre oculta faces, resultado e efeito de crítico do jogador. |
+| [hud.css](src/hud.css), [jogo.css](src/jogo.css), [leitura.css](src/leitura.css) e [transicoes.css](src/transicoes.css) | Retirada de transições concorrentes. Confira o recorte do título, a gaveta fechada e a troca entre lista e grade sem rolagem horizontal. |
+| [movimento.test.tsx](tests/movimento.test.tsx) | Sete testes novos de gatilhos de cena, foco, recolhimento, modo reduzido, atraso de rede e restauração de sessão. |
+| [README.md](README.md), [AGENTS.md](AGENTS.md), [CHANGELOG.md](CHANGELOG.md) e esta auditoria | Uso, critérios de manutenção e histórico da integração. |
+
+No build Vite, o JS e o CSS principais passaram de 336,12 para 384,76 kB com gzip. Os arquivos separados de layout e medição somam 13,28 kB e o de GSAP tem 27,70 kB. O pacote de arraste gerado por Motion tem 5,40 kB e a interface não usa gestos de arraste. O Vite ainda avisa sobre o tamanho do JS principal. Esses números medem arquivos comprimidos, sem fontes ou áudio.
+
+A conferência com dados fictícios no Edge cobriu 320, 390, 820, 1024 e 1366 px. Em 820 px, a preferência do sistema reduziu o movimento. A validação de desempenho em aparelho físico segue pendente. Esta mudança preserva os documentos, as regras do Firestore e a PWA.
+
 ## Alinhamento da DT · 22/12/2026 · Codex · OpenAI
 
 [Preparar](src/Mesa.tsx) compartilha a mesma grade entre os modos normal e rápido. [leitura.css](src/leitura.css) alinha as quatro colunas e separa o valor do rótulo em duas linhas. [Teste de mesa](tests/mesa.test.tsx) confere a troca entre níveis e o valor manual. No celular, abra Luta, escolha Difícil, digite 123 no bloco âmbar e volte a Fácil. Repita com Rolagem rápida antes de tocar em uma habilidade.
