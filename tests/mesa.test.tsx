@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { PreferenciasDoSite } from "../src/Ajustes";
 import { Segurar } from "../src/Segurar";
 import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
@@ -53,12 +54,18 @@ const ficha: Ficha = {
 };
 const registrar = vi.fn();
 const solo: Ficha = { ...ficha, mesa: "", privada: false };
-function F({ dona = true, base = ficha, registrando = false }) {
+function F({
+  dona = true,
+  base = ficha,
+  registrando = false,
+  cancelamento = 0,
+}) {
   const [f, set] = useState(base);
   return (
     <Mesa
       f={f}
       registrando={registrando}
+      cancelamento={cancelamento}
       uid="eu"
       dona={dona}
       leitura={!dona}
@@ -472,6 +479,70 @@ it("mantém a DT em sincronia com o nível selecionado e permite editar o valor"
   click(/7 Fácil/);
   expect(dt.value).toBe("7");
 });
+it("mede o conteúdo da cápsula ao salvar e revelar a jogada sem repetir a rolagem", () => {
+  let medir = () => {};
+  const parar = vi.fn();
+  vi.stubGlobal(
+    "ResizeObserver",
+    class {
+      constructor(private callback: () => void) {}
+      observe(el: HTMLElement) {
+        if (el.classList.contains("medida-capsula")) medir = this.callback;
+      }
+      disconnect = parar;
+      unobserve() {}
+    },
+  );
+  try {
+    const tela = (pendente = false) => (
+      <div className="site">
+        <F registrando={pendente} />
+      </div>
+    );
+    const { container, rerender } = render(tela());
+    const site = container.querySelector<HTMLElement>(".site")!;
+    vi.spyOn(Math, "random").mockReturnValue(0);
+    click(/^Rolagem rápida$/);
+    click(/^Luta ·/);
+    const corpo = site.querySelector<HTMLElement>(".medida-capsula")!;
+    const altura = vi.spyOn(corpo, "offsetHeight", "get");
+    rerender(tela(true));
+    altura.mockReturnValue(220);
+    medir();
+    expect(site.style.getPropertyValue("--altura-capsula")).toBe("220px");
+    expect(corpo.querySelector(".placar")).toBeNull();
+    expect(corpo.textContent).toContain("Salvando no histórico");
+    rerender(tela());
+    altura.mockReturnValue(252);
+    medir();
+    expect(site.style.getPropertyValue("--altura-capsula")).toBe("252px");
+    expect(corpo.querySelector(".placar")).toBeTruthy();
+    fireEvent.click(corpo.querySelector(".titulo-jogada")!);
+    expect(corpo.querySelector(".corpo-capsula")!.hasAttribute("inert")).toBe(
+      true,
+    );
+    click(/Fechar rolagem/);
+    expect(parar).toHaveBeenCalled();
+    expect(site.style.getPropertyValue("--altura-capsula")).toBe("");
+    expect(registrar).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}, 15000);
+it("descarta a cápsula cancelada sem manter o resultado durante a animação de saída", () => {
+  const tela = (cancelamento: number) => (
+    <PreferenciasDoSite uid="">
+      <F cancelamento={cancelamento} />
+    </PreferenciasDoSite>
+  );
+  const { container, rerender } = render(tela(0));
+  click(/^Rolagem rápida$/);
+  click(/^Luta ·/);
+  expect(container.querySelector(".capsula")).toBeTruthy();
+  rerender(tela(1));
+  expect(container.querySelector(".capsula")).toBeNull();
+  expect(registrar).toHaveBeenCalledTimes(1);
+}, 15000);
 it("rola no toque, conserva DT e público e aplica PA sem sortear de novo", () => {
   render(<F />);
   click(/^1 PA$/);

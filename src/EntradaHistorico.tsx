@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useAjustes } from "./Ajustes";
-import { mola } from "./Movimento";
+import { mola, Expansao, Presenca } from "./Movimento";
 import { useId, useState, type Ref } from "react";
 import { ArrowRight, ChevronDown, LockKeyhole } from "./Icones";
 import { canais, type Evento } from "./campanha";
@@ -91,46 +91,50 @@ export function EntradaHistorico({
         </span>
         <ChevronDown className="seta-historico" aria-hidden="true" />
       </button>
-      {aberta && (
-        <div id={id} className="detalhes-historico">
-          {r.notas.map((n, i) => (
-            <div key={i} className="nota-historico">
-              {n}
-            </div>
-          ))}
-          {r.dados.map((g, i) => (
-            <Dados key={i} g={g} />
-          ))}
-          {r.ajustes.map(([rotulo, valor], i) => (
-            <div key={i} className="par-historico">
-              <span>{rotulo}</span>
-              <b>{valor}</b>
-            </div>
-          ))}
-          {!!r.efeitos.length && (
-            <div className="efeitos-historico">
-              {r.efeitos.map(([rotulo, valor], i) => (
-                <div className="par-historico" key={i}>
-                  {rotulo && <span>{rotulo}</span>}
+      <Presenca>
+        {aberta && (
+          <Expansao>
+            <div id={id} className="detalhes-historico">
+              {r.notas.map((n, i) => (
+                <div key={i} className="nota-historico">
+                  {n}
+                </div>
+              ))}
+              {r.dados.map((g, i) => (
+                <Dados key={i} g={g} />
+              ))}
+              {r.ajustes.map(([rotulo, valor], i) => (
+                <div key={i} className="par-historico">
+                  <span>{rotulo}</span>
                   <b>{valor}</b>
                 </div>
               ))}
-            </div>
-          )}
-          <div className="rodape-historico">
-            <div>
-              {canalVisivel} · {data.toLocaleString("pt-BR")}
-            </div>
-            {(r.codigo || r.origem) && (
-              <div>
-                {r.codigo && "Jogada " + r.codigo}
-                {r.codigo && r.origem && " · "}
-                {r.origem && "Original " + r.origem}
+              {!!r.efeitos.length && (
+                <div className="efeitos-historico">
+                  {r.efeitos.map(([rotulo, valor], i) => (
+                    <div className="par-historico" key={i}>
+                      {rotulo && <span>{rotulo}</span>}
+                      <b>{valor}</b>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="rodape-historico">
+                <div>
+                  {canalVisivel} · {data.toLocaleString("pt-BR")}
+                </div>
+                {(r.codigo || r.origem) && (
+                  <div>
+                    {r.codigo && "Jogada " + r.codigo}
+                    {r.codigo && r.origem && " · "}
+                    {r.origem && "Original " + r.origem}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
-      )}
+            </div>
+          </Expansao>
+        )}
+      </Presenca>
     </motion.div>
   );
 }

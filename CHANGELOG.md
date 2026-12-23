@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 23/12/2026
 
+### Transições da cápsula e do histórico · Codex · OpenAI
+
+- A cápsula abre, acompanha o tamanho dos dados e do placar, recolhe e fecha suavemente nas duas posições. O salvamento reserva espaço para a regra habitual de resultado com DT e detalhes.
+- A ficha acompanha a altura da cápsula. Detalhes do histórico e rolagens anteriores expandem e recolhem com o conteúdo.
+- Compilação e 168 testes aprovados. Ensaios com gravação simulada no Edge em 320, 390, 820 e 1366 px, incluindo movimento reduzido. Pendente a conferência no aparelho físico. Sem mudanças de regras ou do Firebase.
+
 ### Perfil no celular e regras de Origem · Codex · OpenAI
 
 - No celular, o cabeçalho do personagem aparece somente em Perfil. Habilidades, Combate, Itens e Recursos ganham o espaço antes ocupado pelo retrato, comandos, cena, atributos, pontos e traços.

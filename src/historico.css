@@ -88,9 +88,6 @@
 .site[data-suave="true"] .seta-historico {
   transition: transform 0.15s ease-out;
 }
-.site[data-suave="true"] .detalhes-historico {
-  animation: alternar-aba 0.15s ease-out;
-}
 .detalhes-historico {
   padding: 12px;
   background: #191a16;

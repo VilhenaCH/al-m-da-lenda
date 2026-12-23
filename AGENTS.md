@@ -48,6 +48,10 @@ Use âmbar para recursos, contexto e traços. Desenhe novos ícones em [Icones.t
 
 O autor aprovou Motion para as interações da ficha e GSAP sob demanda para eventos de jogo. Veja [Movimento](src/Movimento.tsx) e [Cinematica](src/Cinematica.tsx). Mantenha a rolagem do navegador, o Canvas dos dados e os marcadores em SVG. Evite animar a mesma propriedade com CSS e JavaScript ao mesmo tempo. Respeite o público da rolagem e a visibilidade do Pavor também nos efeitos. Não retenha o histórico de outra ficha durante transições. Preserve a volta à ficha com o foco, a busca e a posição restaurados. Mantenha os valores de jogo imediatos. Use o efeito de contagem somente no total inicial de participantes. Confira o modo reduzido, a confirmação de 4 segundos e o cancelamento de efeitos ao desmontar componentes.
 
+## Expansões suaves · Codex · 23/12/2026
+
+Quando uma informação surgir ou desaparecer e mudar o tamanho de um painel, anime também o espaço ocupado por ele. Um fade isolado deixa a borda e os controles saltarem. Na cápsula, mantenha o dado 3D proporcional e confira cada etapa com gravação rápida e lenta, no alto e embaixo, também com toques sucessivos. Em movimento reduzido, mostre o estado final de imediato. Remova resultados cancelados e privados assim que o contexto mudar.
+
 ## QA de 22/12 · revisão de 23/12/2026 · Codex · OpenAI
 
 Abra Sobreviventes até para contas vazias. Preserve as abas livres na criação. O índice da prévia é local ao componente. Grave a etapa alcançada apenas quando o jogador confirmar o avanço com os requisitos satisfeitos. Confira [o roteiro de regressão](docs/qa-2026-12-22.md).

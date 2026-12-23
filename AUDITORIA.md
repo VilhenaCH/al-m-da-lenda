@@ -2,6 +2,12 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Movimento da cápsula · 23/12/2026 · Codex · OpenAI
+
+[Rolagens](src/Rolagens.tsx) mede o conteúdo interno com ResizeObserver. [Os estilos da ficha](src/jogo.css) usam a mesma altura de destino para a janela e o espaço reservado na página. O placar ocupa o lugar da mensagem de gravação. O registro continua independente da animação. Troca de ficha, acesso, contexto de cena ou cancelamento limpa a cápsula sem manter o resultado em transição.
+
+[Movimento](src/Movimento.tsx) compartilha a expansão da preparação de testes com os detalhes do [histórico](src/EntradaHistorico.tsx) e o grupo de rolagens anteriores em [Mesa](src/Mesa.tsx). [Testes da ficha](tests/mesa.test.tsx) cobrem medição, descarte e registro único.
+
 ## Origem e Perfil · 23/12/2026 · Codex · OpenAI
 
 [Mesa](src/Mesa.tsx) usa o mesmo limite de 800 px da navegação móvel. Em telas até esse limite, somente Perfil monta o cabeçalho e a coluna do personagem. A entrada em Habilidades usa a transição da aba, pois o retrato só aparece no Perfil. Em telas maiores a coluna permanece ao trocar de recurso.

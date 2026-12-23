@@ -61,11 +61,11 @@ export function Opcoes({
   );
 }
 
-export function Preparacao({
+export function Expansao({
   alvo,
   children,
 }: {
-  alvo: Ref<HTMLDivElement>;
+  alvo?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
   const { suave } = useAjustes(),
@@ -80,9 +80,13 @@ export function Preparacao({
       transition={abrir}
       exit={{ height: 0, opacity: 0, transition: sair }}
     >
-      <div className="ajuste-habilidade" ref={presente ? alvo : null}>
-        {children}
-      </div>
+      {alvo ? (
+        <div className="ajuste-habilidade" ref={presente ? alvo : null}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
     </motion.div>
   );
 }

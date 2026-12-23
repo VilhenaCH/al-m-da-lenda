@@ -1,6 +1,6 @@
 import { useCritico } from "./Cinematica";
-import { motion } from "motion/react";
-import { mola } from "./Movimento";
+import { motion, useIsPresent } from "motion/react";
+import { mola, Presenca } from "./Movimento";
 import {
   useState,
   useEffect,
@@ -45,6 +45,7 @@ export function useRolagens(
     if (!dados) pronto();
   }, [dados, pronto]);
   const [j, mostrar] = useState<Jogada>();
+  const [contexto, renovar] = useState(0);
   const [erro, avisar] = useState("");
   const [escolha, trocar] = useState<{ chave: string; canal: Canal }>();
   const chave = [f.id, f.mesa, f.privada, conectada].join("/");
@@ -54,6 +55,8 @@ export function useRolagens(
       : publicoInicial("auto", conectada, !!f.privada);
   const bloqueado = !dona || registrando || !!(f.mesa && !conectada);
   useLayoutEffect(() => {
+    renovar((n) => n + 1);
+    aguardar(undefined);
     mostrar(undefined);
     avisar("");
   }, [chave, f.cenaVinculo, f.pavorAtivo, cancelamento]);
@@ -140,6 +143,7 @@ export function useRolagens(
   }
   return {
     j,
+    contexto,
     animando: !!j && emCurso?.id === j.id && dados,
     pendente: j && emCurso?.id === j.id && dados ? emCurso.texto : undefined,
     pronto,
@@ -195,79 +199,97 @@ export function Publico({ ctrl }: { ctrl: Controle }) {
 }
 
 export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
+  // Trocar a ficha, o acesso ou a cena descarta a presença anterior imediatamente.
+  return (
+    <Presenca key={ctrl.contexto}>
+      {(ctrl.j || ctrl.erro) && <PainelRolagem ctrl={ctrl} f={f} />}
+    </Presenca>
+  );
+}
+
+function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
+  const presente = useIsPresent();
   const { j, fechar, erro } = ctrl;
   const { posicao, fixar, suave } = useAjustes();
   const [mini, recolher] = useState(false);
-  useEffect(() => recolher(false), [j?.id, erro]);
-  const painel = useRef<HTMLElement>(null);
-  const aberta = !!(j || erro);
+  useLayoutEffect(() => recolher(false), [j?.id, erro]);
+  const conteudo = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    const el = painel.current;
+    // A janela muda de altura. Medir o conteúdo livre evita realimentar a transição.
+    const el = conteudo.current;
     const site = el?.closest<HTMLElement>(".site");
-    if (!el || !site || typeof ResizeObserver === "undefined") return;
+    if (!el || !site || !presente || typeof ResizeObserver === "undefined")
+      return;
     const medir = () =>
       site.style.setProperty("--altura-capsula", el.offsetHeight + "px");
     const tamanho = new ResizeObserver(medir);
+    // A primeira leitura fixa o quadro de entrada em zero antes de definir o destino.
     medir();
     tamanho.observe(el);
     return () => {
       tamanho.disconnect();
       site.style.removeProperty("--altura-capsula");
     };
-  }, [aberta]);
-  if (!aberta) return null;
+  }, [presente]);
   const alto = posicao === "alto";
   const cego = j?.canal === "mestre";
   return (
     <motion.aside
       layout={suave && "position"}
-      layoutDependency={posicao + mini}
+      layoutDependency={posicao}
       initial={suave ? { opacity: 0, y: alto ? -12 : 12 } : false}
       animate={{ opacity: 1, y: 0 }}
       transition={{ ...mola, opacity: { duration: 0.14 } }}
-      ref={painel}
+      exit={{
+        opacity: 0,
+        y: alto ? -8 : 8,
+        transition: { duration: 0.17, ease: "easeIn" },
+      }}
+      inert={!presente}
+      aria-hidden={!presente}
+      data-mini={mini}
       className={"capsula " + posicao}
       aria-label="Última rolagem"
     >
-      <div className="barra-capsula">
-        <button
-          className="titulo-jogada"
-          onClick={() => recolher(!mini)}
-          aria-expanded={!mini}
-        >
-          {mini ? <ChevronUp /> : <ChevronDown />}
-          <strong>{j?.titulo || "Rolagem"}</strong>
+      <div
+        className="janela-capsula"
+        data-medir={typeof ResizeObserver !== "undefined"}
+      >
+        <div ref={conteudo} className="medida-capsula">
+          <div className="barra-capsula">
+            <button
+              className="titulo-jogada"
+              onClick={() => recolher(!mini)}
+              aria-expanded={!mini}
+            >
+              {mini ? <ChevronUp /> : <ChevronDown />}
+              <strong>{j?.titulo || "Rolagem"}</strong>
+              {j && (
+                <small aria-live={mini ? "polite" : "off"}>
+                  {mini && !cego && !ctrl.registrando && !ctrl.animando
+                    ? j.resultado
+                    : canais[j.canal]}
+                </small>
+              )}
+            </button>
+            <button
+              aria-label={alto ? "Fixar embaixo" : "Fixar no alto"}
+              onClick={() => fixar(alto ? "baixo" : "alto")}
+            >
+              {alto ? <ArrowDownToLine /> : <ArrowUpToLine />}
+            </button>
+            <button aria-label="Fechar rolagem" onClick={fechar}>
+              <X />
+            </button>
+          </div>
+          {erro && <p role="alert">{erro}</p>}
           {j && (
-            <small aria-live={mini ? "polite" : "off"}>
-              {mini && !cego && !ctrl.registrando && !ctrl.animando
-                ? j.resultado
-                : canais[j.canal]}
-            </small>
+            <div className="corpo-capsula" aria-hidden={mini} inert={mini}>
+              <Resultado key={j.id} j={j} ctrl={ctrl} f={f} />
+            </div>
           )}
-        </button>
-        <button
-          aria-label={alto ? "Fixar embaixo" : "Fixar no alto"}
-          onClick={() => fixar(alto ? "baixo" : "alto")}
-        >
-          {alto ? <ArrowDownToLine /> : <ArrowUpToLine />}
-        </button>
-        <button aria-label="Fechar rolagem" onClick={fechar}>
-          <X />
-        </button>
+        </div>
       </div>
-      {erro && <p role="alert">{erro}</p>}
-      {j && (
-        <motion.div
-          initial={false}
-          style={{ overflow: "clip" }}
-          aria-hidden={mini}
-          inert={mini}
-          animate={{ height: mini ? 0 : "auto", opacity: mini ? 0 : 1 }}
-          transition={{ duration: suave ? 0.17 : 0 }}
-        >
-          <Resultado key={j.id} j={j} ctrl={ctrl} f={f} />
-        </motion.div>
-      )}
     </motion.aside>
   );
 }
@@ -323,65 +345,75 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
           final={!animando}
         />
       )}
-      <div role="status" aria-live="polite" aria-atomic="true">
-        {!animando && !falta && !cego && (
-          <div
-            ref={placar}
-            className={
-              "placar " +
-              (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
-            }
+      <div
+        className="informacao-jogada"
+        data-etapa={animando ? "dados" : falta ? "salvando" : "resultado"}
+      >
+        <div role="status" aria-live="polite" aria-atomic="true">
+          {!animando && !falta && !cego && (
+            <div
+              ref={placar}
+              className={
+                "placar " +
+                (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
+              }
+            >
+              {j.resultado}
+            </div>
+          )}
+        </div>
+        {animando ? null : falta ? (
+          <p
+            role="status"
+            className={r && !cego ? "salvando-teste" : undefined}
           >
-            {j.resultado}
-          </div>
+            Salvando no histórico…
+          </p>
+        ) : cego ? (
+          <p>
+            Resultado reservado ao mestre.
+            {j.pedido.tipo === "reparo" && " Confirme o reparo em Combate."}
+            {j.pedido.tipo === "ataque" &&
+              " Se o mestre solicitar, role o desgaste em Combate."}
+            {(j.pavor || j.pedido.tipo === "superar") &&
+              " Confirme efeitos com o mestre."}
+          </p>
+        ) : (
+          <>
+            {j.pavor && r && (
+              <small className="leitura-pavor">
+                Pavor d{j.pavor.d} · {j.pavor.valor}
+              </small>
+            )}
+            {j.detalhe && <div className="detalhe-jogada">{j.detalhe}</div>}
+            {r && (
+              <details>
+                <summary>
+                  {r.natural
+                    ? "20 natural · "
+                    : r.dupla
+                      ? "Dupla explosão · "
+                      : ""}
+                  {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
+                  {j.gasto > 0 && " · +" + j.gasto + " PA"}
+                </summary>
+                <p>
+                  {r.c.atributo} · {linha(r.a)}
+                  <br />
+                  {!r.puro && (
+                    <>
+                      {r.h} · {linha(r.b)}
+                    </>
+                  )}
+                </p>
+                {!!(r.c.bonus + r.item) && <p>Bônus · +{r.c.bonus + r.item}</p>}
+                {r.c.bazinga && <p>Bazinga! · −1 PA</p>}
+                <p>Saldo final · {j.patch.adv} / 5 PA</p>
+              </details>
+            )}
+          </>
         )}
       </div>
-      {animando ? null : falta ? (
-        <p role="status">Salvando no histórico…</p>
-      ) : cego ? (
-        <p>
-          Resultado reservado ao mestre.
-          {j.pedido.tipo === "reparo" && " Confirme o reparo em Combate."}
-          {j.pedido.tipo === "ataque" &&
-            " Se o mestre solicitar, role o desgaste em Combate."}
-          {(j.pavor || j.pedido.tipo === "superar") &&
-            " Confirme efeitos com o mestre."}
-        </p>
-      ) : (
-        <>
-          {j.pavor && r && (
-            <small className="leitura-pavor">
-              Pavor d{j.pavor.d} · {j.pavor.valor}
-            </small>
-          )}
-          {j.detalhe && <div className="detalhe-jogada">{j.detalhe}</div>}
-          {r && (
-            <details>
-              <summary>
-                {r.natural
-                  ? "20 natural · "
-                  : r.dupla
-                    ? "Dupla explosão · "
-                    : ""}
-                {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
-                {j.gasto > 0 && " · +" + j.gasto + " PA"}
-              </summary>
-              <p>
-                {r.c.atributo} · {linha(r.a)}
-                <br />
-                {!r.puro && (
-                  <>
-                    {r.h} · {linha(r.b)}
-                  </>
-                )}
-              </p>
-              {!!(r.c.bonus + r.item) && <p>Bônus · +{r.c.bonus + r.item}</p>}
-              {r.c.bazinga && <p>Bazinga! · −1 PA</p>}
-              <p>Saldo final · {j.patch.adv} / 5 PA</p>
-            </details>
-          )}
-        </>
-      )}
       {!animando && (
         <div className="comandos-jogada">
           {podeGastar && (

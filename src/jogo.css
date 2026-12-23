@@ -265,9 +265,20 @@ button.teste-isolado {
   max-width: 100%;
   font-size: 15px;
 }
-.mesa:has(.capsula.baixo) {
+.site {
+  --limite-capsula: min(48dvh, 440px);
+  --espaco-capsula: min(
+    var(--limite-capsula),
+    calc(var(--altura-capsula, 180px) + 3px)
+  );
+  --expandir-capsula: 0.29s cubic-bezier(0.28, 0.06, 0.18, 1);
+}
+.site[data-suave="true"] .mesa {
+  transition: padding-bottom var(--expandir-capsula);
+}
+.mesa:has(.capsula.baixo:not([inert])) {
   padding-bottom: calc(
-    var(--altura-capsula, 220px) + 96px + env(safe-area-inset-bottom)
+    var(--espaco-capsula) + 96px + env(safe-area-inset-bottom)
   );
 }
 .site button:not(.segurar) {
@@ -282,11 +293,73 @@ button.teste-isolado {
   color: #ebebe7;
   border: 1px solid #777873;
 
-  padding: 8px 13px 12px;
-
-  max-height: min(48dvh, 440px);
+  max-height: var(--limite-capsula);
   overflow: auto;
   overscroll-behavior: contain;
+}
+.janela-capsula {
+  overflow: clip;
+  height: var(--altura-capsula, auto);
+}
+.site[data-suave="true"] .capsula[aria-hidden="true"] .janela-capsula {
+  height: 0;
+  transition-duration: 0.17s;
+}
+.medida-capsula {
+  padding: 8px 13px 12px;
+}
+.corpo-capsula,
+.informacao-jogada {
+  display: flow-root;
+}
+.capsula[data-mini="true"] .corpo-capsula {
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.site[data-suave="true"] .janela-capsula[data-medir="true"] {
+  height: var(--altura-capsula, 0px);
+  transition: height var(--expandir-capsula);
+}
+@starting-style {
+  .site[data-suave="true"] .janela-capsula[data-medir="true"] {
+    height: 0;
+  }
+}
+.site[data-suave="true"] .corpo-capsula {
+  transition: opacity 0.17s ease;
+}
+/* A janela já acompanha o tamanho dos detalhes, sem uma segunda interpolação. */
+.site[data-suave="true"] .capsula details::details-content {
+  transition: none;
+}
+@keyframes apresentar-jogada {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.site[data-suave="true"]
+  .capsula
+  :is(
+    .informacao-jogada[data-etapa="resultado"],
+    .comandos-jogada,
+    details[open] p,
+    [role="alert"]
+  ) {
+  animation: apresentar-jogada 0.22s ease-out both;
+}
+.site[data-suave="true"] .capsula .informacao-jogada[data-etapa="salvando"] {
+  animation: apresentar-jogada 0.15s ease-out both;
+}
+.capsula .salvando-teste {
+  display: flex;
+  align-items: center;
+  min-height: 64px;
 }
 .capsula.baixo {
   bottom: 20px;
@@ -378,7 +451,21 @@ button.teste-isolado {
   gap: 6px;
 }
 .comandos-jogada {
+  position: sticky;
+  bottom: 0;
+  background: #151613;
   margin-top: 6px;
+}
+/* Ao recolher os detalhes, os comandos acompanham a borda em movimento. */
+@supports (container-type: size) {
+  .janela-capsula[data-medir="true"] {
+    container-type: size;
+  }
+  .capsula[data-mini="false"]
+    .janela-capsula[data-medir="true"]
+    .comandos-jogada {
+    translate: 0 max(0px, 100cqh - var(--altura-capsula, 100cqh));
+  }
 }
 .comandos-jogada button {
   flex: 1;
@@ -404,10 +491,17 @@ button.teste-isolado {
   .mesa .mobile {
     z-index: 16;
   }
+  .site {
+    --limite-capsula: 42dvh;
+  }
+  .site[data-suave="true"] {
+    transition: padding-top var(--expandir-capsula);
+  }
   .capsula {
     inset-inline: 3%;
     width: auto;
-    max-height: 42dvh;
+  }
+  .medida-capsula {
     padding: 5px 12px 9px;
   }
   .capsula.baixo {
@@ -416,18 +510,11 @@ button.teste-isolado {
   .capsula.alto {
     top: calc(7px + env(safe-area-inset-top));
   }
-  .site:has(.capsula.alto) {
-    padding-top: calc(
-      var(--altura-capsula, 180px) + 12px + env(safe-area-inset-top)
-    );
+  .site[data-suave]:has(.capsula.alto:not([inert])) {
+    padding-top: calc(var(--espaco-capsula) + 12px + env(safe-area-inset-top));
   }
   .capsula .bowl canvas {
     height: clamp(68px, 9.25dvh, 80px);
-  }
-  .capsula .comandos-jogada {
-    position: sticky;
-    bottom: 0;
-    background: #151613;
   }
 }
 .corvo .asa-corvo {

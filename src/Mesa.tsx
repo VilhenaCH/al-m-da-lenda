@@ -2,7 +2,7 @@ import { useCena } from "./Cinematica";
 import {
   useTelaCurta,
   ConteudoAba,
-  Preparacao,
+  Expansao,
   Presenca,
   Reservas,
 } from "./Movimento";
@@ -348,7 +348,7 @@ function Habilidades({
               </div>
               <Presenca ativa={!rapida}>
                 {ativo && (
-                  <Preparacao key={s} alvo={ajuste}>
+                  <Expansao key={s} alvo={ajuste}>
                     {preparacao}
                     <button
                       className="primary wide"
@@ -358,7 +358,7 @@ function Habilidades({
                       <Dices />
                       Rolar {dados}
                     </button>
-                  </Preparacao>
+                  </Expansao>
                 )}
               </Presenca>
             </div>
@@ -442,6 +442,19 @@ export function Historico({
     !!atual && Date.now() - atual.quando < 8000,
     "historico",
   );
+  const entrada = (x: (typeof eventos)[number], i: number) =>
+    rolando(x.texto) ? (
+      <div key={x.chave} className="event entrada-historico em-curso">
+        Rolando…
+      </div>
+    ) : (
+      <EntradaHistorico
+        recentes={i < 5 ? eventos[0].chave : undefined}
+        realce={i === 0 ? realce : undefined}
+        key={x.chave}
+        evento={x}
+      />
+    );
   return (
     <>
       {!eventos.length && (
@@ -450,20 +463,14 @@ export function Historico({
           <p>Nenhuma rolagem registrada.</p>
         </div>
       )}
-      {eventos.slice(0, aberto ? 45 : 5).map((x, i) =>
-        rolando(x.texto) ? (
-          <div key={x.chave} className="event entrada-historico em-curso">
-            Rolando…
-          </div>
-        ) : (
-          <EntradaHistorico
-            recentes={i < 5 ? eventos[0].chave : undefined}
-            realce={i === 0 ? realce : undefined}
-            key={x.chave}
-            evento={x}
-          />
-        ),
-      )}
+      {eventos.slice(0, 5).map(entrada)}
+      <Presenca>
+        {aberto && eventos.length > 5 && (
+          <Expansao>
+            {eventos.slice(5).map((e, i) => entrada(e, i + 5))}
+          </Expansao>
+        )}
+      </Presenca>
       {eventos.length > 5 && (
         <button
           className="wide"
