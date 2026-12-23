@@ -1,3 +1,5 @@
+import { Menu } from "./Menu";
+import { Ellipsis } from "./Icones";
 import { useCena } from "./Cinematica";
 import { inicioCena } from "./campanha";
 import { ConteudoAba } from "./Movimento";
@@ -195,6 +197,10 @@ export function Painel({
   const fichas = [...proprias, ...compartilhadas].filter(
     (r) => r.f.mesa === c?.id,
   );
+  const alvos =
+    gm && c?.cena?.pavor
+      ? fichas.filter((r) => emCena(r.f, c).pavor).length
+      : 0;
   const visiveis = fichas.filter((r) =>
     normal(
       r.f.nome +
@@ -366,7 +372,7 @@ export function Painel({
               Fechar mesa
             </button>
             {gm && (
-              <div className="actions acoes-campanha">
+              <Menu titulo="Ações da campanha" icone={<Ellipsis />}>
                 <button className="editar-ficha" onClick={() => editar(c.id)}>
                   <Pencil />
                   Editar campanha
@@ -375,7 +381,7 @@ export function Painel({
                   <Trash2 />
                   Excluir campanha
                 </button>
-              </div>
+              </Menu>
             )}
           </div>
           <div className="banner">
@@ -421,7 +427,15 @@ export function Painel({
                 {(aba === 0 || (!gm && aba > 1)) && (
                   <>
                     <div className="topo-vinculos">
-                      <h3>Sobreviventes · {fichas.length}</h3>
+                      <div>
+                        <h3>Sobreviventes · {fichas.length}</h3>
+                        {gm && c.cena?.pavor && (
+                          <small className="alvos-pavor">
+                            Pavor ativo · {alvos}{" "}
+                            {alvos === 1 ? "alvo" : "alvos"}
+                          </small>
+                        )}
+                      </div>
                       {gm && (
                         <VincularFichas
                           nome={c.nome}

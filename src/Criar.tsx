@@ -210,23 +210,30 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
   return (
     <>
       <Cena>
-        <div className="wrap">
-          <div className="eyebrow">Etapa {i + 1} de 6</div>
+        <div className="wrap topo-criacao">
+          <div className="eyebrow">
+            {i > f.etapa
+              ? "Prévia · " + passos[i]
+              : "Etapa " + (i + 1) + " de 6"}
+          </div>
           <h1>Novo sobrevivente</h1>
           <p>
             {i > f.etapa && (
               <strong className="previa">
-                Prévia · Use Continuar para avançar o rascunho.{" "}
+                Rascunho na etapa {f.etapa + 1} · {passos[f.etapa]}. Use
+                Continuar para avançar.{" "}
               </strong>
             )}
             {
               [
-                "Sua vida antes do incidente define dois treinos e uma habilidade própria.",
+                "Escolha uma origem e confirme dois treinos.",
                 "Ao escolher um dado já usado, os atributos trocam de dado.",
                 "Os treinos de origem estão reservados. As demais habilidades começam em d4.",
                 "Escolha quatro traços ou cinco com um trauma. Distribua dois aumentos de grau.",
                 "Só o nome do sobrevivente é obrigatório.",
-                "Revise as escolhas antes de começar a jogar.",
+                i > f.etapa
+                  ? ""
+                  : "Revise as escolhas antes de começar a jogar.",
               ][i]
             }
           </p>
@@ -361,11 +368,13 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                 )}
                 <h2>{f.nome || "Sem nome"}</h2>
                 <p>
-                  {f.origem} · {ok[1] ? maxPV(f) : "—"} PV · 0 PA
+                  {f.origem || "Origem pendente"} ·{" "}
+                  {ok[1] ? maxPV(f) + " PV" : "PV a definir"} · 0 PA
                 </p>
                 {atributos.map((a) => (
                   <p key={a}>
-                    <IconeAtributo a={a} /> {a} · d{dado(f, a) || "—"}
+                    <IconeAtributo a={a} /> {a} ·{" "}
+                    {dado(f, a) ? "d" + dado(f, a) : "A definir"}
                   </p>
                 ))}
                 <h3>Traços</h3>

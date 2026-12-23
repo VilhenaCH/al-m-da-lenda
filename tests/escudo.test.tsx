@@ -1,3 +1,4 @@
+import { nova } from "../src/regras/ficha";
 // @vitest-environment jsdom
 import { segurar } from "./segurar";
 import { afterEach, beforeAll, it, expect, vi } from "vitest";
@@ -222,6 +223,7 @@ it("oculta ações administrativas do jogador", () => {
     "Dados",
     "Remover",
     "Anotações",
+    "Ações da campanha",
     "Editar campanha",
     "Copiar convite",
   ])
@@ -260,6 +262,7 @@ it("fecha o editor ao salvar a campanha e preserva o painel", async () => {
       abrir={() => {}}
     />,
   );
+  click("Ações da campanha");
   click("Editar campanha");
   escrever("Nome da campanha", "Outro nome");
   click("Salvar campanha");
@@ -294,9 +297,11 @@ it("só o mestre pode confirmar a exclusão da campanha", async () => {
       abrir={() => {}}
     />,
   );
+  click("Ações da campanha");
   click("Excluir campanha");
   click("Cancelar");
   expect(excluirCampanha).not.toHaveBeenCalled();
+  click("Ações da campanha");
   click("Excluir campanha");
   segurar(btn("Excluir definitivamente"));
   await waitFor(() => expect(excluirCampanha).toHaveBeenCalledWith(c));
@@ -361,6 +366,7 @@ it("abre uma mesa por vez e desliga os dados ao voltar aos cards", () => {
   escrever("Buscar campanha", "vigilia");
   expect(screen.queryByText("As ondas")).toBeNull();
   escrever("Buscar campanha", "");
+  click("Ações da campanha · A vigília");
   click("Editar campanha · A vigília");
   expect(
     (screen.getByLabelText("Nome da campanha") as HTMLInputElement).value,
@@ -383,4 +389,59 @@ it("abre uma mesa por vez e desliga os dados ao voltar aos cards", () => {
   expect(registros).toHaveBeenCalledTimes(2);
   click("Fechar mesa");
   expect(screen.getByText("A vigília")).toBeTruthy();
+});
+
+it("conta apenas alvos da ativação atual na mesa do mestre e preserva a leitura", () => {
+  const atual: Campanha = {
+    ...c,
+    cena: { numero: 2, tipo: "Livre", pavor: "agora" },
+  };
+  const ficha = (nome: string, mesa: string, pavorAtivo: string) => ({
+    f: {
+      ...nova(),
+      pronta: true,
+      nome,
+      mesa,
+      cenaVinculo: mesa + "/2",
+      pavorAtivo,
+      pavor: 6,
+      edicao: "dono" as const,
+    },
+    dono: "jogador",
+    revisao: 1,
+  });
+  const estado = {
+    mesas: [atual],
+    atual,
+    selecionar: vi.fn(),
+    erro: "",
+    compartilhadas: [
+      ficha("Vera", "mesa", "agora"),
+      ficha("Ivo", "mesa", "antes"),
+      ficha("Caio", "outra", "agora"),
+    ],
+    eventos: [],
+    docs: [],
+    perfis: [],
+    jogador: null,
+    erroPerfil: false,
+  };
+  const tela = (uid: string) => (
+    <Painel
+      uid={uid}
+      rede={rede}
+      vincular={vi.fn()}
+      proprias={[]}
+      estado={estado}
+      abrir={vi.fn()}
+    />
+  );
+  const { rerender } = render(tela("gm"));
+  expect(screen.getByText("Pavor ativo · 1 alvo")).toBeTruthy();
+  expect(screen.queryByText("Caio")).toBeNull();
+  expect(screen.queryByRole("button", { name: /Gerenciar/ })).toBeNull();
+  escrever("Buscar na campanha", "Ivo");
+  expect(screen.getByText("Pavor ativo · 1 alvo")).toBeTruthy();
+  rerender(tela("jogador"));
+  expect(screen.queryByText(/Pavor ativo/)).toBeNull();
 });

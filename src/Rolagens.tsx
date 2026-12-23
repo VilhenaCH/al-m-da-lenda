@@ -179,7 +179,17 @@ export function Publico({ ctrl }: { ctrl: Controle }) {
         icone={
           <>
             {canal === "grupo" ? <Eye /> : <EyeOff />}
-            {canais[canal]}
+            <span className="canal-extenso">{canais[canal]}</span>
+            <span className="canal-curto" aria-hidden="true">
+              {
+                {
+                  grupo: "Mesa",
+                  dupla: "Eu e mestre",
+                  eu: "Só eu",
+                  mestre: "Só mestre",
+                }[canal]
+              }
+            </span>
             <ChevronDown />
           </>
         }
@@ -294,6 +304,20 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
   );
 }
 
+// O registro conserva o texto original, inclusive efeitos de ataque e consumo.
+function detalheVisivel({ r, detalhe }: Jogada) {
+  if (!r?.pavor || (r.va && r.vb)) return detalhe;
+  const limite = r.pavor.valor;
+  const explicar = (nome: string, total: number) =>
+    nome + " " + total + " ficou abaixo de " + limite + " e não soma.";
+  return detalhe
+    .replace(
+      r.c.atributo + " anulado pelo Pavor",
+      explicar(r.c.atributo, r.a.total),
+    )
+    .replace(r.h + " anulado pelo Pavor", explicar(r.h, r.b.total));
+}
+
 function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const { som, dados } = useAjustes();
   const { r, canal } = j;
@@ -385,7 +409,9 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                 Pavor d{j.pavor.d} · {j.pavor.valor}
               </small>
             )}
-            {j.detalhe && <div className="detalhe-jogada">{j.detalhe}</div>}
+            {j.detalhe && (
+              <div className="detalhe-jogada">{detalheVisivel(j)}</div>
+            )}
             {r && (
               <details>
                 <summary>

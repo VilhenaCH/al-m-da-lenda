@@ -357,11 +357,25 @@ dialog .acoes-marca {
 }
 .lista-tracos span {
   overflow-wrap: anywhere;
+  padding: 1px 7px;
+  margin: 2px 4px 2px 0;
+  background: #2b2418;
+  color: #ffda9b;
+  border-left: 2px solid var(--ambar);
 }
-.lista-tracos span:not(:last-child)::after {
-  content: " / ";
-  white-space: pre;
-  color: #747770;
+.rodape-personagem .menu-acoes {
+  margin-left: auto;
+}
+.rodape-personagem .gatilho,
+.troca-mesa .gatilho {
+  width: 44px;
+  min-height: 44px;
+  background: none;
+  border: 0;
+}
+.cartao-personagem:has(.opcoes-menu) {
+  position: relative;
+  z-index: 5;
 }
 .rodape-personagem {
   margin-inline: 18px;
@@ -380,7 +394,7 @@ dialog .acoes-marca {
 .rodape-personagem > button + button {
   border: 0;
 }
-.rodape-personagem .perigo {
+.rodape-personagem > .perigo {
   font-size: 0;
   gap: 0;
   color: #a9aaa6;
@@ -485,6 +499,11 @@ dialog .acoes-marca {
   width: fit-content;
   max-width: 100%;
 }
+.painel:has(.campanhas) .nova-campanha:not([open]) summary {
+  background: var(--painel);
+  border: 1px solid var(--line);
+  color: var(--papel);
+}
 .nova-campanha .duo {
   margin: 0;
   border-bottom: 1px solid var(--line);
@@ -501,7 +520,7 @@ dialog .acoes-marca {
   justify-content: flex-end;
 }
 .campanha .abrir-rotulo {
-  color: #e1e2de;
+  color: var(--ambar);
   margin-bottom: 12px;
 }
 .campanha .abrir-mesa strong {
@@ -647,27 +666,11 @@ dialog .acoes-marca {
   column-gap: 10px;
   padding: 14px 16px 8px;
 }
-.skills .topo-habilidades {
-  display: contents;
-}
-.skills .topo-habilidades h3 {
-  grid-column: 1/-1;
-  grid-row: 1;
+.skills .titulo-habilidades {
   font-size: 18px;
   margin: 2px 0 8px;
 }
-.skills .topo-habilidades button {
-  grid-column: 2;
-  grid-row: 2;
-  min-height: 40px;
-}
-.skills .faixa-publico {
-  grid-column: 1;
-  grid-row: 2;
-  flex-wrap: wrap;
-  gap: 0;
-}
-.skills > :not(.topo-habilidades, .faixa-publico) {
+.skills > * {
   grid-column: 1/-1;
   min-width: 0;
 }
@@ -866,28 +869,34 @@ dialog .acoes-marca {
     grid-template-columns: 1fr auto auto;
     column-gap: 20px;
   }
-  .skills .topo-habilidades h3 {
-    grid-row: 1;
-    grid-column: 1;
-    margin: 0;
-  }
-  .skills .topo-habilidades button {
-    grid-column: 3;
-    grid-row: 1;
-  }
-  .skills .faixa-publico {
-    grid-column: 2;
-    grid-row: 1;
-    max-width: 165px;
-  }
+}
+.paineis-tablet {
+  display: none;
 }
 @media (min-width: 801px) and (max-width: 1020px) {
   .mesa .cols {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
   }
-  .mesa .cols > .tools {
-    grid-row: 2;
+  .mesa .cols > .tools,
+  .mesa .cols > .perfil-col {
+    grid-row: 1;
     grid-column: 1;
+  }
+  .mesa .cols[data-recursos="true"] > .perfil-col,
+  .mesa .cols[data-recursos="false"] > .tools {
+    display: none;
+  }
+  .mesa .paineis-tablet {
+    display: flex;
+    gap: 6px;
+    margin: 0 0 12px;
+  }
+  .paineis-tablet button {
+    min-height: 44px;
+  }
+  .paineis-tablet button[aria-pressed="true"] {
+    border-color: var(--ambar);
+    color: var(--ambar);
   }
   .mesa .cols > .skills {
     grid-row: 1/4;
@@ -902,7 +911,7 @@ dialog .acoes-marca {
   text-align: center;
   color: var(--muted);
 }
-.sem-rolagem svg {
+.sem-rolagem > svg {
   width: 32px;
   height: 32px;
   stroke-width: 1.2;
@@ -1097,10 +1106,39 @@ dialog .acoes-marca {
 .detalhes-mesa small {
   white-space: nowrap;
 }
-.acoes-sobrevivente:has(.gerenciar[aria-expanded="true"]),
-.acoes-sobrevivente:has(details[open]),
-.acoes-sobrevivente:has(.edicao-fechada) {
-  display: block;
+/* Os dois comandos mantêm a mesma linha durante toda a expansão. */
+.acoes-sobrevivente .controle-escudo {
+  display: contents;
+}
+.acoes-sobrevivente > .detalhes-mesa {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.acoes-sobrevivente:has(.gerenciar) .detalhes-mesa summary {
+  margin-inline-end: var(--largura-gerenciar);
+}
+.acoes-sobrevivente {
+  --largura-gerenciar: 136px;
+}
+.acoes-sobrevivente .controle-escudo .gerenciar {
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--largura-gerenciar);
+  align-self: start;
+  justify-content: center;
+  padding-inline: 6px;
+  min-height: 44px;
+  position: relative;
+}
+.acoes-sobrevivente .controle-escudo > div,
+.acoes-sobrevivente .edicao-fechada {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+@media (max-width: 800px) {
+  .acoes-sobrevivente {
+    --largura-gerenciar: 108px;
+  }
 }
 .acoes-sobrevivente .edicao-fechada {
   border: 0;
@@ -1109,10 +1147,7 @@ dialog .acoes-marca {
 .acoes-sobrevivente .controle-escudo .gerenciar {
   font-size: 13px;
 }
-.acoes-sobrevivente
-  .controle-escudo
-  .gerenciar[aria-expanded="false"]
-  svg:last-child {
+.acoes-sobrevivente .controle-escudo .gerenciar svg:last-child {
   display: none;
 }
 .acoes-sobrevivente .controle-escudo .gerenciar svg:first-child {
@@ -1293,7 +1328,7 @@ dialog .acoes-marca {
   }
   .em-lista
     .rodape-personagem
-    button:first-of-type:not(.editar-ficha):not(.perigo) {
+    > button:first-of-type:not(.editar-ficha):not(.perigo) {
     display: none;
   }
   .em-lista .rodape-personagem span {
@@ -1426,16 +1461,8 @@ dialog .acoes-marca {
     column-gap: 4px;
     padding: 10px 12px;
   }
-  .skills .topo-habilidades h3 {
+  .skills .titulo-habilidades {
     display: none;
-  }
-  .skills .topo-habilidades button {
-    grid-row: 1;
-    justify-self: end;
-  }
-  .skills .faixa-publico {
-    grid-row: 1;
-    max-width: 165px;
   }
   .skills .busca {
     margin: 4px 0;
@@ -1658,16 +1685,17 @@ dialog .acoes-marca {
     flex-wrap: nowrap;
     justify-content: space-between;
   }
-  .escudo .abas-mesa button:not([aria-pressed="true"]) {
-    font-size: 0;
-    gap: 0;
-    min-width: 40px;
-    flex: 1;
+  .escudo .abas-mesa {
+    overflow-x: auto;
+    gap: 4px;
+    scrollbar-width: thin;
   }
-  .escudo .abas-mesa button[aria-pressed="true"] {
+  .escudo .abas-mesa button {
+    flex: 1 0 auto;
     font-size: 12px;
-    flex-direction: row;
-    padding: 0 3px;
+    padding: 6px;
+    gap: 4px;
+    min-height: 52px;
   }
 }
 @media (max-width: 370px) {
@@ -1714,4 +1742,86 @@ dialog .acoes-marca {
 .site[data-suave="false"] *::after {
   animation: none !important;
   transition: none !important;
+}
+
+.alvos-pavor,
+.consumo-ataque {
+  color: var(--ambar);
+}
+.arma-pronta .dado-uso {
+  min-height: 44px;
+  margin-top: 6px;
+}
+.mesa .pv .marcadores {
+  row-gap: 6px;
+}
+@media (max-width: 800px) {
+  .site > .hero:has(.topo-criacao) {
+    min-height: 0;
+    padding-block: 0;
+  }
+  .site > .hero .wrap.topo-criacao {
+    padding-block: 12px;
+  }
+  .site > .hero .wrap.topo-criacao h1 {
+    max-width: 100%;
+    font-size: clamp(19px, 5.6vw, 24px);
+  }
+  .site > .hero .wrap.topo-criacao p {
+    max-width: 80%;
+    line-height: 1.4;
+  }
+  .site > .hero:has(.topo-criacao) .land {
+    opacity: 0.6;
+  }
+  .site > .hero .topo-criacao h1 {
+    margin-block: 5px;
+  }
+  .site > .hero .topo-criacao p {
+    margin-block: 0;
+  }
+  .wizard .grid .origin .sinopse {
+    display: block;
+    margin-top: 5px;
+    font-weight: 400;
+    color: #c1c1b8;
+  }
+  .wizard .grid .origin .sinopse strong {
+    display: inline;
+    font-size: inherit;
+    color: var(--papel);
+  }
+  .escudo .abas-mesa:has(button:nth-child(5)) {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .escudo .abas-mesa:has(button:nth-child(5)) button:nth-child(n) {
+    grid-column: span 2;
+    min-width: 0;
+    padding: 4px 0;
+    gap: 3px;
+    font-size: 12px;
+  }
+  .escudo .abas-mesa:has(button:nth-child(5)) button:nth-child(n + 4) {
+    grid-column: span 3;
+    flex-direction: row;
+    min-height: 44px;
+  }
+  @media (max-width: 380px) {
+    .escudo .abas-mesa:has(button:nth-child(5)) button:nth-child(2) {
+      font-size: 11px;
+      letter-spacing: -0.055em;
+    }
+  }
+}
+@media (max-width: 520px) {
+  .volume-mesa:has(select) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .volume-mesa select {
+    width: 100%;
+  }
 }

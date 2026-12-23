@@ -263,7 +263,9 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     ir(t);
     window.scrollTo(0, 0);
   }
-  function editar(x: Ficha, quem = "") {
+  const [abrirAcesso, iniciarAcesso] = useState(false);
+  function editar(x: Ficha, quem = "", acesso = false) {
+    iniciarAcesso(acesso);
     retorno.current =
       tela === "fichas" ? { id: x.id, y: window.scrollY } : null;
     if (tela === "fichas" && x.pronta) prepararRetrato(x.id);
@@ -507,6 +509,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           <Mesa
             key={chave}
             voltarParaMesa={!!autor}
+            abrirAcesso={abrirAcesso}
             cancelamento={cancelamentos[chave]}
             registrando={!!fila.current.get(chave)?.jogada}
             {...props}
@@ -673,6 +676,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     )}
                     <AcoesFicha
                       cartao
+                      acesso={x.pronta ? () => editar(x, "", true) : undefined}
                       f={x}
                       alterar={(p) => salvar(x, uid, p)}
                       {...exclusao(x)}

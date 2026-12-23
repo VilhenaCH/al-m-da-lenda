@@ -591,6 +591,8 @@ it("exige novo turno após Bazinga! e não repete uma divulgação pública de f
   expect(patch.bazingaUsado).toBe(true);
   expect(canal.textContent).toContain("Eu e o mestre");
   expect(screen.queryByLabelText("Bazinga!")).toBeNull();
+  click(/^DT 9 · Ajustar teste$/);
+  fireEvent.click(screen.getByText(/Opções do teste/));
   const painel = within(container.querySelector<HTMLElement>(".skills")!);
   fireEvent.click(painel.getByRole("button", { name: "Novo turno" }));
   expect((screen.getByLabelText("Bazinga!") as HTMLSelectElement).value).toBe(
@@ -766,4 +768,100 @@ it("o item fecha ao clicar no fundo e mantém a janela ao arrastar de dentro par
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(document.activeElement).toBe(item);
   expect(registrar).not.toHaveBeenCalled();
+});
+
+it("resume a DT e o maior bônus na faixa e limpa só os ajustes após rolar", () => {
+  render(<F />);
+  click(/^Rolagem rápida$/);
+  click(/^DT 12 Difícil$/);
+  fireEvent.click(screen.getByText(/Opções do teste/));
+  fireEvent.change(screen.getByLabelText("Equipamento"), {
+    target: { value: "2" },
+  });
+  fireEvent.change(screen.getByLabelText("Gambiarra"), {
+    target: { value: "3" },
+  });
+  fireEvent.change(screen.getByLabelText("Outras fontes"), {
+    target: { value: "1" },
+  });
+  click(/^DT 12 · Ajustar teste$/);
+  expect(screen.getByText("Bônus +4")).toBeTruthy();
+  expect(screen.queryByLabelText("DT personalizada")).toBeNull();
+  expect(registrar).not.toHaveBeenCalled();
+  click(/^Mobilidade ·/);
+  expect(registrar).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText("Bônus +4")).toBeNull();
+  expect(button(/^DT 12 · Ajustar teste$/).getAttribute("aria-expanded")).toBe(
+    "false",
+  );
+  expect(button(/^Quem vê/).getAttribute("aria-label")).toContain(
+    "Eu e o mestre",
+  );
+}, 15000);
+it("abre o combate pelo histórico vazio sem disparar um ataque", () => {
+  render(<F />);
+  click(/^Ir para combate$/);
+  expect(button(/^Atacar · Desarmado/)).toBeTruthy();
+  expect(registrar).not.toHaveBeenCalled();
+});
+
+it("leva da pistola equipada ao ataque e explica o consumo antes da rolagem", () => {
+  render(
+    <F
+      base={{
+        ...solo,
+        itens: [
+          { nome: "Pistola", espacos: 1, local: "equipado" },
+          { nome: "Munição 1d6", espacos: 2, local: "bolso" },
+        ],
+      }}
+    />,
+  );
+  click(/^Inventário$/);
+  click(/^Pistola/);
+  click(/^Ver ataque · Pistola$/);
+  const ataque = button(/^Atacar · Pistola · DT 9$/);
+  const consumo = button(/^Rolar só a munição d6$/);
+  expect(screen.getByText("Inclui munição d6")).toBeTruthy();
+  expect(
+    ataque.compareDocumentPosition(consumo) & Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(registrar).not.toHaveBeenCalled();
+});
+it("informa o total original e o limite do Pavor somente em rolagens reveladas", () => {
+  render(<F base={{ ...solo, pavor: 6 }} />);
+  vi.spyOn(Math, "random").mockReturnValue(0.45);
+  click(/^Rolagem rápida$/);
+  click(/^Mobilidade ·/);
+  expect(
+    screen.getByText(/Mobilidade 2 ficou abaixo de 3 e não soma/),
+  ).toBeTruthy();
+});
+
+it("alterna o painel do tablet sem alterar a busca nem abrir o perfil no celular", () => {
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: q.includes("min-width: 801px"),
+  }));
+  try {
+    const { container } = render(<F />);
+    fireEvent.change(screen.getByLabelText("Filtrar habilidades"), {
+      target: { value: "Luta" },
+    });
+    click(/^Mostrar Combate$/);
+    expect(button(/^Atacar · Desarmado/)).toBeTruthy();
+    expect(
+      container.querySelector(".cols")?.getAttribute("data-recursos"),
+    ).toBe("true");
+    const paineis = screen.getByRole("group", {
+      name: "Painel ao lado das habilidades",
+    });
+    fireEvent.click(within(paineis).getByRole("button", { name: "Perfil" }));
+    expect(
+      container.querySelector(".cols")?.getAttribute("data-recursos"),
+    ).toBe("false");
+    expect(screen.getByDisplayValue("Luta")).toBeTruthy();
+    expect(registrar).not.toHaveBeenCalled();
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });

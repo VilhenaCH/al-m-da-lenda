@@ -31,7 +31,12 @@ export function Inventario({
   alterar,
   leitura = false,
   ctrl,
-}: Editor & { leitura?: boolean; ctrl?: Controle }) {
+  verAtaque,
+}: Editor & {
+  leitura?: boolean;
+  ctrl?: Controle;
+  verAtaque?: (indice: number) => void;
+}) {
   const { suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
@@ -206,6 +211,13 @@ export function Inventario({
                 {m.info} {m.corpo && "Corpo mínimo d" + m.corpo + "."}
               </p>
               {m.tipo === "arma" && <p>{regraArma[m.nome]}</p>}
+              {verAtaque &&
+                m.tipo === "arma" &&
+                atual?.local === "equipado" && (
+                  <button onClick={() => verAtaque(indice)}>
+                    Ver ataque · {m.nome}
+                  </button>
+                )}
               {atual && armaCurta(atual) && !recurso(atual) && (
                 <p>Arma quebrada</p>
               )}

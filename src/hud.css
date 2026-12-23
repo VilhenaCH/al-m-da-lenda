@@ -221,9 +221,6 @@ dialog[data-saindo] {
 dialog[data-saindo]::backdrop {
   animation: fundo-janela 0.125s ease-in reverse forwards !important;
 }
-.site[data-suave="true"] .edicao-escudo {
-  animation: desdobrar 0.2s ease-out;
-}
 .site[data-suave="true"]
   :is(
     .resumo-vital svg,

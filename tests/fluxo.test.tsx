@@ -290,9 +290,11 @@ it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", a
   );
   await screen.findByText("Leal");
   expect(screen.queryByText(/3\/5 PA/)).toBeNull();
+  clicar(/^Ações de Rui$/);
   clicar(/^Excluir Rui$/);
   clicar(/^Cancelar$/);
   expect(excluirFicha).not.toHaveBeenCalled();
+  clicar(/^Ações de Rui$/);
   clicar(/^Excluir Rui$/);
   segurar(botao(/^Excluir definitivamente$/));
   await screen.findByText("Continuar criação");
@@ -387,7 +389,10 @@ it("separa prévia, avanço confirmado e retorno às etapas anteriores", async (
   expect(await screen.findByText("0 fichas · 1 rascunho")).toBeTruthy();
   clicar(/Sem nome.*Etapa 1/);
   for (const aba of [/Atributos/, /Habilidades/, /Revisão/]) clicar(aba);
-  expect(screen.getByText(/Prévia ·/)).toBeTruthy();
+  expect(screen.getByText("Prévia · Revisão")).toBeTruthy();
+  expect(screen.getByText(/Rascunho na etapa 1 · Origem/)).toBeTruthy();
+  expect(screen.queryByText("Etapa 6 de 6")).toBeNull();
+  expect(screen.queryByText(/d—/)).toBeNull();
   clicar(/^Sobreviventes$/);
   expect(screen.getByText("Etapa 1/6")).toBeTruthy();
   expect(gravar).not.toHaveBeenCalled();
@@ -440,4 +445,16 @@ it("mantém o botão Google anunciável durante a verificação da sessão", asy
   });
   expect(botao(/Entrar com Google/)).toBe(entrar);
   expect(entrar.disabled).toBe(false);
+});
+
+it("abre as permissões pelo cartão sem editar o personagem", async () => {
+  const f: Ficha = { ...nova(), nome: "Rita", pronta: true, origem: "Nerdola" };
+  const gravar = vi.fn(async () => {});
+  render(<App nuvem={{ ...conta, ler: async () => [f], gravar }} />);
+  expect(await screen.findByText("Rita")).toBeTruthy();
+  clicar(/^Ações de Rita$/);
+  clicar(/^Acesso$/);
+  expect(screen.getByText("Acesso à ficha")).toBeTruthy();
+  clicar(/^Concluir$/);
+  expect(gravar).not.toHaveBeenCalled();
 });

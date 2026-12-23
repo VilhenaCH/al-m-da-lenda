@@ -62,9 +62,11 @@ export function Opcoes({
 }
 
 export function Expansao({
+  longa = false,
   alvo,
   children,
 }: {
+  longa?: boolean;
   alvo?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
@@ -77,8 +79,12 @@ export function Expansao({
       style={{ overflow: "clip" }}
       initial={suave ? { height: 0, opacity: 0 } : false}
       animate={{ height: "auto", opacity: 1 }}
-      transition={abrir}
-      exit={{ height: 0, opacity: 0, transition: sair }}
+      transition={longa ? { ...abrir, duration: 0.29 } : abrir}
+      exit={{
+        height: 0,
+        opacity: 0,
+        transition: longa ? { ease: "easeInOut", duration: 0.24 } : sair,
+      }}
     >
       {alvo ? (
         <div className="ajuste-habilidade" ref={presente ? alvo : null}>
@@ -111,14 +117,21 @@ export function ConteudoAba({
   );
 }
 
-const telaCurta = () => window.matchMedia?.("(max-width: 800px)");
-function observarTela(atualizar: () => void) {
-  const q = telaCurta();
-  q?.addEventListener?.("change", atualizar);
-  return () => q?.removeEventListener?.("change", atualizar);
+function consultaTela(faixa: string) {
+  const tela = () => window.matchMedia?.(faixa);
+  function observar(atualizar: () => void) {
+    const q = tela();
+    q?.addEventListener?.("change", atualizar);
+    return () => q?.removeEventListener?.("change", atualizar);
+  }
+  return function useFaixa() {
+    return useSyncExternalStore(observar, () => tela()?.matches ?? false);
+  };
 }
-export const useTelaCurta = () =>
-  useSyncExternalStore(observarTela, () => telaCurta()?.matches ?? false);
+export const useTelaCurta = consultaTela("(max-width: 800px)");
+export const useTelaMedia = consultaTela(
+  "(min-width: 801px) and (max-width: 1020px)",
+);
 export function Reservas({
   aberta,
   leitura,

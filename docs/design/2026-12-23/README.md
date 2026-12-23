@@ -2,6 +2,8 @@
 
 [Relatório visual em PDF](revisao.pdf) · [Relatório interativo em HTML](revisao.html) · [Versão examinada](https://github.com/VilhenaCH/al-m-da-lenda/tree/f863d3f29d6f24c8cb25955d3dd70dad86e7090b)
 
+[Ver a implementação, as capturas e as medições posteriores](validacao.md)
+
 **Minha recomendação é manter a direção de arte e melhorar a precisão das ações.** No modo rápido, eu testaria uma faixa de 48 px com público, DT e modo. Na preparação normal, manteria a abertura sob a habilidade. O cabeçalho do personagem continua exclusivo do Perfil no celular. As páginas 4 e 5 comparam as opções.
 
 Para ver o relatório com movimento, baixe o HTML e abra no navegador. A página 7 permite comparar a abertura imediata com a expansão suave. A demonstração funciona sem conta e não grava dados.

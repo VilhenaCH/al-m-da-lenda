@@ -2,6 +2,15 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Interface de jogo · 23/12/2026 · Codex · OpenAI
+
+[Relatório e critérios](docs/design/2026-12-23/README.md) · [Resultado das medições](docs/design/2026-12-23/validacao.md) · [Plano executado](docs/superpowers/plans/2026-12-23-interface-de-jogo.md)
+
+- [Mesa](src/Mesa.tsx), [Movimento](src/Movimento.tsx), [jogo.css](src/jogo.css) e [layout.css](src/layout.css) controlam a faixa rápida, o preparo normal, os pontos e as colunas. A [cápsula](src/Rolagens.tsx) explica o Pavor a partir dos valores já sorteados. O texto gravado continua compatível com o histórico.
+- [Inventário](src/Inventario.tsx) seleciona a arma e [Combate](src/Ataques.tsx) separa o disparo do consumo avulso. O atalho só muda a aba e o foco.
+- [Sobreviventes](src/App.tsx), [Personagem](src/Personagem.tsx), [Criação](src/Criar.tsx), [Cartões](src/CartaoCampanha.tsx), [Campanhas](src/Painel.tsx) e [Escudo](src/EscudoCena.tsx) concentram os menus e o contexto de cena. O mestre conta os alvos depois de aplicar a cena atual a cada ficha recebida.
+- Sem dependências novas, migração de dados ou mudanças no Firestore. A compilação ainda avisa sobre o tamanho do pacote principal. A avaliação física de latência e instalação continua pendente.
+
 ## Movimento da cápsula · 23/12/2026 · Codex · OpenAI
 
 [Rolagens](src/Rolagens.tsx) mede o conteúdo interno com ResizeObserver. [Os estilos da ficha](src/jogo.css) usam a mesma altura de destino para a janela e o espaço reservado na página. O placar ocupa o lugar da mensagem de gravação. O registro continua independente da animação. Troca de ficha, acesso, contexto de cena ou cancelamento limpa a cápsula sem manter o resultado em transição.

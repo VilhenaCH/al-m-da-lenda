@@ -1,3 +1,5 @@
+import { useAjustes } from "./Ajustes";
+import { Expansao, Presenca } from "./Movimento";
 import { useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
@@ -293,6 +295,7 @@ export function Gerenciar({
   rede: Rede;
   uid: string;
 }) {
+  const { suave } = useAjustes();
   const [aberto, abrir] = useState(false),
     [itens, mostrar] = useState(false);
   const { ocupado, executar, erro } = useComando();
@@ -324,78 +327,106 @@ export function Gerenciar({
         className="gerenciar"
         aria-label={(aberto ? "Recolher" : "Gerenciar") + " · " + f.nome}
         aria-expanded={aberto}
-        onClick={() => abrir(!aberto)}
+        onClick={(e) => {
+          const botao = e.currentTarget;
+          abrir(!aberto);
+          if (
+            !aberto &&
+            botao.getBoundingClientRect().bottom > window.innerHeight - 160
+          )
+            requestAnimationFrame(() => {
+              if (
+                botao.isConnected &&
+                botao.getAttribute("aria-expanded") === "true"
+              )
+                botao.scrollIntoView?.({
+                  block: "center",
+                  behavior: suave ? "smooth" : "instant",
+                });
+            });
+        }}
       >
         <SlidersHorizontal />
-        {aberto ? f.nome : "Gerenciar"}
+        {aberto ? "Recolher" : "Gerenciar"}
         {aberto ? <ChevronUp /> : <ChevronDown />}
       </button>
-      {aberto && (
-        <div className="edicao-escudo">
-          {erro && <p role="alert">{erro}</p>}
-          {(ocupado || r.salvando) && <small role="status">Salvando…</small>}
-          <fieldset
-            disabled={ocupado || r.salvando}
-            aria-label={"Recursos de " + f.nome}
-          >
-            {ativacao && (
-              <div className="recurso-escudo">
-                {medo ? (
+      <Presenca>
+        {aberto && (
+          <Expansao longa>
+            <div className="edicao-escudo">
+              {erro && <p role="alert">{erro}</p>}
+              {(ocupado || r.salvando) && (
+                <small role="status">Salvando…</small>
+              )}
+              <fieldset
+                disabled={ocupado || r.salvando}
+                aria-label={"Recursos de " + f.nome}
+              >
+                {ativacao && (
+                  <div className="recurso-escudo">
+                    {medo ? (
+                      <>
+                        <strong
+                          className="saldo-cena"
+                          aria-live="polite"
+                          key={medo}
+                        >
+                          Pavor · d{medo}
+                        </strong>
+                        <button
+                          aria-label="Reduzir Pavor"
+                          disabled={medo === 6}
+                          onClick={() =>
+                            ajustar(niveisPavor[niveisPavor.indexOf(medo) - 1])
+                          }
+                        >
+                          <Minus />
+                        </button>
+                        <button
+                          aria-label="Aumentar Pavor"
+                          disabled={medo === 20}
+                          onClick={() =>
+                            ajustar(niveisPavor[niveisPavor.indexOf(medo) + 1])
+                          }
+                        >
+                          <Plus />
+                        </button>
+                        <button onClick={() => ajustar(0)}>Encerrar</button>
+                      </>
+                    ) : (
+                      <button onClick={() => ajustar(6)}>
+                        <Eye />
+                        Aplicar Pavor · d6
+                      </button>
+                    )}
+                  </div>
+                )}
+                <div className="modos-tracos">
+                  <button aria-pressed={!itens} onClick={() => mostrar(false)}>
+                    Traços e traumas
+                  </button>
+                  <button aria-pressed={itens} onClick={() => mostrar(true)}>
+                    Itens
+                  </button>
+                </div>
+                {itens ? (
                   <>
-                    <strong
-                      className="saldo-cena"
-                      aria-live="polite"
-                      key={medo}
-                    >
-                      Pavor · d{medo}
-                    </strong>
-                    <button
-                      aria-label="Reduzir Pavor"
-                      disabled={medo === 6}
-                      onClick={() =>
-                        ajustar(niveisPavor[niveisPavor.indexOf(medo) - 1])
-                      }
-                    >
-                      <Minus />
-                    </button>
-                    <button
-                      aria-label="Aumentar Pavor"
-                      disabled={medo === 20}
-                      onClick={() =>
-                        ajustar(niveisPavor[niveisPavor.indexOf(medo) + 1])
-                      }
-                    >
-                      <Plus />
-                    </button>
-                    <button onClick={() => ajustar(0)}>Encerrar</button>
+                    <Recursos f={f} alterar={alterar} />
+                    <Inventario key={r.revisao} f={f} alterar={alterar} />
                   </>
                 ) : (
-                  <button onClick={() => ajustar(6)}>
-                    <Eye />
-                    Aplicar Pavor · d6
-                  </button>
+                  <Tracos
+                    f={f}
+                    alterar={alterar}
+                    leitura={false}
+                    key={r.revisao}
+                  />
                 )}
-              </div>
-            )}
-            <div className="modos-tracos">
-              <button aria-pressed={!itens} onClick={() => mostrar(false)}>
-                Traços e traumas
-              </button>
-              <button aria-pressed={itens} onClick={() => mostrar(true)}>
-                Itens
-              </button>
+              </fieldset>
             </div>
-            {itens ? (
-              <>
-                <Recursos f={f} alterar={alterar} />
-                <Inventario key={r.revisao} f={f} alterar={alterar} />
-              </>
-            ) : (
-              <Tracos f={f} alterar={alterar} leitura={false} key={r.revisao} />
-            )}
-          </fieldset>
-        </div>
-      )}
+          </Expansao>
+        )}
+      </Presenca>
     </div>
   );
 }

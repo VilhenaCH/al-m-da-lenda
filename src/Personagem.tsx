@@ -152,10 +152,11 @@ export function AcoesFicha({
   );
   return (
     <>
-      {cartao ? (
-        botoes
-      ) : (
-        <Menu titulo="Ações do personagem" icone={<Ellipsis />}>
+      {(acesso || f.pronta || excluir) && (
+        <Menu
+          titulo={cartao ? "Ações de " + nome : "Ações do personagem"}
+          icone={<Ellipsis />}
+        >
           {botoes}
         </Menu>
       )}

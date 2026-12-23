@@ -1,6 +1,7 @@
 import { useCena } from "./Cinematica";
 import {
   useTelaCurta,
+  useTelaMedia,
   ConteudoAba,
   Expansao,
   Presenca,
@@ -50,7 +51,7 @@ import { Pontos } from "./Pontos";
 import { Inventario } from "./Inventario";
 import { Tracos } from "./Tracos";
 
-import type { Canal, Campanha, Evento } from "./campanha";
+import { canais, type Canal, type Campanha, type Evento } from "./campanha";
 import { EntradaHistorico } from "./EntradaHistorico";
 import "./mesa.css";
 type Jogo = {
@@ -218,8 +219,31 @@ function Habilidades({
 }) {
   const { suave, rapida: inicial, guardarRapida } = useAjustes();
   const [rapida, trocar] = useState(inicial),
+    [ajustes, mostrarAjustes] = useState(false),
     [h, escolher] = useState<Habilidade>();
   const ajuste = useRef<HTMLDivElement>(null);
+  const faixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!rapida || !ajustes) return;
+    const inicio = window.scrollY;
+    // A lista volta a ganhar espaço ao deslizar. Não interromper a edição de um campo.
+    function acompanhar() {
+      const el = faixa.current;
+      if (
+        !el ||
+        window.scrollY < inicio + 80 ||
+        el.querySelector(".rapida :focus")
+      )
+        return;
+      if (
+        el.getBoundingClientRect().top <=
+        (parseFloat(getComputedStyle(el).top) || 0) + 1
+      )
+        mostrarAjustes(false);
+    }
+    window.addEventListener("scroll", acompanhar, { passive: true });
+    return () => window.removeEventListener("scroll", acompanhar);
+  }, [rapida, ajustes]);
   useEffect(() => {
     if (!h || !ajuste.current) return;
     const el = ajuste.current;
@@ -258,37 +282,74 @@ function Habilidades({
       })
     ) {
       mudar({ ...trocas, [s]: undefined });
+      mostrarAjustes(false);
       escolher(undefined);
       config({ ...opcoesIniciais, dt: c.dt });
     }
   }
   const preparacao = <Preparar {...{ f, alterar, c, config }} />;
+  const bonus = c.bonus + Math.max(0, ...c.itens);
+  const resumo = [
+    bonus && "Bônus +" + bonus,
+    c.social && "Social",
+    c.bazinga && c.bazinga + " · −1 PA",
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <>
-      <div className="row topo-habilidades">
-        <h3>Habilidades</h3>
-        {ctrl.dona && (
-          <button
-            aria-pressed={rapida}
-            onClick={() => {
-              escolher(undefined);
-              trocar(!rapida);
-              guardarRapida(!rapida);
-            }}
-          >
-            <Zap />
-            Rolagem rápida
-          </button>
-        )}
-      </div>
+      <h3 className="titulo-habilidades">Habilidades</h3>
       {ctrl.dona && (
-        <div className="faixa-publico">
-          <Publico ctrl={ctrl} />
+        <div ref={faixa} className="controle-testes" data-rapida={rapida}>
+          <div className="faixa-teste">
+            <div className="faixa-publico">
+              <Publico ctrl={ctrl} />
+            </div>
+            {rapida && (
+              <button
+                className="dt-rapida"
+                aria-label={"DT " + (c.dt || "—") + " · Ajustar teste"}
+                aria-expanded={ajustes}
+                onClick={() => mostrarAjustes(!ajustes)}
+              >
+                DT {c.dt || "—"} <ChevronDown />
+              </button>
+            )}
+            <div className="topo-habilidades">
+              <button
+                aria-label="Rolagem rápida"
+                aria-pressed={rapida}
+                onClick={() => {
+                  escolher(undefined);
+                  mostrarAjustes(!rapida);
+                  trocar(!rapida);
+                  guardarRapida(!rapida);
+                }}
+              >
+                <Zap /> Rápida
+              </button>
+            </div>
+          </div>
           {ctrl.canal === "mestre" && <small>PA de falha manuais</small>}
+          <Presenca>
+            {rapida && ajustes && (
+              <Expansao>
+                <div className="rapida">{preparacao}</div>
+              </Expansao>
+            )}
+          </Presenca>
+          <Presenca>
+            {rapida && resumo && (
+              <Expansao>
+                <small className="resumo-ajustes">{resumo}</small>
+              </Expansao>
+            )}
+          </Presenca>
+          {invalido && (
+            <small role="alert">Confira a DT, os bônus e os PA.</small>
+          )}
         </div>
       )}
-      {rapida && ctrl.dona && <div className="rapida">{preparacao}</div>}
-      {invalido && <small role="alert">Confira a DT, os bônus e os PA.</small>}
       <Busca
         nome="Filtrar habilidades"
         dica="Habilidade ou atributo"
@@ -346,10 +407,13 @@ function Habilidades({
                   </select>
                 </label>
               </div>
-              <Presenca ativa={!rapida}>
+              <Presenca>
                 {ativo && (
                   <Expansao key={s} alvo={ajuste}>
                     {preparacao}
+                    <small className="destino-teste">
+                      Quem vê · {canais[ctrl.canal]}
+                    </small>
                     <button
                       className="primary wide"
                       disabled={ctrl.bloqueado || invalido}
@@ -403,11 +467,13 @@ function Recuperar({ f, alterar, ctrl }: Editor & { ctrl: Controle }) {
   );
 }
 export function Historico({
+  atalhos,
   dados,
   extras = [],
   visivel = true,
   pendente,
 }: {
+  atalhos?: (aba: number) => void;
   visivel?: boolean;
   pendente?: string;
   dados: Ficha[];
@@ -461,6 +527,16 @@ export function Historico({
         <div className="sem-rolagem">
           <Dices aria-hidden="true" />
           <p>Nenhuma rolagem registrada.</p>
+          {atalhos && (
+            <div className="actions">
+              <button aria-label="Ir para combate" onClick={() => atalhos(1)}>
+                <Swords /> Combate
+              </button>
+              <button aria-label="Ir para itens" onClick={() => atalhos(2)}>
+                <Backpack /> Itens
+              </button>
+            </div>
+          )}
         </div>
       )}
       {eventos.slice(0, 5).map(entrada)}
@@ -497,6 +573,7 @@ export function Mesa({
   excluir,
   salvando,
   voltarParaMesa = false,
+  abrirAcesso = false,
   registrando = false,
   cancelamento = 0,
 }: Jogo &
@@ -507,10 +584,11 @@ export function Mesa({
     mesas: Campanha[];
     eventos: Evento[];
     voltarParaMesa?: boolean;
+    abrirAcesso?: boolean;
     registrando?: boolean;
     cancelamento?: number;
   }) {
-  const [acesso, mostrar] = useState(false),
+  const [acesso, mostrar] = useState(abrirAcesso),
     [fotoAberta, mostrarFoto] = useState(false);
   const campanha = mesas.find((c) => c.id === original.mesa);
   const f = useMemo(() => emCena(original, campanha), [original, campanha]);
@@ -541,8 +619,19 @@ export function Mesa({
     [sec, ir] = useState(1);
   const o = origem(f)!;
   const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
+  const proximaArma = useRef<number | null>(null);
+  useEffect(() => {
+    if (aba !== 1 || proximaArma.current === null) return;
+    const alvo = recursosRef.current?.parentElement?.querySelector<HTMLElement>(
+      `[data-arma="${proximaArma.current}"]`,
+    );
+    proximaArma.current = null;
+    alvo?.focus({ preventScroll: true });
+    alvo?.scrollIntoView?.({ block: "center" });
+  }, [aba, recursosRef]);
   const rodapeRef = useIndicador<HTMLElement>(aba + ":" + sec, true);
   const mobile = useTelaCurta();
+  const tablet = useTelaMedia();
   const exibirPerfil = !mobile || sec === 0;
   const [gaveta, abrirGaveta] = useState(false);
   const ctrl = useRolagens(
@@ -718,17 +807,47 @@ export function Mesa({
             aria-label={gaveta ? "Recolher PV e PA" : "Abrir PV e PA"}
             onClick={() => abrirGaveta(!gaveta)}
           >
-            <span>
-              <b>PV</b> {f.pv}/{maxPV(f)}
-            </span>
-            <span>
-              <b>PA</b> {f.adv}/5
-            </span>
+            {gaveta ? (
+              <span>Recolher PV e PA</span>
+            ) : (
+              <>
+                <span>
+                  <b>PV</b> {f.pv}/{maxPV(f)}
+                </span>
+                <span>
+                  <b>PA</b> {f.adv}/5
+                </span>
+              </>
+            )}
             <ChevronDown />
           </button>
         </>
       )}
-      <div className="cols">
+      {tablet && (
+        <div
+          className="paineis-tablet"
+          role="group"
+          aria-label="Painel ao lado das habilidades"
+        >
+          <button aria-pressed={sec !== 2} onClick={() => ir(0)}>
+            <UserRound /> Perfil
+          </button>
+          {["Histórico", "Combate", "Inventário"].map((nome, i) => (
+            <button
+              key={i}
+              aria-label={"Mostrar " + nome}
+              aria-pressed={sec === 2 && aba === i}
+              onClick={() => {
+                ir(2);
+                mudar(i);
+              }}
+            >
+              {nome}
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="cols" data-recursos={sec === 2}>
         {exibirPerfil && (
           <div
             className={
@@ -791,7 +910,7 @@ export function Mesa({
               "Combate",
               "Inventário",
               "Evolução",
-              "Descrição",
+              "Identidade",
             ].map((t, i) => {
               const I = [History, Swords, Backpack, TrendingUp, NotebookPen][i];
               return (
@@ -813,9 +932,10 @@ export function Mesa({
               {aba === 0 && (
                 <Historico
                   key={f.mesa}
+                  atalhos={mobile ? undefined : mudar}
                   dados={[f]}
                   extras={eventos}
-                  visivel={!mobile || sec === 2}
+                  visivel={(!mobile && !tablet) || sec === 2}
                   pendente={ctrl.pendente}
                 />
               )}
@@ -828,6 +948,10 @@ export function Mesa({
               {aba === 2 && (
                 <Inventario
                   key={JSON.stringify([f.mochila, f.itens])}
+                  verAtaque={(i) => {
+                    proximaArma.current = i;
+                    mudar(1);
+                  }}
                   {...{ f, alterar, leitura, ctrl }}
                 />
               )}

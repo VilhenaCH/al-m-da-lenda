@@ -58,6 +58,10 @@ Abra Sobreviventes até para contas vazias. Preserve as abas livres na criação
 
 A entrada usa Web Animations desde a montagem para manter a mesma sequência durante a autenticação. GSAP continua sob demanda nos eventos da mesa. Automático acompanha o sistema, Reduzido desliga os efeitos e Completo é uma escolha explícita do jogador. Não faça a gravação da jogada depender da animação ou do anúncio de resultado.
 
+## Testes da interface de jogo · 23/12/2026 · Codex · OpenAI
+
+Repita [o ensaio de toque e movimento](docs/design/2026-12-23/validacao.md) ao mexer nas habilidades ou no escudo. Em 320 px, teste o público mais longo com DT 999 e a cápsula no alto. Confira a área real do seletor transparente e o foco do botão Gerenciar durante a inversão da animação. Mantenha a preparação normal na linha e os custos da rápida à vista. Em 820 px, preserve o acesso aos recursos sem percorrer a origem.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

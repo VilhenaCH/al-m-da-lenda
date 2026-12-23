@@ -180,7 +180,7 @@ function Arma({
   }
   const [msg, aviso] = useState("");
   return (
-    <div className="arma-pronta">
+    <div className="arma-pronta" data-arma={indice} tabIndex={-1}>
       <div className="row">
         <b>
           <Icon />
@@ -243,23 +243,13 @@ function Arma({
           {msg && <p role="alert">{msg}</p>}
         </>
       )}
-      {item &&
-        (d ? (
-          <button
-            className="dado-uso"
-            disabled={ctrl.bloqueado}
-            onClick={() => ctrl.lancar({ tipo: "uso", indice: uso })}
-          >
-            <Dices />
-            Rolar {tiro ? "munição" : "desgaste"} d{d}
-          </button>
-        ) : (
-          <p role="status">
-            {tiro
-              ? "Sem munição · adicione uma reserva no inventário."
-              : "Arma quebrada"}
-          </p>
-        ))}
+      {item && !d && (
+        <p role="status">
+          {tiro
+            ? "Sem munição · adicione uma reserva no inventário."
+            : "Arma quebrada"}
+        </p>
+      )}
       <details>
         <summary>Opções do ataque</summary>
         {m && <p>{regraArma[nome]}</p>}
@@ -315,6 +305,9 @@ function Arma({
         {a.atributo} d{dado(f, a.atributo)} + {h} d{treino(f, h)}
         {bonus || pronto ? " + " + (bonus + (pronto ? 2 : 0)) : ""}
       </small>
+      {tiro && !!d && (
+        <small className="consumo-ataque">Inclui munição d{d}</small>
+      )}
       <button
         className="primary atacar"
         disabled={
@@ -328,6 +321,16 @@ function Arma({
         <Swords />
         Atacar · DT {alvo}
       </button>
+      {item && !!d && (
+        <button
+          className="dado-uso"
+          disabled={ctrl.bloqueado}
+          onClick={() => ctrl.lancar({ tipo: "uso", indice: uso })}
+        >
+          <Dices />
+          {tiro ? "Rolar só a munição" : "Rolar desgaste"} d{d}
+        </button>
+      )}
     </div>
   );
 }

@@ -6,6 +6,14 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 23/12/2026
 
+### Interface de jogo · Codex · OpenAI
+
+- A faixa rápida acompanha a lista com público, DT e modo. No modo normal, a preparação abre na habilidade e indica o destino da jogada. O seletor de atributo respeita a linha seguinte.
+- A cápsula mantém o nome legível em 320 px e explica a anulação pelo Pavor. A gaveta do Perfil indica como recolher os pontos. Identidade reúne os dados pessoais.
+- O tablet ganha acesso direto aos recursos. Armas equipadas levam ao ataque e deixam claro quando ele inclui munição.
+- Os cartões agrupam ações secundárias no menu. A prévia mostra a etapa salva. O mestre acompanha o número de alvos do Pavor e abre Gerenciar sem deslocar o botão.
+- [Capturas e medições](docs/design/2026-12-23/validacao.md) · 175 testes, compilação e revisão independente. Falta validar o uso em aparelhos físicos.
+
 ### Transições da cápsula e do histórico · Codex · OpenAI
 
 - A cápsula abre, acompanha o tamanho dos dados e do placar, recolhe e fecha suavemente nas duas posições. O salvamento reserva espaço para a regra habitual de resultado com DT e detalhes.

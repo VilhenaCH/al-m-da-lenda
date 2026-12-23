@@ -4,6 +4,14 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Como jogar com a nova interface
+
+[Capturas e verificação da interface](docs/design/2026-12-23/validacao.md)
+
+- Em **Habilidades**, ligue **Rápida** e toque na **DT** para ajustar a dificuldade e as opções. Ao descer a lista, a faixa mantém o público, a DT e o modo à vista. Bônus e custos ativos aparecem antes da jogada. Desligue **Rápida** para preparar o teste na linha da habilidade e confirmar em **Rolar**.
+- No tablet, escolha **Perfil**, **Histórico**, **Combate** ou **Inventário** ao lado das habilidades. Em **Itens**, abra uma arma equipada e toque em **Ver ataque**. O disparo inclui a munição. **Rolar só a munição** consome o recurso separadamente.
+- Em **Campanhas**, escolha **Abrir mesa**. As opções de edição e exclusão ficam em **⋯**. O escudo mostra ao mestre quantas fichas visíveis estão sob o Pavor da cena.
+
 ## Movimento da interface
 
 A entrada revela o título em duas linhas. Ao abrir uma ficha pela grade, o retrato acompanha a troca de tela. Ao voltar, a busca e a posição são preservadas. Nas abas, a linha vermelha indica a opção ativa. O destaque âmbar sinaliza mudança de usos ou uma nova rolagem no histórico visível. Os valores das jogadas aparecem sem contagem intermediária.
@@ -30,7 +38,7 @@ Abaixo dos PV e PA, cada etiqueta mostra o nome do traço e os usos restantes so
 
 - Em **Sobreviventes**, use a grade para comparar traços ou a lista para ver mais personagens. Filtre pelo nome ou pela origem, mesmo sem acentos. Ao voltar de uma ficha, a busca e o modo de exibição continuam como estavam.
 - Toque no dado de um atributo para testá-lo sozinho. Em **Habilidades**, busque pelo nome ou pelo atributo. Escolha o público e a rolagem rápida acima da busca. Para trocar o atributo, toque no nome dele abaixo da habilidade.
-- No celular, toque no resumo de PV e PA para abrir ou recolher os marcadores. A barra inferior dá acesso a **Perfil**, **Habilidades**, **Combate**, **Itens** e **Recursos**. Em Recursos, consulte o histórico, a evolução e a descrição. No computador, essas abas ficam junto da ficha.
+- No celular, toque no resumo de PV e PA para abrir ou recolher os marcadores. A barra inferior dá acesso a **Perfil**, **Habilidades**, **Combate**, **Itens** e **Recursos**. Em Recursos, consulte o histórico, a evolução e a identidade. No computador, essas abas ficam junto da ficha.
 - Em **Campanhas**, abra uma mesa para ver os controles de cena. No escudo, expanda **Traços e traumas** para consultar um personagem ou use **Gerenciar** para ajustar os recursos permitidos.
 
 ## Escudo e cenas compartilhadas
@@ -67,15 +75,15 @@ O mestre pode copiar o convite, remover jogadores, ajustar o círculo e acompanh
 Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e recarregue o jogo. As campanhas antigas continuam válidas. A versão nova usa o mesmo banco e dispensa a configuração do Cloud Storage.
 
 - No menu do avatar, em **Meu perfil**, escolha um nome de exibição e um avatar. Ao salvar, a conta mantém o perfil principal e cada campanha recebe uma cópia de nome e avatar para seus participantes. O jogo não divulga o e-mail do Google.
-- Adicione a foto do personagem nos toques finais da criação ou na aba **Descrição**. Ela segue a permissão de leitura da ficha. Toque no retrato para ampliar.
-- O mestre pode mudar nome, círculo e imagem em **Editar campanha**. O recorte aceita PNG, JPG e WebP de até 12 MB e 48 megapixels. Só o recorte compactado vai para o banco, em 192 × 192 para avatares, 480 × 480 para retratos e 1280 × 400 para capas.
+- Adicione a foto do personagem nos toques finais da criação ou na aba **Identidade**. Ela segue a permissão de leitura da ficha. Toque no retrato para ampliar.
+- O mestre pode mudar nome, círculo e imagem em **⋯ → Editar campanha**. O recorte aceita PNG, JPG e WebP de até 12 MB e 48 megapixels. Só o recorte compactado vai para o banco, em 192 × 192 para avatares, 480 × 480 para retratos e 1280 × 400 para capas.
 - Em **Participantes**, procure pelo nome do jogador ou do personagem e abra as fichas visíveis. O mestre pode copiar o convite e remover ou desbloquear jogadores. A remoção apaga a cópia do perfil na mesa. Desbloquear permite entrar de novo com o código.
 - Em **Dados**, combine até 12 dados, ajuste o modificador e use DT e explosões se desejar. Escolha entre **Só o mestre** e **Toda a mesa**. Dê um nome para salvar a combinação como atalho privado. Abrir o atalho sempre começa em modo secreto. A rolagem livre compara a soma com a DT sem alterar PA.
 - Em **Anotações**, organize notas privadas em pastas, busque pelo conteúdo e fixe as mais importantes. O **Caderno** mantém os registros anteriores por círculo.
 
 ## Personagens e campanhas
 
-- Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **Editar** no cartão ou **⋯ → Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
+- Em **Sobreviventes**, os cartões mostram PV e traços ativos. Use **⋯ → Editar** no cartão ou **⋯ → Editar personagem** na ficha para alterar nome, foto, idade e descrição. Só o dono pode excluir a ficha ou o rascunho. Rolagens já compartilhadas ficam na mesa.
 - Cada coração vale 1 PV e cada chama vale 1 PA. Toque em um marcador para definir o total ou no último aceso para retirar um ponto. Também é possível usar as setas, Home e End. Abra a engrenagem **Ajustes** para controlar cenário, corações e chamas, dados 3D e áudio após entrar. O modo Automático acompanha as preferências do aparelho.
 - No celular, a ficha abre em **Habilidades**. Toque em **Perfil** para ver o cabeçalho do personagem, voltar à lista ou campanha, abrir o menu da ficha, consultar a cena, rolar atributos e ver traços e traumas. Toque no resumo de PV e PA para abrir ou recolher os pontos.
 - No **Perfil** do celular e na coluna da esquerda do computador, a Origem mostra os treinos e as regras completas do poder, incluindo exemplos e tabelas. A narrativa fica na criação, em **Ler origem e regra completa**.
@@ -96,7 +104,7 @@ Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
 - Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
 - A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
-- Ative **Rolagem rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Toque no nome discreto do atributo sob a habilidade para trocá-lo só nessa jogada. Em **Opções do teste**, ajuste os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
+- Ative **Rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Toque no nome discreto do atributo sob a habilidade para trocá-lo só nessa jogada. Em **Opções do teste**, ajuste os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
 - A cápsula mostra a rolagem em 3D e mantém as faces finais ao lado do resultado, inclusive quando a animação está desligada. Em **Só o mestre**, as faces ficam ocultas para o jogador. Toque no título para recolher ou na seta para fixar no topo ou embaixo. A posição é salva neste navegador. A rolagem entra no histórico do público escolhido assim que é feita. Fechar a cápsula preserva o registro.
 - **Rerrolar** faz outra tentativa com a mesma configuração e o mesmo público. **Gastar 1 PA** soma um ponto aos dados anteriores e recalcula as consequências. Ambos criam uma nova entrada com referência à primeira. Aguarde a gravação de cada jogada antes de fazer outra.
 - Em **Histórico** na ficha ou **Rolagens ao vivo** na campanha, toque em uma jogada para ver os dados, explosões, bônus, PA e efeitos de combate. Toque de novo para recolher. O cadeado indica público restrito. Os detalhes mostram quem pode ver a jogada e a referência da tentativa original, quando houver.

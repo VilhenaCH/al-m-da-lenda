@@ -1,3 +1,5 @@
+import { Menu } from "./Menu";
+import { Ellipsis } from "./Icones";
 import { Cartao } from "./Movimento";
 import { ChevronRight, Pencil, Trash2, Users, Shield, Contact } from "./Icones";
 import { imagemSegura } from "./Fotos";
@@ -107,22 +109,24 @@ export function CartaoCampanha({
       </button>
       {gm && (
         <div className="rodape-personagem">
-          <button
-            className="editar-ficha"
-            aria-label={"Editar campanha · " + c.nome}
-            onClick={editar}
-          >
-            <Pencil />
-            Editar
-          </button>
-          <button
-            className="perigo"
-            aria-label={"Excluir campanha · " + c.nome}
-            onClick={excluir}
-          >
-            <Trash2 />
-            Excluir
-          </button>
+          <Menu titulo={"Ações da campanha · " + c.nome} icone={<Ellipsis />}>
+            <button
+              className="editar-ficha"
+              aria-label={"Editar campanha · " + c.nome}
+              onClick={editar}
+            >
+              <Pencil />
+              Editar
+            </button>
+            <button
+              className="perigo"
+              aria-label={"Excluir campanha · " + c.nome}
+              onClick={excluir}
+            >
+              <Trash2 />
+              Excluir
+            </button>
+          </Menu>
         </div>
       )}
     </Cartao>
