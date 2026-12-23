@@ -391,14 +391,8 @@ button.teste-isolado {
 }
 
 @media (max-width: 800px) {
-  .mesa .resumo-vital:has(+ .cols .perfil-col.visivel) {
-    display: flex;
-  }
   .mesa .resumo-vital[aria-expanded="true"] svg {
     transform: rotate(180deg);
-  }
-  .mesa .perfil-col.aberta:not(.visivel) {
-    display: block;
   }
   .mesa .gaveta-pontos {
     overflow: clip;
@@ -406,9 +400,6 @@ button.teste-isolado {
   .mesa .gaveta-pontos[aria-hidden="true"] {
     visibility: hidden;
     transition: visibility 0s linear 0.13s;
-  }
-  .mesa .perfil-col:not(.visivel) .perfil-detalhes {
-    display: none;
   }
   .mesa .mobile {
     z-index: 16;

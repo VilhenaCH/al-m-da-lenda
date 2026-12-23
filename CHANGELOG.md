@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 23/12/2026
 
+### Perfil no celular e regras de Origem · Codex · OpenAI
+
+- No celular, o cabeçalho do personagem aparece somente em Perfil. Habilidades, Combate, Itens e Recursos ganham o espaço antes ocupado pelo retrato, comandos, cena, atributos, pontos e traços.
+- A ficha exibe os treinos e as regras completas das 15 Origens, com destaques, listas, exemplos e tabelas. A narrativa fica na criação. No computador, a coluna de perfil continua visível.
+- Verificação no diretório Git com 166 testes e compilação. Conferência no Edge com fichas simuladas de Revoltado e Repórter entre 320 e 1366 px. Sem mudanças no Firebase. Falta conferir em aparelho físico.
+
 ### QA de 22/12 · Codex · OpenAI
 
 - Sobreviventes abre após todo login, inclusive em contas novas. A contagem separa fichas de rascunhos. As abas futuras mostram uma prévia e o progresso avança por Continuar.

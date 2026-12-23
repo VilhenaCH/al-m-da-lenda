@@ -37,7 +37,7 @@ import {
   type Habilidade,
   type Atributo,
 } from "./regras/catalogo";
-import { dado, maxPV, origem, treino, type Ficha } from "./regras/ficha";
+import { dado, fixos, maxPV, origem, treino, type Ficha } from "./regras/ficha";
 import { Capsula, Publico, useRolagens, type Controle } from "./Rolagens";
 import { Ataques } from "./Ataques";
 import { IconeDado, SeloHabilidade } from "./Icones";
@@ -536,6 +536,7 @@ export function Mesa({
   const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
   const rodapeRef = useIndicador<HTMLElement>(aba + ":" + sec, true);
   const mobile = useTelaCurta();
+  const exibirPerfil = !mobile || sec === 0;
   const [gaveta, abrirGaveta] = useState(false);
   const ctrl = useRolagens(
     f,
@@ -548,52 +549,56 @@ export function Mesa({
   );
   return (
     <main ref={palco} className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
-      <div className="row topo-personagem">
-        <div className="actions identidade">
-          {!imagemSegura(f.foto) && <Simbolo nome={o.name} />}
-          {imagemSegura(f.foto) && (
+      {fotoAberta && (
+        <Janela titulo={f.nome} fechar={() => mostrarFoto(false)}>
+          <img src={f.foto} className="retrato-revisao" alt={f.nome} />
+        </Janela>
+      )}
+      {exibirPerfil && (
+        <div className="row topo-personagem">
+          <div className="actions identidade">
+            {!imagemSegura(f.foto) && <Simbolo nome={o.name} />}
+            {imagemSegura(f.foto) && (
+              <button
+                className="ampliar"
+                aria-label="Ampliar retrato"
+                onClick={() => mostrarFoto(true)}
+              >
+                <img alt="" src={f.foto} />
+              </button>
+            )}
+            <div className="nome-personagem">
+              <h2>{f.nome}</h2>
+              <small>
+                {f.origem}
+                {f.idade &&
+                  " · " +
+                    f.idade +
+                    (/^\d+$/.test(f.idade.trim()) ? " anos" : "")}
+              </small>
+            </div>
+          </div>
+          <div className="actions comandos-ficha">
+            {!dona && (
+              <small>{leitura ? "Somente leitura" : "Edição autorizada"}</small>
+            )}
             <button
-              className="ampliar"
-              aria-label="Ampliar retrato"
-              onClick={() => mostrarFoto(true)}
+              className="voltar-fichas"
+              aria-label={voltarParaMesa || !dona ? "Campanha" : "Fichas"}
+              onClick={sair}
             >
-              <img alt="" src={f.foto} />
+              <ArrowLeft />
+              <span>{voltarParaMesa || !dona ? "Campanha" : "Fichas"}</span>
             </button>
-          )}
-          <div className="nome-personagem">
-            <h2>{f.nome}</h2>
-            <small>
-              {f.origem}
-              {f.idade &&
-                " · " + f.idade + (/^\d+$/.test(f.idade.trim()) ? " anos" : "")}
-            </small>
+            {!leitura && (
+              <AcoesFicha
+                {...{ f, alterar, excluir, salvando }}
+                acesso={dona ? () => mostrar(true) : undefined}
+              />
+            )}
           </div>
         </div>
-        {fotoAberta && (
-          <Janela titulo={f.nome} fechar={() => mostrarFoto(false)}>
-            <img src={f.foto} className="retrato-revisao" alt={f.nome} />
-          </Janela>
-        )}
-        <div className="actions comandos-ficha">
-          {!dona && (
-            <small>{leitura ? "Somente leitura" : "Edição autorizada"}</small>
-          )}
-          <button
-            className="voltar-fichas"
-            aria-label={voltarParaMesa || !dona ? "Campanha" : "Fichas"}
-            onClick={sair}
-          >
-            <ArrowLeft />
-            <span>{voltarParaMesa || !dona ? "Campanha" : "Fichas"}</span>
-          </button>
-          {!leitura && (
-            <AcoesFicha
-              {...{ f, alterar, excluir, salvando }}
-              acesso={dona ? () => mostrar(true) : undefined}
-            />
-          )}
-        </div>
-      </div>
+      )}
       {dona && acesso && (
         <Janela titulo="Acesso à ficha" fechar={() => mostrar(false)}>
           <label>
@@ -667,96 +672,108 @@ export function Mesa({
           Campanha indisponível. Em Acesso, desvincule a ficha para continuar.
         </p>
       )}
-      {campanha && (
-        <div className="identidade-jogo cena-leitura" aria-live="polite">
-          <span>
-            <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
-            Cena {cena.numero} · {cena.tipo}
-          </span>
-          {!!f.pavor && verPavor && (
-            <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>
-          )}
-        </div>
-      )}
-      <div
-        className="atributos-rapidos"
-        role="group"
-        aria-label="Rolar atributo"
-      >
-        {atributos.map((a) => (
-          <button
-            key={a}
-            title={a + " · d" + dado(f, a)}
-            className="row attr teste-isolado"
-            disabled={ctrl.bloqueado}
-            onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
-          >
-            <IconeAtributo a={a} />
-            <span>{a}</span>
-            <b>d{dado(f, a)}</b>
-          </button>
-        ))}
-      </div>
-      <button
-        className="resumo-vital"
-        aria-controls="pontos-ficha"
-        aria-expanded={gaveta}
-        aria-label={gaveta ? "Recolher PV e PA" : "Abrir PV e PA"}
-        onClick={() => abrirGaveta(!gaveta)}
-      >
-        <span>
-          <b>PV</b> {f.pv}/{maxPV(f)}
-        </span>
-        <span>
-          <b>PA</b> {f.adv}/5
-        </span>
-        <ChevronDown />
-      </button>
-      <div className="cols">
-        <div
-          className={
-            "perfil-col " +
-            (sec === 0 ? "visivel" : "") +
-            (gaveta ? " aberta" : "")
-          }
-        >
-          <Reservas aberta={gaveta} leitura={leitura}>
-            <Pontos
-              tipo="pv"
-              nome="Pontos de vida"
-              n={f.pv}
-              max={maxPV(f)}
-              set={(pv) => alterar({ pv })}
-            />
-            <Pontos
-              tipo="pa"
-              nome="Adversidade"
-              n={f.adv}
-              max={5}
-              set={(adv) => alterar({ adv })}
-            />
-          </Reservas>
-          <div className="perfil-detalhes">
-            {f.mesa ? (
-              <PerfilCena {...{ f, alterar, ctrl }} />
-            ) : (
-              <Tracos {...{ f, alterar, leitura, ctrl }} />
-            )}
-            <article className={"identity " + (sec === 0 ? "visible" : "")}>
-              <div className="actions">
-                <Simbolo nome={o.name} />
-                <strong>{o.name}</strong>
-              </div>
-              {!f.pv && <h3>0 PV · Role 1d20 para gravidade</h3>}
-              <Poder o={o} />
-              {dona && f.origem === "Nerdola" && f.bazingaUsado && (
-                <button onClick={() => alterar({ bazingaUsado: false })}>
-                  Novo turno
-                </button>
+      {exibirPerfil && (
+        <>
+          {campanha && (
+            <div className="identidade-jogo cena-leitura" aria-live="polite">
+              <span>
+                <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
+                Cena {cena.numero} · {cena.tipo}
+              </span>
+              {!!f.pavor && verPavor && (
+                <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>
               )}
-            </article>
+            </div>
+          )}
+          <div
+            className="atributos-rapidos"
+            role="group"
+            aria-label="Rolar atributo"
+          >
+            {atributos.map((a) => (
+              <button
+                key={a}
+                title={a + " · d" + dado(f, a)}
+                className="row attr teste-isolado"
+                disabled={ctrl.bloqueado}
+                onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
+              >
+                <IconeAtributo a={a} />
+                <span>{a}</span>
+                <b>d{dado(f, a)}</b>
+              </button>
+            ))}
           </div>
-        </div>
+          <button
+            className="resumo-vital"
+            aria-controls="pontos-ficha"
+            aria-expanded={gaveta}
+            aria-label={gaveta ? "Recolher PV e PA" : "Abrir PV e PA"}
+            onClick={() => abrirGaveta(!gaveta)}
+          >
+            <span>
+              <b>PV</b> {f.pv}/{maxPV(f)}
+            </span>
+            <span>
+              <b>PA</b> {f.adv}/5
+            </span>
+            <ChevronDown />
+          </button>
+        </>
+      )}
+      <div className="cols">
+        {exibirPerfil && (
+          <div
+            className={
+              "perfil-col " +
+              (sec === 0 ? "visivel" : "") +
+              (gaveta ? " aberta" : "")
+            }
+          >
+            <Reservas aberta={gaveta} leitura={leitura}>
+              <Pontos
+                tipo="pv"
+                nome="Pontos de vida"
+                n={f.pv}
+                max={maxPV(f)}
+                set={(pv) => alterar({ pv })}
+              />
+              <Pontos
+                tipo="pa"
+                nome="Adversidade"
+                n={f.adv}
+                max={5}
+                set={(adv) => alterar({ adv })}
+              />
+            </Reservas>
+            <div className="perfil-detalhes">
+              {f.mesa ? (
+                <PerfilCena {...{ f, alterar, ctrl }} />
+              ) : (
+                <Tracos {...{ f, alterar, leitura, ctrl }} />
+              )}
+              <article className={"identity " + (sec === 0 ? "visible" : "")}>
+                <div className="actions">
+                  <Simbolo nome={o.name} />
+                  <strong>{o.name}</strong>
+                </div>
+                {!f.pv && <h3>0 PV · Role 1d20 para gravidade</h3>}
+                <small className="treinos-origem">
+                  Treinos de origem ·{" "}
+                  {fixos(f)
+                    .map((t) => t + " d" + treino(f, t))
+                    .join(" · ")}
+                </small>
+                <Poder o={o} />
+                {dona && f.origem === "Nerdola" && f.bazingaUsado && (
+                  <button onClick={() => alterar({ bazingaUsado: false })}>
+                    Novo turno
+                  </button>
+                )}
+              </article>
+            </div>
+          </div>
+        )}
         <article className={"skills " + (sec === 1 ? "visible" : "")}>
           <Habilidades {...{ f, alterar, ctrl }} />
         </article>

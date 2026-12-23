@@ -88,6 +88,66 @@ afterEach(() => {
   vi.restoreAllMocks();
   registrar.mockClear();
 });
+it("no celular, só Perfil mostra a identificação, a cena, os atributos, os pontos, os traços e a origem", () => {
+  vi.stubGlobal("matchMedia", (q: string) => ({
+    matches: q === "(max-width: 800px)",
+  }));
+  vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  try {
+    const { container } = render(<F />);
+    const blocos = [
+      ".topo-personagem",
+      ".cena-leitura",
+      ".atributos-rapidos",
+      ".resumo-vital",
+      ".perfil-col",
+      ".tag-traco",
+      ".identity",
+    ];
+    expect(container.querySelector(blocos.join(","))).toBeNull();
+    click(/^Perfil$/);
+    for (const seletor of blocos)
+      expect(container.querySelector(seletor)).toBeTruthy();
+    click(/^Recolher PV e PA$/);
+    expect(container.querySelector(".identity .livro")?.textContent).toContain(
+      "Siga as demais regras do teste.",
+    );
+    for (const nome of [
+      /^Habilidades$/,
+      /^Abrir combate$/,
+      /^Abrir itens$/,
+      /^Recursos$/,
+    ]) {
+      click(nome);
+      expect(container.querySelector(blocos.join(","))).toBeNull();
+    }
+    click(/^Perfil$/);
+    expect(button(/^Recolher PV e PA$/).getAttribute("aria-expanded")).toBe(
+      "true",
+    );
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}, 15000);
+
+it("no computador mantém o perfil e as regras da origem ao consultar o inventário", () => {
+  const { container } = render(
+    <F base={{ ...ficha, escolha: "Investigação" }} />,
+  );
+  click(/^Inventário$/);
+  expect(container.querySelector(".topo-personagem")?.textContent).toContain(
+    "Lia",
+  );
+  expect(container.querySelector(".treinos-origem")?.textContent).toContain(
+    "Tecnologia d6 · Investigação d6",
+  );
+  expect(container.querySelector(".identity .livro")?.textContent).toContain(
+    "Siga as demais regras do teste.",
+  );
+  expect(
+    container.querySelector(".identity details, .identity .abertura"),
+  ).toBeNull();
+});
 it("troca só o atributo da habilidade escolhida e registra também a rerrolagem", () => {
   render(<F />);
   vi.spyOn(Math, "random").mockReturnValue(0);

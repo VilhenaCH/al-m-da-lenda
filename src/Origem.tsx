@@ -73,7 +73,32 @@ function Texto({ texto }: { texto: string }) {
     </>
   );
 }
+function Regra({ o }: { o: Origem }) {
+  return (
+    <>
+      <Texto texto={o.effect} />
+      {o.name === "Nerdola" && (
+        <aside>
+          Por exemplo, um manual de manutenção em mãos pode ajudar a consertar
+          um motor.
+        </aside>
+      )}
+    </>
+  );
+}
+
 export function Poder({ o }: { o: Origem }) {
+  return (
+    <section className="poder-origem">
+      <h3>{o.power}</h3>
+      <div className="livro">
+        <Regra o={o} />
+      </div>
+    </section>
+  );
+}
+
+export function PoderCriacao({ o }: { o: Origem }) {
   return (
     <section className="poder-origem">
       <h3>{o.power}</h3>
@@ -90,13 +115,7 @@ export function Poder({ o }: { o: Origem }) {
             <Texto texto={o.abertura} />
           </div>
           <h4>{o.power}</h4>
-          <Texto texto={o.effect} />
-          {o.name === "Nerdola" && (
-            <aside>
-              Por exemplo, um manual de manutenção em mãos pode ajudar a
-              consertar um motor.
-            </aside>
-          )}
+          <Regra o={o} />
         </div>
       </details>
     </section>

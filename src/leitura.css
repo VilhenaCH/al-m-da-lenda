@@ -274,6 +274,42 @@ header nav button {
   padding: 0 14px 12px;
   display: flow-root;
 }
+.identity .treinos-origem {
+  display: block;
+  text-wrap: balance;
+  margin-top: 10px;
+  line-height: 1.6;
+}
+.identity .poder-origem h3 {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  color: var(--ambar);
+  font-size: 17px;
+  line-height: 1.35;
+}
+.identity .livro {
+  background: transparent;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.identity .livro p {
+  margin: 10px 0 0;
+}
+.identity .livro :is(aside, table, ul) {
+  margin: 12px 0 0;
+}
+.identity .livro table {
+  width: 100%;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.identity .livro th[scope="row"] {
+  white-space: nowrap;
+}
+.identity .livro th[scope="row"] strong {
+  color: var(--ambar);
+}
 .livro .abertura {
   border-left: 2px solid #c3c4be;
   padding-left: 14px;
@@ -616,9 +652,6 @@ header nav button {
     width: 100%;
     min-height: 42px;
   }
-  .resumo-vital:has(+ .cols .perfil-col.visivel) {
-    display: none;
-  }
   .resumo-vital b {
     color: #ff8981;
   }
@@ -628,9 +661,6 @@ header nav button {
   .resumo-vital svg {
     margin-left: auto;
     color: var(--muted);
-  }
-  .mesa .perfil-col:not(.visivel) {
-    display: none;
   }
   .mesa .cols {
     margin-top: 10px;

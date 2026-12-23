@@ -148,43 +148,8 @@
     font-size: 12px;
     gap: 6px;
   }
-  .site .mesa .cols .perfil-col:not(.visivel):has(.tag-traco),
-  .site .mesa .cols .perfil-col:not(.visivel) .perfil-detalhes:has(.tag-traco) {
-    display: block;
-  }
-  .site .perfil-col:not(.visivel) .perfil-detalhes .registro:has(.tag-traco) {
-    display: block;
-    border: 0;
-    background: transparent;
-    padding: 0;
-    margin: 0;
-  }
-  .site
-    .perfil-col:not(.visivel)
-    .registro:has(.tag-traco)
-    > :not(.tags-tracos, dialog),
-  .site .perfil-col:not(.visivel) .tags-tracos > .uso-traco {
-    display: none;
-  }
-  .site .perfil-col:not(.visivel) .tags-tracos {
-    flex-wrap: wrap;
-    gap: 4px 6px;
-    padding: 8px 0 0;
-  }
-  .site .perfil-col:not(.visivel) .tag-traco {
-    flex: 0 1 auto;
-  }
-  .site .perfil-col:not(.visivel):not(.aberta) {
-    margin-top: -5px;
-  }
   .site .perfil-col.visivel:not(.aberta) .registro {
     border-top: 1px solid var(--line);
-  }
-  .site .mesa .cols .perfil-col:not(.visivel):has(.tag-traco) {
-    margin-bottom: -5px;
-  }
-  .site .mesa .perfil-col:not(.visivel) .identity {
-    display: none;
   }
   .site .dados-mesa > span {
     font-size: 12px;
@@ -321,9 +286,6 @@ dialog[data-saindo]::backdrop {
 @media (max-width: 800px) {
   .site .mesa .skills .linha-hab .troca-atributo {
     left: 31px;
-  }
-  .site .mesa .perfil-col:not(.visivel) .tags-tracos > .tag-traco {
-    min-height: 44px;
   }
   .site .mesa .skills .linha-hab .line {
     gap: 7px;

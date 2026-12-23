@@ -4,7 +4,7 @@ import { grau, marcas } from "./regras/identidade";
 import { imagemSegura } from "./Fotos";
 import { SeloHabilidade } from "./Icones";
 import { IconeAtributo } from "./IconeAtributo";
-import { Poder, Destaques } from "./Origem";
+import { PoderCriacao, Destaques } from "./Origem";
 import { Cena } from "./Paisagem";
 import { useState } from "react";
 import {
@@ -139,7 +139,7 @@ function Escolha({ f, alterar }: Editor) {
       )}
       {o && (
         <Janela titulo={o.name} fechar={() => ver(undefined)}>
-          <Poder o={o} />
+          <PoderCriacao o={o} />
           <hr />
           <p>
             Treino fixo · <b>{o.fixed} d6</b>

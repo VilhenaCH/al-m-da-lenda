@@ -366,7 +366,7 @@ header .logo {
   height: 27px;
 }
 .origin strong,
-.identity strong,
+.identity > .actions > strong,
 .attr strong {
   display: block;
   font-size: 18px;

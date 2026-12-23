@@ -2,6 +2,12 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Origem e Perfil · 23/12/2026 · Codex · OpenAI
+
+[Mesa](src/Mesa.tsx) usa o mesmo limite de 800 px da navegação móvel. Em telas até esse limite, somente Perfil monta o cabeçalho e a coluna do personagem. A entrada em Habilidades usa a transição da aba, pois o retrato só aparece no Perfil. Em telas maiores a coluna permanece ao trocar de recurso.
+
+[Origem](src/Origem.tsx) compartilha a regra completa do catálogo entre a ficha e a [criação](src/Criar.tsx). Só a criação apresenta o resumo e a narrativa. Os treinos da ficha vêm de `fixos` e `treino`. Os testes de [origens](tests/ajustes.test.tsx) e [navegação](tests/mesa.test.tsx) cobrem a separação. Nenhuma alteração de dados ou permissões.
+
 ## Revisão do QA de 22/12 · 23/12/2026 · Codex · OpenAI
 
 O [relatório com os 16 pontos, alterações por arquivo e matriz de teste](docs/qa-2026-12-22.md) atualiza a seção anterior. A abertura passou para Web Animations. GSAP atende aos eventos do jogo e Motion continua nas interações. A revisão preserva o esquema de dados e as regras do Firestore.

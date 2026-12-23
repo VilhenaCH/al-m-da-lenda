@@ -7,7 +7,7 @@ import {
   movimento,
   publicoInicial,
 } from "../src/Ajustes";
-import { Poder } from "../src/Origem";
+import { Poder, PoderCriacao } from "../src/Origem";
 import { origens } from "../src/regras/catalogo";
 import { duracaoDado, passoExplosao, progressoDado } from "../src/Bandeja";
 
@@ -48,6 +48,24 @@ it("protege rolagens privadas e fichas sem mesa", () => {
   expect(publicoInicial("grupo", true, true)).toBe("dupla");
   expect(publicoInicial("auto", true, false)).toBe("grupo");
   expect(publicoInicial("mestre", false, true)).toBe("eu");
+});
+it("mostra a regra integral das 15 origens na ficha e reserva a narrativa à criação", () => {
+  const { container, rerender } = render(<></>);
+  const limpar = (s: string) => s.replace(/[\s*|-]/g, "");
+  for (const o of origens) {
+    rerender(<Poder o={o} />);
+    expect(
+      container.querySelector("details, .abertura, .resumo-poder"),
+    ).toBeNull();
+    const texto = limpar(container.textContent!);
+    expect(texto).toContain(limpar(o.power + o.effect));
+    expect(texto).not.toContain(limpar(o.abertura));
+    rerender(<PoderCriacao o={o} />);
+    expect(limpar(container.querySelector(".abertura")!.textContent!)).toBe(
+      limpar(o.abertura),
+    );
+    expect(limpar(container.textContent!)).toContain(limpar(o.effect));
+  }
 });
 it("mantém as 15 aberturas, regras, resumos e a tabela do Repórter", () => {
   expect(origens).toHaveLength(15);
