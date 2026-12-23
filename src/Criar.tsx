@@ -1,4 +1,4 @@
-import { useIndicador } from "./Transicoes";
+import { Grade, useIndicador } from "./Transicoes";
 import { EscolhaTracos } from "./EscolhaTracos";
 import { grau, marcas } from "./regras/identidade";
 import { imagemSegura } from "./Fotos";
@@ -98,7 +98,7 @@ function Escolha({ f, alterar }: Editor) {
           )}
         </div>
       </div>
-      <div className="grid">
+      <Grade classe="grid origens" filtrando={!!q}>
         {filtradas.map((x) => {
           const ativo = f.origem === x.name;
           return (
@@ -133,7 +133,7 @@ function Escolha({ f, alterar }: Editor) {
             </button>
           );
         })}
-      </div>
+      </Grade>
       {!filtradas.length && (
         <p>Nenhum resultado. Tente outro nome ou treino.</p>
       )}
@@ -186,13 +186,13 @@ function Escolha({ f, alterar }: Editor) {
   );
 }
 export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
-  const i = f.etapa,
-    ok = etapas(f),
+  const [i, visualizar] = useState(f.etapa);
+  const ok = etapas(f),
     pendente = ok.indexOf(false),
     pronto = pendente === -1;
   const etapasRef = useIndicador<HTMLElement>(i);
   const ir = (n: number) => {
-    alterar({ etapa: n });
+    visualizar(n);
     window.scrollTo(0, 0);
   };
 
@@ -214,6 +214,11 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
           <div className="eyebrow">Etapa {i + 1} de 6</div>
           <h1>Novo sobrevivente</h1>
           <p>
+            {i > f.etapa && (
+              <strong className="previa">
+                Prévia · Use Continuar para avançar o rascunho.{" "}
+              </strong>
+            )}
             {
               [
                 "Sua vida antes do incidente define dois treinos e uma habilidade própria.",
@@ -413,8 +418,12 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             className="primary"
             disabled={i < 5 ? !ok[i] : !pronto}
             onClick={() => {
-              if (i < 5) ir(i + 1);
-              else {
+              if (i < 5) {
+                // Consultar uma etapa futura não permite saltar requisitos pendentes.
+                if (i >= f.etapa && ok.slice(0, i + 1).every(Boolean))
+                  alterar({ etapa: i + 1 });
+                ir(i + 1);
+              } else {
                 alterar(finalizar(f));
                 window.scrollTo(0, 0);
               }

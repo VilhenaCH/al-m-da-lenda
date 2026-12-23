@@ -38,7 +38,12 @@ export function useRolagens(
   registrando: boolean,
   cancelamento = 0,
 ) {
-  const { som } = useAjustes();
+  const { som, dados } = useAjustes();
+  const [emCurso, aguardar] = useState<{ id: string; texto: string }>();
+  const pronto = useCallback(() => aguardar(undefined), []);
+  useLayoutEffect(() => {
+    if (!dados) pronto();
+  }, [dados, pronto]);
   const [j, mostrar] = useState<Jogada>();
   const [erro, avisar] = useState("");
   const [escolha, trocar] = useState<{ chave: string; canal: Canal }>();
@@ -70,6 +75,11 @@ export function useRolagens(
     alterar(
       { ...x.patch, historico: f.mesa ? [] : registrar(f, texto) },
       f.mesa ? evento : undefined,
+    );
+    aguardar(
+      dados && !x.gasto && x.canal !== "mestre" && (x.r || x.isolado)
+        ? { id: x.id, texto }
+        : undefined,
     );
     mostrar(x);
     avisar("");
@@ -130,6 +140,9 @@ export function useRolagens(
   }
   return {
     j,
+    animando: !!j && emCurso?.id === j.id && dados,
+    pendente: j && emCurso?.id === j.id && dados ? emCurso.texto : undefined,
+    pronto,
     canal,
     bloqueado,
     conectada,
@@ -225,8 +238,8 @@ export function Capsula({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
           {mini ? <ChevronUp /> : <ChevronDown />}
           <strong>{j?.titulo || "Rolagem"}</strong>
           {j && (
-            <small>
-              {mini && !cego && !ctrl.registrando
+            <small aria-live={mini ? "polite" : "off"}>
+              {mini && !cego && !ctrl.registrando && !ctrl.animando
                 ? j.resultado
                 : canais[j.canal]}
             </small>
@@ -266,8 +279,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   // já vê o placar na tela, então explosão e resultado também podem soar.
   const cego = canal === "mestre",
     restrita = cego;
-  const [animando, rodar] = useState(!cego && dados && !!(r || j.isolado));
-  const pronto = useCallback(() => rodar(false), []);
+  const { animando, pronto } = ctrl;
   const curta =
     !dados && (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu);
   const efeito =
@@ -311,6 +323,19 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
           final={!animando}
         />
       )}
+      <div role="status" aria-live="polite" aria-atomic="true">
+        {!animando && !falta && !cego && (
+          <div
+            ref={placar}
+            className={
+              "placar " +
+              (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
+            }
+          >
+            {j.resultado}
+          </div>
+        )}
+      </div>
       {animando ? null : falta ? (
         <p role="status">Salvando no histórico…</p>
       ) : cego ? (
@@ -324,16 +349,6 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
         </p>
       ) : (
         <>
-          <div
-            ref={placar}
-            className={
-              "placar " +
-              (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
-            }
-            role="status"
-          >
-            {j.resultado}
-          </div>
           {j.pavor && r && (
             <small className="leitura-pavor">
               Pavor d{j.pavor.d} · {j.pavor.valor}

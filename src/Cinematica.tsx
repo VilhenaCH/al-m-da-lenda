@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useAjustes } from "./Ajustes";
 import type { CenaMesa } from "./campanha";
 
-type Efeito = "abertura" | "cena" | "combate" | "pavor" | "perda" | "critico";
+type Efeito = "cena" | "combate" | "pavor" | "perda" | "critico";
 type Momento = { id: string; cena?: CenaMesa; pavor?: number; perdas?: number };
 
 // O escudo e a ficha usam apenas o estado já autorizado para esta tela.
@@ -24,16 +24,9 @@ function reproduzir(el: HTMLElement, efeito: Efeito) {
   let ativo = true;
   let contexto: { revert: () => void } | undefined;
   const inicio = performance.now();
-  const intro = efeito === "abertura";
-  const liberar = () => {
-    if (intro) delete el.dataset.abrindo;
-  };
-  if (intro) el.dataset.abrindo = "";
-  const limite = intro ? window.setTimeout(liberar, 180) : undefined;
   import("gsap")
     .then(({ gsap }) => {
       if (!ativo || !el.isConnected || performance.now() - inicio > 180) return;
-      liberar();
       const curto = window.matchMedia?.("(max-width: 800px)").matches;
       const alvo =
         efeito === "perda"
@@ -43,38 +36,13 @@ function reproduzir(el: HTMLElement, efeito: Efeito) {
             : ".faixa-cena, .cena-leitura";
       const foco =
         efeito === "critico" ? el : el.querySelector<HTMLElement>(alvo);
-      if (!intro && !foco) return;
+      if (!foco) return;
       contexto = gsap.context(() => {
         const tl = gsap.timeline({
           defaults: { ease: "power3.out" },
           onComplete: () => contexto?.revert(),
         });
-        if (intro) {
-          tl.from(
-            ".land circle",
-            { opacity: 0.5, attr: { cy: 123 }, duration: 0.95 },
-            0,
-          )
-            .from(
-              ".corvo",
-              {
-                opacity: 0,
-                y: -14,
-                rotation: -5,
-                transformOrigin: "50% 90%",
-                duration: 0.49,
-              },
-              0.04,
-            )
-            .from(
-              ".linha-titulo b",
-              { yPercent: 106, opacity: 0.25, stagger: 0.095, duration: 0.54 },
-              0.1,
-            )
-            .from("h1 + p", { opacity: 0, y: 7, duration: 0.32 }, 0.32)
-            .from(".janelas", { opacity: 0.08, duration: 0.35 }, 0.39);
-          if (curto) tl.timeScale(1.48);
-        } else if (foco) {
+        {
           const intenso =
             efeito === "pavor" || efeito === "combate" || efeito === "perda";
           const luz = intenso ? "rgba(255,59,48,.34)" : "rgba(242,180,92,.24)";
@@ -117,14 +85,9 @@ function reproduzir(el: HTMLElement, efeito: Efeito) {
     })
     .catch(() => {
       contexto?.revert();
-    })
-    .finally(() => {
-      if (ativo) liberar();
     });
   return () => {
     ativo = false;
-    clearTimeout(limite);
-    liberar();
     contexto?.revert();
   };
 }
@@ -138,35 +101,53 @@ export function Abertura({
 }) {
   const alvo = useRef<HTMLElement>(null);
   const { suave, cenario } = useAjustes();
-  const exibida = useRef(false);
+  // Um único relógio desde a montagem, independente da resposta de autenticação.
+  const iniciou = useRef(false);
   useLayoutEffect(() => {
-    if (!alvo.current || exibida.current) return;
-    if (!suave || !cenario) {
-      exibida.current = true;
-      return;
-    }
-    // Na restauração de sessão, não baixar GSAP nem revelar o título duas vezes.
     const el = alvo.current;
-    if (!pronta) {
-      el.dataset.abrindo = "";
-      const espera = window.setTimeout(() => {
-        exibida.current = true;
-        delete el.dataset.abrindo;
-      }, 120);
-      return () => {
-        clearTimeout(espera);
-        delete el.dataset.abrindo;
-      };
-    }
-    const cancelar = reproduzir(el, "abertura");
-    const marcar = requestAnimationFrame(() => {
-      exibida.current = true;
+    if (!el || !suave || !cenario || iniciou.current || !el.animate) return;
+    const escala = window.matchMedia?.("(max-width: 800px)").matches
+      ? 550 / 850
+      : 1;
+    const animacoes: Animation[] = [];
+    const revelar = (
+      seletor: string,
+      atraso: number,
+      duracao: number,
+      transform: string,
+      opacity = 0,
+    ) => {
+      const parte = el.querySelector(seletor);
+      if (!parte) return;
+      animacoes.push(
+        parte.animate(
+          [
+            { opacity, transform },
+            { opacity: 1, transform: "none" },
+          ],
+          {
+            duration: duracao * escala,
+            delay: atraso * escala,
+            fill: "backwards",
+            easing: "cubic-bezier(.16,1,.3,1)",
+          },
+        ),
+      );
+    };
+    revelar(".land circle", 0, 850, "translateY(19px)", 0.5);
+    revelar(".corvo", 45, 430, "translateY(-14px) rotate(-5deg)");
+    revelar(".linha-titulo:first-child b", 145, 440, "translateY(106%)");
+    revelar(".linha-titulo:last-child b", 245, 440, "translateY(106%)");
+    revelar("h1 + p", 385, 325, "translateY(7px)");
+    revelar("button.primary", 530, 320, "translateY(6px)");
+    const frame = requestAnimationFrame(() => {
+      iniciou.current = true;
     });
     return () => {
-      cancelAnimationFrame(marcar);
-      cancelar();
+      cancelAnimationFrame(frame);
+      animacoes.forEach((a) => a.cancel());
     };
-  }, [pronta, suave, cenario]);
+  }, [suave, cenario]);
   return (
     <main ref={alvo} className="access" data-pronto={pronta}>
       {children}

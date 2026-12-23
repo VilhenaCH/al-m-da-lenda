@@ -99,8 +99,10 @@ export function publicoInicial(
     return privada ? "dupla" : "grupo";
   return p;
 }
+const permiteMovimento = (p: Preferencias, reduzir: boolean) =>
+  p.modo === "completo" || (p.modo === "auto" && !reduzir);
 export function movimento(p: Preferencias, reduzir: boolean) {
-  const ativo = p.modo === "completo" || (p.modo === "auto" && !reduzir);
+  const ativo = permiteMovimento(p, reduzir);
   return {
     cenario: ativo && p.cenario,
     pontos: ativo && p.pontos,
@@ -162,7 +164,7 @@ export function PreferenciasDoSite({
     () => window.matchMedia?.(consulta).matches ?? false,
   );
   const ativos = movimento(p, reduzir);
-  const suave = p.modo !== "reduzido" && !reduzir;
+  const suave = permiteMovimento(p, reduzir);
   function mudar(d: Partial<Preferencias>) {
     const novo = { ...p, ...d };
     som.ajustar(novo.sons ? novo.volume : 0, novo);
@@ -188,7 +190,7 @@ export function PreferenciasDoSite({
       }}
     >
       <Abrir.Provider value={() => abrir(true)}>
-        <div className="site" data-suave={suave}>
+        <div className="site" data-suave={suave} data-modo={p.modo}>
           {children}
         </div>
       </Abrir.Provider>
@@ -224,7 +226,7 @@ export function PreferenciasDoSite({
                     : "As animações selecionadas estão ativas.")
                 : p.modo === "reduzido"
                   ? "As animações estão pausadas. Suas escolhas serão mantidas."
-                  : "Ativa os efeitos de jogo selecionados. As transições da interface respeitam o aparelho."}
+                  : "Ativa as transições e os efeitos selecionados, mesmo quando o aparelho pede menos movimento."}
             </p>
             {(
               [
@@ -241,9 +243,7 @@ export function PreferenciasDoSite({
                   role="switch"
                   aria-label={label}
                   checked={ativos[key]}
-                  disabled={
-                    p.modo === "reduzido" || (p.modo === "auto" && reduzir)
-                  }
+                  disabled={!suave}
                   onChange={(e) => mudar({ [key]: e.target.checked })}
                 />
               </label>

@@ -1,7 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
-import { lerAjustes, movimento, publicoInicial } from "../src/Ajustes";
+import {
+  PreferenciasDoSite,
+  lerAjustes,
+  movimento,
+  publicoInicial,
+} from "../src/Ajustes";
 import { Poder } from "../src/Origem";
 import { origens } from "../src/regras/catalogo";
 import { duracaoDado, passoExplosao, progressoDado } from "../src/Bandeja";
@@ -63,3 +68,28 @@ it("sobrepõe a entrada do próximo dado à acomodação do anterior até o d20"
     expect(progressoDado(t + duracaoDado, i)).toBe(1);
   }
 });
+
+it.each([
+  ["auto", true, false],
+  ["auto", false, true],
+  ["reduzido", false, false],
+  ["completo", true, true],
+] as const)(
+  "movimento %s, redução solicitada %s, interface ativa %s",
+  (modo, reduzir, esperado) => {
+    try {
+      vi.stubGlobal("matchMedia", () => ({ matches: reduzir }));
+      localStorage.setItem("adl/ajustes/visitante", JSON.stringify({ modo }));
+      const { container } = render(
+        <PreferenciasDoSite uid="">
+          <span />
+        </PreferenciasDoSite>,
+      );
+      expect(container.querySelector(".site")?.getAttribute("data-suave")).toBe(
+        String(esperado),
+      );
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);

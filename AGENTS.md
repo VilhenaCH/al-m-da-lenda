@@ -46,7 +46,13 @@ Use âmbar para recursos, contexto e traços. Desenhe novos ícones em [Icones.t
 
 ## Movimento da interface · Codex · 22/12/2026
 
-O autor aprovou Motion para as interações da ficha e GSAP sob demanda para a abertura e eventos de jogo. Veja [Movimento](src/Movimento.tsx) e [Cinematica](src/Cinematica.tsx). Mantenha a rolagem do navegador, o Canvas dos dados e os marcadores em SVG. Evite animar a mesma propriedade com CSS e JavaScript ao mesmo tempo. Respeite o público da rolagem e a visibilidade do Pavor também nos efeitos. Não retenha o histórico de outra ficha durante transições. Preserve a volta à ficha com o foco, a busca e a posição restaurados. Mantenha os valores de jogo imediatos. Use o efeito de contagem somente no total inicial de participantes. Confira o modo reduzido, a confirmação de 4 segundos e o cancelamento de efeitos ao desmontar componentes.
+O autor aprovou Motion para as interações da ficha e GSAP sob demanda para eventos de jogo. Veja [Movimento](src/Movimento.tsx) e [Cinematica](src/Cinematica.tsx). Mantenha a rolagem do navegador, o Canvas dos dados e os marcadores em SVG. Evite animar a mesma propriedade com CSS e JavaScript ao mesmo tempo. Respeite o público da rolagem e a visibilidade do Pavor também nos efeitos. Não retenha o histórico de outra ficha durante transições. Preserve a volta à ficha com o foco, a busca e a posição restaurados. Mantenha os valores de jogo imediatos. Use o efeito de contagem somente no total inicial de participantes. Confira o modo reduzido, a confirmação de 4 segundos e o cancelamento de efeitos ao desmontar componentes.
+
+## QA de 22/12 · revisão de 23/12/2026 · Codex · OpenAI
+
+Abra Sobreviventes até para contas vazias. Preserve as abas livres na criação. O índice da prévia é local ao componente. Grave a etapa alcançada apenas quando o jogador confirmar o avanço com os requisitos satisfeitos. Confira [o roteiro de regressão](docs/qa-2026-12-22.md).
+
+A entrada usa Web Animations desde a montagem para manter a mesma sequência durante a autenticação. GSAP continua sob demanda nos eventos da mesa. Automático acompanha o sistema, Reduzido desliga os efeitos e Completo é uma escolha explícita do jogador. Não faça a gravação da jogada depender da animação ou do anúncio de resultado.
 
 ## Verificação e publicação
 

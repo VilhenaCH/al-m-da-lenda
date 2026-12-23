@@ -20,13 +20,27 @@ export function Simbolo({ nome }: { nome: string }) {
 export function Janela({
   titulo,
   fechar,
+  fecharFora = false,
   children,
 }: {
   titulo: string;
   fechar: () => void;
+  fecharFora?: boolean;
   children: ReactNode;
 }) {
   const el = useRef<HTMLDialogElement>(null);
+  const fora = useRef(false);
+  const saida = useRef<Animation | null>(null);
+  function fundo(e: React.MouseEvent<HTMLDialogElement>) {
+    if (!fecharFora || e.target !== e.currentTarget) return false;
+    const r = e.currentTarget.getBoundingClientRect();
+    return (
+      e.clientX < r.left ||
+      e.clientX >= r.right ||
+      e.clientY < r.top ||
+      e.clientY >= r.bottom
+    );
+  }
   const fecharAtual = useRef(fechar);
   useLayoutEffect(() => {
     fecharAtual.current = fechar;
@@ -37,13 +51,14 @@ export function Janela({
       return fechar();
     if (d.dataset.saindo) return;
     d.dataset.saindo = "true";
-    d.animate(
+    saida.current = d.animate(
       [
         { opacity: 1, transform: "none" },
         { opacity: 0, transform: "translateY(8px) scale(.98)" },
       ],
       { duration: 125, easing: "ease-in" },
-    ).onfinish = () => {
+    );
+    saida.current.onfinish = () => {
       delete d.dataset.saindo;
       if (d.isConnected) fecharAtual.current();
     };
@@ -53,6 +68,7 @@ export function Janela({
     const origem = document.activeElement;
     d.showModal();
     return () => {
+      saida.current?.cancel();
       d.close();
       if (
         origem instanceof HTMLElement &&
@@ -66,6 +82,17 @@ export function Janela({
     <dialog
       ref={el}
       aria-label={titulo}
+      onPointerDown={(e) => {
+        fora.current = e.button === 0 && fundo(e);
+      }}
+      onPointerCancel={() => {
+        fora.current = false;
+      }}
+      onClick={(e) => {
+        const fechar = fora.current && fundo(e);
+        fora.current = false;
+        if (fechar) dispensar();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         dispensar();

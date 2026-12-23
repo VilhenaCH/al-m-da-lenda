@@ -1709,11 +1709,9 @@ dialog .acoes-marca {
     padding: 3px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .site *,
-  .site *::before,
-  .site *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+.site[data-suave="false"] *,
+.site[data-suave="false"] *::before,
+.site[data-suave="false"] *::after {
+  animation: none !important;
+  transition: none !important;
 }

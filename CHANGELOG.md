@@ -4,6 +4,16 @@
 
 As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
 
+## 23/12/2026
+
+### QA de 22/12 · Codex · OpenAI
+
+- Sobreviventes abre após todo login, inclusive em contas novas. A contagem separa fichas de rascunhos. As abas futuras mostram uma prévia e o progresso avança por Continuar.
+- Entrada em sequência com botão acessível durante a conexão e composição compacta em janelas baixas. Cartões em cascata, zoom de capas e transição de retrato com alternativa para quem usa o símbolo da origem.
+- Rótulos das abas no computador, fechamento pelo fundo do detalhe de item e foco restaurado. Anúncio do placar após a animação ou ao pular. O registro da jogada continua imediato.
+- Automático segue o aparelho. Completo vale também para a interface e Reduzido preserva o tempo da confirmação sem preencher a barra.
+- 163 testes da aplicação e 17 do emulador passaram. [Causas, arquivos, limites e testes manuais](docs/qa-2026-12-22.md).
+
 ## 22/12/2026
 
 ### Movimento com Motion e GSAP · Codex · OpenAI

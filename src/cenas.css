@@ -201,16 +201,14 @@
 .saldo-cena {
   font-variant-numeric: tabular-nums;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .site[data-suave="true"] .saldo-cena {
-    animation: saldo-cena 700ms ease-out;
+.site[data-suave="true"] .saldo-cena {
+  animation: saldo-cena 700ms ease-out;
+}
+@keyframes saldo-cena {
+  from {
+    opacity: 0.7;
   }
-  @keyframes saldo-cena {
-    from {
-      color: #ff3b30;
-    }
-    to {
-      color: inherit;
-    }
+  to {
+    opacity: 1;
   }
 }

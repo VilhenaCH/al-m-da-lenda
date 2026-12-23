@@ -2,6 +2,7 @@
 import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
+  act,
   cleanup,
   fireEvent,
   render,
@@ -151,6 +152,9 @@ it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volt
 
 it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () => {
   render(<App nuvem={conta} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Criar sobrevivente" }),
+  );
   await screen.findByLabelText("Buscar origem");
   fireEvent.change(screen.getByLabelText("Buscar origem"), {
     target: { value: "conspiracao" },
@@ -163,6 +167,9 @@ it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () =>
 });
 it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o histórico pessoal das campanhas", async () => {
   render(<App nuvem={conta} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Criar sobrevivente" }),
+  );
   await screen.findByLabelText("Buscar origem");
   clicar(/Nerdola/);
   clicar(/Investigação d6/);
@@ -237,6 +244,9 @@ it("exige autenticação antes de exibir as fichas e explica o bloqueio do popup
 it("envia a última edição do rascunho à conta conectada", async () => {
   const gravar = vi.fn(async () => {});
   render(<App nuvem={{ ...conta, gravar }} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Criar sobrevivente" }),
+  );
   await screen.findByLabelText("Buscar origem");
   clicar(/Trambiqueiro/);
   clicar(/Confirmar origem/);
@@ -249,6 +259,9 @@ it("envia a última edição do rascunho à conta conectada", async () => {
 });
 it("pausa e retoma a paisagem sem perder a criação em andamento", async () => {
   const { container } = render(<App nuvem={conta} />);
+  fireEvent.click(
+    await screen.findByRole("button", { name: "Criar sobrevivente" }),
+  );
   const busca = await screen.findByLabelText("Buscar origem");
   fireEvent.change(busca, { target: { value: "nerdola" } });
   expect(container.querySelector("header .corvo")).toBeTruthy();
@@ -358,4 +371,73 @@ it("mantém busca, modo de exibição e acesso aos PV ao abrir e voltar da ficha
   clicar(/Limpar · Filtrar fichas/);
   expect(screen.getByText("Sem nome")).toBeTruthy();
   expect(document.activeElement).toBe(screen.getByLabelText("Filtrar fichas"));
+});
+
+it("abre Sobreviventes também no primeiro acesso sem criar um rascunho", async () => {
+  const gravar = vi.fn();
+  render(<App nuvem={{ ...conta, gravar }} />);
+  expect(await screen.findByText("0 fichas · 0 rascunhos")).toBeTruthy();
+  expect(screen.queryByLabelText("Buscar origem")).toBeNull();
+  expect(gravar).not.toHaveBeenCalled();
+});
+it("separa prévia, avanço confirmado e retorno às etapas anteriores", async () => {
+  const f = nova(),
+    gravar = vi.fn(async (_uid: string, _f: Ficha) => {});
+  render(<App nuvem={{ ...conta, ler: async () => [f], gravar }} />);
+  expect(await screen.findByText("0 fichas · 1 rascunho")).toBeTruthy();
+  clicar(/Sem nome.*Etapa 1/);
+  for (const aba of [/Atributos/, /Habilidades/, /Revisão/]) clicar(aba);
+  expect(screen.getByText(/Prévia ·/)).toBeTruthy();
+  clicar(/^Sobreviventes$/);
+  expect(screen.getByText("Etapa 1/6")).toBeTruthy();
+  expect(gravar).not.toHaveBeenCalled();
+  clicar(/Sem nome.*Etapa 1/);
+  clicar(/Trambiqueiro/);
+  clicar(/Confirmar origem/);
+  clicar(/^Continuar$/);
+  clicar(/^Voltar$/);
+  clicar(/Revisão/);
+  clicar(/^Sobreviventes$/);
+  expect(screen.getByText("Etapa 2/6")).toBeTruthy();
+  await waitFor(() => expect(gravar).toHaveBeenCalled(), { timeout: 2000 });
+  expect(gravar.mock.calls.at(-1)?.[1].etapa).toBe(1);
+  clicar(/Sem nome.*Etapa 2/);
+  expect(screen.getByText("Etapa 2 de 6")).toBeTruthy();
+});
+it("filtra e pluraliza fichas e rascunhos separadamente", async () => {
+  const fichas: Ficha[] = [
+    { ...nova(), pronta: true, nome: "Lia", origem: "Nerdola" },
+    { ...nova(), pronta: true, nome: "Eva", origem: "Nerdola" },
+    nova(),
+    nova(),
+  ];
+  render(<App nuvem={{ ...conta, ler: async () => fichas }} />);
+  expect(await screen.findByText("2 fichas · 2 rascunhos")).toBeTruthy();
+  fireEvent.change(screen.getByLabelText("Filtrar fichas"), {
+    target: { value: "Lia" },
+  });
+  expect(screen.getByText("1 ficha · 0 rascunhos")).toBeTruthy();
+});
+it("mantém o botão Google anunciável durante a verificação da sessão", async () => {
+  let receber!: (id: string) => void;
+  render(
+    <App
+      nuvem={{
+        ...conta,
+        observar: (fn) => {
+          receber = fn;
+          return () => {};
+        },
+      }}
+    />,
+  );
+  const entrar = botao(/Entrar com Google/) as HTMLButtonElement;
+  expect(entrar.disabled).toBe(true);
+  expect(entrar.getAttribute("aria-busy")).toBe("true");
+  expect(screen.getByRole("status").textContent).toMatch(/sessão/);
+  await act(async () => {
+    receber("");
+  });
+  expect(botao(/Entrar com Google/)).toBe(entrar);
+  expect(entrar.disabled).toBe(false);
 });

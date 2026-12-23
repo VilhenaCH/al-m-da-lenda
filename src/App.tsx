@@ -65,7 +65,7 @@ function Marca() {
 export function App({ nuvem }: { nuvem: Nuvem }) {
   const [dados, set] = useState<Ficha[]>([]);
   const [id, abrir] = useState(""),
-    [tela, ir] = useState<Tela>("editor"),
+    [tela, ir] = useState<Tela>("fichas"),
     [modal, ver] = useState(""),
     [q, buscar] = useState("");
   const [uid, conta] = useState(""),
@@ -174,12 +174,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         persistidas.current = new Set(fichas.map((f) => f.id));
         set(fichas);
         conta(u);
-        if (!fichas.length) {
-          const ficha = nova();
-          set([ficha]);
-          abrir(ficha.id);
-          ir("editor");
-        } else ir("fichas");
+        ir("fichas");
         status("Na nuvem");
       } catch {
         if (geracao === atual) status("Falha ao carregar");
@@ -337,6 +332,8 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   const filtradas = minhas.filter((x) =>
     normal(x.nome + " " + x.origem).includes(normal(q.trim())),
   );
+  const concluidas = filtradas.filter((x) => x.pronta).length;
+  const rascunhos = filtradas.length - concluidas;
   const prontas = minhas.filter((x) => x.pronta);
   function vincular(ids: string[], privada: boolean) {
     const mesa = estadoRede.atual;
@@ -382,22 +379,22 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 Crie sobreviventes e jogue suas campanhas em qualquer
                 dispositivo.
               </p>
-              {bloquear ? (
+              {estado === "Falha ao carregar" ? (
                 <>
                   <p role="status">{estado}</p>
-                  {estado === "Falha ao carregar" && (
-                    <div className="actions">
-                      <button onClick={() => location.reload()}>
-                        Tentar novamente
-                      </button>
-                      <button onClick={() => nuvem.sair()}>Trocar conta</button>
-                    </div>
-                  )}
+                  <div className="actions">
+                    <button onClick={() => location.reload()}>
+                      Tentar novamente
+                    </button>
+                    <button onClick={() => nuvem.sair()}>Trocar conta</button>
+                  </div>
                 </>
               ) : (
                 <button
                   className="primary"
-                  disabled={estado === "Entrando…"}
+                  disabled={bloquear || estado === "Entrando…"}
+                  aria-busy={bloquear || estado === "Entrando…"}
+                  aria-label="Entrar com Google"
                   onClick={async () => {
                     informar("");
                     status("Entrando…");
@@ -421,9 +418,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                   }}
                 >
                   <LogIn />
-                  {estado}
+                  {estado === "Entrando…" ? "Entrando…" : "Entrar com Google"}
                 </button>
               )}
+              <span className="apenas-leitor" role="status" aria-atomic="true">
+                {estado === "Conectando…"
+                  ? "Verificando sua sessão…"
+                  : estado === "Entrando…"
+                    ? estado
+                    : ""}
+              </span>
               {erroLogin && <p role="alert">{erroLogin}</p>}
             </div>
           </Cena>
@@ -526,6 +530,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             <Cena>
               <div className="titulo-acervo">
                 <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
+                {tela === "fichas" && (
+                  <div
+                    className="total-acervo"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    {concluidas} {concluidas === 1 ? "ficha" : "fichas"} ·{" "}
+                    {rascunhos} {rascunhos === 1 ? "rascunho" : "rascunhos"}
+                  </div>
+                )}
               </div>
             </Cena>
           )}

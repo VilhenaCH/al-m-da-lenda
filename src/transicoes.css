@@ -12,9 +12,6 @@
   display: block;
   font-weight: inherit;
 }
-.access[data-abrindo] :is(.corvo, .linha-titulo b, h1 + p) {
-  opacity: 0;
-}
 /* O seletor original continua visível até a primeira medição. */
 [data-trilho]:not(footer) {
   position: relative;
@@ -66,6 +63,7 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
   display: block;
 }
 .viagem-retrato {
+  margin: 0 !important;
   pointer-events: none;
   position: fixed;
   z-index: 60;
@@ -77,7 +75,7 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
     display: none;
   }
 }
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) {
   .site[data-suave="true"] header nav button[aria-pressed="false"]::after {
     content: "";
     position: absolute;
@@ -94,13 +92,24 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
     button[aria-pressed="false"]:hover::after {
     transform: scaleX(1);
   }
+  .site[data-suave="true"] .grid.origens > .origin {
+    transition: transform 240ms ease-out;
+  }
+  .site[data-suave="true"] .grid.origens > .origin:hover {
+    transform: translateY(-3px);
+  }
   .site[data-suave="true"] .grid:not(.em-lista) .cartao-personagem {
     transition: translate 0.24s ease-out;
   }
   .site[data-suave="true"]
     .grid:not(.em-lista)
     .cartao-personagem
-    :is(.moldura-retrato img, .paisagem-card > img) {
+    :is(
+      .moldura-retrato img,
+      .paisagem-card > img,
+      .paisagem-card > svg,
+      .origin > .icon svg
+    ) {
     transition: transform 0.24s ease-out;
   }
   .site[data-suave="true"]
@@ -111,7 +120,12 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
   .site[data-suave="true"]
     .grid:not(.em-lista)
     :is(.origin, .abrir-mesa):hover
-    :is(.moldura-retrato img, .paisagem-card > img) {
+    :is(
+      .moldura-retrato img,
+      .paisagem-card > img,
+      .paisagem-card > svg,
+      .origin > .icon svg
+    ) {
     transform: scale(1.045);
   }
 }
@@ -142,16 +156,10 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
 .site[data-suave="false"] .segurar::after {
   display: none;
 }
-@media (prefers-reduced-motion: reduce) {
-  .segurar::after {
-    display: none;
-  }
-  .site [data-trilho]::before {
-    transition: none;
-  }
-}
 
 .site .access .hero .primary:focus-visible {
+  outline: 2px solid var(--ambar);
+  outline-offset: 4px;
   opacity: 1 !important;
   transform: none !important;
 }
@@ -161,6 +169,133 @@ header nav[data-trilho] button[aria-pressed="true"]::after,
 .site .mesa .perfil-col .reservas {
   min-block-size: 0;
 }
-.site[data-suave="false"] .segurar::after {
-  transition: none;
+
+.apenas-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.total-acervo {
+  color: var(--papel);
+  font: 500 13px/1.5 var(--numeros);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.previa {
+  color: var(--ambar);
+}
+@media (max-height: 540px) and (min-width: 480px) {
+  .access .hero {
+    display: grid;
+    align-items: center;
+    min-height: 100dvh;
+    padding: 0;
+  }
+  .access .hero .wrap {
+    width: 90%;
+    padding: 12px 0;
+    margin: auto;
+  }
+  .access .hero .land {
+    height: 100%;
+    width: auto;
+    left: 50%;
+    top: 0;
+    transform: translateX(-56%);
+    mask-image: linear-gradient(to right, transparent 43%, #000 62%);
+  }
+  .access .hero .corvo {
+    width: clamp(32px, 10dvh, 52px);
+  }
+  .access .hero h1 {
+    font-size: clamp(38px, 13dvh, 68px);
+    margin: 9px 0 12px;
+  }
+  .access .hero p {
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: min(34ch, 54%);
+    margin: 0 0 14px;
+  }
+  .access .hero button.primary {
+    width: auto;
+    min-height: 44px;
+    font-size: 14px;
+    padding: 10px 18px;
+  }
+}
+@media (max-width: 479px) and (max-height: 670px) {
+  .access .hero {
+    padding-top: 30dvh;
+  }
+  .access .hero .land {
+    height: 43dvh;
+  }
+  .access .hero .wrap {
+    padding-bottom: 18px;
+  }
+  .access .hero .corvo {
+    width: clamp(32px, 8dvh, 50px);
+  }
+  .access .hero h1 {
+    font-size: clamp(36px, 10dvh, 55px);
+    margin: 8px 0 12px;
+  }
+  .access .hero p {
+    margin-bottom: 12px;
+    line-height: 1.4;
+  }
+}
+
+.grid > [data-aguarda]:not(:focus-within) {
+  opacity: 0;
+}
+.site .resumo-rolagem > .realce {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 184, 0, 0.24),
+    rgba(255, 184, 0, 0.04)
+  );
+  border-left: 3px solid var(--ambar);
+}
+@media (min-width: 801px) {
+  .mesa .tools {
+    container-type: inline-size;
+  }
+  .mesa .tools .abas-recursos button,
+  .mesa .tools .abas-recursos button[aria-pressed="true"] {
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 0;
+    font-size: 11px;
+  }
+  .mesa .tools .abas-recursos button[aria-pressed="false"] span {
+    display: block;
+  }
+  @container (max-width:360px) {
+    .mesa .tools .abas-recursos button,
+    .mesa .tools .abas-recursos button[aria-pressed="true"] {
+      font-size: 11px;
+      letter-spacing: -0.045em;
+    }
+  }
+  @container (max-width:306px) {
+    .mesa .tools .abas-recursos {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .mesa .tools .abas-recursos button span {
+      font-size: 10px;
+    }
+  }
+}
+
+.event.entrada-historico.em-curso {
+  min-height: 65px;
+  display: flex;
+  align-items: center;
 }

@@ -113,6 +113,8 @@ function observarTela(atualizar: () => void) {
   q?.addEventListener?.("change", atualizar);
   return () => q?.removeEventListener?.("change", atualizar);
 }
+export const useTelaCurta = () =>
+  useSyncExternalStore(observarTela, () => telaCurta()?.matches ?? false);
 export function Reservas({
   aberta,
   leitura,
@@ -123,10 +125,7 @@ export function Reservas({
   children: ReactNode;
 }) {
   const { suave } = useAjustes();
-  const mobile = useSyncExternalStore(
-    observarTela,
-    () => telaCurta()?.matches ?? false,
-  );
+  const mobile = useTelaCurta();
   const oculta = mobile && !aberta;
   return (
     <motion.div

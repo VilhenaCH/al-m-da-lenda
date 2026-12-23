@@ -1,5 +1,11 @@
 import { useCena } from "./Cinematica";
-import { ConteudoAba, Preparacao, Presenca, Reservas } from "./Movimento";
+import {
+  useTelaCurta,
+  ConteudoAba,
+  Preparacao,
+  Presenca,
+  Reservas,
+} from "./Movimento";
 import { Pencil } from "./Icones";
 import { useIndicador, useRealce } from "./Transicoes";
 import { useState, useMemo, useRef, useEffect } from "react";
@@ -399,7 +405,11 @@ function Recuperar({ f, alterar, ctrl }: Editor & { ctrl: Controle }) {
 export function Historico({
   dados,
   extras = [],
+  visivel = true,
+  pendente,
 }: {
+  visivel?: boolean;
+  pendente?: string;
   dados: Ficha[];
   extras?: Evento[];
 }) {
@@ -425,10 +435,12 @@ export function Historico({
   ]
     .sort((a, b) => b.quando - a.quando)
     .slice(0, 45);
-  const [inicio] = useState(() => Date.now());
+  const atual = eventos[0];
+  const rolando = (texto: string) => texto === pendente;
   const realce = useRealce<HTMLSpanElement>(
-    eventos[0]?.chave ?? "",
-    !!eventos.length && eventos[0].quando >= inicio,
+    visivel && atual && !rolando(atual.texto) ? atual.chave : "",
+    !!atual && Date.now() - atual.quando < 8000,
+    "historico",
   );
   return (
     <>
@@ -438,14 +450,20 @@ export function Historico({
           <p>Nenhuma rolagem registrada.</p>
         </div>
       )}
-      {eventos.slice(0, aberto ? 45 : 5).map((x, i) => (
-        <EntradaHistorico
-          recentes={i < 5 ? eventos[0].chave : undefined}
-          realce={i === 0 ? realce : undefined}
-          key={x.chave}
-          evento={x}
-        />
-      ))}
+      {eventos.slice(0, aberto ? 45 : 5).map((x, i) =>
+        rolando(x.texto) ? (
+          <div key={x.chave} className="event entrada-historico em-curso">
+            Rolando…
+          </div>
+        ) : (
+          <EntradaHistorico
+            recentes={i < 5 ? eventos[0].chave : undefined}
+            realce={i === 0 ? realce : undefined}
+            key={x.chave}
+            evento={x}
+          />
+        ),
+      )}
       {eventos.length > 5 && (
         <button
           className="wide"
@@ -517,6 +535,7 @@ export function Mesa({
   const o = origem(f)!;
   const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
   const rodapeRef = useIndicador<HTMLElement>(aba + ":" + sec, true);
+  const mobile = useTelaCurta();
   const [gaveta, abrirGaveta] = useState(false);
   const ctrl = useRolagens(
     f,
@@ -768,7 +787,13 @@ export function Mesa({
           <div className="conteudo-aba">
             <ConteudoAba key={aba} className="secao-atual">
               {aba === 0 && (
-                <Historico key={f.mesa} dados={[f]} extras={eventos} />
+                <Historico
+                  key={f.mesa}
+                  dados={[f]}
+                  extras={eventos}
+                  visivel={!mobile || sec === 2}
+                  pendente={ctrl.pendente}
+                />
               )}
               {aba === 1 && (
                 <fieldset disabled={leitura}>

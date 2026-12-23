@@ -1,12 +1,13 @@
 import { animate } from "motion/react";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useAjustes } from "./Ajustes";
 
 const curto = () => window.matchMedia?.("(max-width: 800px)").matches;
 const reduzido = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const permitido = (el: Element) =>
-  !!el.closest('.site[data-suave="true"]') && !reduzido();
+  !!el.closest('.site[data-suave="true"]') &&
+  (!reduzido() || !!el.closest('.site[data-modo="completo"]'));
 
 // A linha ocupa uma camada absoluta. O texto de uma aba pode crescer ao ser selecionado.
 export function useIndicador<T extends HTMLElement>(
@@ -62,7 +63,7 @@ export function Grade({
   const raiz = useRef<HTMLDivElement>(null);
   const { suave } = useAjustes();
   const ignorar = useRef(filtrando || !suave);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = raiz.current;
     if (!el) return;
     if (filtrando || !suave || el.contains(document.activeElement))
@@ -75,6 +76,9 @@ export function Grade({
     )
       return;
     const animacoes = new Set<Animation>();
+    const alvos = el.querySelectorAll<HTMLElement>(
+      ":scope > :is(.cartao-personagem, .origin)",
+    );
     let observando = true;
     const io = new IntersectionObserver(
       (lote) => {
@@ -84,6 +88,7 @@ export function Grade({
           if (!entrada.isIntersecting) continue;
           const cartao = entrada.target;
           io.unobserve(cartao);
+          cartao.removeAttribute("data-aguarda");
           if (
             !cartao.isConnected ||
             cartao.contains(document.activeElement) ||
@@ -94,14 +99,14 @@ export function Grade({
           const a = cartao.animate(
             [
               {
-                opacity: 0.25,
-                transform: "translateY(" + (mobile ? 5 : 9) + "px)",
+                opacity: 0,
+                transform: "translateY(" + (mobile ? 9 : 13) + "px)",
               },
               { opacity: 1, transform: "none" },
             ],
             {
               duration: mobile ? 220 : 320,
-              delay: Math.min(i++, 3) * (mobile ? 30 : 45),
+              delay: Math.min(i++, 7) * (mobile ? 30 : 45),
               easing: "ease-out",
               fill: "backwards",
             },
@@ -112,11 +117,14 @@ export function Grade({
       },
       { threshold: 0.02 },
     );
-    for (const card of el.querySelectorAll(".cartao-personagem"))
+    for (const card of alvos) {
+      card.setAttribute("data-aguarda", "");
       io.observe(card);
+    }
     return () => {
       observando = false;
       io.disconnect();
+      alvos.forEach((card) => card.removeAttribute("data-aguarda"));
       animacoes.forEach((a) => a.cancel());
     };
   }, [filtrando, suave]);
@@ -131,16 +139,20 @@ export function Grade({
 // participa do layout, não intercepta toques e desaparece ao rolar a tela.
 function retrato(id: string, naFicha: boolean) {
   if (naFicha)
-    return document.querySelector<HTMLImageElement>(
-      ".mesa .topo-personagem .ampliar img",
+    return document.querySelector<HTMLElement>(
+      ".mesa .topo-personagem .ampliar img, .mesa .topo-personagem .identidade > .icon",
     );
   const botao = Array.from(
     document.querySelectorAll<HTMLElement>("[data-ficha]"),
   ).find((el) => el.dataset.ficha === id);
-  return botao?.querySelector<HTMLImageElement>("img.retrato");
+  return botao?.querySelector<HTMLElement>("img.retrato, :scope > .icon");
 }
 export function useRetrato(tela: string, uid: string) {
-  const origem = useRef<{ id: string; ret: DOMRect; src: string } | null>(null);
+  const origem = useRef<{
+    id: string;
+    ret: DOMRect;
+    src: string | null;
+  } | null>(null);
   useLayoutEffect(() => {
     const inicial = origem.current;
     origem.current = null;
@@ -148,7 +160,7 @@ export function useRetrato(tela: string, uid: string) {
     const destino = retrato(inicial.id, tela === "editor");
     if (
       !destino ||
-      destino.src !== inicial.src ||
+      destino.getAttribute("src") !== inicial.src ||
       !permitido(destino) ||
       !destino.animate
     )
@@ -162,11 +174,9 @@ export function useRetrato(tela: string, uid: string) {
       fim.top > window.innerHeight
     )
       return;
-    const imagem = document.createElement("img");
-    imagem.alt = "";
+    const imagem = destino.cloneNode(true) as HTMLElement;
     imagem.ariaHidden = "true";
-    imagem.className = "viagem-retrato";
-    imagem.src = inicial.src;
+    imagem.classList.add("viagem-retrato");
     Object.assign(imagem.style, {
       left: fim.left + "px",
       top: fim.top + "px",
@@ -183,7 +193,7 @@ export function useRetrato(tela: string, uid: string) {
         scaleX: [ini.width / fim.width, 1],
         scaleY: [ini.height / fim.height, 1],
       },
-      { type: "spring", duration: curto() ? 0.29 : 0.39, bounce: 0 },
+      { duration: curto() ? 0.28 : 0.38, ease: [0.16, 1, 0.3, 1] },
     );
     const cancelar = () => {
       a.stop();
@@ -204,10 +214,15 @@ export function useRetrato(tela: string, uid: string) {
   return (id: string) => {
     origem.current = null;
     const imagem = retrato(id, tela === "editor");
-    if (!imagem?.naturalWidth || !permitido(imagem)) return;
+    if (
+      !imagem ||
+      !permitido(imagem) ||
+      (imagem instanceof HTMLImageElement && !imagem.naturalWidth)
+    )
+      return;
     const ret = imagem.getBoundingClientRect();
     if (ret.width && ret.height && ret.bottom > 0 && ret.top < innerHeight)
-      origem.current = { id, ret, src: imagem.src };
+      origem.current = { id, ret, src: imagem.getAttribute("src") };
   };
 }
 
@@ -252,19 +267,26 @@ export function Contagem({ total }: { total: number }) {
 export function useRealce<T extends HTMLElement>(
   valor: string | number,
   novo = true,
+  tipo: "saldo" | "historico" = "saldo",
 ) {
   const ref = useRef<T>(null),
-    anterior = useRef(valor);
+    anterior = useRef(tipo === "historico" ? "" : valor);
   useLayoutEffect(() => {
     const el = ref.current,
       alterou = anterior.current !== valor;
+    if (tipo === "historico" && !valor) return;
     anterior.current = valor;
     if (!alterou || !novo || !el?.animate || !permitido(el)) return;
-    const a = el.animate([{ opacity: 0.28 }, { opacity: 0 }], {
-      duration: 550,
-      easing: "ease-out",
-    });
+    const a = el.animate(
+      tipo === "historico"
+        ? [{ opacity: 1 }, { opacity: 1, offset: 0.28 }, { opacity: 0 }]
+        : [{ opacity: 0.28 }, { opacity: 0 }],
+      {
+        duration: tipo === "historico" ? 1250 : 550,
+        easing: "ease-out",
+      },
+    );
     return () => a.cancel();
-  }, [valor, novo]);
+  }, [valor, novo, tipo]);
   return ref;
 }

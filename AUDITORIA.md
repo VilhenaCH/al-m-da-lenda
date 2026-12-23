@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Revisão do QA de 22/12 · 23/12/2026 · Codex · OpenAI
+
+O [relatório com os 16 pontos, alterações por arquivo e matriz de teste](docs/qa-2026-12-22.md) atualiza a seção anterior. A abertura passou para Web Animations. GSAP atende aos eventos do jogo e Motion continua nas interações. A revisão preserva o esquema de dados e as regras do Firestore.
+
 ## Motion e GSAP · 22/12/2026 · Codex · OpenAI
 
 A integração parte da [versão nativa com a DT alinhada](https://github.com/VilhenaCH/al-m-da-lenda/commit/2279526c021df261ecc750bf023d77bf395aa1fc). A seção de movimento nativo abaixo registra a etapa anterior.

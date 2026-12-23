@@ -10,9 +10,9 @@ A entrada revela o título em duas linhas. Ao abrir uma ficha pela grade, o retr
 
 No celular, toque em PV e PA para abrir ou recolher a gaveta. Ao equipar um item, acompanhe a mudança entre os bolsos, a mochila e o equipamento. Na cápsula, toque no título para recolher os dados e na seta para mudar de posição. A jogada permanece a mesma.
 
-Mudanças de cena recebem um destaque breve. O aviso de Pavor reage quando o dado aparece ou aumenta para um personagem afetado. Em conexões lentas, a abertura pode aparecer direto na posição final.
+Mudanças de cena recebem um destaque breve. O aviso de Pavor reage quando o dado aparece ou aumenta para um personagem afetado. A abertura mantém a mesma sequência durante a verificação da conta. O botão do Google fica disponível assim que a verificação termina.
 
-Para reduzir os efeitos, use **Ajustes → Movimento → Reduzido**. A interface também acompanha o pedido de movimento reduzido do aparelho. A confirmação de exclusão continua exigindo quatro segundos contínuos, com o tempo restante em texto.
+Em **Ajustes → Movimento**, **Automático** acompanha o aparelho, **Reduzido** desativa o movimento e **Completo** prioriza a escolha manual, inclusive se o aparelho pedir menos movimento. A confirmação de exclusão continua exigindo quatro segundos contínuos, com o tempo restante em texto.
 
 ## Instalar no celular
 
@@ -53,6 +53,8 @@ Para habilitar a gravação da cena, o responsável pelo Firebase precisa public
 5. O canal escolhido também vale nesses testes. Em rolagem só para o mestre, confirme com ele as mudanças de estado e os PA. O resultado fica no histórico do mestre. No canal só do mestre, **Combate → Receber dano e reparar proteção** permite registrar o resultado que ele informar, sem gastar outro uso do kit. Para um golpe corpo a corpo nesse canal, use **Rolar desgaste** quando o mestre solicitar. O dano usa os dados originais se o ataque acertar. Essas escolhas estão no [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md).
 
 ## Estado da aplicação
+
+Após entrar, você sempre começa em **Sobreviventes**. Fichas e rascunhos têm contagens separadas que acompanham a busca. Use **Criar sobrevivente** para começar. Na criação, abra qualquer aba para consultar os requisitos. Alterações de campos e escolhas são salvas. A etapa do cartão só avança por **Continuar**, com os requisitos anteriores atendidos. Voltar ou consultar a revisão preserva o progresso.
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível buscar por treino ou Origem, distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.
 

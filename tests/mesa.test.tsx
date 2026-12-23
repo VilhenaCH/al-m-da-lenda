@@ -607,3 +607,32 @@ it("filtra habilidades e troca de ferramenta sem perder a busca nem criar rolage
   expect(button(/^Luta · Conflito/)).toBeTruthy();
   expect(registrar).not.toHaveBeenCalled();
 });
+
+it("o item fecha ao clicar no fundo e mantém a janela ao arrastar de dentro para fora", () => {
+  render(
+    <F
+      base={{
+        ...solo,
+        itens: [{ nome: "Lanterna", espacos: 1, local: "bolso" }],
+      }}
+    />,
+  );
+  click(/^Inventário$/);
+  const item = button(/Lanterna/);
+  item.focus();
+  fireEvent.click(item);
+  const dialog = screen.getByRole("dialog");
+  vi.spyOn(dialog, "getBoundingClientRect").mockReturnValue(
+    new DOMRect(10, 10, 300, 300),
+  );
+  const clicar = (x: number, y: number) => {
+    fireEvent.pointerDown(dialog, { clientX: x, clientY: y, button: 0 });
+    fireEvent.click(dialog, { clientX: 4, clientY: 4 });
+  };
+  clicar(50, 50);
+  expect(screen.getByRole("dialog")).toBeTruthy();
+  clicar(4, 4);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(item);
+  expect(registrar).not.toHaveBeenCalled();
+});

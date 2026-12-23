@@ -15,8 +15,8 @@
 .hero .corvo .cabeca {
   animation: observar 9s ease-in-out -1s infinite;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .logo:is(:hover, :focus-visible) .cabeca {
+@media (hover: hover) and (pointer: fine) {
+  .site[data-suave="true"] .logo:is(:hover, :focus-visible) .cabeca {
     animation: observar 2.5s ease-in-out -0.5s;
   }
 }

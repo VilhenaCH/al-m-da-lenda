@@ -91,41 +91,52 @@ it("recolher no celular preserva os marcadores e tira os controles da navegaçã
   expect(screen.getByRole("button")).toBe(marcador);
 });
 
-it("o login continua disponível se o módulo de animação atrasar", async () => {
-  let liberar!: () => void;
-  const contexto = vi.fn();
-  const rede = new Promise<void>((resolve) => {
-    liberar = resolve;
-  });
-  vi.doMock("gsap", async () => {
-    await rede;
-    return { gsap: { context: contexto } };
-  });
-  try {
-    const { unmount } = render(
-      <Abertura pronta>
-        <button>Entrar</button>
-      </Abertura>,
-    );
-    const pagina = screen.getByRole("main");
-    expect(screen.getByRole("button").hasAttribute("disabled")).toBe(false);
-    await waitFor(() =>
-      expect(pagina.hasAttribute("data-abrindo")).toBe(false),
-    );
-    unmount();
-    liberar();
-    await import("gsap");
-    expect(contexto).not.toHaveBeenCalled();
-  } finally {
-    liberar();
-    vi.doUnmock("gsap");
-  }
-});
-
-it("evita uma segunda abertura quando a verificação da conta já exibiu a página", async () => {
-  const { rerender } = render(<Abertura pronta={false}>Conectando</Abertura>);
-  const pagina = screen.getByRole("main");
-  await waitFor(() => expect(pagina.hasAttribute("data-abrindo")).toBe(false));
-  rerender(<Abertura pronta>Entrar</Abertura>);
-  expect(pagina.hasAttribute("data-abrindo")).toBe(false);
-});
+it.each([
+  [false, 850],
+  [true, 550],
+])(
+  "revela o login uma vez, inclusive com a sessão pendente, celular %s",
+  (mobile, tempo) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: mobile }));
+    const cancelar = vi.fn(),
+      inicios: number[] = [],
+      finais: number[] = [];
+    Object.defineProperty(Element.prototype, "animate", {
+      configurable: true,
+      value: (_frames: unknown, o: KeyframeAnimationOptions) => {
+        inicios.push(o.delay as number);
+        finais.push((o.delay as number) + (o.duration as number));
+        return { cancel: cancelar };
+      },
+    });
+    try {
+      const entrada = (pronta: boolean) => (
+        <Abertura pronta={pronta}>
+          <svg className="land">
+            <circle />
+          </svg>
+          <svg className="corvo" />
+          <h1>
+            <span className="linha-titulo">
+              <b>Além da</b>
+            </span>
+            <span className="linha-titulo">
+              <b>Lenda</b>
+            </span>
+          </h1>
+          <p>Descrição</p>
+          <button className="primary">Entrar</button>
+        </Abertura>
+      );
+      const { rerender, unmount } = render(entrada(false));
+      rerender(entrada(true));
+      expect(inicios).toHaveLength(6);
+      expect(inicios).toEqual([...inicios].sort((a, b) => a - b));
+      expect(finais.at(-1)).toBeCloseTo(tempo);
+      unmount();
+      expect(cancelar).toHaveBeenCalledTimes(6);
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    }
+  },
+);

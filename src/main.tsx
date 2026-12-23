@@ -16,7 +16,6 @@ import "./hud.css";
 import "./transicoes.css";
 import { conectar } from "./nuvem";
 const root = createRoot(document.getElementById("root")!);
-root.render(<main className="wrap library">Conectando ao Além da Lenda…</main>);
 conectar()
   .then((nuvem) => root.render(<App nuvem={nuvem} />))
   .catch(() =>

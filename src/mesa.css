@@ -224,16 +224,14 @@ fieldset {
 .falha {
   color: #ff8981;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .resultado,
-  .bowl [role="status"] {
-    animation: revelar 0.55s ease-out both;
-  }
-  @keyframes revelar {
-    from {
-      opacity: 0.15;
-      transform: scale(0.91);
-    }
+.site[data-suave="true"] .resultado,
+.site[data-suave="true"] .bowl [role="status"] {
+  animation: revelar 0.55s ease-out both;
+}
+@keyframes revelar {
+  from {
+    opacity: 0.15;
+    transform: scale(0.91);
   }
 }
 @media (max-width: 800px) {

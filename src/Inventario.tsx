@@ -151,6 +151,7 @@ export function Inventario({
       {cap > 0 && grade("mochila", cap)}
       {indice !== undefined && (
         <Janela
+          fecharFora={!!atual}
           titulo={
             (ctrl ? "" : f.nome + " · ") +
             (atual?.nome || m?.nome || "Catálogo")
