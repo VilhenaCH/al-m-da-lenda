@@ -191,7 +191,13 @@ it("entrega pelo catálogo e pede confirmação para retirar um item", async () 
   a.rerender(tela({ ...r, revisao: 3, f: { ...r.f, ...itens[2] } }));
   click(/^Mochila/);
   const remover = btn(/Remover item/);
+  const janela = remover.closest("dialog");
   fireEvent.click(remover);
+  expect(btn(/Confirmar remoção/).closest("dialog")).toBe(janela);
+  expect(screen.queryByText("Salvar item")).toBeNull();
+  click(/^Cancelar$/);
+  expect(btn(/Remover item/)).toBe(document.activeElement);
+  click(/Remover item/);
   expect(gerenciar).toHaveBeenCalledTimes(1);
   click(/Confirmar remoção/);
   await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));

@@ -8,6 +8,7 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ### Confirmações e revisão do playtest · Codex · OpenAI
 
+- No inventário, a [confirmação de remoção em 320 px](docs/design/2026-12-28-insignias/remocao320.png) ocupa o espaço das ações do item, com o ícone do modelo e dois botões alinhados. Cancelar restaura o foco. Fotos e perdas de traços também usam confirmação no próprio painel.
 - Só excluir um personagem pronto exige segurar por quatro segundos. Rascunhos, campanhas, itens, fotos, participantes, anotações, atalhos, perdas e trocas usam confirmação simples.
 - Em Evolução, a ficha solo pode abrir e encerrar o Interlúdio. Voltar à mesma cena preserva as escolhas. O salvamento em campanha confere a cena antes de aplicar a mudança.
 - A Varredura considera a penalidade na DT do segundo alvo. Recuperar PV encerra a queda sem apagar uma inconsciência por cansaço. A munição reposta conserva a marca do bolso.

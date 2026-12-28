@@ -426,22 +426,24 @@ export function Inventario({
                     <p>Espaços ao guardar · {m.custo}</p>
                   )}
                   {erro && <p role="alert">{erro}</p>}
-                  <button
-                    className="wide primary"
-                    disabled={!!erro || !item.nome}
-                    onClick={() =>
-                      salvar(
-                        atual
-                          ? itens.map((v, i) => (i === indice ? item : v))
-                          : [...itens, item],
-                      )
-                    }
-                  >
-                    {atual ? "Salvar item" : "Adicionar ao inventário"}
-                  </button>
-                  {atual && (
+                  {atual ? (
                     <>
                       <ConfirmarAcao
+                        icone={<m.Icon />}
+                        antes={
+                          <button
+                            className="wide primary"
+                            disabled={!!erro || !item.nome}
+                            onClick={() =>
+                              salvar(
+                                itens.map((v, i) => (i === indice ? item : v)),
+                              )
+                            }
+                          >
+                            Salvar item
+                          </button>
+                        }
+
                         titulo={"Remover " + atual.nome + "?"}
                         contexto={f}
                         className="wide"
@@ -455,6 +457,14 @@ export function Inventario({
                         <small>Esvazie a mochila para removê-la.</small>
                       )}
                     </>
+                  ) : (
+                    <button
+                      className="wide primary"
+                      disabled={!!erro || !item.nome}
+                      onClick={() => salvar([...itens, item])}
+                    >
+                      Adicionar ao inventário
+                    </button>
                   )}
                 </>
               )}
