@@ -198,7 +198,7 @@ export function impacto(
   const varredura =
     nome === "Facão" && a.segundo > 0 && sucesso && a.reacao !== "esquiva20";
   const outro =
-    varredura && (total >= a.segundo || r.natural || r.dupla)
+    varredura && (total >= a.segundo || r.natural || r.critico)
       ? Math.max(0, menor - a.rdSegundo)
       : 0;
   const texto = [

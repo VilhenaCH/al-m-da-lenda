@@ -344,7 +344,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const curta =
     !dados && (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu);
   const efeito =
-    r?.natural || r?.dupla || j.isolado?.natural
+    r?.natural || r?.critico || j.isolado?.natural
       ? "critico"
       : j.sucesso === undefined
         ? null
@@ -422,8 +422,8 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                 <summary>
                   {r.natural
                     ? "20 natural · "
-                    : r.dupla
-                      ? "Dupla explosão · "
+                    : r.critico
+                      ? "Crítico · "
                       : ""}
                   {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
                   {j.gasto > 0 && " · +" + j.gasto + " PA"}

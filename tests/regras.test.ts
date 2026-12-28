@@ -69,16 +69,46 @@ it("encerra no d20 e soma a sequência", () =>
   }));
 it("aplica margem social só ao primeiro dado", () =>
   expect(cadeia(6, true, serie(5, 7)).total).toBe(12));
-it("dupla com d6 garante sucesso", () => {
-  const f = exemplo(),
-    r = lancar(f, { ...c, dt: 99 }, serie(6, 1, 6, 1));
-  expect(r.dupla).toBe(true);
-  expect(resolver(f, r, 0).sucesso).toBe(true);
-});
-it("d4 não garante dupla", () =>
+it.each([[3, false], [4, true], [6, true]])(
+  "com atributo máximo, habilidade d6 na face %i produz crítico %s",
+  (face, critico) => {
+    const f = exemplo();
+    const r = lancar(f, { ...c, dt: 99 }, serie(6, 1, face));
+    expect(r.critico).toBe(critico);
+    expect(r.b.faces).toEqual([{ d: 6, valor: face }]);
+    expect(resolver(f, r, 0).sucesso).toBe(critico);
+  },
+);
+it("aceita atributo d4 no crítico com habilidade treinada", () => {
   expect(
-    lancar(exemplo(), { ...c, atributo: "Corpo" }, serie(4, 1, 6, 1)).dupla,
-  ).toBe(false));
+    lancar(exemplo(), { ...c, atributo: "Corpo" }, serie(4, 1, 4)).critico,
+  ).toBe(true);
+});
+it("habilidade sem treino fica em uma face e não concede crítico", () => {
+  const f = { ...exemplo(), origem: "Nerdola" as const, livres: [] };
+  const r = lancar(f, { ...c, habilidade: "Luta" }, serie(6, 1, 4));
+  expect(r.b.faces).toEqual([{ d: 4, valor: 4 }]);
+  expect(r.critico).toBe(false);
+});
+it.each([[5, false], [6, true]])(
+  "Queridinha explode a habilidade em teste social e avalia o máximo natural %i",
+  (face, critico) => {
+    const f = exemplo(2);
+    const r = lancar(
+      f,
+      { ...c, social: true, habilidade: "Influência" },
+      serie(face, 1, 4),
+    );
+    expect(r.critico).toBe(critico);
+    const socialComExplosao = lancar(
+      f,
+      { ...c, social: true, habilidade: "Influência" },
+      serie(face, 1, 5, 1),
+    );
+    expect(socialComExplosao.b.faces).toEqual([{ d: 6, valor: 5 }, { d: 8, valor: 1 }]);
+    expect(socialComExplosao.critico).toBe(critico);
+  },
+);
 it("20 natural garante sucesso acima do total", () => {
   const f = exemplo();
   expect(

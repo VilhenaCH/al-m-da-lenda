@@ -56,17 +56,31 @@ export function lancar(
     throw Error("Bazinga! indisponível.");
   const social = c.social && f.origem === "Patricinha";
   const h = c.bazinga || c.habilidade;
-  const a = cadeia(dado(f, c.atributo), social, rng),
-    b = puro
-      ? { faces: [], total: 0, explodiu: false, natural: false }
-      : cadeia(treino(f, h), social, rng);
+  const a = cadeia(dado(f, c.atributo), social, rng);
+  const faceHabilidade =
+    !puro && !social ? faceSimples(treino(f, h), rng) : undefined;
+  const b = !puro && social
+    ? cadeia(treino(f, h), true, rng)
+    : {
+        faces: faceHabilidade ? [faceHabilidade] : [],
+        total: faceHabilidade?.valor ?? 0,
+        explodiu: false,
+        natural: false,
+      };
   const pavor = puro ? undefined : rolarPavor(f, rng);
   const limite = pavor?.valor ?? 0,
     va = a.total >= limite ? a.total : 0,
     vb = b.total >= limite ? b.total : 0;
   const anulada = !va && !vb;
-  const dupla =
-    !!va && !!vb && [a, b].every((x) => x.faces[0].d >= 6 && x.explodiu);
+  const inicialAtributo = a.faces[0];
+  const inicialHabilidade = b.faces[0];
+  const critico =
+    !!va &&
+    !!vb &&
+    !!inicialHabilidade &&
+    inicialAtributo.valor === inicialAtributo.d &&
+    inicialHabilidade.d >= 6 &&
+    inicialHabilidade.valor > inicialHabilidade.d / 2;
   const natural = (!!va && a.natural) || (!!vb && b.natural);
   const aviso = [
     !va && c.atributo + " anulado pelo Pavor",
@@ -80,7 +94,7 @@ export function lancar(
   return {
     a,
     b,
-    dupla,
+    critico,
     natural,
     h,
     c,
@@ -101,9 +115,9 @@ export const linha = (r: Rolagem["a"]) =>
 export function resolver(f: Ficha, r: Rolagem, gasto: number) {
   if (!inteiro(gasto) || gasto > r.disponivel || (r.anulada && gasto > 0))
     throw Error("Adversidade insuficiente.");
-  const { c, h, dupla, natural, a, b, item } = r;
+  const { c, h, critico, natural, a, b, item } = r;
   const total = r.base + gasto;
-  const sucesso = !r.anulada && (natural || dupla || total >= c.dt);
+  const sucesso = !r.anulada && (natural || critico || total >= c.dt);
   const primeira = c.social && f.origem === "Patricinha" && !f.socialFalhou;
   const ganho = sucesso
     ? 0
@@ -121,7 +135,7 @@ export function resolver(f: Ficha, r: Rolagem, gasto: number) {
     c.bonus && "Bônus +" + c.bonus,
     gasto && "PA +" + gasto,
     natural && "20 natural",
-    dupla && "Dupla explosão",
+    critico && !natural && "Crítico",
     total + " / DT " + c.dt,
     sucesso ? "Sucesso" : "Falha",
     r.aviso,

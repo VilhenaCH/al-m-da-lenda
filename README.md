@@ -105,7 +105,7 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 
 Em **Ajustes → Áudio**, escolha uma amostra e toque em **Testar**. É possível ouvir cada efeito antes de ativá-lo. O volume inicial é 45%. Dados, explosões e resultados têm controles independentes. Os efeitos de PV e PA começam desligados. Trocar de aba é silencioso. Cada navegador guarda as preferências por conta.
 
-Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso, falha e 20 natural ou dupla explosão têm frases instrumentais distintas. Nas rolagens restritas da campanha, inclusive as secretas do mestre, só pode tocar o lançamento. O áudio só toca no aparelho de quem fez a ação. [Gravações e créditos](CREDITOS-SONS.md).
+Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso, falha e crítico têm frases instrumentais distintas. Nas rolagens restritas da campanha, inclusive as secretas do mestre, só pode tocar o lançamento. O áudio só toca no aparelho de quem fez a ação. [Gravações e créditos](CREDITOS-SONS.md).
 
 ## Inventário e rolagens
 
@@ -135,7 +135,7 @@ Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso
 ## Regras implementadas
 
 - A criação exige cinco dados distintos, dois treinos de Origem e quatro livres. A escolha do Militar e o aumento de Corpo do Marombeiro são aplicados depois da distribuição.
-- Cada cadeia de explosões termina no d20. O motor resolve testes de soma contra DT, inclusive 20 natural e dupla explosão. A Adversidade começa em 0 e vai até 5.
+- O atributo explode até o d20. A habilidade só explode com Queridinha em testes sociais. O máximo natural no atributo e a metade superior em uma habilidade de pelo menos d6 dão crítico quando os dois dados entram no resultado. Um 20 natural válido também garante sucesso. A Adversidade começa em 0 e vai até 5.
 - **Bazinga!** permite usar Tecnologia ou Erudição uma vez por turno, antes de rolar. É preciso ter acesso à internet ou a uma fonte específica que ajude na ação, como um livro ou manual. Use **Novo turno** quando começar o próximo turno. O custo de 1 PA não aumenta o total. O gasto para bônus acontece na cápsula após a rolagem. Vale o maior bônus de Item.
 - A ficha aplica a margem da Patricinha em testes marcados como sociais e o ganho especial da primeira falha social da cena. Use **Nova cena** no perfil para reiniciar esse controle. O Enfermeiro recebe o ganho especial em Medicina.
 - Os demais poderes contextuais, novas tentativas, manobras, testes opostos, consequências de chegar a zero PV e rituais são resolvidos pela mesa.

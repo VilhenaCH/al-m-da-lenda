@@ -2,6 +2,10 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Regras de rolagem · 28/12/2026 · Codex · OpenAI
+
+O [motor de testes](src/regras/testes.ts) separa a explosão do atributo da face simples de habilidade. Queridinha mantém a explosão dos dois dados nos testes sociais. O crítico compara as faces iniciais depois de validar quais dados entram no resultado pelo Pavor. A [leitura do histórico](src/regras/historico.ts) reconhece os rótulos Crítico e Dupla explosão e conserva o resultado registrado.
+
 ## Histórico e resposta da ficha · 28/12/2026 · Codex · OpenAI
 
 [Histórico](src/Mesa.tsx) e [estilos](src/historico.css) limitam a montagem a cinco entradas e a altura dos detalhes. A chave da primeira entrada mantém a posição ao consultar páginas anteriores. A campanha usa o mesmo componente.
@@ -191,7 +195,7 @@ O plano inicial tinha seis etapas. As fases 7 e 8 foram extensões posteriores. 
 | --- | --- |
 | Entrada e navegação | [main](src/main.tsx) conecta os serviços. [App](src/App.tsx) controla sessão, biblioteca, ficha selecionada e fila de gravação. [ui](src/ui.tsx) reúne diálogos e campos compartilhados. |
 | Criação | [Catálogo](src/regras/catalogo.ts) reúne 15 origens e 18 habilidades. [Ficha](src/regras/ficha.ts) valida cinco dados distintos, dois treinos de origem, quatro livres, quatro traços ou cinco com trauma, dois aumentos e nome. PV máximos são 12 mais os lados de Corpo. PA começam em zero e vão até cinco. |
-| Teste e animação | [Motor](src/regras/testes.ts) calcula a cadeia de dados até d20, bônus, 20 natural, dupla explosão e DT. [Bandeja](src/Bandeja.tsx) projeta os [poliedros](src/poliedros.ts) em canvas com os valores já sorteados. A animação é opcional. |
+| Teste e animação | [Motor](src/regras/testes.ts) calcula as explosões até d20, o crítico, o 20 natural, os bônus e a DT. [Bandeja](src/Bandeja.tsx) projeta os [poliedros](src/poliedros.ts) em canvas com os valores já sorteados. A animação é opcional. |
 | Adversidade | [Mesa](src/Mesa.tsx) usa o saldo após Bazinga! para habilitar o gasto de PA. Gastar 1 PA acrescenta 1 ao teste. A falha pode conceder PA de volta. O custo de Bazinga! é separado. [Pontos](src/Pontos.tsx) desenha só contornos nos espaços vazios. |
 | Inventário e condições | [Grade](src/Inventario.tsx) e [catálogo de itens](src/regras/inventario.ts) separam equipamentos, quatro espaços de bolso e mochila equipada de um a oito espaços. [Traços](src/Tracos.tsx) preserva perdas e o texto legado de traumas. |
 | Dados do mestre | [Motor livre](src/regras/livre.ts) permite até 12 dados e modificador. Os atalhos iniciam em segredo. Essas rolagens não alteram PA da ficha. |

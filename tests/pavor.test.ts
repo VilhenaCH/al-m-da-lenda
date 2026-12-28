@@ -33,15 +33,15 @@ it.each([
   );
   if (p === 4) expect(j.texto).toContain("anulad");
 });
-it("aplica Pavor depois das explosões, cancela dupla e não explode no 20", () => {
+it("aplica Pavor depois das explosões, cancela crítico e não explode no 20", () => {
   const j = jogar(
     { ...f, pavor: 20 },
     { tipo: "resistencia", dt: 25 },
     "eu",
-    serie(8, 3, 6, 1, 10),
+    serie(8, 3, 4, 10),
   );
   expect(j.r?.base).toBe(11);
-  expect(j.r?.dupla).toBe(false);
+  expect(j.r?.critico).toBe(false);
   expect(j.sucesso).toBe(false);
   expect(avancarPavor({ ...f, pavor: 20 }).pavor).toBe(20);
   expect(avancarPavor(f).pavor).toBe(8);

@@ -61,7 +61,7 @@ export const origens = [
     abertura:
       "Você aprendeu a perceber quando uma conversa mudou de tom. Talvez organizasse as festas da turma, cuidasse das redes do grêmio ou fosse a pessoa a quem todo mundo contava as novidades. Em jogo, esse talento pode aparecer quando você inclui alguém que ficou de fora, percebe uma fofoca tomando forma ou contorna uma conversa que começou mal.",
     effect:
-      "Em qualquer teste social, você tem **margem de explosão +1** nos dois dados iniciais. Os dados de atributo e de habilidade explodem no máximo ou um ponto abaixo. Some o valor rolado e use o próximo dado da escala. Os dados extras explodem no máximo, e o **1d20** encerra a sequência.\n\nNa primeira falha social de cada cena, ganhe **2 Pontos de Adversidade no total**, até o limite de 5. São sociais os testes voltados a interagir com alguém, como persuadir, enganar, dar apoio ou conseguir informações numa entrevista.",
+      "Em qualquer teste social, **o dado de habilidade também explode**. Você tem **margem de explosão +1** nos dados iniciais de atributo e de habilidade, que explodem no máximo ou um ponto abaixo. Some o valor rolado e use o próximo dado da escala. Os dados extras explodem no máximo, e o **1d20** encerra a sequência. Use a regra geral de crítico.\n\nNa primeira falha social de cada cena, ganhe **2 Pontos de Adversidade no total**, até o limite de 5. São sociais os testes voltados a interagir com alguém, como persuadir, enganar, dar apoio ou conseguir informações numa entrevista.",
   },
   {
     name: "Atleta",

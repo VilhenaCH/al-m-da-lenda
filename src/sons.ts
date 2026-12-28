@@ -5,7 +5,7 @@ export const opcoesSom = {
   explosao: "Explosão",
   sucesso: "Sucesso",
   falha: "Falha",
-  critico: "20 natural e dupla explosão",
+  critico: "20 natural e crítico",
   pv: "Batimento",
   pa: "Fogueira",
 };

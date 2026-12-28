@@ -6,6 +6,11 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 28/12/2026
 
+### Críticos e explosões · Codex · OpenAI
+
+- O atributo explode. Queridinha também permite que a habilidade exploda em testes sociais.
+- O crítico exige o máximo natural do atributo e a metade superior da habilidade, a partir de d6. Os dois dados precisam sobreviver ao Pavor. O 20 natural tem prioridade na apresentação, e o histórico continua reconhecendo Dupla explosão nas jogadas anteriores.
+
 ### Histórico e rolagens consecutivas · Codex · OpenAI
 
 - O histórico da ficha e da campanha exibe cinco resultados por página, com até 40 anteriores. Os detalhes ganham rolagem interna e mantêm a posição ao chegar um novo resultado.

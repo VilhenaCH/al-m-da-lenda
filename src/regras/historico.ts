@@ -137,7 +137,8 @@ export function lerRolagem(texto: string, livre = false): Leitura {
       if (g) r.dados.push(g);
       else if (ajuste) r.ajustes.push([ajuste[1], ajuste[2]]);
       else if (p === "Bazinga! −1 PA") r.ajustes.push(["Bazinga!", "−1 PA"]);
-      else if (p === "20 natural" || p === "Dupla explosão") r.notas.push(p);
+      else if (p === "20 natural" || p === "Crítico" || p === "Dupla explosão")
+        r.notas.push(p);
       else if (
         p !== r.titulo &&
         !partes.slice(1, fim).some((dado) => dado.startsWith(p + " d"))
