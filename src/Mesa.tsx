@@ -1,4 +1,6 @@
-import { Condicoes, MarcasParanormais, Apoio } from "./Condicoes";
+import { Estigma, Ruido } from "./Estigma";
+import { Insignia } from "./Insignia";
+import { Condicoes, MarcasParanormais } from "./Condicoes";
 import { ativas, penalidade, pausa, descanso } from "./regras/condicoes";
 import { tem } from "./regras/vantagens";
 import { Vantagens } from "./Vantagens";
@@ -417,7 +419,20 @@ function Habilidades({
                   <span>
                     {s}
                     {acrescimo > 0 && (
-                      <small className="penalidade">
+                      <small
+                        className="penalidade"
+                        title={ativas(f)
+                          .filter(
+                            (n) =>
+                              penalidade(
+                                { ...f, condicoes: [n] },
+                                a,
+                                c.bazinga || s,
+                                c,
+                              ) === acrescimo,
+                          )
+                          .join(" · ")}
+                      >
                         DT {c.dt + acrescimo} (+{acrescimo})
                       </small>
                     )}
@@ -510,6 +525,7 @@ function Recuperar({ f, alterar, ctrl }: Editor & { ctrl: Controle }) {
       )}
       {!f.pausa && fixa.excedente > 0 && (
         <small>
+          <Insignia nome="Eu Descanso Depois" />
           Com a pausa fixa, até {fixa.excedente} PV podem ir para um aliado em
           descanso.
         </small>
@@ -699,6 +715,7 @@ export function Mesa({
 
   const [aba, mudar] = useState(0),
     [sec, ir] = useState(1);
+  const [mostrarOrigem, expandirOrigem] = useState(true);
   const o = origem(f)!;
   const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
   const proximaArma = useRef<number | null>(null);
@@ -962,18 +979,37 @@ export function Mesa({
               )}
               <Condicoes {...{ f, alterar, leitura, ctrl, verPavor }} />
               <article className={"identity " + (sec === 0 ? "visible" : "")}>
-                <div className="actions">
-                  <Simbolo nome={o.name} />
-                  <strong>{o.name}</strong>
+                <div className="chapa-origem">
+                  <button
+                    className="actions"
+                    aria-expanded={mostrarOrigem}
+                    onClick={() => expandirOrigem(!mostrarOrigem)}
+                  >
+                    <span className="placa-origem">
+                      <Simbolo nome={o.name} />
+                    </span>
+                    <strong>{o.name}</strong>
+                    <ChevronDown />
+                  </button>
+                  <Presenca>
+                    {mostrarOrigem && (
+                      <Expansao>
+                        <small className="treinos-origem">
+                          Treinos de origem ·{" "}
+                          {fixos(f)
+                            .map((t) => t + " d" + treino(f, t))
+                            .join(" · ")}
+                        </small>
+                        <Poder o={o} />
+                      </Expansao>
+                    )}
+                  </Presenca>
                 </div>
-                {!f.pv && <h3>0 PV · Role 1d20 para gravidade</h3>}
-                <small className="treinos-origem">
-                  Treinos de origem ·{" "}
-                  {fixos(f)
-                    .map((t) => t + " d" + treino(f, t))
-                    .join(" · ")}
-                </small>
-                <Poder o={o} />
+                {!f.pv && (
+                  <h3 className="queda-pv">
+                    <Ruido tipo="perigo" />0 PV · Role 1d20 para gravidade
+                  </h3>
+                )}
                 {dona && f.origem === "Nerdola" && f.bazingaUsado && (
                   <button onClick={() => alterar({ bazingaUsado: false })}>
                     Novo turno
@@ -1041,36 +1077,41 @@ export function Mesa({
                   {...{ f, alterar, leitura, ctrl }}
                 />
               )}
-              <fieldset disabled={leitura}>
+              <div>
                 {aba === 3 && (
                   <>
                     <Vantagens
+                      dona={dona}
+                      sessao={campanha?.sessao}
                       {...{ f, alterar, leitura }}
                       interludio={
                         f.mesa ? cena.tipo === "Interlúdio" : !!f.interludioSolo
                       }
                     />
-                    {!leitura && dona && <Apoio {...{ f, alterar }} />}
-                    <MarcasParanormais />
-                    <Contador
-                      nome="Exposição"
-                      n={f.exposicao}
-                      max={6}
-                      set={(exposicao) => alterar({ exposicao })}
-                    />
-                    {[3, 5, 6].includes(f.exposicao) && (
-                      <p>Marco de transformação · registre as mudanças.</p>
-                    )}
-                    <Campo
-                      longo
-                      titulo="Cartas e Convergência"
-                      valor={f.cartas}
-                      set={(cartas) => alterar({ cartas })}
-                    />
+                    <fieldset disabled={leitura}>
+                      <MarcasParanormais />
+                      <Estigma
+                        nivel={f.exposicao}
+                        mudar={(exposicao) => alterar({ exposicao })}
+                      />
+                      {[3, 5, 6].includes(f.exposicao) && (
+                        <p>Marco de transformação · registre as mudanças.</p>
+                      )}
+                      <Campo
+                        longo
+                        titulo="Cartas e Convergência"
+                        valor={f.cartas}
+                        set={(cartas) => alterar({ cartas })}
+                      />
+                    </fieldset>
                   </>
                 )}
-                {aba === 4 && <Perfil {...{ f, alterar }} />}
-              </fieldset>
+                {aba === 4 && (
+                  <fieldset disabled={leitura}>
+                    <Perfil {...{ f, alterar }} />
+                  </fieldset>
+                )}
+              </div>
             </ConteudoAba>
             <fieldset disabled={leitura}>
               <details className="notas-ficha" key={f.id}>

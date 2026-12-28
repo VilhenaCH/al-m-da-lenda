@@ -1,3 +1,4 @@
+import { Ruido } from "./Estigma";
 import { useCritico } from "./Cinematica";
 import { motion, useIsPresent } from "motion/react";
 import { mola, Presenca } from "./Movimento";
@@ -392,6 +393,11 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
         className="informacao-jogada"
         data-etapa={animando ? "dados" : "resultado"}
       >
+        {!cego &&
+          !animando &&
+          (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu) && (
+            <Ruido tipo="explosao" />
+          )}
         <div role="status" aria-live="polite" aria-atomic="true">
           {!animando && !cego && (
             <div

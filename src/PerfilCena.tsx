@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
@@ -123,7 +124,14 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                 {info && (
                   <>
                     {info.proposta && <small>Habilidade proposta</small>}
-                    <p>{info.texto}</p>
+                    <div className="arte-escolha">
+                      <Insignia
+                        nome={nome}
+                        grau={grau(f, i)}
+                        saldo={grau(f, i) - usados(f, i)}
+                      />
+                      <p>{info.texto}</p>
+                    </div>
                   </>
                 )}
                 {ctrl.dona && (

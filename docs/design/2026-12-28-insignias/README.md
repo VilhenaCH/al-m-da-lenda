@@ -1,6 +1,26 @@
 # Além da Lenda · Insígnias na ficha
 
-**Estudo visual para decisão do autor** · 28/12/2026 · Codex · OpenAI
+**Interface implementada e guia de teste** · 28/12/2026 · Codex · OpenAI
+
+## Como conferir na ficha
+
+As capturas usam a interface do projeto com dados simulados. Na coluna do mestre, o painel Gerenciar foi montado isoladamente para testar uma ficha editável.
+
+| Perfil · 320 px | Recursos → Evolução · 390 px | Escudo → Gerenciar · 390 px |
+|:---:|:---:|:---:|
+| ![Traços, grau e usos](tracosNovos320.png) | ![Vantagens e Estigma](evolucaoNova390.png) | ![Controles de mesa e desfazer](escudoAjuste390.png) |
+
+1. **Recursos → Evolução** no celular ou **Evolução** no PC. Os seis losangos representam as vagas. O corte diagonal indica uso, o pino marca permanência e as pontas laterais indicam atividade. [Veja a ficha no PC](evolucaoNova1366.png).
+2. **Criação → Toques finais** e **Evolução** compartilham 16 desenhos. Abra [Eu Pago a Conta](transferir390.png) para ver o espinho passar para quem assume a consequência. Consultar a regra preserva o saldo. A ação explícita gasta 1 PA. O grupo combina o efeito na outra ficha.
+3. **Perfil** mostra os 19 traços possíveis em molduras próprias. Os entalhes superiores representam o grau e os losangos inferiores mostram os usos disponíveis. A Origem abre com treinos e regra visíveis. Pode ser recolhida.
+4. **Evolução → Exposição** acende até seis ramos no Estigma. Há sinais ASCII na revelação, nas explosões dos dados e na queda a zero PV. Com movimento reduzido o desenho já aparece no estado final.
+5. **Escudo → Gerenciar** permite conceder, trocar, retirar e [ajustar o estado de uma Vantagem](marca390.png). Também dá para restaurar traços, ajustar pontos e condições ou reabrir separadamente a escolha de Vantagem e a do Bolso de Emergência. A edição depende da permissão da ficha.
+
+O botão **Desfazer último ajuste** vale para a última intervenção mantida no painel daquela ficha, cena e sessão. Se o jogador mexeu em outro campo, a edição dele permanece. Se mexeu no mesmo saldo, confirme o valor de volta. Para conflitos em listas, o mestre corrige manualmente. A ação preserva o histórico de rolagens.
+
+## Estudo visual original
+
+As pranchas abaixo registram as intenções de desenho. As capturas acima mostram os controles implementados. Os estados de mesa são marcas visuais ajustáveis. A mesa continua decidindo quando usar cada efeito.
 
 [Ver os 16 desenhos](#vantagens) · [Ver os 19 traços](#traços) · [Escudo](#escudo-do-mestre) · [Cores e movimento](#sinais-da-mesa) · [Etapas](#entregas)
 

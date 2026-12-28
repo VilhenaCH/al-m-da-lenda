@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { useState } from "react";
 import { Search, Plus, Minus, Check, ChevronDown } from "./Icones";
 import { Janela, type Editor } from "./ui";
@@ -68,6 +69,7 @@ export function Catalogo({
                 onClick={() => escolher(t.nome)}
               >
                 <span>
+                  {!trauma && <Insignia nome={t.nome} grau={1} />}
                   <strong>{t.nome}</strong>
                   {ocupado ? <Check /> : <Plus />}
                 </span>
@@ -109,6 +111,7 @@ export function Graus({
           <div className="linha-grau" key={i}>
             {trocar ? (
               <button className="selecionar-traco" onClick={() => trocar(i)}>
+                {nome && <Insignia nome={nome} grau={g} />}
                 {nome || "Escolher traço " + (i + 1)}
                 <ChevronDown />
               </button>

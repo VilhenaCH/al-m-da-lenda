@@ -4,19 +4,22 @@
 
 ## Regras, acervo e confirmações · 28/12/2026 · Codex · OpenAI
 
-[Desenho das regras](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) · [Plano técnico](docs/superpowers/plans/2026-12-28-regras-e-acervo.md) · [Direção visual em avaliação](docs/design/2026-12-28-insignias/)
+[Desenho das regras](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) · [Plano técnico](docs/superpowers/plans/2026-12-28-regras-e-acervo.md) · [Capturas da interface e direção visual](docs/design/2026-12-28-insignias/)
 
 | Área | Onde conferir | Comportamento |
 |---|---|---|
+| Insígnias | [Componente](src/Insignia.tsx), [35 desenhos](src/arteInsignias.ts), [testes](tests/insignias.test.tsx) | Vantagens em losangos, traços com grau e usos. O detalhe contém a regra. Marcas manuais de estado admitem prazo e não executam efeitos em aliados. |
+| Movimento | [Estigma](src/Estigma.tsx), [rolagens](src/Rolagens.tsx), [estilos](src/insignias.css) | Seis ramos e efeitos ASCII com preferência de movimento. Sem espera para disparar o comando. |
+| Escudo | [Painel](src/EscudoCena.tsx), [testes](tests/escudoCena.test.tsx) | O mestre respeita a edição liberada. A transação confere cena, sessão e revisão. O painel mantém uma intervenção para desfazer. Conflitos no mesmo saldo exigem confirmação. Listas alteradas novamente exigem acerto manual. |
 | Criação e evolução | [Vantagens](src/Vantagens.tsx), [efeitos](src/regras/vantagens.ts), [testes](tests/evolucao.test.ts) | Uma escolha inicial, seis espaços separados de Exposição, uma adição ou troca por Interlúdio. Fichas antigas mantêm vagas a identificar. |
 | Cena | [Campanha](src/campanha.ts), [nuvem](src/nuvem.ts), [regras](firestore.rules) | Ao gravar escolhas, confirmar número e tipo no servidor. Uma chave por campanha e outra solo preservam o limite ao mudar de vínculo. O autor publica a inclusão de Interlúdio nas regras. |
 | Inventário | [Catálogo](src/regras/inventario.ts), [interface](src/Inventario.tsx), [testes](tests/acervo.test.tsx) | Busca e oito filtros no jogador e no escudo. Custo efetivo dos bolsos, uso dos kits e desgaste de armas. |
 | Condições | [Catálogo e efeitos](src/regras/condicoes.ts), [ações](src/Condicoes.tsx), [testes](tests/condicoes.test.ts) | Pavor e traumas derivam da ficha. A maior penalidade válida entra uma vez por teste. Ao curar, a fila encerra os efeitos da queda e preserva o cansaço. |
 | Exclusões | [Personagem](src/Personagem.tsx), [confirmação](src/ConfirmarAcao.tsx), [teste](tests/fluxo.test.tsx) | Quatro segundos apenas para personagem pronto. Nas outras remoções, a segunda ação é confirmar ou cancelar. Uma alteração do alvo cancela o aviso pendente. |
 
-**Verificação.** A suíte passou nos 209 testes e o build foi concluído. O emulador do Firestore passou nos 17 testes. No Edge com dados simulados, criação de item, escolha em Interlúdio e aplicação de condição foram verificadas em 320, 390, 820 e 1366 px. O fluxo de cancelar e confirmar a remoção da Lanterna foi verificado em 320, 390 e 1366 px. A conta do autor e os dados reais permaneceram fora do teste.
+**Verificação.** A suíte passou nos 222 testes e o build foi concluído. O emulador do Firestore passou nos 17 testes. No Edge com dados simulados, criação de item, escolha em Interlúdio e aplicação de condição foram verificadas em 320, 390, 820 e 1366 px. O fluxo de cancelar e confirmar a remoção da Lanterna foi verificado em 320, 390 e 1366 px. A conta do autor e os dados reais permaneceram fora do teste.
 
-**Limites do playtest.** A mesa coordena Família, efeitos em aliados, consequências, duração narrativa e comparação dos testes opostos com seus PA. Doente arredonda a recuperação fracionária para baixo. A acumulação de Treino Pesado com Marombeiro e a permanência dependem de escolha explícita. As insígnias, os estados visuais e o painel de exceções do mestre estão em desenho. As automações de regras ainda serão revistas à luz dessa direção.
+**Limites do playtest.** A mesa coordena Família, efeitos em aliados, consequências, duração narrativa e comparação dos testes opostos com seus PA. Doente arredonda a recuperação fracionária para baixo. A acumulação de Treino Pesado com Marombeiro e a permanência dependem de escolha explícita. O mestre pode exceder o máximo normal de PV com confirmação até o teto de 32 aceito pelas regras. Inconsciência manual permanece até o encerramento explícito. O painel e a ficha foram exercitados em quatro larguras no Edge com dados simulados. A leitura dos símbolos por jogadores em aparelhos físicos ainda precisa de playtest.
 
 ## Regras de rolagem · 28/12/2026 · Codex · OpenAI
 

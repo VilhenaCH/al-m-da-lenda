@@ -1,18 +1,27 @@
 import { useState } from "react";
 import { Busca } from "./Busca";
-import { Check, ChevronRight, LockKeyhole, Plus, TrendingUp } from "./Icones";
+import { Check, ChevronRight, TrendingUp } from "./Icones";
 import { Presenca, Expansao } from "./Movimento";
 import { Janela, normal, type Editor } from "./ui";
 import { chaveIntervalo, definir, vagas, vantagens } from "./regras/vantagens";
 import "./playtest.css";
+import { Insignia, estados, curto, type Estado } from "./Insignia";
+import { sinal, prazo, retirarVantagem } from "./regras/vantagens";
+import { ConfirmarAcao } from "./ConfirmarAcao";
 
 function Escolher({
   f,
   alterar,
   indice,
+  mestre,
   interludio,
   fechar,
-}: Editor & { indice: number; interludio: boolean; fechar: () => void }) {
+}: Editor & {
+  indice: number;
+  mestre?: boolean;
+  interludio: boolean;
+  fechar: () => void;
+}) {
   const [q, buscar] = useState(""),
     [nome, ver] = useState(""),
     [fixa, fixar] = useState(false),
@@ -32,7 +41,9 @@ function Escolher({
       const base = f.pronta
         ? f
         : { ...f, vantagens: [], permanentes: [], somarTreino: false };
-      alterar(definir(base, indice, nome, fixa, somar === "sim", interludio));
+      alterar(
+        definir(base, indice, nome, fixa, somar === "sim", interludio, mestre),
+      );
       fechar();
     } catch (e) {
       avisar((e as Error).message);
@@ -47,14 +58,19 @@ function Escolher({
         <small>
           Playtest 01 ·{" "}
           {troca
-            ? "Uma troca por Interlúdio"
+            ? mestre
+              ? "Substituir " + antiga
+              : "Uma troca por Interlúdio"
             : "Cada escolha ocupa um dos seis espaços."}
         </small>
         <Presenca>
           {atual && (
             <Expansao key="preview">
               <div className="efeito">
-                <strong>{atual.nome}</strong>
+                <div className="arte-escolha">
+                  <Insignia nome={nome} />
+                  <strong>{atual.nome}</strong>
+                </div>
                 <p>{atual.texto}</p>
                 {combinar && (
                   <label>
@@ -83,7 +99,14 @@ function Escolher({
                   disabled={combinar && !somar}
                   onClick={escolher}
                 >
-                  {troca ? "Confirmar troca" : "Confirmar Vantagem"} <Check />
+                  {mestre
+                    ? troca
+                      ? "Forçar troca"
+                      : "Confirmar concessão"
+                    : troca
+                      ? "Confirmar troca"
+                      : "Confirmar Vantagem"}{" "}
+                  <Check />
                 </button>
                 {erro && <p role="alert">{erro}</p>}
               </div>
@@ -108,7 +131,8 @@ function Escolher({
                 avisar("");
               }}
             >
-              {v.nome}
+              <Insignia nome={v.nome} />
+              <span>{v.nome}</span>
               {nome === v.nome ? <Check /> : <ChevronRight />}
             </button>
           ))}
@@ -124,26 +148,100 @@ export function Vantagens({
   alterar,
   interludio = false,
   leitura = false,
-}: Editor & { interludio?: boolean; leitura?: boolean }) {
-  const [i, abrir] = useState<number>();
+  mestre = false,
+  dona = false,
+  sessao = 1,
+}: Editor & {
+  interludio?: boolean;
+  leitura?: boolean;
+  mestre?: boolean;
+  dona?: boolean;
+  sessao?: number;
+}) {
+  const [i, abrir] = useState<number>(),
+    [det, ver] = useState<{ j: number; nome: string }>();
   const lista = vagas(f),
     pendente = lista.includes(""),
     usado = f.avancos?.includes(chaveIntervalo(f));
-  const pode = !leitura && (!f.pronta || (!usado && interludio && !pendente));
-  const blocos = lista.filter(Boolean).length;
+  const pode =
+    !leitura && (mestre || !f.pronta || (!usado && interludio && !pendente));
+  const v =
+    det && lista[det.j] === det.nome
+      ? vantagens.find((x) => x.nome === det.nome)
+      : undefined;
+  const fechar = () => ver(undefined);
+  const maromba = f.origem === "Marombeiro" && lista.includes("Treino Pesado");
   return (
     <section className="vantagens" aria-label="Vantagens">
       <div className="row">
         <h3>
-          <TrendingUp /> {f.pronta ? "Vantagens" : "Vantagem inicial"}
+          <TrendingUp />
+          {f.pronta ? "Vantagens" : "Vantagem inicial"}
         </h3>
-        <strong>{blocos} / 6</strong>
+        <strong>{lista.filter(Boolean).length} / 6</strong>
       </div>
-      <div className="trilha-vantagens" aria-hidden>
-        {Array.from({ length: 6 }, (_, j) => (
-          <i key={j} data-ativa={j < blocos} />
-        ))}
+      <div className="grade-insignias">
+        {Array.from({ length: 6 }, (_, j) => {
+          const nome = lista[j],
+            aIdentificar = nome === "",
+            novo = !pendente && j === lista.length && (f.pronta || !j);
+          const disponivel = !leitura && (aIdentificar || (novo && pode));
+          const fixa = !!f.permanentes?.includes(nome),
+            estado = sinal(f, nome, sessao);
+          const titulo = nome
+            ? [nome, estado, fixa ? "Permanente" : "Trocável"].join(" · ")
+            : disponivel
+              ? aIdentificar && lista.length > 1
+                ? "Identificar Vantagem " + (j + 1)
+                : mestre
+                  ? "Conceder Vantagem"
+                  : f.pronta && !aIdentificar
+                    ? "Adicionar Vantagem"
+                    : "Escolher Vantagem"
+              : "Encaixe vazio " + (j + 1);
+          return (
+            <button
+              type="button"
+              key={j}
+              className="peca"
+              aria-label={titulo}
+              title={
+                nome
+                  ? [titulo, vantagens.find((v) => v.nome === nome)?.texto]
+                      .filter(Boolean)
+                      .join(" · ")
+                  : titulo
+              }
+              disabled={!nome && !disponivel}
+              onClick={() => (nome ? ver({ j, nome }) : abrir(j))}
+            >
+              <Insignia nome={nome || ""} fixa={fixa} estado={estado} />
+              {nome ? (
+                <span>{curto(nome)}</span>
+              ) : (
+                disponivel && <b aria-hidden="true">+</b>
+              )}
+            </button>
+          );
+        })}
       </div>
+      {maromba && !f.pronta && (
+        <label>
+          Treino Pesado com Marombeiro
+          <select
+            value={f.somarTreino == null ? "" : f.somarTreino ? "sim" : "nao"}
+            onChange={(e) =>
+              alterar({
+                somarTreino: e.target.value ? e.target.value === "sim" : null,
+              })
+            }
+          >
+            <option value="">Escolha com o mestre</option>
+            <option value="nao">Só um aumento</option>
+            <option value="sim">Dois aumentos, até d12</option>
+          </select>
+        </label>
+      )}
       {f.pronta && !f.mesa && !leitura && (
         <button
           aria-pressed={!!f.interludioSolo}
@@ -152,89 +250,165 @@ export function Vantagens({
           {f.interludioSolo ? "Encerrar Interlúdio" : "Abrir Interlúdio"}
         </button>
       )}
-      {f.pronta && (
+      {f.pronta && !leitura && !mestre && (pendente || usado || interludio) && (
         <small>
           {pendente
-            ? "Identifique as escolhas da ficha. Isto preserva o avanço do Interlúdio."
+            ? "Identifique as escolhas antigas nos espaços marcados."
             : usado
               ? "Escolha já feita nesta cena."
-              : interludio
-                ? "Interlúdio · adicione ou troque uma Vantagem."
-                : "Aguarde o Interlúdio para adicionar ou trocar."}
+              : "Interlúdio · uma adição ou troca."}
         </small>
       )}
-      {lista.map((nome, j) => {
-        const v = vantagens.find((x) => x.nome === nome);
-        const fixa = f.permanentes?.includes(nome);
-        return v ? (
-          <div key={j} className="efeito">
-            <strong>{nome}</strong>
-            {fixa && (
-              <small>
-                <LockKeyhole /> Permanente
-              </small>
-            )}
-            <p>{v.texto}</p>
-            {nome === "Família" && (
-              <small>
-                Combine o saldo e a autorização com o grupo. Os marcadores de PA
-                são individuais.
-              </small>
-            )}
-            {nome === "Treino Pesado" &&
-              f.origem === "Marombeiro" &&
-              (f.pronta ? (
-                <small>
-                  {f.somarTreino ? "Dois aumentos" : "Um aumento"} · teto d12
-                </small>
-              ) : (
-                <label>
-                  Combinação com Marombeiro · decisão da mesa
-                  <select
-                    value={
-                      f.somarTreino == null ? "" : f.somarTreino ? "sim" : "nao"
-                    }
-                    onChange={(e) =>
-                      alterar({
-                        somarTreino: e.target.value
-                          ? e.target.value === "sim"
-                          : null,
-                      })
-                    }
-                  >
-                    <option value="">Escolha com o mestre</option>
-                    <option value="nao">Só um aumento</option>
-                    <option value="sim">Dois aumentos, até d12</option>
-                  </select>
-                </label>
-              ))}
-            {pode && (!fixa || !f.pronta) && (
-              <button onClick={() => abrir(j)}>Trocar Vantagem</button>
-            )}
-          </div>
-        ) : (
-          !leitura && (
-            <button className="wide" key={j} onClick={() => abrir(j)}>
-              <Plus />
-              {lista.length === 1
-                ? "Escolher Vantagem"
-                : "Identificar Vantagem " + (j + 1)}
-            </button>
-          )
-        );
-      })}
-      {pode && !pendente && f.pronta && lista.length < 6 && (
-        <button className="wide" onClick={() => abrir(lista.length)}>
-          <Plus />
-          Adicionar Vantagem
-        </button>
+      {det && v && (
+        <Janela titulo={v.nome} fechar={fechar}>
+          <Detalhe
+            {...{ f, alterar, mestre, dona, sessao, leitura, fechar }}
+            v={v}
+            j={det.j}
+            trocar={
+              pode && (mestre || !f.pronta || !f.permanentes?.includes(v.nome))
+                ? () => {
+                    fechar();
+                    abrir(det.j);
+                  }
+                : undefined
+            }
+          />
+        </Janela>
       )}
-      {i !== undefined && !leitura && (
+      {i !== undefined && !leitura && (pode || lista[i] === "") && (
         <Escolher
-          {...{ f, alterar, indice: i, interludio }}
+          {...{ f, alterar, indice: i, interludio, mestre }}
           fechar={() => abrir(undefined)}
         />
       )}
     </section>
+  );
+}
+function Detalhe({
+  f,
+  alterar,
+  mestre,
+  dona,
+  sessao,
+  leitura,
+  fechar,
+  v,
+  j,
+  trocar,
+}: Editor & {
+  mestre: boolean;
+  dona: boolean;
+  sessao: number;
+  leitura: boolean;
+  fechar: () => void;
+  v: (typeof vantagens)[number];
+  j: number;
+  trocar?: () => void;
+}) {
+  const nome = v.nome,
+    fixa = f.permanentes?.includes(nome),
+    estado = sinal(f, nome, sessao);
+  const [tempo, durar] = useState("Cena");
+  const [novo, marcar] = useState<Estado | "Automático">("Automático");
+  function enviar(p: Parameters<typeof alterar>[0]) {
+    alterar(p);
+    fechar();
+  }
+  function ajustar() {
+    const sinais = { ...f.sinais };
+    if (novo === "Automático") delete sinais[nome];
+    else sinais[nome] = { estado: novo, prazo: prazo(f, sessao, tempo) };
+    enviar({ sinais });
+  }
+  return (
+    <div className="detalhe-selo">
+      <div className="arte-escolha">
+        <Insignia {...{ nome, fixa, estado }} />
+        <strong>
+          {estado} · {fixa ? "Permanente" : "Trocável"}
+        </strong>
+      </div>
+      <p>{v.texto}</p>
+      {nome === "Família" && (
+        <small>
+          Combine o saldo e o gasto com o grupo. Os PA nas fichas continuam
+          individuais.
+        </small>
+      )}
+      {nome === "Até Quebrar" &&
+        f.itens
+          .filter((x) => x.resistiuQuebra)
+          .map((x, k) => <small key={k}>{x.nome} · proteção usada</small>)}
+      {nome === "Treino Pesado" && f.origem === "Marombeiro" && (
+        <small>
+          {f.somarTreino ? "Dois aumentos" : "Um aumento"} · teto d12
+        </small>
+      )}
+      {!leitura && (
+        <>
+          {dona && nome === "Eu Pago a Conta" && (
+            <button
+              className="primary"
+              disabled={f.adv < 1}
+              onClick={() => enviar({ adv: f.adv - 1 })}
+            >
+              Assumir por 1 PA
+            </button>
+          )}
+          {f.pronta && (mestre || !f.mesa) && (
+            <details>
+              <summary>Ajustar estado</summary>
+              <label>
+                Marca visual
+                <select
+                  value={novo}
+                  onChange={(e) => marcar(e.target.value as typeof novo)}
+                >
+                  {["Automático", ...estados].map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+              {novo !== "Automático" && (
+                <label>
+                  Duração
+                  <select value={tempo} onChange={(e) => durar(e.target.value)}>
+                    <option>Cena</option>
+                    {f.mesa && <option>Sessão</option>}
+                    <option>Até remover</option>
+                  </select>
+                </label>
+              )}
+              <button onClick={ajustar}>Aplicar marca</button>
+            </details>
+          )}
+          {mestre && (
+            <button
+              onClick={() =>
+                enviar({
+                  permanentes: fixa
+                    ? f.permanentes?.filter((n) => n !== nome)
+                    : [...(f.permanentes ?? []), nome],
+                })
+              }
+            >
+              {fixa ? "Liberar troca" : "Tornar permanente"}
+            </button>
+          )}
+          {trocar && <button onClick={trocar}>Trocar Vantagem</button>}
+          {mestre && (
+            <ConfirmarAcao
+              titulo={"Retirar " + nome + "?"}
+              contexto={f}
+              icone={<Insignia nome={nome} />}
+              executar={() => enviar(retirarVantagem(f, j))}
+            >
+              Retirar Vantagem
+            </ConfirmarAcao>
+          )}
+        </>
+      )}
+    </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
@@ -177,26 +178,8 @@ export function Tracos({
                   }
                   onClick={() => abrir({ tipo: "traco", nome: t, i: k })}
                 >
-                  <span>
-                    {t}
-                    <small>
-                      Grau {g} · d{dadoTraco(f, k)}
-                    </small>
-                  </span>
-                  <span>
-                    <span className="pontos-traco" aria-hidden="true">
-                      {Array.from({ length: g }, (_, j) => (
-                        <i key={j} className={j >= g - u ? "gasto" : ""} />
-                      ))}
-                    </span>
-                    <small
-                      className="saldo-cena"
-                      aria-live="polite"
-                      key={g + "/" + u}
-                    >
-                      {g - u}/{g} usos
-                    </small>
-                  </span>
+                  <Insignia nome={t} grau={g} saldo={g - u} />
+                  <span>{t}</span>
                 </button>
                 {!ctrl && pode && (
                   <>
@@ -227,6 +210,7 @@ export function Tracos({
             aria-label={t + " Perdido"}
             onClick={() => abrir({ tipo: "perdido", nome: t, i: k })}
           >
+            <Insignia nome={t} grau={1} saldo={0} />
             <s>{t}</s>
             <small>Perdido</small>
           </button>
@@ -423,11 +407,46 @@ export function Tracos({
                     <small>
                       {info.proposta ? "Habilidade proposta" : "Confirmado"}
                     </small>
-                    <p>{info.texto}</p>
+                    <div className="arte-escolha">
+                      <Insignia
+                        nome={nome}
+                        grau={detalhe.tipo === "perdido" ? 1 : grau(f, i)}
+                        saldo={
+                          detalhe.tipo === "perdido"
+                            ? 0
+                            : grau(f, i) - usados(f, i)
+                        }
+                      />
+                      <p>{info.texto}</p>
+                    </div>
                   </>
                 )}
                 {detalhe.tipo === "perdido" ? (
-                  <p>A perda deste traço é permanente.</p>
+                  !ctrl && pode && f.tracos.length < 6 ? (
+                    <ConfirmarAcao
+                      titulo={"Restaurar " + nome + " no grau 1?"}
+                      confirmacao="Confirmar restauração"
+                      contexto={f}
+                      executar={() =>
+                        salvar(
+                          {
+                            perdidos: perdidos.filter((_, j) => j !== i),
+                            tracos: [...f.tracos, nome],
+                            graus: [...f.tracos.map((_, j) => grau(f, j)), 1],
+                            usosTracos: [
+                              ...f.tracos.map((_, j) => usados(f, j)),
+                              0,
+                            ],
+                          },
+                          true,
+                        )
+                      }
+                    >
+                      Forçar restauração
+                    </ConfirmarAcao>
+                  ) : (
+                    <p>A perda deste traço é permanente.</p>
+                  )
                 ) : (
                   <>
                     <strong>
@@ -460,7 +479,34 @@ export function Tracos({
                             </button>
                           </>
                         )}
-                        {!velha && grau(f, i) < 3 && (
+                        {!ctrl && grau(f, i) > 1 && (
+                          <ConfirmarAcao
+                            contexto={f}
+                            titulo={
+                              "Reduzir " +
+                              nome +
+                              " ao grau " +
+                              (grau(f, i) - 1) +
+                              "?"
+                            }
+                            confirmacao="Confirmar redução"
+                            executar={() =>
+                              salvar({
+                                graus: f.tracos.map(
+                                  (_, k) => grau(f, k) - Number(i === k),
+                                ),
+                                usosTracos: f.tracos.map((_, k) =>
+                                  k === i
+                                    ? Math.min(usados(f, k), grau(f, k) - 1)
+                                    : usados(f, k),
+                                ),
+                              })
+                            }
+                          >
+                            Reduzir grau
+                          </ConfirmarAcao>
+                        )}
+                        {(!velha || !ctrl) && grau(f, i) < 3 && (
                           <details>
                             <summary>Aumento de grau</summary>
                             <p>Somente por decisão do mestre.</p>

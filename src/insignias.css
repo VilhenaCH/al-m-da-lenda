@@ -1,0 +1,339 @@
+.insignia.insignia {
+  flex: none;
+  width: 44px;
+  height: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+.grade-insignias,
+.site .tags-tracos,
+.tags-tracos.tags-tracos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px 2px;
+  width: 100%;
+  align-items: start;
+}
+.grade-insignias button.peca,
+.tags-tracos button.peca {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  clip-path: none;
+  padding: 0 1px 3px;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #f0ede3;
+  font:
+    600 12px/1.22 "IBM Plex Mono",
+    monospace;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.peca.peca .insignia {
+  width: min(100%, 94px);
+}
+.tags-tracos .peca.peca .insignia {
+  width: min(100%, 80px);
+}
+.peca.peca::before {
+  display: none;
+}
+.peca.peca b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #ffbc52;
+  font-size: 26px;
+}
+.grade-insignias .peca:disabled {
+  opacity: 0.85;
+}
+.peca .insignia[data-estado="Usada"] ~ span {
+  color: #aaa99f;
+}
+.site[data-suave="true"] .peca .insignia {
+  transition:
+    transform 135ms ease-out,
+    filter 140ms;
+}
+.peca.peca:is(:focus-visible, :hover):enabled {
+  background: transparent;
+  color: #ffbc52;
+}
+@media (hover: hover) {
+  .peca:enabled:hover .insignia {
+    filter: brightness(1.22);
+  }
+  .site[data-suave="true"] .peca:enabled:hover .insignia {
+    transform: translateY(-2px) scale(1.05);
+  }
+}
+.site[data-suave="true"] .peca.peca:enabled:active .insignia {
+  transform: scale(0.91);
+}
+.arte-escolha {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.arte-escolha .insignia.insignia {
+  width: 84px;
+}
+.detalhe-selo {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding-top: 10px;
+}
+.detalhe-selo p {
+  margin: 0;
+}
+.detalhe-selo button {
+  width: 100%;
+}
+.lista-regras button:has(.insignia) {
+  padding: 6px;
+  gap: 9px;
+}
+.lista-regras button:has(.insignia) span {
+  flex: 1;
+}
+
+.tags-tracos .peca {
+  position: relative;
+}
+.site .perfil-detalhes .registro .tags-tracos button.peca {
+  justify-content: flex-start;
+  border: 0;
+  background: none;
+  padding: 0;
+  gap: 0;
+}
+.grupo-traco .uso-traco:has(.insignia) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.arte-escolha p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opcoes-marcas .insignia.insignia {
+  width: 50px;
+}
+.insignia {
+  vertical-align: middle;
+}
+.selecionar-traco .insignia.insignia {
+  width: 35px;
+}
+@media (max-width: 370px) {
+  .grade-insignias button.peca,
+  .tags-tracos button.peca {
+    font-size: 11px;
+    letter-spacing: -0.045em;
+  }
+}
+
+.edicao-escudo .modos-tracos.modos-escudo {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 0.8fr;
+  gap: 3px;
+}
+.edicao-escudo .modos-tracos.modos-escudo button {
+  min-width: 0;
+  padding: 4px;
+  font-size: 13px;
+}
+.pontos-mestre > div {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1fr auto 44px 44px;
+  gap: 6px;
+  margin: 3px 0;
+}
+.pontos-mestre > div:nth-child(1) strong {
+  color: #ff776b;
+}
+.pontos-mestre > div:nth-child(2) strong,
+.edicao-escudo .voltar-ajuste {
+  width: 100%;
+  margin-bottom: 6px;
+  color: #ffbc52;
+}
+.pontos-mestre > div:nth-child(3) strong {
+  color: #74d3c5;
+}
+.pontos-mestre span {
+  white-space: nowrap;
+}
+.pontos-mestre small {
+  display: inline;
+  color: #aaa;
+}
+
+.estigma {
+  display: grid;
+  grid-template-columns: minmax(78px, 1fr) minmax(132px, 1.6fr);
+  align-items: center;
+  gap: 15px;
+  padding: 17px 0;
+  margin-top: 12px;
+  border-block: 1px solid var(--line);
+  color: #74d3c5;
+}
+.tatuagem,
+.queda-pv,
+.informacao-jogada {
+  position: relative;
+}
+.tatuagem > svg {
+  width: 100%;
+  max-width: 135px;
+  height: auto;
+  display: block;
+}
+.exposicao {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 8px;
+}
+.exposicao span {
+  font-size: 13px;
+  color: #dfe9e5;
+}
+.exposicao div {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  transform: skewX(-16deg);
+  margin: 4px;
+}
+.exposicao i {
+  height: 10px;
+  background: #303b38;
+}
+.exposicao i[data-aceso="true"] {
+  background: currentColor;
+}
+.exposicao i[data-marco="true"] {
+  outline: 1px solid currentColor;
+  outline-offset: 1px;
+}
+.exposicao button svg {
+  width: 20px;
+  height: 20px;
+}
+.exposicao button {
+  min-width: 44px;
+  padding: 6px;
+}
+
+.exposicao span {
+  text-align: right;
+}
+.ruido {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 45%;
+  height: 15px;
+  overflow: hidden;
+  line-height: 1;
+  white-space: nowrap;
+  color: #74d3c5;
+  font:
+    700 12px/1 "IBM Plex Mono",
+    monospace;
+  animation: interferencia 180ms steps(4) both;
+}
+.ruido i {
+  display: block;
+  font-style: normal;
+}
+.ruido.explosao,
+.ruido.perigo {
+  top: -8px;
+  color: #ffbc52;
+  width: 100%;
+  text-align: right;
+}
+.ruido.perigo {
+  color: #ff5144;
+}
+.site[data-suave="true"] .tatuagem path[data-ramo="aceso"] {
+  animation: revelar-ramo 180ms both;
+  transform-origin: center;
+}
+@keyframes revelar-ramo {
+  from {
+    opacity: 0.48;
+    transform: scale(0.88);
+  }
+}
+@keyframes interferencia {
+  0% {
+    opacity: 0.4;
+    clip-path: inset(0 35% 0 0);
+  }
+  50% {
+    opacity: 0.95;
+    line-height: 0.5;
+    clip-path: inset(0);
+  }
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 80%);
+  }
+}
+.placa-origem {
+  background: #342613;
+  clip-path: polygon(0 0, 100% 0, 100% 73%, 50% 100%, 0 73%);
+  display: grid;
+  place-items: center;
+  width: 41px;
+  height: 46px;
+  color: #ffbc52;
+  padding-bottom: 5px;
+}
+.chapa-origem > button.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.chapa-origem button > svg:last-child {
+  margin-left: auto;
+}
+.chapa-origem button[aria-expanded="true"] > svg:last-child {
+  transform: rotate(180deg);
+}
+.site[data-suave="true"] .chapa-origem button > svg:last-child {
+  transition: transform 0.16s;
+}
+.vantagens h3 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.pontos-mestre > div > .acao-reversivel {
+  grid-column: 1/-1;
+}
+.pontos-mestre .acao-reversivel > button {
+  width: 100%;
+}

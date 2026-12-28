@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { useState } from "react";
 import { Busca } from "./Busca";
 import { Janela, normal, type Editor } from "./ui";
@@ -15,7 +16,6 @@ import {
 } from "./regras/condicoes";
 import { ChevronRight, Check, Estado } from "./Icones";
 import { type Controle, Publico } from "./Rolagens";
-import { tem } from "./regras/vantagens";
 
 export function Condicoes({
   f,
@@ -23,7 +23,13 @@ export function Condicoes({
   leitura = false,
   ctrl,
   verPavor = true,
-}: Editor & { leitura?: boolean; ctrl?: Controle; verPavor?: boolean }) {
+  mestre = false,
+}: Editor & {
+  leitura?: boolean;
+  ctrl?: Controle;
+  verPavor?: boolean;
+  mestre?: boolean;
+}) {
   const [aberta, abrir] = useState(false),
     [nome, ver] = useState<Condicao>(),
     [a, mudar] = useState<Atributo | "">(""),
@@ -126,7 +132,11 @@ export function Condicoes({
                             !cansaco &&
                             !!f.pv &&
                             !lista.includes(nome) && (
-                              <small>Inconsciência por queda exige 0 PV.</small>
+                              <small>
+                                {mestre
+                                  ? "O estado fica ativo até ser encerrado manualmente."
+                                  : "Inconsciência por queda exige 0 PV."}
+                              </small>
                             )}
                           {lista.includes(atual.nome) ? (
                             <button
@@ -142,21 +152,35 @@ export function Condicoes({
                               className="primary"
                               disabled={
                                 (nome === "Exausto" && !a) ||
-                                (nome === "Inconsciente" && !cansaco && !!f.pv)
+                                (!mestre &&
+                                  nome === "Inconsciente" &&
+                                  !cansaco &&
+                                  !!f.pv)
                               }
                               onClick={() => {
-                                alterar(
-                                  aplicar(
-                                    f,
-                                    atual.nome,
-                                    a || undefined,
-                                    cansaco,
-                                  ),
+                                const patch = aplicar(
+                                  f,
+                                  atual.nome,
+                                  a || undefined,
+                                  cansaco,
                                 );
+                                if (
+                                  mestre &&
+                                  nome === "Inconsciente" &&
+                                  !cansaco &&
+                                  f.pv
+                                )
+                                  patch.inconscienteManual = true;
+                                alterar(patch);
                                 fechar();
                               }}
                             >
-                              Aplicar condição
+                              {mestre &&
+                              nome === "Inconsciente" &&
+                              !cansaco &&
+                              !!f.pv
+                                ? "Forçar inconsciência"
+                                : "Aplicar condição"}
                             </button>
                           )}
                         </>
@@ -350,20 +374,8 @@ export function AjudaTrauma({
         checked={ajuda}
         onChange={(e) => mudar(e.target.checked)}
       />{" "}
+      <Insignia nome="Segura Minha Mão" />
       Segura Minha Mão · +2 com a reação de um aliado adjacente
     </label>
-  );
-}
-export function Apoio({ f, alterar }: Editor) {
-  const pode = tem(f, "Eu Pago a Conta");
-  if (!pode) return null;
-  return (
-    <button
-      className="wide"
-      disabled={f.adv < 1}
-      onClick={() => alterar({ adv: f.adv - 1 })}
-    >
-      Eu Pago a Conta · gastar 1 PA
-    </button>
   );
 }

@@ -9,7 +9,7 @@ import {
 } from "@testing-library/react";
 import type { Rede, Campanha, Remota } from "../src/campanha";
 import { Sessao, BarraCena, Gerenciar } from "../src/EscudoCena";
-import { nova } from "../src/regras/ficha";
+import { maxPV, nova } from "../src/regras/ficha";
 import { Mesa } from "../src/Mesa";
 
 const c: Campanha = {
@@ -265,7 +265,7 @@ it("fecha a edição do item que saiu da ficha quando o mestre alterou a grade",
   expect(screen.queryByRole("dialog") === null).toBe(true);
   expect(btn(/^Lanterna/)).toBeTruthy();
 });
-it("mestre pode subir o grau e registrar perda de trauma apenas com confirmação contínua", async () => {
+it("mestre pode subir o grau e registrar perda de trauma após confirmação simples", async () => {
   const alvo = {
     ...r,
     f: { ...r.f, marcas: [{ nome: "Escuro", perdida: false }] },
@@ -344,4 +344,118 @@ it("aceita sessão zero, impede números fracionários e mantém a cena", async 
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   expect(definirSessao).toHaveBeenCalledWith(c, 0);
   expect(conduzir).not.toHaveBeenCalled();
+});
+
+it("concede fora de Interlúdio e desfaz a revisão certa", async () => {
+  const tela = (alvo: Remota) => (
+    <Gerenciar r={alvo} c={c} rede={rede} uid="gm" />
+  );
+  const a = render(tela(r));
+  click(/Gerenciar/);
+  click(/^Vantagens$/);
+  click(/Conceder Vantagem/);
+  click(/^Família$/);
+  click(/Confirmar concessão$/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  const p = gerenciar.mock.calls[0][2];
+  expect(p.vantagens).toEqual(["Família"]);
+  const proxima = { ...r, revisao: 3, f: { ...r.f, ...p } };
+  a.rerender(tela(proxima));
+  click(/Desfazer/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));
+  expect(gerenciar.mock.calls[1][2].vantagens).toBeUndefined();
+});
+it("pede nova confirmação para repor um saldo que mudou", async () => {
+  const a = render(<Gerenciar r={r} c={c} rede={rede} uid="gm" />);
+  click(/Gerenciar/);
+  click(/Aumentar PA/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      r,
+      expect.objectContaining({ adv: 1 }),
+    ),
+  );
+  a.rerender(
+    <Gerenciar
+      r={{ ...r, revisao: 4, f: { ...r.f, adv: 2 } }}
+      c={c}
+      rede={rede}
+      uid="gm"
+    />,
+  );
+  expect(screen.queryByRole("button", { name: /Desfazer/ })).toBeNull();
+  click(/Revisar ajuste/);
+  expect(gerenciar).toHaveBeenCalledTimes(1);
+  click(/Confirmar reposição/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenLastCalledWith(
+      c,
+      expect.anything(),
+      expect.objectContaining({ adv: 0 }),
+    ),
+  );
+});
+it("desfaz PA sem mexer no PV alterado pelo jogador", async () => {
+  const tela = (alvo: Remota) => (
+    <Gerenciar r={alvo} c={c} rede={rede} uid="gm" />
+  );
+  const a = render(tela(r));
+  click(/Gerenciar/);
+  click(/Aumentar PA/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  a.rerender(tela({ ...r, revisao: 4, f: { ...r.f, adv: 1, pv: 7 } }));
+  click(/Desfazer/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));
+  const p = gerenciar.mock.calls[1][2];
+  expect(p.adv).toBe(0);
+  expect(p).not.toHaveProperty("pv");
+});
+it("o mestre confirma antes de exceder os PV máximos", async () => {
+  const pv = maxPV(r.f);
+  render(
+    <Gerenciar r={{ ...r, f: { ...r.f, pv } }} c={c} rede={rede} uid="gm" />,
+  );
+  click(/Gerenciar/);
+  expect(btn(/Aumentar PV/).disabled).toBe(true);
+  click(/Forçar \+1 PV/);
+  expect(gerenciar).not.toHaveBeenCalled();
+  click(/Confirmar PV/);
+  await waitFor(() =>
+    expect(gerenciar).toHaveBeenCalledWith(
+      c,
+      expect.anything(),
+      expect.objectContaining({ pv: pv + 1 }),
+    ),
+  );
+});
+
+it("permite inconsciência manual acima de zero PV até o mestre encerrar", async () => {
+  const { ativas, encerrar } = await import("../src/regras/condicoes");
+  const alvo = { ...r, f: { ...r.f, pv: 4 } };
+  render(<Gerenciar r={alvo} c={c} rede={rede} uid="gm" />);
+  click(/Gerenciar/);
+  click(/^Condições/);
+  click(/^Inconsciente/);
+  click(/Forçar inconsciência/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  const f = { ...alvo.f, ...gerenciar.mock.calls[0][2] };
+  expect(ativas(f)).toContain("Inconsciente");
+  expect(ativas({ ...f, ...encerrar(f, "Inconsciente") })).not.toContain(
+    "Inconsciente",
+  );
+});
+it("o Bolso de Emergência é configurável pelo escudo no Interlúdio", () => {
+  const alvo = { ...r, f: { ...r.f, vantagens: ["Bolso de Emergência"] } };
+  render(
+    <Gerenciar
+      r={alvo}
+      c={{ ...c, cena: { numero: 2, tipo: "Interlúdio", pavor: "" } }}
+      rede={rede}
+      uid="gm"
+    />,
+  );
+  click(/Gerenciar/);
+  click(/^Itens$/);
+  expect(screen.getByText(/Escolha dois itens diferentes/)).toBeTruthy();
 });

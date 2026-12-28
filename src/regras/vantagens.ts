@@ -83,7 +83,7 @@ export const vantagens = [
 ] as const;
 export type Vantagem = (typeof vantagens)[number]["nome"];
 export function vagas(f: Ficha) {
-  return f.vantagens?.length
+  return f.vantagens && (f.vantagens.length || f.pronta)
     ? [...f.vantagens]
     : Array<string>(Math.min(6, Math.max(1, f.evolucao || 0))).fill("");
 }
@@ -112,6 +112,7 @@ export function definir(
   permanente: boolean,
   somar: boolean,
   interludio: boolean,
+  forcar = false,
 ): Partial<Ficha> {
   const lista = vagas(f),
     anterior = lista[i],
@@ -127,11 +128,12 @@ export function definir(
     throw Error("Selecione uma Vantagem disponível.");
   const preenchendo = anterior === "";
   if (
+    !forcar &&
     !preenchendo &&
     (!interludio || !chave || f.avancos?.includes(chave) || lista.includes(""))
   )
     throw Error("Aguarde o próximo Interlúdio.");
-  if (anterior && f.permanentes?.includes(anterior))
+  if (!forcar && anterior && f.permanentes?.includes(anterior))
     throw Error("Esta Vantagem é permanente.");
   lista[i] = nome;
   const patch: Partial<Ficha> = {
@@ -148,17 +150,75 @@ export function definir(
         : anterior === "Treino Pesado"
           ? false
           : (f.somarTreino ?? null),
-    ...(!preenchendo
+    ...(!forcar && !preenchendo
       ? { ultimoAvanco: chave, avancos: registrarIntervalo(f.avancos, chave) }
       : {}),
   };
+  if (anterior) {
+    patch.permanentes = patch.permanentes?.filter((x) => x !== anterior);
+    patch.sinais = limparSinal(f, anterior);
+  }
   if (anterior === "Bolso de Emergência") {
     if (
+      !forcar &&
       f.itens.reduce((s, x) => s + (x.local === "bolso" ? x.espacos : 0), 0) > 4
     )
       throw Error("Libere espaço nos bolsos antes de trocar esta Vantagem.");
     patch.itens = f.itens.map((i) => ({ ...i, emergencia: false }));
   }
-  if (f.pronta) patch.pv = Math.min(f.pv, maxPV({ ...f, ...patch }));
+  const novoMaximo = maxPV({ ...f, ...patch });
+  if (f.pronta && novoMaximo < maxPV(f)) patch.pv = Math.min(f.pv, novoMaximo);
   return patch;
+}
+
+function limparSinal(f: Ficha, nome: string) {
+  const sinais = { ...f.sinais };
+  delete sinais[nome];
+  return sinais;
+}
+export function retirarVantagem(f: Ficha, i: number): Partial<Ficha> {
+  const lista = vagas(f),
+    anterior = lista[i];
+  if (!anterior) return {};
+  lista.splice(i, 1);
+  const p: Partial<Ficha> = {
+    vantagens: lista,
+    evolucao: lista.length,
+    permanentes: (f.permanentes ?? []).filter((x) => x !== anterior),
+    sinais: limparSinal(f, anterior),
+  };
+  if (anterior === "Bolso de Emergência")
+    p.itens = f.itens.map((item) => ({ ...item, emergencia: false }));
+  if (anterior === "Treino Pesado") {
+    p.somarTreino = null;
+    const novoMaximo = maxPV({ ...f, ...p });
+    if (novoMaximo < maxPV(f)) p.pv = Math.min(f.pv, novoMaximo);
+  }
+  return p;
+}
+export function prazo(f: Ficha, sessao: number, duracao: string) {
+  const chave = chaveIntervalo(f);
+  return duracao === "Cena"
+    ? chave
+    : duracao === "Sessão"
+      ? chave.split("/")[0] + "#" + sessao
+      : "";
+}
+export function sinal(
+  f: Ficha,
+  nome: string,
+  sessao = 1,
+): import("../Insignia").Estado {
+  const s = f.sinais?.[nome];
+  if (
+    s &&
+    (!s.prazo ||
+      s.prazo === prazo(f, sessao, "Sessão") ||
+      s.prazo === chaveIntervalo(f))
+  )
+    return s.estado;
+  if (nome === "Bolso de Emergência" && f.bolsos?.includes(chaveIntervalo(f)))
+    return "Usada";
+  if (nome === "Treino Pesado" && f.pronta) return "Ativa";
+  return "Disponível";
 }

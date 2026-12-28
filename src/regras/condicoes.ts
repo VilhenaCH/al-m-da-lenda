@@ -251,6 +251,7 @@ function persistidas(f: Ficha) {
     (n) =>
       !derivadas.includes(n) &&
       (n !== "Inconsciente" ||
+        f.inconscienteManual ||
         (f.porCansaco ? f.fimCena === chaveIntervalo(f) : !f.pv)) &&
       (!deCena.includes(n) || !f.fimCena || f.fimCena === chaveIntervalo(f)),
   );
@@ -282,7 +283,10 @@ export function aplicar(
     condicoes: [...lista, nome],
     fimCena: chaveIntervalo(f),
   };
-  if (nome === "Inconsciente") patch.porCansaco = porCansaco;
+  if (nome === "Inconsciente") {
+    patch.porCansaco = porCansaco;
+    if (f.inconscienteManual) patch.inconscienteManual = false;
+  }
   if (nome === "Exausto") {
     if (!atributo) throw Error("Indique a causa da exaustão.");
     patch.exausto = atributo;
@@ -293,6 +297,9 @@ export function aplicar(
 export function encerrar(f: Ficha, nome: Condicao): Partial<Ficha> {
   return {
     condicoes: persistidas(f).filter((x) => x !== nome),
+    ...(nome === "Inconsciente" && f.inconscienteManual
+      ? { inconscienteManual: false }
+      : {}),
     ...(nome === "Ferimento temporário" ? { ferimento: "" as const } : {}),
   };
 }
@@ -359,7 +366,7 @@ export function descanso(f: Ficha): Partial<Ficha> {
   const curar: Condicao[] = ["Sangrando", "Fatigado", "Exausto"];
   if (f.ferimento) curar.push("Ferimento temporário");
   return {
-    pv: maxPV(f),
+    pv: Math.max(f.pv, maxPV(f)),
     pausa: false,
     ferimento: "",
     condicoes: persistidas(f).filter((x) => !curar.includes(x)),
@@ -369,7 +376,7 @@ export function pausa(f: Ficha, valor: number) {
   const cura = persistidas(f).includes("Doente")
     ? Math.floor(valor / 2)
     : valor;
-  const pv = Math.min(maxPV(f), f.pv + cura);
+  const pv = Math.max(f.pv, Math.min(maxPV(f), f.pv + cura));
   const excedente = tem(f, "Eu Descanso Depois")
     ? Math.max(0, f.pv + cura - pv)
     : 0;

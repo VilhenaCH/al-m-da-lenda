@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { Busca } from "./Busca";
 import { tem, chaveIntervalo } from "./regras/vantagens";
 import { motion } from "motion/react";
@@ -488,7 +489,9 @@ function Bolso({ f, alterar, pode }: Editor & { pode: boolean }) {
     }
   return (
     <div className="efeito">
-      <strong>Bolso de Emergência</strong>
+      <strong>
+        <Insignia nome="Bolso de Emergência" /> Bolso de Emergência
+      </strong>
       <small>
         {pode
           ? "Escolha dois itens diferentes de 1 espaço nos bolsos."

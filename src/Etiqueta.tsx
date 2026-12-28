@@ -1,8 +1,9 @@
+import { Insignia } from "./Insignia";
 import { motion, useIsPresent } from "motion/react";
 import { useAjustes } from "./Ajustes";
 import { mola } from "./Movimento";
 import { useRealce } from "./Transicoes";
-import { grau, usados, dadoTraco } from "./regras/identidade";
+import { grau, usados, dadoTraco, tracos } from "./regras/identidade";
 import type { Ficha } from "./regras/ficha";
 
 export function Etiqueta({
@@ -39,17 +40,20 @@ export function Etiqueta({
       inert={!presente}
       aria-hidden={!presente}
       type="button"
-      className="tag-traco"
+      className="tag-traco peca"
       data-gasto={saldo <= 0}
       aria-label={titulo}
-      title={titulo + " · d" + dadoTraco(f, i)}
+      title={[
+        titulo + " · d" + dadoTraco(f, i),
+        tracos.find((t) => t.nome === f.tracos[i])?.texto,
+      ]
+        .filter(Boolean)
+        .join(" · ")}
       onClick={abrir}
     >
       <span ref={realce} aria-hidden="true" className="realce" />
+      <Insignia nome={f.tracos[i]} grau={g} saldo={saldo} />
       <span>{f.tracos[i]}</span>
-      <b aria-live="polite">
-        {saldo}/{g}
-      </b>
     </motion.button>
   );
 }

@@ -6,6 +6,12 @@ Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e Ty
 
 ## Playtest 01 · Regras de 28/12
 
+[Ver a ficha no celular, no PC e no escudo](docs/design/2026-12-28-insignias/#como-conferir-na-ficha)
+
+- **Perfil** — Os entalhes no topo dos traços mostram o grau. Na base, cada losango preenchido é um uso restante. Toque no símbolo para consultar a regra.
+- **Evolução** — Os seis losangos são as vagas de Vantagens. No celular, abra **Recursos → Evolução**. O Estigma ganha um ramo a cada ponto de Exposição.
+- **Escudo → Gerenciar** — Com edição liberada, o mestre ajusta os recursos e pode desfazer o último ajuste. Em **Vantagens**, toque na peça para marcar um estado por cena, por sessão ou até remover. Em **Itens**, configure o Bolso de Emergência no Interlúdio.
+
 - **Criação** — Em **Toques finais**, escolha uma das 16 Vantagens. Quem já tinha uma ficha pode identificar as escolhas antigas em **Evolução**. Preencher essas vagas preserva o avanço da cena.
 - **Interlúdio** — O mestre muda o tipo de cena no escudo. Cada personagem pode adicionar ou trocar uma Vantagem, até seis espaços. Escolha a nova Vantagem e confirme a troca. Alterar a sessão ou reabrir o mesmo Interlúdio mantém a escolha feita. Na ficha solo, use **Evolução → Abrir Interlúdio**. Avance a cena para renovar a escolha.
 - **Condições** — Abra **Condições** no Perfil ou no escudo. Quando o teste depender da visão, da audição ou do foco, indique o contexto. A ficha mostra a DT com a maior penalidade aplicável. Por exemplo, com Doente e Fatigado, um teste de Corpo + Mobilidade com DT 9 passa a DT 11.

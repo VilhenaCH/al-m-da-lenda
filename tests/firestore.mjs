@@ -210,9 +210,22 @@ test("Visibilidade e delegação independentes, sem escalada de privilégios", a
   await assertFails(salvar(gm, 5, { edicao: "grupo" }));
   const ativa = { ...alvo, revisao: 4, f: { ...vinculada, edicao: "mestre" } };
   await assertSucceeds(
-    campanha(gm).gerenciar(c, ativa, { usosTracos: [1], ...medo }),
+    campanha(gm).gerenciar(c, ativa, {
+      usosTracos: [1],
+      vantagens: ["Família"],
+      adv: 3,
+      pv: 9,
+      sinais: { Família: { estado: "Ativa", prazo: "" } },
+      ...medo,
+    }),
   );
   await assert.rejects(campanha(gm).gerenciar(c, ativa, { usosTracos: [0] }));
+  assert.deepEqual((await getDoc(ref(dono))).data().ficha.vantagens, [
+    "Família",
+  ]);
+  await assert.rejects(
+    campanha(gm).gerenciar(c, { ...ativa, revisao: 5 }, { edicao: "grupo" }),
+  );
   assert.deepEqual((await getDoc(ref(dono))).data().ficha.usosTracos, [1]);
   await assertFails(salvar(dono, 6, { ...medo, pavor: 12, edicao: "mestre" }));
   await assertSucceeds(salvar(dono, 6, { privada: false, edicao: "grupo" }));

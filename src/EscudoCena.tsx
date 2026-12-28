@@ -1,3 +1,7 @@
+import { ConfirmarAcao } from "./ConfirmarAcao";
+import { Vantagens } from "./Vantagens";
+import { maxPV, type Ficha } from "./regras/ficha";
+import { chaveIntervalo } from "./regras/vantagens";
 import { Condicoes } from "./Condicoes";
 import { useAjustes } from "./Ajustes";
 import { Expansao, Presenca } from "./Movimento";
@@ -298,7 +302,16 @@ export function Gerenciar({
 }) {
   const { suave } = useAjustes();
   const [aberto, abrir] = useState(false),
-    [itens, mostrar] = useState(false);
+    [modo, mostrar] = useState("Traços"),
+    [volta, lembrar] = useState<{
+      chave: string;
+      revisao: number;
+      antes: Partial<Ficha>;
+      depois: Partial<Ficha>;
+    }>();
+  const chave = JSON.stringify([c.id, c.cena, c.sessao, r.dono, r.f.id]);
+  const undo =
+    volta?.chave === chave && volta.revisao <= r.revisao ? volta : null;
   const { ocupado, executar, erro } = useComando();
   const f = useMemo(() => emCena(r.f, c), [r.f, c]);
   const ativacao = c.cena?.pavor;
@@ -311,7 +324,38 @@ export function Gerenciar({
     );
   function alterar(p: Partial<typeof f>) {
     if (r.salvando) return;
-    return executar(() => rede.gerenciar(c, r, gravarCena(f, p)));
+    const campos = (Object.keys(p) as (keyof Ficha)[]).filter(
+      (k) => JSON.stringify(p[k]) !== JSON.stringify(f[k]),
+    );
+    if (!campos.length) return;
+    const antes = Object.fromEntries(campos.map((k) => [k, f[k]]));
+    // Usos e graus dependem da ordem dos traços, e as marcas da lista de Vantagens.
+    const dependencias: (keyof Ficha)[] = [];
+    if ("usosTracos" in p || "graus" in p) dependencias.push("tracos", "graus");
+    if ("sinais" in p || "permanentes" in p) dependencias.push("vantagens");
+    const depois = Object.fromEntries(
+      [...campos, ...dependencias].map((k) => [k, k in p ? p[k] : f[k]]),
+    );
+    return executar(async () => {
+      await rede.gerenciar(c, r, gravarCena(f, p));
+      lembrar({ chave, revisao: r.revisao + 1, antes, depois });
+    });
+  }
+  const campos = undo ? (Object.keys(undo.depois) as (keyof Ficha)[]) : [];
+  const conflito =
+    undo &&
+    campos.some((k) => JSON.stringify(undo.depois[k]) !== JSON.stringify(f[k]));
+  const ponto =
+    campos.length === 1 &&
+    (campos[0] === "adv" || campos[0] === "pv" || campos[0] === "exposicao")
+      ? campos[0]
+      : null;
+  function desfazer() {
+    if (!undo || r.salvando) return;
+    return executar(async () => {
+      await rede.gerenciar(c, r, gravarCena(f, undo.antes));
+      lembrar(undefined);
+    });
   }
   const medo = f.pavor ?? 0;
   function ajustar(d: number) {
@@ -363,6 +407,86 @@ export function Gerenciar({
                 disabled={ocupado || r.salvando}
                 aria-label={"Recursos de " + f.nome}
               >
+                {undo &&
+                  (!conflito ? (
+                    <button className="voltar-ajuste" onClick={desfazer}>
+                      Desfazer último ajuste
+                    </button>
+                  ) : ponto ? (
+                    <ConfirmarAcao
+                      contexto={r.revisao}
+                      titulo={`${ponto === "pv" ? "PV" : ponto === "adv" ? "PA" : "Exposição"} mudou para ${f[ponto] ?? 0}. Voltar a ${undo.antes[ponto] ?? 0}?`}
+                      icone={<SlidersHorizontal />}
+                      confirmacao="Confirmar reposição"
+                      executar={desfazer}
+                    >
+                      Revisar ajuste
+                    </ConfirmarAcao>
+                  ) : (
+                    <small role="status">
+                      O mesmo recurso mudou depois do ajuste. Corrija
+                      manualmente para preservar a edição mais recente.
+                    </small>
+                  ))}
+                <div className="pontos-mestre">
+                  {(
+                    [
+                      ["PV", "pv", maxPV(f)],
+                      ["PA", "adv", 5],
+                      ["Exposição", "exposicao", 6],
+                    ] as const
+                  ).map(([label, k, limite]) => {
+                    const n = f[k] ?? 0;
+                    const ajustarPonto = (delta: number) =>
+                      alterar({
+                        [k]: n + delta,
+                        ...(k === "pv" && n === 0 && delta === 1 && f.condicoes
+                          ? {
+                              condicoes: f.condicoes.filter(
+                                (x) =>
+                                  x !== "Morrendo" &&
+                                  (x !== "Inconsciente" ||
+                                    f.porCansaco ||
+                                    f.inconscienteManual),
+                              ),
+                            }
+                          : {}),
+                      });
+                    return (
+                      <div key={k}>
+                        <strong>{label}</strong>
+                        <span>
+                          {n} <small>/ {limite}</small>
+                        </span>
+                        <button
+                          aria-label={"Reduzir " + label}
+                          disabled={n <= 0}
+                          onClick={() => ajustarPonto(-1)}
+                        >
+                          <Minus />
+                        </button>
+                        <button
+                          aria-label={"Aumentar " + label}
+                          disabled={n >= limite}
+                          onClick={() => ajustarPonto(1)}
+                        >
+                          <Plus />
+                        </button>
+                        {k === "pv" && n >= limite && n < 32 && (
+                          <ConfirmarAcao
+                            contexto={r.revisao}
+                            titulo={`Forçar ${n + 1} PV acima do máximo de ${limite}?`}
+                            icone={<Plus />}
+                            confirmacao="Confirmar PV"
+                            executar={() => ajustarPonto(1)}
+                          >
+                            Forçar +1 PV
+                          </ConfirmarAcao>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
                 {ativacao && (
                   <div className="recurso-escudo">
                     {medo ? (
@@ -402,19 +526,67 @@ export function Gerenciar({
                     )}
                   </div>
                 )}
-                <Condicoes f={f} alterar={alterar} />
-                <div className="modos-tracos">
-                  <button aria-pressed={!itens} onClick={() => mostrar(false)}>
-                    Traços e traumas
-                  </button>
-                  <button aria-pressed={itens} onClick={() => mostrar(true)}>
-                    Itens
-                  </button>
+                <Condicoes mestre f={f} alterar={alterar} />
+                <div className="modos-tracos modos-escudo">
+                  {["Traços", "Vantagens", "Itens"].map((nome) => (
+                    <button
+                      key={nome}
+                      aria-pressed={nome === modo}
+                      onClick={() => mostrar(nome)}
+                    >
+                      {nome}
+                    </button>
+                  ))}
                 </div>
-                {itens ? (
+                {modo === "Vantagens" ? (
+                  <>
+                    <Vantagens
+                      key={r.revisao}
+                      mestre
+                      f={f}
+                      alterar={alterar}
+                      sessao={c.sessao}
+                    />
+                    {c.cena?.tipo === "Interlúdio" &&
+                      f.avancos?.includes(chaveIntervalo(f)) && (
+                        <button
+                          onClick={() =>
+                            alterar({
+                              avancos: f.avancos?.filter(
+                                (k) => k !== chaveIntervalo(f),
+                              ),
+                              ultimoAvanco: "",
+                            })
+                          }
+                        >
+                          Reabrir escolha de Vantagem
+                        </button>
+                      )}
+                  </>
+                ) : modo === "Itens" ? (
                   <>
                     <Recursos f={f} alterar={alterar} />
-                    <Inventario key={r.revisao} f={f} alterar={alterar} />
+                    {c.cena?.tipo === "Interlúdio" &&
+                      f.bolsos?.includes(chaveIntervalo(f)) && (
+                        <button
+                          onClick={() =>
+                            alterar({
+                              bolsos: f.bolsos?.filter(
+                                (k) => k !== chaveIntervalo(f),
+                              ),
+                              ultimoBolso: "",
+                            })
+                          }
+                        >
+                          Reabrir Bolso de Emergência
+                        </button>
+                      )}
+                    <Inventario
+                      key={r.revisao}
+                      f={f}
+                      alterar={alterar}
+                      interludio={c.cena?.tipo === "Interlúdio"}
+                    />
                   </>
                 ) : (
                   <Tracos

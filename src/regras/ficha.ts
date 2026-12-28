@@ -44,9 +44,14 @@ export type Ficha = {
   exposicao: number;
   evolucao: number;
   vantagens?: string[];
+  sinais?: Record<
+    string,
+    { estado: import("../Insignia").Estado; prazo: string }
+  >;
   permanentes?: string[];
   somarTreino?: boolean | null;
   porCansaco?: boolean;
+  inconscienteManual?: boolean;
   avancos?: string[];
   bolsos?: string[];
   interludioSolo?: boolean;

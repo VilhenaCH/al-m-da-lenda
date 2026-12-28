@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { semReacao, deslocamento, penalidade } from "./regras/condicoes";
 import { tem, vantagens } from "./regras/vantagens";
 import { manobras } from "./regras/jogada";
@@ -111,9 +112,13 @@ export function Ataques({ f, alterar, ctrl }: Props) {
         <details className="defesa">
           <summary>Vantagens em ação</summary>
           {especiais.map((v) => (
-            <p key={v.nome}>
-              <strong>{v.nome}</strong> · {v.texto}
-            </p>
+            <details key={v.nome}>
+              <summary>
+                <Insignia nome={v.nome} />
+                {v.nome}
+              </summary>
+              <p>{v.texto}</p>
+            </details>
           ))}
         </details>
       )}
@@ -156,6 +161,7 @@ export function Ataques({ f, alterar, ctrl }: Props) {
               checked={pernas}
               onChange={(e) => usarPernas(e.target.checked)}
             />{" "}
+            <Insignia nome="Jogo de Pernas" />
             Jogo de Pernas · Esquiva com Corpo + Mobilidade · DT{" "}
             {dt + ajusteDT[mult] + penalidade(f, "Corpo", "Mobilidade")}
           </label>
@@ -194,6 +200,7 @@ export function Ataques({ f, alterar, ctrl }: Props) {
               checked={esforco}
               onChange={(e) => usarEsforco(e.target.checked)}
             />{" "}
+            <Insignia nome="Vem pro Chão" />
             Vem pro Chão · Derrubar com Corpo + Esforço
           </label>
         )}
@@ -230,6 +237,7 @@ export function Ataques({ f, alterar, ctrl }: Props) {
               checked={semKit}
               onChange={(e) => dispensar(e.target.checked)}
             />{" "}
+            <Insignia nome="Mãos Vazias" />
             Mãos Vazias · sem kit, DT +2
           </label>
         )}

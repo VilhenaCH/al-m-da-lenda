@@ -1,3 +1,4 @@
+import { Insignia } from "./Insignia";
 import { Vantagens } from "./Vantagens";
 import { Grade, useIndicador } from "./Transicoes";
 import { EscolhaTracos } from "./EscolhaTracos";
@@ -384,7 +385,10 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                   </p>
                 ))}
                 <h3>Vantagem inicial</h3>
-                <p>{f.vantagens?.[0] || "Pendente"}</p>
+                <div className="arte-escolha">
+                  <Insignia nome={f.vantagens?.[0] ?? ""} />
+                  <p>{f.vantagens?.[0] || "Pendente"}</p>
+                </div>
                 <h3>Traços</h3>
                 {f.tracos.map((t, j) => (
                   <p key={j}>

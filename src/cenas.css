@@ -112,9 +112,6 @@
 .edicao-escudo fieldset {
   min-width: 0;
 }
-.edicao-escudo .modos-tracos {
-  grid-template-columns: 3fr 2fr;
-}
 .edicao-escudo .recurso-escudo,
 .edicao-escudo .grupo-traco {
   margin-bottom: 8px;
@@ -176,9 +173,6 @@
   .edicao-escudo {
     padding: 8px;
   }
-  .edicao-escudo .modos-tracos {
-    grid-template-columns: 2fr 1fr;
-  }
   .edicao-escudo .grupo-traco .uso-traco {
     flex-wrap: wrap;
     gap: 2px;
@@ -195,7 +189,8 @@
     flex-wrap: wrap;
   }
   .edicao-escudo .recurso-escudo strong {
-    flex-basis: 100%;
+    flex-basis: max-content;
+    font-size: 13px;
   }
 }
 .saldo-cena {

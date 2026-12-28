@@ -207,7 +207,19 @@ export function campanha(db: Firestore) {
     async gerenciar(c: Campanha, r: Remota, patch: Partial<Ficha>) {
       const alvo = doc(fichas(r.dono), r.f.id);
       const campos = [
+        "pv",
+        "exposicao",
+        "vantagens",
+        "permanentes",
+        "somarTreino",
+        "evolucao",
+        "sinais",
+        "bolsos",
+        "avancos",
+        "ultimoAvanco",
+        "ultimoBolso",
         "porCansaco",
+        "inconscienteManual",
         "condicoes",
         "exausto",
         "ferimento",
@@ -237,6 +249,7 @@ export function campanha(db: Firestore) {
           !mesa ||
           mesa.encerrando ||
           mesa.mestre !== c.mestre ||
+          mesa.sessao !== c.sessao ||
           !mesmaCena(mesa.cena, c.cena)
         )
           throw Error("A cena mudou. Confira a mesa.");
@@ -254,8 +267,12 @@ export function campanha(db: Firestore) {
           throw Error(
             "A ficha mudou. Confira os valores antes de tentar novamente.",
           );
+        // Desfazer também restaura a ausência de campos opcionais em fichas antigas.
+        const ficha = { ...dados.ficha, ...patch };
+        for (const k of Object.keys(patch))
+          if (ficha[k] === undefined) delete ficha[k];
         tx.update(alvo, {
-          ficha: { ...dados.ficha, ...patch },
+          ficha,
           revisao: dados.revisao + 1,
         });
       });

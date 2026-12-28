@@ -14,18 +14,6 @@
 .efeito p {
   margin: 0;
 }
-.trilha-vantagens {
-  display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 4px;
-}
-.trilha-vantagens i {
-  background: var(--line);
-  height: 4px;
-}
-.trilha-vantagens i[data-ativa="true"] {
-  background: #ffbf56;
-}
 .efeito {
   padding: 12px;
   background: var(--bg);

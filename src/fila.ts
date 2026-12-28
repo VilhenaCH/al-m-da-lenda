@@ -37,7 +37,11 @@ export function enfileirar(
     patch = {
       ...patch,
       condicoes: condicoes.filter(
-        (n) => n !== "Morrendo" && (n !== "Inconsciente" || cansaco),
+        (n) =>
+          n !== "Morrendo" &&
+          (n !== "Inconsciente" ||
+            cansaco ||
+            (patch.inconscienteManual ?? base.inconscienteManual)),
       ),
     };
   }

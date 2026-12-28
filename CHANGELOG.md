@@ -6,6 +6,14 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 28/12/2026
 
+### Insígnias e ajustes do mestre · Codex · OpenAI
+
+- [Capturas da ficha e do escudo](docs/design/2026-12-28-insignias/#como-conferir-na-ficha). Foram implementados 16 símbolos de Vantagens, 19 de traços, estados visuais e seis encaixes. Eu Pago a Conta mostra quem assume a consequência.
+- O Estigma cresce com a Exposição. Sinais ASCII breves acompanham Estigma, explosões e queda a zero PV, respeitando a preferência de movimento.
+- O mestre pode ajustar pontos, condições, traços e Vantagens nas fichas autorizadas. O painel preserva alterações independentes ao desfazer e pede confirmação para substituir um saldo alterado.
+- O Interlúdio permite reabrir separadamente a escolha de Vantagem e a do Bolso de Emergência. O escudo também permite selecionar os itens.
+- A regra da Origem abre visível na ficha. O jogador pode recolhê-la.
+
 ### Confirmações e revisão do playtest · Codex · OpenAI
 
 - No inventário, a [confirmação de remoção em 320 px](docs/design/2026-12-28-insignias/remocao320.png) ocupa o espaço das ações do item, com o ícone do modelo e dois botões alinhados. Cancelar restaura o foco. Fotos e perdas de traços também usam confirmação no próprio painel.
