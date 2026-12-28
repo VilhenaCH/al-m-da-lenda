@@ -1,3 +1,4 @@
+import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
 import { useState } from "react";
@@ -15,12 +16,14 @@ import { Segurar } from "./Segurar";
 import { Dices } from "./Icones";
 import { Publico, type Controle } from "./Rolagens";
 export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
+  const [ajuda, ajudar] = useState(false);
   const [det, abrir] = useState<{ trauma: boolean; i: number; nome: string }>();
   const ts = marcas(f);
   const i = det?.i ?? -1;
   const nome = det?.trauma ? ts[i]?.nome : f.tracos[i];
   const info = tracos.find((t) => chave(t.nome) === chave(nome ?? ""));
   function fechar() {
+    ajudar(false);
     abrir(undefined);
   }
   return (
@@ -89,11 +92,19 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                 {ctrl.dona && !ts[i].perdida && !f.superados?.includes(i) && (
                   <>
                     <p>Uma ação principal · Garra pura contra DT 9.</p>
+                    <AjudaTrauma ajuda={ajuda} mudar={ajudar} />
                     <Publico ctrl={ctrl} />
                     <button
                       disabled={ctrl.bloqueado}
                       onClick={() => {
-                        if (ctrl.lancar({ tipo: "superar", nome, indice: i }))
+                        if (
+                          ctrl.lancar({
+                            tipo: "superar",
+                            nome,
+                            indice: i,
+                            ...(ajuda ? { ajuda } : {}),
+                          })
+                        )
                           fechar();
                       }}
                     >

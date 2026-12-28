@@ -201,7 +201,12 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   fireEvent.change(screen.getByLabelText(/Nome do sobrevivente/), {
     target: { value: "Lia" },
   });
+  expect((botao(/Continuar/) as HTMLButtonElement).disabled).toBe(true);
+  clicar(/^Escolher Vantagem/);
+  clicar(/^Jogo de Pernas/);
+  clicar(/Confirmar Vantagem/);
   clicar(/Continuar/);
+  expect(screen.getByText("Jogo de Pernas")).toBeTruthy();
   clicar(/Finalizar/);
   expect(screen.getByText("Lia")).toBeTruthy();
   clicar(/^Investigação/);

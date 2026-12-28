@@ -102,11 +102,92 @@
     gap: 6px;
   }
   .filtro-acervo label {
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 10px;
   }
   .filtro-acervo + .catalogo {
     max-height: min(50dvh, calc(100dvh - 240px));
+  }
+}
+.condicoes {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  margin: 10px 0;
+}
+.condicoes .abrir-condicoes {
+  justify-content: flex-start;
+  margin: 0;
+  gap: 9px;
+}
+.abrir-condicoes svg:last-child {
+  margin-left: auto;
+}
+.condicoes .defesa button,
+.acao-regra {
+  margin: 8px 0;
+}
+.condicoes .lista-regras small {
+  display: block;
+}
+.site .habilidade .penalidade {
+  display: block;
+  color: #ffc264;
+  font-size: 11px;
+  margin: 0;
+}
+.site label.contexto-estado {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  text-align: left;
+  line-height: 1.4;
+  font-size: 13px;
+}
+.site label.contexto-estado input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin: 0;
+}
+.acao-regra button {
+  width: 100%;
+}
+.efeito p {
+  line-height: 1.55;
+}
+.lista-regras button span {
+  min-width: 0;
+}
+.filtro-acervo label select {
+  flex: 1;
+  min-width: 0;
+}
+.escolher-regra,
+.lista-regras,
+.filtro-acervo {
+  overflow-anchor: none;
+}
+.escolher-regra .lista-regras {
+  overscroll-behavior: contain;
+}
+.escolher-regra .efeito button {
+  white-space: normal;
+}
+@media (max-width: 360px) {
+  .catalogo button small {
+    font-size: 10px;
+  }
+  .site dialog .catalogo button {
+    padding: 7px;
+    gap: 6px;
+  }
+  .site dialog .catalogo svg {
+    width: 17px;
+    height: 18px;
+    flex-shrink: 0;
   }
 }

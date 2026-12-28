@@ -48,6 +48,10 @@ export type Ficha = {
   somarTreino?: boolean;
   ultimoAvanco?: string;
   ultimoBolso?: string;
+  condicoes?: import("./condicoes").Condicao[];
+  exausto?: Atributo;
+  ferimento?: Atributo | "";
+  fimCena?: string;
   pausa: boolean;
   socialFalhou: boolean;
   itens: import("./inventario").Item[];
@@ -125,15 +129,21 @@ export function distribuir(f: Ficha, a: Atributo, d: number) {
   dados[a] = d;
   return dados;
 }
-export function dado(f: Ficha, a: Atributo) {
+function normal(f: Ficha, a: Atributo) {
   const d = f.dados[a] ?? 0;
-  if (!d || a !== "Corpo") return d;
+  if (!d || d >= 12 || a !== "Corpo") return d;
   const maromba = f.origem === "Marombeiro";
   const treino =
     f.vantagens?.includes("Treino Pesado") && (!maromba || f.somarTreino);
   return Math.min(12, d + 2 * Number(maromba) + 2 * Number(!!treino));
 }
-export const maxPV = (f: Ficha) => 12 + dado(f, "Corpo");
+export function dado(f: Ficha, a: Atributo) {
+  const d = normal(f, a);
+  return f.ferimento === a && f.condicoes?.includes("Ferimento temporário")
+    ? escala[Math.max(0, escala.indexOf(d) - 1)]
+    : d;
+}
+export const maxPV = (f: Ficha) => 12 + normal(f, "Corpo");
 export function treino(f: Ficha, s: Habilidade) {
   const d = fixos(f).includes(s) || f.livres.includes(s) ? 6 : 4;
   return f.origem === "Militar" && f.promocao === s ? d + 2 : d;

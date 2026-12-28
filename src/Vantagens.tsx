@@ -54,7 +54,7 @@ function Escolher({
         <Presenca>
           {atual && (
             <Expansao key="preview">
-              <article className="efeito">
+              <div className="efeito">
                 <strong>{atual.nome}</strong>
                 <p>{atual.texto}</p>
                 {combinar && (
@@ -97,7 +97,7 @@ function Escolher({
                   </button>
                 )}
                 {erro && <p role="alert">{erro}</p>}
-              </article>
+              </div>
             </Expansao>
           )}
         </Presenca>

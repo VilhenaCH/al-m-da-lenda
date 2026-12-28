@@ -1,3 +1,6 @@
+import { semReacao, deslocamento, penalidade } from "./regras/condicoes";
+import { tem, vantagens } from "./regras/vantagens";
+import { manobras } from "./regras/jogada";
 import { useState } from "react";
 import { Dices, Shield, Swords } from "./Icones";
 import { dado, treino } from "./regras/ficha";
@@ -69,6 +72,28 @@ export function Ataques({ f, alterar, ctrl }: Props) {
     i.local === "equipado" && modelo(i).tipo === "arma" ? [k] : [],
   );
   const reservas = itens.flatMap((i, k) => (municao(i) ? [k] : []));
+  const [pernas, usarPernas] = useState(false),
+    [esforco, usarEsforco] = useState(false),
+    [semKit, dispensar] = useState(false),
+    [queda, contar] = useState(1);
+  const estabilizar = (queda === 1 ? 7 : queda * 3 + 3) + (semKit ? 2 : 0);
+  const kit = itens.find(
+    (i) => modelo(i).nome === "Kit de Medicina" && (i.usos ?? 3) > 0,
+  );
+  const mov = deslocamento(f);
+  const especiais = vantagens.filter(
+    (x) =>
+      tem(f, x.nome) &&
+      [
+        "Nós Vamos Viver para Sempre",
+        "Na Minha Frente",
+        "Segura Minha Mão",
+        "Deixa Que Eu Aguento",
+        "Ninguém Fica pra Trás",
+        "Corta Caminho",
+        "No Braço",
+      ].includes(x.nome),
+  );
   const [dt, definir] = useState(9),
     [mult, multiplicar] = useState<Multiplicador>(1);
   return (
@@ -77,6 +102,21 @@ export function Ataques({ f, alterar, ctrl }: Props) {
         <h3>Ataques</h3>
         <Publico ctrl={ctrl} />
       </div>
+      <small>
+        Movimento · {mov.toLocaleString("pt-BR")} m{" "}
+        {tem(f, "Ninguém Fica pra Trás") &&
+          " · Resgate " + (mov / 2).toLocaleString("pt-BR") + " m"}
+      </small>
+      {especiais.length > 0 && (
+        <details className="defesa">
+          <summary>Vantagens em ação</summary>
+          {especiais.map((v) => (
+            <p key={v.nome}>
+              <strong>{v.nome}</strong> · {v.texto}
+            </p>
+          ))}
+        </details>
+      )}
       <div className="actions base-combate">
         {[7, 9, 12].map((v) => (
           <button key={v} onClick={() => definir(v)} aria-pressed={v === dt}>
@@ -105,22 +145,118 @@ export function Ataques({ f, alterar, ctrl }: Props) {
         </p>
         <Multiplicar n={mult} set={multiplicar} />
         <small>
-          Conflito + Luta · DT {dt + ajusteDT[mult]} · bônus +
+          Conflito + Luta · DT{" "}
+          {dt + ajusteDT[mult] + penalidade(f, "Conflito", "Luta")} · bônus +
           {bonusReacao[mult]}
         </small>
+        {tem(f, "Jogo de Pernas") && (
+          <label className="contexto-estado">
+            <input
+              type="checkbox"
+              checked={pernas}
+              onChange={(e) => usarPernas(e.target.checked)}
+            />{" "}
+            Jogo de Pernas · Esquiva com Corpo + Mobilidade · DT{" "}
+            {dt + ajusteDT[mult] + penalidade(f, "Corpo", "Mobilidade")}
+          </label>
+        )}
+        {semReacao(f, true) && (
+          <small>
+            {semReacao(f) ? "Sem reação" : "Sem Esquiva"} enquanto a condição
+            estiver ativa.
+          </small>
+        )}
         <div className="actions">
           {(["Esquiva", "Bloqueio"] as const).map((acao) => (
             <button
               key={acao}
-              disabled={ctrl.bloqueado}
-              onClick={() => ctrl.lancar({ tipo: "defesa", dt, mult, acao })}
+              disabled={ctrl.bloqueado || semReacao(f, acao === "Esquiva")}
+              onClick={() =>
+                ctrl.lancar({ tipo: "defesa", dt, mult, acao, pernas })
+              }
             >
               {acao}
             </button>
           ))}
         </div>
       </details>
+      <details className="defesa">
+        <summary>Manobras</summary>
+        <p>
+          Uma ação principal. Compare os totais com a mesa. O 20 natural tem
+          prioridade sobre o crítico. Em empate, ambos repetem. Registre o PA da
+          falha após comparar.
+        </p>
+        {tem(f, "Vem pro Chão") && (
+          <label className="contexto-estado">
+            <input
+              type="checkbox"
+              checked={esforco}
+              onChange={(e) => usarEsforco(e.target.checked)}
+            />{" "}
+            Vem pro Chão · Derrubar com Corpo + Esforço
+          </label>
+        )}
+        {Object.entries(manobras).map(([n, t]) => (
+          <div className="acao-regra" key={n}>
+            <button
+              disabled={ctrl.bloqueado}
+              onClick={() =>
+                ctrl.lancar({
+                  tipo: "manobra",
+                  nome: n as keyof typeof manobras,
+                  esforco,
+                })
+              }
+            >
+              <Dices />
+              {n}
+            </button>
+            <small>{t}</small>
+          </div>
+        ))}
+      </details>
       <Receber {...{ f, alterar, ctrl, dt }} />
+      <details className="defesa">
+        <summary>Estabilizar aliado</summary>
+        <p>
+          Uma ação principal. Conte as quedas do aliado em Morrendo nesta cena.
+        </p>
+        <Numero nome="Queda nesta cena" min={1} n={queda} set={contar} />
+        {tem(f, "Mãos Vazias") && (
+          <label className="contexto-estado">
+            <input
+              type="checkbox"
+              checked={semKit}
+              onChange={(e) => dispensar(e.target.checked)}
+            />{" "}
+            Mãos Vazias · sem kit, DT +2
+          </label>
+        )}
+        {!semKit && (
+          <small>
+            {kit
+              ? "Kit de Medicina · " +
+                (kit.usos ?? 3) +
+                "/3 usos. Gasta um por tentativa."
+              : "Adicione um kit de Medicina."}
+          </small>
+        )}
+        <button
+          className="wide"
+          disabled={ctrl.bloqueado || (!kit && !semKit)}
+          onClick={() =>
+            ctrl.lancar({
+              tipo: "estabilizar",
+              dt: queda === 1 ? 7 : queda * 3 + 3,
+              semKit,
+            })
+          }
+        >
+          <Dices />
+          Medicina · DT {estabilizar + penalidade(f, "Mente", "Medicina")}
+        </button>
+      </details>
     </section>
   );
 }
@@ -152,7 +288,14 @@ function Arma({
   const trocar = (p: Partial<Ataque>) => set({ ...op, ...p });
   const uso = tiro ? idx : indice;
   const d = itens[uso] ? recurso(itens[uso]) : 0;
-  const alvo = dt + ajusteDT[a.mult] + (a.reacao === "esquiva" ? 2 : 0);
+  const alvo =
+    dt +
+    ajusteDT[a.mult] +
+    (a.reacao === "esquiva" ? 2 : 0) +
+    penalidade(f, nome === "Florete" ? a.atributo : "Conflito", h, {
+      disparo: tiro,
+      visual: tiro,
+    });
   const pronto = nome === "Besta" && item.preparada;
   function preparar() {
     itens[indice].preparada = !pronto;
@@ -415,7 +558,8 @@ function Receber({ f, alterar, ctrl, dt }: Props & { dt: number }) {
               disabled={ctrl.bloqueado}
               onClick={() => ctrl.lancar({ tipo: "reparo", dt })}
             >
-              Reparos · DT {dt} · Kit {kit.usos ?? 3}/3
+              Reparos · DT {dt + penalidade(f, "Mente", "Reparos")} · Kit{" "}
+              {kit.usos ?? 3}/3
             </button>
           ) : (
             <small>Adicione um kit de Reparos com usos disponíveis.</small>

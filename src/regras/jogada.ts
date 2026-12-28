@@ -13,7 +13,8 @@ import {
 } from "./testes";
 import type { Atributo } from "./catalogo";
 import { tem } from "./vantagens";
-import { inventario } from "./inventario";
+import { semReacao, pausa } from "./condicoes";
+import { inventario, modelo } from "./inventario";
 import {
   consumir,
   impacto,
@@ -26,8 +27,22 @@ import {
 } from "./combate";
 import type { Canal } from "../campanha";
 
+export const manobras = {
+  Agarrar:
+    "O alvo perde o deslocamento. Leve-o junto com metade do seu movimento.",
+  Empurrar: "Desloque o alvo em 3 m.",
+  Derrubar: "O alvo fica Caído. Levantar custa metade de um movimento.",
+  Desarmar: "Derrube o item ou recolha-o com uma mão livre.",
+};
 export type Pedido =
-  | { tipo: "traco" | "superar"; indice: number; nome: string }
+  | { tipo: "manobra"; nome: keyof typeof manobras; esforco?: boolean }
+  | { tipo: "estabilizar"; dt: number; semKit: boolean }
+  | {
+      tipo: "estado";
+      nome: "Confuso" | "Em chamas" | "Envenenado" | "Gravidade";
+      d: 4 | 6 | 20;
+    }
+  | { tipo: "traco" | "superar"; ajuda?: boolean; indice: number; nome: string }
   | { tipo: "perigo" | "resistencia"; dt: number }
   | { tipo: "teste"; config: Config }
   | { tipo: "atributo"; atributo: Atributo }
@@ -37,6 +52,7 @@ export type Pedido =
       tipo: "defesa";
       dt: number;
       mult: Multiplicador;
+      pernas?: boolean;
       acao: "Esquiva" | "Bloqueio";
     }
   | { tipo: "reparo"; dt: number }
@@ -81,10 +97,42 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
   let extra = "",
     consumo = j.consumo,
     esgotado = j.esgotado;
+  if (p.tipo === "manobra") {
+    patch.adv = r.disponivel - gasto;
+    patch.socialFalhou = f.socialFalhou;
+    const resultado = "Total " + fim.total;
+    const detalhe = [
+      r.c.atributo + " " + linha(r.a),
+      r.h + " " + linha(r.b),
+      r.pavor && "Pavor d" + r.pavor.d + " [" + r.pavor.valor + "]",
+      r.aviso,
+      gasto && "PA +" + gasto,
+      r.natural ? "20 natural" : r.critico ? "Crítico" : "",
+      "Teste oposto · confirme o vencedor e os PA com a mesa",
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    return {
+      ...j,
+      r,
+      patch,
+      resultado,
+      detalhe,
+      texto: [j.titulo, resultado, detalhe].join(" · "),
+      pavor: r.pavor,
+    };
+  }
   if (p.tipo === "ataque") {
     const a = p.ataque,
       dano = impacto(f, a, r, fim.sucesso, fim.total);
     extra = dano.texto;
+    if (
+      a.indice === -1 &&
+      fim.sucesso &&
+      a.reacao !== "esquiva20" &&
+      tem(f, "No Braço")
+    )
+      extra += " · No Braço · use a reação para Agarrar";
     if (!consumo) {
       const info = prepararAtaque(f, a, p.dt);
       if (canal === "mestre" && dano.desgasta && !info.fixo)
@@ -106,6 +154,29 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
         esgotado = c.novo === 0;
       }
     }
+  } else if (p.tipo === "estabilizar") {
+    if (p.semKit) {
+      if (!tem(f, "Mãos Vazias")) throw Error("Mãos Vazias indisponível.");
+      consumo = "Mãos Vazias · DT +2";
+    } else {
+      const itens = inventario(f),
+        kit = itens.find(
+          (x) => modelo(x).nome === "Kit de Medicina" && (x.usos ?? 3) > 0,
+        );
+      if (!kit)
+        throw Error("Adicione um kit de Medicina com usos disponíveis.");
+      kit.usos = (kit.usos ?? 3) - 1;
+      patch.itens = itens;
+      patch.mochila = 0;
+      consumo = "Kit de Medicina · " + kit.usos + "/3 usos";
+      esgotado = kit.usos === 0;
+    }
+    if (fim.sucesso)
+      extra =
+        "O aliado sai de Morrendo e recupera 1 PV." +
+        (tem(f, "Nós Vamos Viver para Sempre")
+          ? " Pode anular um acerto antes do turno dele. Ele fica Sangrando."
+          : "");
   } else if (p.tipo === "reparo") {
     // Recalcular sobre o estado anterior evita consumir o kit duas vezes ao gastar PA.
     const { itens, peca, kit, max } = reparo(f);
@@ -181,7 +252,33 @@ export function jogar(
     patch: {},
     gasto: 0,
   };
-  if (p.tipo === "traco") {
+  if (p.tipo === "estado") {
+    const face = faceSimples(p.d, rng),
+      v = face.valor;
+    j.titulo = p.nome;
+    j.isolado = { faces: [face], total: v, natural: false, explodiu: false };
+    j.resultado = "Total " + v;
+    const efeito =
+      p.nome === "Confuso"
+        ? v <= 2
+          ? "Perde a ação"
+          : v <= 4
+            ? "Aja contra o alvo mais próximo"
+            : "Aja normalmente"
+        : p.nome === "Gravidade"
+          ? v <= 4
+            ? "Morte imediata"
+            : v <= 7
+              ? "Recupere 1 PV para um último ato na próxima rodada. Morte ao fim dela."
+              : v <= 12
+                ? "Morrendo · perca 2 PV máximos permanentemente"
+                : v <= 17
+                  ? "Morrendo · ferimento temporário"
+                  : "Morrendo · sem sequela adicional"
+          : v + " de dano · confirme a aplicação com a mesa";
+    j.detalhe = linha(j.isolado) + " · " + efeito;
+    j.esgotado = true;
+  } else if (p.tipo === "traco") {
     j.patch = ativar(f, p.indice, p.nome);
     const face = faceSimples(dadoTraco(f, p.indice), rng);
     j.titulo = "Traço — " + p.nome.replaceAll(" · ", " / ");
@@ -240,11 +337,12 @@ export function jogar(
     j.isolado = face(a);
     j.segundo = face(b);
     j.titulo = "Pausa curta";
-    j.resultado = "2d6 [" + a + ", " + b + "] · +" + (a + b) + " PV";
-    j.patch = {
-      pausa: true,
-      pv: Math.min(12 + dado(f, "Corpo"), f.pv + a + b),
-    };
+    const cura = pausa(f, a + b);
+    j.resultado = "2d6 [" + a + ", " + b + "] · +" + cura.cura + " PV";
+    if (cura.excedente)
+      j.detalhe =
+        "Até " + cura.excedente + " PV para outro aliado em descanso.";
+    j.patch = { pausa: true, ...(canal !== "mestre" ? { pv: cura.pv } : {}) };
     j.esgotado = true;
   } else {
     let c: Config;
@@ -257,6 +355,8 @@ export function jogar(
         atributo: a.atributo,
         habilidade: a.habilidade,
         bonus: p.bonus + a.preparo,
+        disparo: !!a.fixo,
+        visual: !!a.fixo,
         dt: a.dt,
       };
     } else if (p.tipo === "reparo") {
@@ -268,12 +368,37 @@ export function jogar(
         bonus: 0,
         dt: p.dt,
       };
+    } else if (p.tipo === "estabilizar") {
+      j.titulo = "Estabilizar";
+      c = {
+        ...base,
+        habilidade: "Medicina",
+        atributo: "Mente",
+        dt: p.dt + (p.semKit ? 2 : 0),
+        bonus: 0,
+      };
+    } else if (p.tipo === "manobra") {
+      const especial =
+        p.nome === "Derrubar" && tem(f, "Vem pro Chão") && p.esforco;
+      j.titulo = p.nome;
+      c = {
+        ...base,
+        habilidade: especial ? "Esforço" : "Luta",
+        atributo: especial ? "Corpo" : "Conflito",
+        bonus: 0,
+        dt: 1,
+        oposto: true,
+      };
     } else if (p.tipo === "defesa") {
+      if (semReacao(f, p.acao === "Esquiva"))
+        throw Error("A condição impede esta reação.");
+      const especial =
+        p.acao === "Esquiva" && p.pernas && tem(f, "Jogo de Pernas");
       j.titulo = p.acao;
       c = {
         ...base,
-        atributo: "Conflito",
-        habilidade: "Luta",
+        atributo: especial ? "Corpo" : "Conflito",
+        habilidade: especial ? "Mobilidade" : "Luta",
         bonus: bonusReacao[p.mult],
         dt: p.dt + ajusteDT[p.mult],
       };
@@ -297,7 +422,7 @@ export function jogar(
         ...base,
         atributo: "Garra",
         habilidade: "Sangue-frio",
-        bonus: 0,
+        bonus: p.tipo === "superar" && p.ajuda ? 2 : 0,
         dt: "dt" in p ? p.dt : 9,
       };
     }

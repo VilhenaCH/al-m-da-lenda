@@ -172,6 +172,7 @@ export function lerRolagem(texto: string, livre = false): Leitura {
   } else if (pausa && partes[2]) {
     r.titulo = partes[0];
     r.total = partes[2];
+    r.notas.push(...partes.slice(3));
     r.dados.push(
       grupo("1º dado", "d6 [" + pausa[1] + "]")!,
       grupo("2º dado", "d6 [" + pausa[2] + "]")!,

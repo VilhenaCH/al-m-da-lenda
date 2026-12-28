@@ -123,6 +123,7 @@ export function useRolagens(
   const depende =
     j?.pedido.tipo === "ataque" ||
     j?.pedido.tipo === "reparo" ||
+    j?.pedido.tipo === "estabilizar" ||
     j?.pedido.tipo === "uso";
   const mudou =
     !!j &&
@@ -174,13 +175,19 @@ export function useRolagens(
   };
 }
 export type Controle = ReturnType<typeof useRolagens>;
-export function Publico({ ctrl }: { ctrl: Controle }) {
+export function Publico({
+  ctrl,
+  titulo = "Quem vê",
+}: {
+  ctrl: Controle;
+  titulo?: string;
+}) {
   const { canal, conectada, selecionar } = ctrl;
   if (!conectada) return <small className="so-eu">Só eu</small>;
   return (
     <div className="publico-teste">
       <Menu
-        titulo={"Quem vê · " + canais[canal]}
+        titulo={titulo + " · " + canais[canal]}
         icone={
           <>
             {canal === "grupo" ? <Eye /> : <EyeOff />}
@@ -401,6 +408,8 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
         {animando ? null : cego ? (
           <p>
             Resultado reservado ao mestre.
+            {j.pedido.tipo === "pausa" &&
+              " Confirme com o mestre os PV recuperados."}
             {j.pedido.tipo === "reparo" && " Confirme o reparo em Combate."}
             {j.pedido.tipo === "ataque" &&
               " Se o mestre solicitar, role o desgaste em Combate."}
@@ -420,11 +429,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
             {r && (
               <details>
                 <summary>
-                  {r.natural
-                    ? "20 natural · "
-                    : r.critico
-                      ? "Crítico · "
-                      : ""}
+                  {r.natural ? "20 natural · " : r.critico ? "Crítico · " : ""}
                   {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
                   {j.gasto > 0 && " · +" + j.gasto + " PA"}
                 </summary>

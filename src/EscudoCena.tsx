@@ -1,3 +1,4 @@
+import { Condicoes } from "./Condicoes";
 import { useAjustes } from "./Ajustes";
 import { Expansao, Presenca } from "./Movimento";
 import { useMemo, useRef, useState } from "react";
@@ -401,6 +402,7 @@ export function Gerenciar({
                     )}
                   </div>
                 )}
+                <Condicoes f={f} alterar={alterar} />
                 <div className="modos-tracos">
                   <button aria-pressed={!itens} onClick={() => mostrar(false)}>
                     Traços e traumas

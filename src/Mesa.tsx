@@ -1,3 +1,6 @@
+import { Condicoes, MarcasParanormais, Apoio } from "./Condicoes";
+import { ativas, penalidade, pausa, descanso } from "./regras/condicoes";
+import { tem } from "./regras/vantagens";
 import { Vantagens } from "./Vantagens";
 import { useCena } from "./Cinematica";
 import {
@@ -113,6 +116,33 @@ function Preparar({
           </small>
         </label>
       </div>
+      {(
+        [
+          [
+            "visual",
+            "Depende da visão",
+            ativas(f).some((x) => x === "Cegado" || x === "Ofuscado"),
+          ],
+          ["auditivo", "Depende da audição", ativas(f).includes("Surdo")],
+          [
+            "foco",
+            "Ação sobre a fonte do fascínio",
+            ativas(f).includes("Fascinado"),
+          ],
+        ] as const
+      ).map(
+        ([k, label, ativa]) =>
+          ativa && (
+            <label key={k} className="contexto-estado">
+              <input
+                type="checkbox"
+                checked={!!c[k]}
+                onChange={(e) => config({ ...c, [k]: e.target.checked })}
+              />
+              {label}
+            </label>
+          ),
+      )}
       <details className="opcoes-teste">
         <summary>
           Opções do teste
@@ -294,6 +324,9 @@ function Habilidades({
   const resumo = [
     bonus && "Bônus +" + bonus,
     c.social && "Social",
+    c.visual && "Visual",
+    c.auditivo && "Auditivo",
+    c.foco && "Fonte do fascínio",
     c.bazinga && c.bazinga + " · −1 PA",
   ]
     .filter(Boolean)
@@ -366,6 +399,7 @@ function Habilidades({
         {visiveis.map((s) => {
           const a = trocas[s] || habilidades[s],
             ativo = !rapida && h === s;
+          const acrescimo = penalidade(f, a, c.bazinga || s, c);
           const dados = "d" + dado(f, a) + " + d" + treino(f, c.bazinga || s);
           return (
             <div key={s} className="habilidade">
@@ -380,7 +414,14 @@ function Habilidades({
                   }
                 >
                   <SeloHabilidade nome={s} />
-                  <span>{s}</span>
+                  <span>
+                    {s}
+                    {acrescimo > 0 && (
+                      <small className="penalidade">
+                        DT {c.dt + acrescimo} (+{acrescimo})
+                      </small>
+                    )}
+                  </span>
                   <b>{dados}</b>
                   <IconeDado d={dado(f, a)} />
                 </button>
@@ -436,35 +477,43 @@ function Habilidades({
 }
 
 function Recuperar({ f, alterar, ctrl }: Editor & { ctrl: Controle }) {
-  function descansar(pausa: boolean, pv: number) {
-    const atual = Math.min(maxPV(f), f.pv + pv);
-    alterar({
-      pv: atual,
-      pausa,
-    });
-  }
+  const fixa = pausa(f, 7);
   return (
     <>
       <h3>Recuperação</h3>
       <p>Pausa curta · uma vez entre descansos completos.</p>
       <div className="actions">
-        {["+7 PV", "+2d6 PV"].map((t, i) => (
+        {["+" + fixa.cura + " PV", "+2d6 PV"].map((t, i) => (
           <button
             key={t}
             disabled={
-              ctrl.bloqueado || f.pausa || f.pv === 0 || f.pv === maxPV(f)
+              ctrl.bloqueado ||
+              f.pausa ||
+              f.pv === 0 ||
+              (f.pv === maxPV(f) && !tem(f, "Eu Descanso Depois"))
             }
             onClick={() =>
-              i ? ctrl.lancar({ tipo: "pausa" }) : descansar(true, 7)
+              i
+                ? ctrl.lancar({ tipo: "pausa" })
+                : alterar({ pv: fixa.pv, pausa: true })
             }
           >
             {t}
           </button>
         ))}
-        <button disabled={!f.pv} onClick={() => descansar(false, maxPV(f))}>
+        <button disabled={!f.pv} onClick={() => alterar(descanso(f))}>
           Descanso completo
         </button>
       </div>
+      {ativas(f).includes("Doente") && (
+        <small>Doente · metade da cura da pausa, arredondada para baixo.</small>
+      )}
+      {!f.pausa && fixa.excedente > 0 && (
+        <small>
+          Com a pausa fixa, até {fixa.excedente} PV podem ir para um aliado em
+          descanso.
+        </small>
+      )}
     </>
   );
 }
@@ -911,6 +960,7 @@ export function Mesa({
               ) : (
                 <Tracos {...{ f, alterar, leitura, ctrl }} />
               )}
+              <Condicoes {...{ f, alterar, leitura, ctrl, verPavor }} />
               <article className={"identity " + (sec === 0 ? "visible" : "")}>
                 <div className="actions">
                   <Simbolo nome={o.name} />
@@ -996,6 +1046,8 @@ export function Mesa({
                       {...{ f, alterar, leitura }}
                       interludio={!f.mesa || cena.tipo === "Interlúdio"}
                     />
+                    {!leitura && dona && <Apoio {...{ f, alterar }} />}
+                    <MarcasParanormais />
                     <Contador
                       nome="Exposição"
                       n={f.exposicao}

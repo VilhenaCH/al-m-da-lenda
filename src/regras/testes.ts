@@ -1,3 +1,4 @@
+import { penalidade } from "./condicoes";
 import { type Atributo, type Habilidade } from "./catalogo";
 import { dado, escala, treino, type Ficha } from "./ficha";
 export type Sorteio = (lados: number) => number;
@@ -28,6 +29,11 @@ export type Config = {
   bazinga: "" | "Erudição" | "Tecnologia";
   bonus: number;
   itens: number[];
+  visual?: boolean;
+  auditivo?: boolean;
+  foco?: boolean;
+  disparo?: boolean;
+  oposto?: boolean;
 };
 const inteiro = (n: number) => Number.isSafeInteger(n) && n >= 0;
 export function faceSimples(d: number, rng: Sorteio) {
@@ -56,17 +62,22 @@ export function lancar(
     throw Error("Bazinga! indisponível.");
   const social = c.social && f.origem === "Patricinha";
   const h = c.bazinga || c.habilidade;
+  const aumento = c.oposto
+    ? 0
+    : penalidade(f, c.atributo, puro ? undefined : h, c);
+  c = { ...c, dt: c.dt + aumento };
   const a = cadeia(dado(f, c.atributo), social, rng);
   const faceHabilidade =
     !puro && !social ? faceSimples(treino(f, h), rng) : undefined;
-  const b = !puro && social
-    ? cadeia(treino(f, h), true, rng)
-    : {
-        faces: faceHabilidade ? [faceHabilidade] : [],
-        total: faceHabilidade?.valor ?? 0,
-        explodiu: false,
-        natural: false,
-      };
+  const b =
+    !puro && social
+      ? cadeia(treino(f, h), true, rng)
+      : {
+          faces: faceHabilidade ? [faceHabilidade] : [],
+          total: faceHabilidade?.valor ?? 0,
+          explodiu: false,
+          natural: false,
+        };
   const pavor = puro ? undefined : rolarPavor(f, rng);
   const limite = pavor?.valor ?? 0,
     va = a.total >= limite ? a.total : 0,
@@ -83,6 +94,7 @@ export function lancar(
     inicialHabilidade.valor > inicialHabilidade.d / 2;
   const natural = (!!va && a.natural) || (!!vb && b.natural);
   const aviso = [
+    aumento && "Condição · DT +" + aumento,
     !va && c.atributo + " anulado pelo Pavor",
     !vb && !puro && h + " anulado pelo Pavor",
     anulada && "Falha automática",

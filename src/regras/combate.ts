@@ -88,7 +88,7 @@ export function consumir(
       d,
       valor,
       novo: 4,
-      texto: "Desgaste d4 [" + valor + "] · Até Quebrar · mantém d4",
+      texto: "Desgaste d4 [" + valor + "] · Até Quebrar mantém d4",
     };
   }
   if (novo !== d) {

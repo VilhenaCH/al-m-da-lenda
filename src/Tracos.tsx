@@ -1,3 +1,4 @@
+import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
 import { Etiqueta } from "./Etiqueta";
 import { alterarUsos } from "./regras/cena";
@@ -37,6 +38,7 @@ export function Tracos({
   leitura,
   ctrl,
 }: Editor & { leitura: boolean; ctrl?: Controle }) {
+  const [ajuda, ajudar] = useState(false);
   const [alvo, abrir] = useState<Alvo>(),
     [dt, definir] = useState(9);
   const [troca, trocar] = useState(""),
@@ -59,6 +61,7 @@ export function Tracos({
         : f.tracos[i];
   const disponivel = usados(f, i) < grau(f, i);
   function fechar() {
+    ajudar(false);
     abrir(undefined);
     trocar("");
   }
@@ -358,11 +361,17 @@ export function Tracos({
                               interferência nesta cena. Role somente Garra, sem
                               Pavor.
                             </p>
+                            <AjudaTrauma ajuda={ajuda} mudar={ajudar} />
                             {publico}
                             <button
                               disabled={ctrl?.bloqueado}
                               onClick={() =>
-                                rolar({ tipo: "superar", nome, indice: i })
+                                rolar({
+                                  tipo: "superar",
+                                  nome,
+                                  indice: i,
+                                  ...(ajuda ? { ajuda } : {}),
+                                })
                               }
                             >
                               <Dices />

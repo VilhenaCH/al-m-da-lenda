@@ -186,6 +186,10 @@ export function campanha(db: Firestore) {
     async gerenciar(c: Campanha, r: Remota, patch: Partial<Ficha>) {
       const alvo = doc(fichas(r.dono), r.f.id);
       const campos = [
+        "condicoes",
+        "exausto",
+        "ferimento",
+        "fimCena",
         "itens",
         "mochila",
         "tracos",

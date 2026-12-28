@@ -740,10 +740,12 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               </p>
               <h3>Explosões</h3>
               <p>
-                No máximo, some outro dado um passo acima. A sequência termina
-                no d20. Um 20 natural garante sucesso e efeito máximo. Dois
-                dados iniciais de pelo menos d6 que explodem juntos garantem
-                sucesso na soma.
+                Só o atributo explode por padrão. No máximo, some outro dado um
+                passo acima até chegar ao d20. Queridinha também permite
+                explosões da habilidade em testes sociais. O crítico exige o
+                máximo natural do atributo e a metade superior de uma habilidade
+                d6 ou maior. Ambos precisam contar. Um 20 natural válido tem
+                prioridade.
               </p>
               <h3>Adversidade</h3>
               <p>
@@ -777,9 +779,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                 Superar um trauma exige uma ação e Garra pura contra DT 9. O
                 quarto trauma causa colapso.
               </p>
+              <h3>Vantagens e condições</h3>
+              <p>
+                Comece com uma Vantagem. No Interlúdio, adicione uma ou troque
+                uma que não seja permanente. A Exposição segue independente dos
+                seis espaços. Condições leves, médias e graves sobem a DT em 1,
+                2 e 3. Só vale o maior aumento aplicável.
+              </p>
               <h3>Em breve</h3>
               <p>
-                Cartas de Convergência, rituais, desgaste automático de armas e
+                Cartas de Convergência, rituais e comparação automática de
                 testes opostos.
               </p>
             </>

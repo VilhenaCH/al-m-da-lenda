@@ -259,6 +259,9 @@ export const Media = gravura(
 export const Pesada = gravura(
   "M2 5 11 2 16 6 20 2 30 4 32 15 27 17 27 30 5 30 5 17 0 16ZM10 9 22 9 23 19 16 26 9 19ZM13 12 19 11 19 18 16 21 13 18ZM3 8 7 7 6 13 3 14ZM25 7 28 8 29 14 25 13Z",
 );
+export const Estado = gravura(
+  "M3 3 15 6 29 2 27 21 16 31 4 22ZM6 10 7 18 10 20 14 15ZM26 9 18 15 21 19 25 17ZM11 23 16 27 21 22 16 23Z",
+);
 export const KitMedicina = gravura(
   "M2 10 10 9 11 4 22 3 23 8 30 8 29 27 3 29ZM14 7 14 9 20 8 19 6ZM13 12 13 16 8 17 8 21 13 20 14 25 19 24 18 20 24 19 23 15 18 16 18 11Z",
 );
