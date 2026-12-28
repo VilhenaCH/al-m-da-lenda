@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useLayoutEffect, useRef } from "react";
+import { useAjustes } from "./Ajustes";
 import { Busca } from "./Busca";
-import { Check, ChevronRight, TrendingUp } from "./Icones";
-import { Presenca, Expansao } from "./Movimento";
+import { Check, ArrowLeft, TrendingUp } from "./Icones";
 import { Janela, normal, type Editor } from "./ui";
 import { chaveIntervalo, definir, vagas, vantagens } from "./regras/vantagens";
 import "./playtest.css";
@@ -27,13 +27,39 @@ function Escolher({
     [fixa, fixar] = useState(false),
     [somar, acumular] = useState(""),
     [erro, avisar] = useState("");
+  const { suave } = useAjustes();
+  const painel = useRef<HTMLDivElement>(null);
+  const altura = useRef<number | null>(null);
+  function exibir(n: string) {
+    altura.current = painel.current?.getBoundingClientRect().height ?? null;
+    ver(n);
+  }
+  const origem = useRef<HTMLButtonElement | null>(null);
+  const voltar = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    if (nome) voltar.current?.focus({ preventScroll: true });
+    else origem.current?.focus({ preventScroll: true });
+    const el = painel.current;
+    const de = altura.current;
+    altura.current = null;
+    if (!el || !el.animate || !suave || de === null) return;
+    const ate = el.getBoundingClientRect().height;
+    if (Math.abs(ate - de) < 1) return;
+    const anim = el.animate([{ height: de + "px" }, { height: ate + "px" }], {
+      duration: 180,
+      easing: "cubic-bezier(.2,.75,.22,1)",
+    });
+    return () => anim.cancel();
+  }, [nome, suave]);
   const antiga = f.vantagens?.[indice];
   const troca = f.pronta && !!antiga;
   const atual = vantagens.find((v) => v.nome === nome);
   const lista = vantagens.filter(
     (v) =>
       !f.vantagens?.includes(v.nome) &&
-      normal(v.nome + " " + v.texto).includes(normal(q.trim())),
+      normal([v.nome, curto(v.nome), v.texto].join(" ")).includes(
+        normal(q.trim()),
+      ),
   );
   const combinar = nome === "Treino Pesado" && f.origem === "Marombeiro";
   function escolher() {
@@ -50,94 +76,114 @@ function Escolher({
     }
   }
   return (
-    <Janela
-      titulo={troca ? "Trocar " + antiga : "Escolher Vantagem"}
-      fechar={fechar}
-    >
-      <div className="escolher-regra">
-        <small>
-          Playtest 01 ·{" "}
-          {troca
-            ? mestre
-              ? "Substituir " + antiga
-              : "Uma troca por Interlúdio"
-            : "Cada escolha ocupa um dos seis espaços."}
-        </small>
-        <Presenca>
-          {atual && (
-            <Expansao key="preview">
-              <div className="efeito">
-                <div className="arte-escolha">
-                  <Insignia nome={nome} />
-                  <strong>{atual.nome}</strong>
-                </div>
-                <p>{atual.texto}</p>
-                {combinar && (
-                  <label>
-                    Combinação com Marombeiro · decisão da mesa
-                    <select
-                      value={somar}
-                      onChange={(e) => acumular(e.target.value)}
-                    >
-                      <option value="">Escolha com o mestre</option>
-                      <option value="nao">Só um aumento</option>
-                      <option value="sim">Dois aumentos, até d12</option>
-                    </select>
-                  </label>
-                )}
-                <label>
-                  <input
-                    type="checkbox"
-                    checked={fixa}
-                    onChange={(e) => fixar(e.target.checked)}
-                  />{" "}
-                  Permanente por decisão da mesa
-                </label>
-                <button
-                  type="button"
-                  className="wide primary"
-                  disabled={combinar && !somar}
-                  onClick={escolher}
-                >
-                  {mestre
-                    ? troca
-                      ? "Forçar troca"
-                      : "Confirmar concessão"
-                    : troca
-                      ? "Confirmar troca"
-                      : "Confirmar Vantagem"}{" "}
-                  <Check />
-                </button>
-                {erro && <p role="alert">{erro}</p>}
-              </div>
-            </Expansao>
-          )}
-        </Presenca>
-        <Busca
-          nome="Buscar Vantagem"
-          dica="Nome ou efeito"
-          valor={q}
-          mudar={buscar}
-        />
-        <div className="lista-regras">
-          {lista.map((v) => (
-            <button
-              key={v.nome}
-              aria-pressed={nome === v.nome}
-              onClick={() => {
-                ver(v.nome);
-                fixar(false);
-                acumular("");
-                avisar("");
-              }}
-            >
-              <Insignia nome={v.nome} />
-              <span>{v.nome}</span>
-              {nome === v.nome ? <Check /> : <ChevronRight />}
-            </button>
-          ))}
-          {!lista.length && <p>Nenhuma Vantagem encontrada.</p>}
+    <Janela titulo={troca ? "Trocar Vantagem" : "Vantagens"} fechar={fechar}>
+      <div
+        className="seletor-vantagens"
+        ref={painel}
+        onKeyDown={(e) => {
+          if (atual && e.key === "Escape") {
+            e.preventDefault();
+            e.stopPropagation();
+            exibir("");
+          }
+        }}
+      >
+        <div className="galeria-vantagens" hidden={!!atual}>
+          <Busca
+            nome="Buscar Vantagem"
+            dica="Nome ou efeito"
+            valor={q}
+            mudar={buscar}
+          />
+          <div
+            className="grade-insignias mostruario"
+            role="group"
+            aria-label="Vantagens disponíveis"
+          >
+            {lista.map((v) => (
+              <button
+                type="button"
+                key={v.nome}
+                className="peca"
+                aria-label={v.nome}
+                title={v.nome + " · " + v.texto}
+                onClick={(e) => {
+                  origem.current = e.currentTarget;
+                  exibir(v.nome);
+                  fixar(false);
+                  acumular("");
+                  avisar("");
+                }}
+              >
+                <Insignia nome={v.nome} />
+                <span>{curto(v.nome)}</span>
+              </button>
+            ))}
+            {!lista.length && <p role="status">Nenhuma Vantagem encontrada.</p>}
+          </div>
         </div>
+        {atual && (
+          <div className="prever-vantagem">
+            <button
+              type="button"
+              className="voltar-galeria"
+              ref={voltar}
+              aria-label="Voltar às Vantagens"
+              onClick={() => exibir("")}
+            >
+              <ArrowLeft />
+              Voltar
+            </button>
+            <div className="arte-escolha">
+              <Insignia nome={nome} />
+              <h3>{atual.nome}</h3>
+            </div>
+            {troca && (
+              <strong className="substituida">
+                Substitui {antiga}
+                {f.permanentes?.includes(antiga) ? " · permanente" : ""}
+              </strong>
+            )}
+            <p>{atual.texto}</p>
+            {combinar && (
+              <label>
+                Combinação com Marombeiro · decisão da mesa
+                <select
+                  value={somar}
+                  onChange={(e) => acumular(e.target.value)}
+                >
+                  <option value="">Escolha com o mestre</option>
+                  <option value="nao">Só um aumento</option>
+                  <option value="sim">Dois aumentos, até d12</option>
+                </select>
+              </label>
+            )}
+            <label className="fixar-vantagem">
+              <input
+                type="checkbox"
+                checked={fixa}
+                onChange={(e) => fixar(e.target.checked)}
+              />{" "}
+              Permanente por decisão da mesa
+            </label>
+            <button
+              type="button"
+              className="wide primary"
+              disabled={combinar && !somar}
+              onClick={escolher}
+            >
+              {mestre
+                ? troca
+                  ? "Forçar troca"
+                  : "Confirmar concessão"
+                : troca
+                  ? "Confirmar troca"
+                  : "Confirmar Vantagem"}{" "}
+              <Check />
+            </button>
+            {erro && <p role="alert">{erro}</p>}
+          </div>
+        )}
       </div>
     </Janela>
   );

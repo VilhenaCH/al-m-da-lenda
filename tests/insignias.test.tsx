@@ -43,8 +43,8 @@ it("mostra as 16 artes diferentes na escolha", () => {
   fireEvent.click(screen.getByRole("button", { name: /Escolher Vantagem/ }));
   expect(
     new Set(
-      [...container.querySelectorAll(".lista-regras [data-figura]")].map((x) =>
-        x.getAttribute("d"),
+      [...container.querySelectorAll(".mostruario .peca [data-figura]")].map(
+        (x) => x.getAttribute("d"),
       ),
     ).size,
   ).toBe(vantagens.length);
@@ -120,4 +120,35 @@ it("cura e concessões sem mudança de limite preservam os PV extras do mestre",
   expect(
     { ...f, ...definir(f, 1, "Família", false, false, false, true) }.pv,
   ).toBe(f.pv);
+});
+
+it("filtra por nome curto e volta à mesma peça sem mudar a ficha", () => {
+  const alterar = vi.fn();
+  render(<Vantagens f={nova()} alterar={alterar} />);
+  fireEvent.click(screen.getByRole("button", { name: /Escolher Vantagem/ }));
+  const buscar = screen.getByRole("searchbox", {
+    name: "Buscar Vantagem",
+  }) as HTMLInputElement;
+  fireEvent.change(buscar, { target: { value: "resgate" } });
+  const botao = screen.getByRole("button", { name: "Ninguém Fica pra Trás" });
+  expect(botao.textContent).toBe("Resgate");
+  fireEvent.click(botao);
+  expect(screen.getByText("Ninguém Fica pra Trás")).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Voltar às Vantagens" }));
+  expect(buscar.value).toBe("resgate");
+  expect(document.activeElement).toBe(botao);
+  expect(alterar).not.toHaveBeenCalled();
+});
+it("avisa qual Vantagem será substituída antes de confirmar", () => {
+  const alterar = vi.fn();
+  render(<Vantagens f={f} alterar={alterar} mestre />);
+  fireEvent.click(screen.getByRole("button", { name: /Eu Pago a Conta/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Trocar Vantagem" }));
+  fireEvent.click(screen.getByRole("button", { name: "Família" }));
+  expect(screen.getByText(/Substitui Eu Pago a Conta/)).toBeTruthy();
+  expect(alterar).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Forçar troca" }));
+  expect(alterar).toHaveBeenCalledWith(
+    expect.objectContaining({ vantagens: ["Família", "Treino Pesado"] }),
+  );
 });

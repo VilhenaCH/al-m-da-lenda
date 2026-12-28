@@ -100,14 +100,6 @@
 .detalhe-selo button {
   width: 100%;
 }
-.lista-regras button:has(.insignia) {
-  padding: 6px;
-  gap: 9px;
-}
-.lista-regras button:has(.insignia) span {
-  flex: 1;
-}
-
 .tags-tracos .peca {
   position: relative;
 }
@@ -336,4 +328,202 @@
 }
 .pontos-mestre .acao-reversivel > button {
   width: 100%;
+}
+
+dialog:has(> .seletor-vantagens) {
+  width: min(94vw, 532px);
+  padding: 8px clamp(12px, 3vw, 22px) 14px;
+  border-top: 2px solid #dba043;
+  max-height: 94dvh;
+  overflow: hidden;
+}
+dialog:has(> .seletor-vantagens) > .row:first-child {
+  padding-bottom: 5px;
+  border-bottom: 0;
+  gap: 4px;
+}
+dialog:has(> .seletor-vantagens) > .row h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: clamp(17px, 5vw, 21px);
+  margin: 0;
+}
+dialog:has(> .seletor-vantagens) > .row h2::before {
+  content: "";
+  height: 15px;
+  width: 9px;
+  transform: skew(-19deg);
+  border-inline: 3px solid #ffbc52;
+  box-sizing: border-box;
+}
+.seletor-vantagens {
+  overflow: clip;
+  max-height: calc(94dvh - 83px);
+}
+.seletor-vantagens:not(:has(.prever-vantagem)) {
+  height: min(78dvh, clamp(476px, 142vw, 580px), calc(94dvh - 83px));
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.galeria-vantagens:not([hidden]) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  min-width: 0;
+  gap: 12px;
+}
+.galeria-vantagens .busca {
+  width: 100%;
+  margin: 0;
+}
+.galeria-vantagens .mostruario {
+  container-type: size;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #84683d transparent;
+  gap: 12px 3px;
+  padding: 1px 1px 8px;
+}
+.mostruario button.peca {
+  gap: 4px;
+  line-height: 1.16;
+  min-height: 0;
+  letter-spacing: -0.035em;
+  font-size: clamp(11px, 3.1vw, 13px);
+}
+.mostruario .peca.peca .insignia {
+  width: min(98%, clamp(62px, 25cqh - 35px, 98px));
+  min-width: 56px;
+}
+@media (max-width: 355px) {
+  .mostruario button.peca {
+    letter-spacing: -0.075em;
+    padding-inline: 0;
+  }
+}
+.mostruario .peca span {
+  text-wrap: balance;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.mostruario .peca:focus-visible {
+  outline-offset: -2px;
+  outline: 1px solid #ffbc52;
+}
+.mostruario p {
+  grid-column: 1/-1;
+  text-align: center;
+  color: var(--muted);
+}
+.prever-vantagem {
+  max-height: calc(94dvh - 83px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+  scrollbar-width: thin;
+}
+.prever-vantagem > * {
+  flex: none;
+}
+.prever-vantagem button.voltar-galeria {
+  align-self: flex-start;
+  gap: 8px;
+  padding: 0 6px 0 0;
+  color: #bebeb6;
+  font-size: 13px;
+  background: none;
+  border: none;
+}
+.prever-vantagem .arte-escolha {
+  display: grid;
+  grid-template-columns: min(32%, 104px) 1fr;
+  gap: 14px;
+}
+.prever-vantagem .arte-escolha .insignia {
+  width: 100%;
+  height: auto;
+}
+.prever-vantagem .arte-escolha h3 {
+  font-size: clamp(17px, 4vw, 22px);
+  margin: 0;
+  color: #ffbc52;
+  text-wrap: balance;
+}
+.prever-vantagem p {
+  margin: 0;
+  line-height: 1.55;
+}
+.prever-vantagem .substituida {
+  font-size: 13px;
+  color: #ff8c7d;
+}
+.prever-vantagem > label {
+  margin: 0;
+}
+.prever-vantagem label.fixar-vantagem {
+  margin: 8px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.35;
+  min-height: 44px;
+  font-size: 13px;
+}
+.prever-vantagem label.fixar-vantagem input[type="checkbox"] {
+  margin: 0;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  flex: none;
+  accent-color: #ffbc52;
+}
+.prever-vantagem .wide.primary {
+  margin: 0;
+  gap: 8px;
+  white-space: normal;
+}
+@media (min-width: 480px) {
+  .galeria-vantagens .mostruario {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (max-height: 680px) {
+  .prever-vantagem {
+    gap: 8px;
+  }
+  .prever-vantagem .arte-escolha {
+    grid-template-columns: 68px 1fr;
+  }
+  .prever-vantagem label.fixar-vantagem {
+    margin-top: 0;
+  }
+}
+@media (max-height: 480px) {
+  .seletor-vantagens:not(:has(.prever-vantagem)) {
+    height: calc(94dvh - 84px);
+  }
+  .galeria-vantagens:not([hidden]) {
+    gap: 6px;
+  }
+}
+.site[data-suave="true"]
+  :is(.galeria-vantagens:not([hidden]), .prever-vantagem) {
+  animation: troca-galeria 0.16s ease-out both;
+}
+@keyframes troca-galeria {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }

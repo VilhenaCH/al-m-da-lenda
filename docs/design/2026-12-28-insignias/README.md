@@ -18,6 +18,14 @@ As capturas usam a interface do projeto com dados simulados. Na coluna do mestre
 
 O botão **Desfazer último ajuste** vale para a última intervenção mantida no painel daquela ficha, cena e sessão. Se o jogador mexeu em outro campo, a edição dele permanece. Se mexeu no mesmo saldo, confirme o valor de volta. Para conflitos em listas, o mestre corrige manualmente. A ação preserva o histórico de rolagens.
 
+## Escolher uma Vantagem
+
+| Opções em 320 px | Detalhe ao tocar | Opções em 390 px |
+|:---:|:---:|:---:|
+| ![Grade em três colunas](grade320.png) | ![Escolha de Jogo de Pernas](verJogo320.png) | ![Grade em 390 px](grade390.png) |
+
+Na criação, no Interlúdio ou no escudo, procure pelo nome, pelo apelido ou por uma palavra do efeito. O toque mostra a regra e, na troca, o nome da peça que vai sair. **Voltar** preserva a busca, a posição e o foco. Somente a confirmação altera a ficha. [Veja as 16 opções no computador](todas1366.png).
+
 ## Estudo visual original
 
 As pranchas abaixo registram as intenções de desenho. As capturas acima mostram os controles implementados. Os estados de mesa são marcas visuais ajustáveis. A mesa continua decidindo quando usar cada efeito.

@@ -6,6 +6,10 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 28/12/2026
 
+### Seleção de Vantagens · Codex · OpenAI
+
+- A [galeria de Vantagens](docs/design/2026-12-28-insignias/#escolher-uma-vantagem) usa três colunas no celular estreito e quatro em telas maiores. A busca aceita os nomes curtos. O detalhe preserva a posição da galeria ao voltar e identifica a Vantagem que será substituída.
+
 ### Insígnias e ajustes do mestre · Codex · OpenAI
 
 - [Capturas da ficha e do escudo](docs/design/2026-12-28-insignias/#como-conferir-na-ficha). Foram implementados 16 símbolos de Vantagens, 19 de traços, estados visuais e seis encaixes. Eu Pago a Conta mostra quem assume a consequência.
