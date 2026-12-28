@@ -170,3 +170,38 @@
   line-height: 1.6;
   color: #b1b1a9;
 }
+
+/* A ficha e o escudo reservam a mesma janela, mesmo com detalhes abertos. */
+.pagina-historico {
+  max-height: clamp(16rem, 54dvh, 28rem);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #696b62 var(--painel);
+}
+.pagina-historico .resumo-rolagem:focus-visible {
+  outline-offset: -2px;
+}
+.paginacao-historico {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  gap: 6px;
+}
+.paginacao-historico button,
+button.ver-anteriores {
+  margin-top: 6px;
+  min-height: 44px;
+  padding: 4px;
+  font-size: 13px;
+}
+.paginacao-historico button:nth-child(2) {
+  display: grid;
+  gap: 0;
+  border-color: transparent;
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.paginacao-historico small {
+  font-size: 11px;
+  color: var(--ambar);
+}

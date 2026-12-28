@@ -4,6 +4,15 @@
 
 As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
 
+## 28/12/2026
+
+### Histórico e rolagens consecutivas · Codex · OpenAI
+
+- O histórico da ficha e da campanha exibe cinco resultados por página, com até 40 anteriores. Os detalhes ganham rolagem interna e mantêm a posição ao chegar um novo resultado.
+- A ficha continua disponível durante a animação e a gravação. A cápsula mostra o resultado ao terminar os dados e usa uma nuvem discreta para indicar sincronização. Gastar PA e rerrolar não exigem aguardar a rede.
+- Cada jogada de campanha mantém o próprio identificador e canal. A fila conserva a ordem e separa o custo da tentativa das edições manuais. Rolagens livres do mestre podem ser reenviadas sem sortear dados novos.
+- 180 testes passaram em 16 arquivos. Compilação de produção e ensaio com rede suspensa em quatro larguras. Consulte as [medições e limites](AUDITORIA.md). As regras do Firebase permanecem iguais.
+
 ## 23/12/2026
 
 ### Interface de jogo · Codex · OpenAI

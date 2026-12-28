@@ -10,6 +10,7 @@ import {
   useRef,
 } from "react";
 import {
+  Cloud,
   ArrowDownToLine,
   ArrowUpToLine,
   ChevronUp,
@@ -40,11 +41,15 @@ export function useRolagens(
 ) {
   const { som, dados } = useAjustes();
   const [emCurso, aguardar] = useState<{ id: string; texto: string }>();
-  const pronto = useCallback(() => aguardar(undefined), []);
+  const [j, mostrar] = useState<Jogada>();
+  const idAtual = j?.id;
+  const pronto = useCallback(
+    () => aguardar((atual) => (atual?.id === idAtual ? undefined : atual)),
+    [idAtual],
+  );
   useLayoutEffect(() => {
     if (!dados) pronto();
   }, [dados, pronto]);
-  const [j, mostrar] = useState<Jogada>();
   const [contexto, renovar] = useState(0);
   const [erro, avisar] = useState("");
   const [escolha, trocar] = useState<{ chave: string; canal: Canal }>();
@@ -53,7 +58,7 @@ export function useRolagens(
     escolha?.chave === chave
       ? escolha.canal
       : publicoInicial("auto", conectada, !!f.privada);
-  const bloqueado = !dona || registrando || !!(f.mesa && !conectada);
+  const bloqueado = !dona || !!(f.mesa && !conectada);
   useLayoutEffect(() => {
     renovar((n) => n + 1);
     aguardar(undefined);
@@ -276,9 +281,19 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
               <strong>{j?.titulo || "Rolagem"}</strong>
               {j && (
                 <small aria-live={mini ? "polite" : "off"}>
-                  {mini && !cego && !ctrl.registrando && !ctrl.animando
+                  {mini && !cego && !ctrl.animando
                     ? j.resultado
                     : canais[j.canal]}
+                  {!mini && (
+                    <span className="sincronizando" role="status">
+                      {ctrl.registrando && (
+                        <>
+                          <Cloud aria-hidden="true" />
+                          <span className="apenas-leitor">Sincronizando…</span>
+                        </>
+                      )}
+                    </span>
+                  )}
                 </small>
               )}
             </button>
@@ -345,10 +360,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   }, [som, restrita, animando, efeito, dados, curta]);
   const podeGastar =
     r && !r.anulada && r.disponivel > 0 && !cego && !ctrl.mudouCena;
-  const falta = ctrl.registrando;
-  const placar = useCritico(
-    !cego && !animando && !falta && efeito === "critico",
-  );
+  const placar = useCritico(!cego && !animando && efeito === "critico");
   const valor = useMemo(
     () =>
       r?.puro
@@ -371,10 +383,10 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
       )}
       <div
         className="informacao-jogada"
-        data-etapa={animando ? "dados" : falta ? "salvando" : "resultado"}
+        data-etapa={animando ? "dados" : "resultado"}
       >
         <div role="status" aria-live="polite" aria-atomic="true">
-          {!animando && !falta && !cego && (
+          {!animando && !cego && (
             <div
               ref={placar}
               className={
@@ -386,14 +398,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
             </div>
           )}
         </div>
-        {animando ? null : falta ? (
-          <p
-            role="status"
-            className={r && !cego ? "salvando-teste" : undefined}
-          >
-            Salvando no histórico…
-          </p>
-        ) : cego ? (
+        {animando ? null : cego ? (
           <p>
             Resultado reservado ao mestre.
             {j.pedido.tipo === "reparo" && " Confirme o reparo em Combate."}

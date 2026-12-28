@@ -354,13 +354,17 @@ button.teste-isolado {
   ) {
   animation: apresentar-jogada 0.22s ease-out both;
 }
-.site[data-suave="true"] .capsula .informacao-jogada[data-etapa="salvando"] {
-  animation: apresentar-jogada 0.15s ease-out both;
+.capsula .sincronizando {
+  display: inline-flex;
+  width: 16px;
+  height: 14px;
+  margin-left: 4px;
+  vertical-align: middle;
+  color: var(--ambar);
 }
-.capsula .salvando-teste {
-  display: flex;
-  align-items: center;
-  min-height: 64px;
+.capsula .sincronizando svg {
+  width: 14px;
+  height: 14px;
 }
 .capsula.baixo {
   bottom: 20px;

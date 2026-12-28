@@ -85,6 +85,8 @@ export function DadosMestre({
     [msg, exibir] = useState(""),
     [alvo, selecionar] = useState(""),
     [excluir, remover] = useState(false);
+  const [envios, contar] = useState(0);
+  const [falhas, guardarFalhas] = useState<Evento[]>([]);
   const [resultado, mostrar] = useState<{
     e: Evento;
     r: ReturnType<typeof rolagemLivre>;
@@ -122,10 +124,20 @@ export function DadosMestre({
       travar(false);
     }
   }
+  async function enviar(evento: Evento) {
+    contar((n) => n + 1);
+    try {
+      await rede.rolar(c, evento);
+    } catch {
+      guardarFalhas((lista) => [...lista, evento]);
+    } finally {
+      contar((n) => n - 1);
+    }
+  }
   function rolar() {
     if (!f.dados.length || ocupado) return;
     som.gesto("dados");
-    void executar(async () => {
+    try {
       const r = rolagemLivre(f);
       const e: Evento = {
         id: crypto.randomUUID(),
@@ -138,9 +150,11 @@ export function DadosMestre({
         quando: Date.now(),
         texto: (nome.trim() ? nome.trim() + " · " : "") + r.texto,
       };
-      await rede.rolar(c, e);
       mostrar({ e, r, animar });
-    });
+      void enviar(e);
+    } catch {
+      exibir("Confira os dados e a dificuldade da rolagem.");
+    }
   }
   return (
     <section className="livres">
@@ -337,6 +351,24 @@ export function DadosMestre({
         </fieldset>
       </form>
       {msg && <p role="status">{msg}</p>}
+      {envios > 0 && <small role="status">Sincronizando…</small>}
+      {falhas.length > 0 && (
+        <div role="alert">
+          <p>
+            Falha ao registrar no histórico. Reenvie antes de sair desta aba.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              guardarFalhas([]);
+              for (const e of falhas) void enviar(e);
+            }}
+          >
+            Reenviar {falhas.length}{" "}
+            {falhas.length === 1 ? "rolagem" : "rolagens"}
+          </button>
+        </div>
+      )}
       {resultado && (
         <div key={resultado.e.id} className="total-livre" role="status">
           <small>

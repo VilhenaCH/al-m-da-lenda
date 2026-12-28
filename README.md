@@ -4,6 +4,14 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Histórico e jogadas seguidas
+
+O histórico da ficha e do escudo mostra **cinco resultados por vez**. Use **Ver anteriores** e as setas para consultar até 40 registros adicionais. Toque no centro do navegador do histórico para voltar às últimas cinco. Abrir detalhes e consultar outras páginas mantém a lista dentro do painel.
+
+Você pode usar a ficha ou fazer outro teste enquanto os dados rolam. A cápsula passa a mostrar a nova tentativa. A anterior continua no histórico do público escolhido. **Gastar 1 PA** e **Rerrolar** ficam disponíveis assim que o resultado aparece, quando a regra permitir. A pequena nuvem âmbar indica gravação pendente. Aguarde o fim da sincronização antes de sair do site.
+
+Se a cena ou o Pavor mudar antes da confirmação, a tentativa e os testes que dependiam daquele saldo podem aparecer como **Sem efeito**. No escudo, se falhar o envio dos dados livres, use **Reenviar** antes de sair da aba para manter o resultado e o público originais.
+
 ## Como jogar com a nova interface
 
 [Capturas e verificação da interface](docs/design/2026-12-23/validacao.md)

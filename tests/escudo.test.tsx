@@ -445,3 +445,28 @@ it("conta apenas alvos da ativação atual na mesa do mestre e preserva a leitur
   rerender(tela("jogador"));
   expect(screen.queryByText(/Pavor ativo/)).toBeNull();
 });
+
+it("o mestre pode rolar novamente com envio pendente e refazer o envio sem sortear", async () => {
+  let falhar!: () => void;
+  const enviar = vi
+    .fn(async (_c: Campanha, _e: import("../src/campanha").Evento) => {})
+    .mockImplementationOnce(
+      () =>
+        new Promise<void>((_, reject) => {
+          falhar = () => reject(Error("Sem rede"));
+        }),
+    );
+  render(<DadosMestre c={c} docs={[]} rede={{ ...rede, rolar: enviar }} />);
+  click("Rolar em segredo");
+  expect(btn("Rolar em segredo").matches(":disabled")).toBe(false);
+  expect(screen.getByText(/^Total /)).toBeTruthy();
+  click("Toda a mesa");
+  click("Rolar para a mesa");
+  expect(enviar).toHaveBeenCalledTimes(2);
+  falhar();
+  await screen.findByRole("button", { name: "Reenviar 1 rolagem" });
+  click("Reenviar 1 rolagem");
+  expect(enviar.mock.calls[2][1]).toEqual(enviar.mock.calls[0][1]);
+  expect(enviar.mock.calls[1][1].canal).toBe("grupo");
+  await waitFor(() => expect(screen.queryByText(/Reenviar/)).toBeNull());
+});

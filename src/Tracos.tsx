@@ -63,7 +63,7 @@ export function Tracos({
     trocar("");
   }
   function salvar(p: Partial<Ficha>, resolver = false) {
-    if (!pode || ctrl?.registrando) return;
+    if (!pode) return;
     alterar({
       ...p,
       ...(resolver ? { consequencia: (f.consequencia ?? 0) + 1 } : {}),
@@ -127,10 +127,7 @@ export function Tracos({
     </div>
   );
   return (
-    <fieldset
-      disabled={ctrl?.registrando}
-      className="tracos identidade-jogo registro"
-    >
+    <fieldset className="tracos identidade-jogo registro">
       <div className="linha-marca">
         <strong>Traços · {f.tracos.length}/6</strong>
         {ctrl && pode && (

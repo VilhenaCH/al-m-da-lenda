@@ -2,6 +2,16 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Histórico e resposta da ficha · 28/12/2026 · Codex · OpenAI
+
+[Histórico](src/Mesa.tsx) e [estilos](src/historico.css) limitam a montagem a cinco entradas e a altura dos detalhes. A chave da primeira entrada mantém a posição ao consultar páginas anteriores. A campanha usa o mesmo componente.
+
+[App](src/App.tsx) e [fila](src/fila.ts) preservam cada evento de campanha em uma operação separada com a ficha de antes e depois. As edições manuais consecutivas podem ser agrupadas. Se a transação indicar mudança de cena ou de Pavor, as ações que dependiam da tentativa invalidada seguem para o histórico sem efeito. A prévia na ficha fica apenas na memória do autor até o canal receber o evento e exclui o canal reservado ao mestre. O descarte de duplicatas usa autor e identificador. A transação de [nuvem](src/nuvem.ts) continua verificando a revisão.
+
+[Rolagens](src/Rolagens.tsx) mantém os comandos independentes da resposta da nuvem. O término da animação vale para a jogada que a iniciou. [Dados do mestre](src/DadosMestre.tsx) envia as jogadas livres separadamente e permite repetir o envio com os mesmos eventos enquanto a aba estiver aberta.
+
+No ensaio com 45 eventos, abrir as anteriores a 390 px deixou a página com 844 px de altura. Antes, ela crescia para 3.613 px. A 1.366 px, a página permaneceu com 1.456 px em vez de crescer para 3.806 px. Em 320, 390, 820 e 1.366 px, a gravação suspensa permitiu três tentativas consecutivas em ordem. O ensaio usou o Edge e dados simulados, sem acesso ao Firebase. Não há fila persistente fora da sessão ou mudanças nas regras de acesso.
+
 ## Interface de jogo · 23/12/2026 · Codex · OpenAI
 
 [Relatório e critérios](docs/design/2026-12-23/README.md) · [Resultado das medições](docs/design/2026-12-23/validacao.md) · [Plano executado](docs/superpowers/plans/2026-12-23-interface-de-jogo.md)

@@ -39,19 +39,14 @@ import { Painel } from "./Painel";
 import { useRede } from "./useRede";
 import { podeEditar, type Remota, type Evento } from "./campanha";
 
+import { enfileirar, confirmar, semEfeito, type Pendente } from "./fila";
+
 type Servico = Awaited<ReturnType<typeof conectar>>;
 type Nuvem = Omit<
   Servico,
   "rede" | "versao" | "excluirFicha" | "revisaoAtual"
 > &
   Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual">>;
-type Pendente = {
-  semJogada?: Ficha;
-  jogada?: boolean;
-  dono: string;
-  f: Ficha;
-  eventos: Evento[];
-};
 
 type Tela = "fichas" | "mestre" | "editor";
 function Marca() {
@@ -88,6 +83,9 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   const principal = useIndicador<HTMLElement>(uid + tela);
   const fila = useRef(new Map<string, Pendente>()),
     salvando = useRef(false);
+  // Somente na memória do autor até a confirmação do canal. Nunca antecipar
+  // uma jogada reservada ao mestre na ficha de quem lançou os dados.
+  const [recentes, antecipar] = useState<Evento[]>([]);
   const [cancelamentos, cancelar] = useState<Record<string, number>>({});
   const [mudanca, agendar] = useState(0);
   const [autor, selecao] = useState("");
@@ -121,6 +119,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       ? dados.find((x) => x.id === id)?.mesa
       : undefined;
   const estadoRede = useRede(nuvem.rede, uid, receber, mesaDaFicha);
+  // O canal pode entregar o evento antes ou depois de gravar() terminar.
+  // A prévia deixa de existir assim que a assinatura traz o mesmo registro.
+  const recebidos = new Set(
+    estadoRede.eventos.filter((e) => e.autor === uid).map((e) => e.id),
+  );
+  const aguardando = recentes.filter((e) => !recebidos.has(e.id));
+  useEffect(() => {
+    if (aguardando.length !== recentes.length)
+      antecipar((lista) => lista.filter((e) => !recebidos.has(e.id)));
+  }, [aguardando.length, recentes.length, estadoRede.eventos]);
   const dono = autor || uid,
     chave = dono + "/" + id;
   const remota = estadoRede.compartilhadas.find(
@@ -153,6 +161,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       conta("");
       selecao("");
       fila.current.clear();
+      antecipar([]);
       revisoes.current.clear();
       persistidas.current.clear();
       sessao.current++;
@@ -206,32 +215,31 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           let atrasada = false;
           while (fila.current.size) {
             const [k, p] = fila.current.entries().next().value!;
-            const resultado = p.eventos.length
-              ? await nuvem.gravar(p.dono, p.f, p.eventos, p.semJogada)
-              : await nuvem.gravar(p.dono, p.f);
+            const passo = p.passos[0];
+            const resultado = passo.evento
+              ? await nuvem.gravar(p.dono, passo.f, [passo.evento], passo.antes)
+              : await nuvem.gravar(p.dono, passo.f);
             if (sessao.current !== atual) return;
             const ainda = fila.current.get(k);
-            if (resultado === "atrasada" && ainda?.semJogada) {
-              const restaurar = ainda.semJogada;
+            if (!ainda) continue;
+            const { restante, restaurada } = confirmar(
+              ainda,
+              passo,
+              resultado === "atrasada",
+            );
+            if (restante) fila.current.set(k, restante);
+            else fila.current.delete(k);
+            if (restaurada) {
               atrasada = true;
+              const ids = new Set(ainda.passos.map((p) => p.evento?.id));
+              antecipar((lista) =>
+                lista.map((e) => (ids.has(e.id) ? semEfeito(e) : e)),
+              );
               cancelar((v) => ({ ...v, [k]: (v[k] ?? 0) + 1 }));
               set((lista) =>
-                lista.map((x) => (x.id === restaurar.id ? restaurar : x)),
+                lista.map((x) => (x.id === restaurada.id ? restaurada : x)),
               );
-              if (ainda === p) fila.current.delete(k);
-              else
-                fila.current.set(k, {
-                  dono: p.dono,
-                  f: restaurar,
-                  eventos: [],
-                });
-              continue;
             }
-            if (ainda === p) fila.current.delete(k);
-            else if (ainda)
-              ainda.eventos = ainda.eventos.filter(
-                (e) => !p.eventos.includes(e),
-              );
           }
           status(
             atrasada
@@ -285,29 +293,13 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   ) {
     const id = f.id,
       chave = dono + "/" + id;
-    const proxima = { ...f, ...patch };
-    if (proxima.mesa) proxima.historico = [];
+    const nova = enfileirar(fila.current.get(chave), dono, f, patch, evento);
     if (dono === uid)
-      set((antes) => antes.map((x) => (x.id === id ? proxima : x)));
+      set((antes) => antes.map((x) => (x.id === id ? nova.f : x)));
     if (uid) {
-      const pendente = fila.current.get(chave);
-      const eventos = pendente?.eventos ?? [];
-      // Preserva edições manuais se a virada invalidar a tentativa em trânsito.
-      const semJogada = evento
-        ? f
-        : pendente?.semJogada
-          ? { ...pendente.semJogada, ...patch }
-          : undefined;
-      fila.current.set(chave, {
-        semJogada,
-        dono,
-        jogada:
-          !!evento ||
-          !!patch.historico?.length ||
-          fila.current.get(chave)?.jogada,
-        f: proxima,
-        eventos: evento ? [...eventos, evento] : eventos,
-      });
+      fila.current.set(chave, nova);
+      if (evento && evento.autor === uid && evento.canal !== "mestre")
+        antecipar((lista) => [evento, ...lista].slice(0, 45));
       status("Salvando…");
       agendar((n) => n + 1);
     }
@@ -518,7 +510,16 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             dona={uid === dono}
             leitura={leitura}
             mesas={estadoRede.mesas}
-            eventos={estadoRede.eventos.filter(
+            eventos={[
+              ...estadoRede.eventos,
+              ...aguardando.filter(
+                (e) =>
+                  dono === uid &&
+                  e.autor === uid &&
+                  e.ficha === id &&
+                  e.mesa === campanha?.id,
+              ),
+            ].filter(
               (e) =>
                 e.ficha === id &&
                 (e.mesa === f.mesa || (!e.mesa && e.autor === uid)),

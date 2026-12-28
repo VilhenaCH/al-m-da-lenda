@@ -238,10 +238,27 @@ it("mantém só 5 resultados expostos e 40 anteriores em ordem", () => {
   const { container } = render(<Historico dados={[f]} />);
   expect(container.querySelectorAll(".event").length).toBe(5);
   click(/Ver anteriores \(40\)/);
-  expect(container.querySelectorAll(".event").length).toBe(45);
+  for (let pagina = 2; pagina <= 9; pagina++) {
+    if (pagina > 2) click(/^Mais antigas$/);
+    const entradas = container.querySelectorAll(".event");
+    expect(entradas).toHaveLength(5);
+    fireEvent.click(entradas[0].querySelector("button")!);
+    expect(entradas[0].textContent).toContain(
+      "Teste " + (60 - pagina * 5) + " DT 9",
+    );
+  }
+  expect(button(/^Mais antigas$/).disabled).toBe(true);
   expect(screen.queryByText("Teste 10 DT 9")).toBeNull();
-  click(/Ocultar anteriores/);
-  expect(container.querySelectorAll(".event").length).toBe(5);
+  click(/^Mais recentes$/);
+  fireEvent.click(container.querySelector(".event button")!);
+  expect(container.querySelector(".event")?.textContent).toContain(
+    "Teste 20 DT 9",
+  );
+  click(/^Voltar às últimas cinco$/);
+  fireEvent.click(container.querySelector(".event button")!);
+  expect(container.querySelector(".event")?.textContent).toContain(
+    "Teste 55 DT 9",
+  );
 });
 it("preserva inventário antigo e valida equipamento, Corpo e volume", () => {
   const itens = inventario({
@@ -510,8 +527,10 @@ it("mede o conteúdo da cápsula ao salvar e revelar a jogada sem repetir a rola
     altura.mockReturnValue(220);
     medir();
     expect(site.style.getPropertyValue("--altura-capsula")).toBe("220px");
-    expect(corpo.querySelector(".placar")).toBeNull();
-    expect(corpo.textContent).toContain("Salvando no histórico");
+    expect(corpo.querySelector(".placar")).toBeTruthy();
+    expect(corpo.textContent).toContain("Sincronizando");
+    expect(button(/^Rerrolar/).disabled).toBe(false);
+    expect(button(/^Amparo ·/).disabled).toBe(false);
     rerender(tela());
     altura.mockReturnValue(252);
     medir();
@@ -653,10 +672,10 @@ it("não expõe ações de trauma em leitura", () => {
   expect(screen.queryByText(/Manifestar trauma/)).toBeNull();
   expect(screen.queryByText(/Superar.*DT 9/)).toBeNull();
 });
-it("mantém ações visíveis mas bloqueadas durante a gravação", () => {
+it("mantém as ações solo disponíveis durante a gravação", () => {
   render(<F base={solo} registrando />);
-  expect(button(/Nova cena/).matches(":disabled")).toBe(true);
-  expect(button(/Adicionar traço/).matches(":disabled")).toBe(true);
+  expect(button(/Nova cena/).matches(":disabled")).toBe(false);
+  expect(button(/Adicionar traço/).matches(":disabled")).toBe(false);
 });
 it("distribui os dois aumentos antigos uma única vez", () => {
   render(<F base={solo} />);
@@ -864,4 +883,27 @@ it("alterna o painel do tablet sem alterar a busca nem abrir o perfil no celular
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("mantém o detalhe antigo na tela quando outra pessoa rola", () => {
+  const dados = (quantidade: number) => [
+    {
+      ...ficha,
+      historico: Array.from({ length: quantidade }, (_, i) => ({
+        texto: "Item " + i + " DT 9",
+        quando: i,
+      })),
+    },
+  ];
+  const { container, rerender } = render(<Historico dados={dados(16)} />);
+  click(/Ver anteriores/);
+  const botao = container.querySelector(".event button")!;
+  fireEvent.click(botao);
+  rerender(<Historico dados={dados(17)} />);
+  expect(container.querySelector(".event button")).toBe(botao);
+  expect(botao.getAttribute("aria-expanded")).toBe("true");
+  expect(container.querySelector(".event")?.textContent).toContain(
+    "Item 10 DT 9",
+  );
+  expect(container.querySelectorAll(".event")).toHaveLength(5);
 });

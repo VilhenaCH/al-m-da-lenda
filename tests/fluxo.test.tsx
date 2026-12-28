@@ -11,7 +11,7 @@ import {
   within,
 } from "@testing-library/react";
 import { nova, type Ficha } from "../src/regras/ficha";
-import type { Campanha, Rede } from "../src/campanha";
+import type { Campanha, Rede, Evento } from "../src/campanha";
 import { App } from "../src/App";
 const conta = {
   observar: (fn: (uid: string) => void) => {
@@ -458,3 +458,145 @@ it("abre as permissões pelo cartão sem editar o personagem", async () => {
   clicar(/^Concluir$/);
   expect(gravar).not.toHaveBeenCalled();
 });
+
+function conexaoSuspensa() {
+  localStorage.removeItem("adl/ajustes/dono");
+  const c: Campanha = {
+    id: "a",
+    mestre: "gm",
+    membros: ["gm", "dono"],
+    nome: "Lago",
+    circulo: 1,
+    bloqueados: [],
+  };
+  const escutar = () => () => {};
+  let publicar: (v: Evento[]) => void = () => {};
+  const rede = {
+    listar: (_: string, fn: (lista: Campanha[]) => void) => {
+      fn([c]);
+      return () => {};
+    },
+    perfil: escutar,
+    perfis: escutar,
+    pessoal: escutar,
+    acompanhar: escutar,
+    historico: (
+      _: Campanha,
+      secreto: boolean,
+      fn: (lista: Evento[]) => void,
+    ) => {
+      if (!secreto) publicar = fn;
+      return () => {};
+    },
+    registros: escutar,
+  } as unknown as Rede;
+  const f: Ficha = {
+    ...nova(),
+    nome: "Lia",
+    mesa: "a",
+    pronta: true,
+    privada: false,
+    adv: 1,
+    origem: "Nerdola",
+    dados: { Mente: 10, Garra: 12, Conflito: 4, Corpo: 8, Carisma: 6 },
+  };
+  let liberar: (r?: void | "atrasada") => void = () => {};
+  const gravar = vi.fn(
+    (_uid: string, _f: Ficha, _eventos: Evento[] = [], _sem?: Ficha) =>
+      new Promise<void | "atrasada">((resolve) => {
+        liberar = resolve;
+      }),
+  );
+  const { container } = render(
+    <App nuvem={{ ...conta, rede, gravar, ler: async () => [f] }} />,
+  );
+  return {
+    gravar,
+    container,
+    confirmar: (v?: void | "atrasada") => act(async () => liberar(v)),
+    receber: (v: Evento[]) => act(() => publicar(v)),
+  };
+}
+it("aceita novas jogadas durante a gravação e preserva canais, ordem e identidade dos eventos", async () => {
+  const { gravar, confirmar, container, receber } = conexaoSuspensa();
+  fireEvent.click(await screen.findByText("Lia"));
+  clicar(/^Rolagem rápida$/);
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  clicar(/^Luta ·/);
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(1));
+  expect(botao(/^Amparo ·/).matches(":disabled")).toBe(false);
+  const primeiro = gravar.mock.calls[0][2]![0];
+  expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
+  receber([primeiro]);
+  expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
+  clicar(/^Quem vê/);
+  clicar(/^Só o mestre$/);
+  clicar(/^Amparo ·/);
+  expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
+  clicar(/^Quem vê/);
+  clicar(/^Só eu$/);
+  clicar(/^Crime ·/);
+  expect(container.querySelectorAll(".entrada-historico")).toHaveLength(2);
+  expect(gravar).toHaveBeenCalledTimes(1);
+  await confirmar();
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2));
+  await confirmar();
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(3));
+  const lista = gravar.mock.calls.flatMap((x) => x[2] ?? []);
+  expect(lista.map((e) => e.canal)).toEqual(["grupo", "mestre", "eu"]);
+  expect(new Set(lista.map((e) => e.id)).size).toBe(3);
+  expect(gravar.mock.calls[2][1].adv).toBe(3);
+  await confirmar();
+}, 15000);
+it("registra tentativas dependentes sem custo quando a cena muda, preservando edições", async () => {
+  const { gravar, confirmar, container } = conexaoSuspensa();
+  fireEvent.click(await screen.findByText("Lia"));
+  clicar(/^Rolagem rápida$/);
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  clicar(/^Luta ·/);
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(1));
+  clicar(/^Crime ·/);
+  fireEvent.change(screen.getByLabelText("Anotações"), {
+    target: { value: "Pista" },
+  });
+  await confirmar("atrasada");
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2));
+  expect(gravar.mock.calls[1][1].adv).toBe(1);
+  expect(gravar.mock.calls[1][2]![0].texto).toMatch(/^Sem efeito · .*Crime/);
+  expect(container.querySelector(".capsula")).toBeNull();
+  await confirmar();
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(3));
+  expect(gravar.mock.calls[2][1]).toMatchObject({ adv: 1, notas: "Pista" });
+  await confirmar();
+}, 15000);
+
+it("permite gastar PA e rerrolar com a primeira gravação em trânsito, sem repetir o custo", async () => {
+  const { gravar, confirmar, container } = conexaoSuspensa();
+  fireEvent.click(await screen.findByText("Lia"));
+  clicar(/^Rolagem rápida$/);
+  fireEvent.change(screen.getByLabelText("DT personalizada"), {
+    target: { value: "3" },
+  });
+  const sorteio = vi.spyOn(Math, "random").mockReturnValue(0);
+  clicar(/^Luta ·/);
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(1));
+  const sorteios = sorteio.mock.calls.length;
+  clicar(/^Gastar 1 PA$/);
+  expect(sorteio).toHaveBeenCalledTimes(sorteios);
+  expect(container.querySelector(".placar")?.textContent).toBe(
+    "Sucesso · 3 / DT 3",
+  );
+  clicar(/^Rerrolar$/);
+  clicar(/Fechar rolagem/);
+  expect(gravar).toHaveBeenCalledTimes(1);
+  await confirmar();
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(2));
+  await confirmar();
+  await waitFor(() => expect(gravar).toHaveBeenCalledTimes(3));
+  expect(gravar.mock.calls.map((x) => x[1].adv)).toEqual([2, 0, 1]);
+  const eventos = gravar.mock.calls.flatMap((x) => x[2] ?? []);
+  expect(eventos[1].texto).toMatch(/^Ajuste #/);
+  expect(eventos[2].texto).toMatch(/^Rerrolagem de #/);
+  expect(container.querySelectorAll(".entrada-historico")).toHaveLength(3);
+  await confirmar();
+}, 15000);

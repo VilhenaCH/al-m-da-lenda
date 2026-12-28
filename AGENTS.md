@@ -62,6 +62,10 @@ A entrada usa Web Animations desde a montagem para manter a mesma sequência dur
 
 Repita [o ensaio de toque e movimento](docs/design/2026-12-23/validacao.md) ao mexer nas habilidades ou no escudo. Em 320 px, teste o público mais longo com DT 999 e a cápsula no alto. Confira a área real do seletor transparente e o foco do botão Gerenciar durante a inversão da animação. Mantenha a preparação normal na linha e os custos da rápida à vista. Em 820 px, preserve o acesso aos recursos sem percorrer a origem.
 
+## Histórico e gravação · 28/12/2026 · Codex · OpenAI
+
+Mostre no máximo cinco resultados por vez, inclusive ao consultar as 40 tentativas anteriores. Confira a altura do documento ao navegar e o detalhe aberto ao receber outra jogada. Em [App](src/App.tsx), teste uma gravação que permanece em espera. O jogador deve conseguir rolar em sequência, trocar de aba e ajustar PA assim que sair o resultado. Não use o estado de sincronização para desativar a ficha. Preserve a ordem por ficha, o identificador, o canal e os custos de cada tentativa. Confira virada de cena, falha de gravação e sigilo de **Só o mestre**.
+
 ## Verificação e publicação
 
 | Comando ou arquivo | Finalidade |

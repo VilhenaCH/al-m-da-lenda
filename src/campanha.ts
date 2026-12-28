@@ -1,3 +1,4 @@
+import { semEfeito } from "./fila";
 import {
   collection,
   getDocsFromServer,
@@ -122,15 +123,7 @@ export async function registrarEventos(
     f.cenaVinculo === f.mesa + "/" + cena.numero &&
     (!f.pavorAtivo || f.pavorAtivo === cena.pavor);
   for (const e of eventos) {
-    const registro = valida
-      ? e
-      : {
-          ...e,
-          texto: ("Sem efeito · A cena ou o Pavor mudou · " + e.texto).slice(
-            0,
-            3000,
-          ),
-        };
+    const registro = valida ? e : semEfeito(e);
     for (const p of destino(e)) tx.set(doc(db, p, e.id), registro);
   }
   return valida;

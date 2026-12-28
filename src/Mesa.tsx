@@ -30,6 +30,7 @@ import {
   Zap,
   ChevronDown,
   ArrowLeft,
+  ArrowRight,
 } from "./Icones";
 import {
   atributos,
@@ -479,7 +480,7 @@ export function Historico({
   dados: Ficha[];
   extras?: Evento[];
 }) {
-  const [aberto, expandir] = useState(false);
+  const [ancora, ancorar] = useState<string>();
   const eventos = [
     ...dados.flatMap((f) =>
       f.historico
@@ -501,7 +502,15 @@ export function Historico({
   ]
     .sort((a, b) => b.quando - a.quando)
     .slice(0, 45);
-  const atual = eventos[0];
+  // Ancorar a primeira linha ao consultar páginas antigas. Uma nova
+  // rolagem no topo não tira de vista o detalhe que está sendo lido.
+  const indice = ancora ? eventos.findIndex((e) => e.chave === ancora) : 0;
+  const inicio = indice < 0 ? Math.max(0, eventos.length - 5) : indice;
+  const lote = eventos.slice(inicio, inicio + 5);
+  const atual = inicio === 0 ? eventos[0] : undefined;
+  function mostrar(indice: number) {
+    ancorar(indice > 0 ? eventos[indice]?.chave : undefined);
+  }
   const rolando = (texto: string) => texto === pendente;
   const realce = useRealce<HTMLSpanElement>(
     visivel && atual && !rolando(atual.texto) ? atual.chave : "",
@@ -515,7 +524,7 @@ export function Historico({
       </div>
     ) : (
       <EntradaHistorico
-        recentes={i < 5 ? eventos[0].chave : undefined}
+        recentes={atual?.chave}
         realce={i === 0 ? realce : undefined}
         key={x.chave}
         evento={x}
@@ -539,25 +548,48 @@ export function Historico({
           )}
         </div>
       )}
-      {eventos.slice(0, 5).map(entrada)}
-      <Presenca>
-        {aberto && eventos.length > 5 && (
-          <Expansao>
-            {eventos.slice(5).map((e, i) => entrada(e, i + 5))}
-          </Expansao>
-        )}
-      </Presenca>
-      {eventos.length > 5 && (
-        <button
-          className="wide"
-          aria-expanded={aberto}
-          onClick={() => expandir(!aberto)}
-        >
-          {aberto
-            ? "Ocultar anteriores"
-            : "Ver anteriores (" + (eventos.length - 5) + ")"}
-        </button>
+      {lote.length > 0 && (
+        <ConteudoAba key={ancora ?? "recentes"} className="pagina-historico">
+          {lote.map(entrada)}
+        </ConteudoAba>
       )}
+      {eventos.length > 5 &&
+        (inicio === 0 ? (
+          <button className="wide ver-anteriores" onClick={() => mostrar(5)}>
+            Ver anteriores ({eventos.length - 5}) <ArrowRight />
+          </button>
+        ) : (
+          <div
+            className="paginacao-historico"
+            role="group"
+            aria-label="Navegar pelo histórico"
+          >
+            <button
+              aria-label="Mais recentes"
+              title="Mais recentes"
+              onClick={() => mostrar(inicio - 5)}
+            >
+              <ArrowLeft />
+            </button>
+            <button
+              aria-label="Voltar às últimas cinco"
+              onClick={() => mostrar(0)}
+            >
+              <span aria-live="polite">
+                {inicio + 1}–{inicio + lote.length} de {eventos.length}
+              </span>
+              <small>Voltar às últimas cinco</small>
+            </button>
+            <button
+              aria-label="Mais antigas"
+              title="Mais antigas"
+              disabled={inicio + 5 >= eventos.length}
+              onClick={() => mostrar(inicio + 5)}
+            >
+              <ArrowRight />
+            </button>
+          </div>
+        ))}
     </>
   );
 }
