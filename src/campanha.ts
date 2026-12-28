@@ -1,4 +1,4 @@
-import { semEfeito } from "./fila";
+import { semEfeito } from "./fila.ts";
 import {
   collection,
   getDocsFromServer,
@@ -27,6 +27,7 @@ export const tiposCena = [
   "Combate",
   "Perseguição",
   "Furtividade",
+  "Interlúdio",
 ] as const;
 export type CenaMesa = {
   numero: number;

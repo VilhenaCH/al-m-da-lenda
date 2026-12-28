@@ -24,6 +24,7 @@ const exemplo = (n = 0) => {
   f.tracos = ["Atento", "Perspicaz", "Teimoso", "Generoso"];
   f.graus = [2, 1, 2, 1];
   f.nome = "Teste";
+  f.vantagens = ["Corta Caminho"];
   if (o.name === "Militar") f.promocao = "Pontaria";
   atributos.forEach((a, i) => (f.dados = distribuir(f, a, 4 + i * 2)));
   return finalizar(f);

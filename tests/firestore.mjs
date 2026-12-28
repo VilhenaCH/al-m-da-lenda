@@ -160,7 +160,7 @@ test("Sessão compartilhada só aceita o mestre e não altera a cena", async () 
 });
 test("Somente o mestre conduz cenas válidas e transações antigas não voltam a cena", async () => {
   const c = { ...(await getDoc(mesa(gm))).data(), id };
-  const cena = { numero: 1, tipo: "Investigação", pavor: "" };
+  const cena = { numero: 1, tipo: "Interlúdio", pavor: "" };
   await assertFails(updateDoc(mesa(dono), { cena }));
   for (const patch of [
     { tipo: "outra" },

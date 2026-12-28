@@ -1,3 +1,4 @@
+import { vantagens } from "./vantagens";
 import { prontaIdentidade } from "./identidade";
 import {
   atributos,
@@ -41,6 +42,10 @@ export type Ficha = {
   bazingaUsado?: boolean;
   exposicao: number;
   evolucao: number;
+  vantagens?: string[];
+  permanentes?: string[];
+  somarTreino?: boolean;
+  ultimoAvanco?: string;
   pausa: boolean;
   socialFalhou: boolean;
   itens: import("./inventario").Item[];
@@ -120,9 +125,11 @@ export function distribuir(f: Ficha, a: Atributo, d: number) {
 }
 export function dado(f: Ficha, a: Atributo) {
   const d = f.dados[a] ?? 0;
-  return d && f.origem === "Marombeiro" && a === "Corpo"
-    ? Math.min(12, d + 2)
-    : d;
+  if (!d || a !== "Corpo") return d;
+  const maromba = f.origem === "Marombeiro";
+  const treino =
+    f.vantagens?.includes("Treino Pesado") && (!maromba || f.somarTreino);
+  return Math.min(12, d + 2 * Number(maromba) + 2 * Number(!!treino));
 }
 export const maxPV = (f: Ficha) => 12 + dado(f, "Corpo");
 export function treino(f: Ficha, s: Habilidade) {
@@ -142,7 +149,9 @@ export function etapas(f: Ficha) {
       todos.every((s) => lista.includes(s)) &&
       (f.origem !== "Militar" || militar.some((s) => s === f.promocao)),
     prontaIdentidade(f),
-    !!f.nome.trim(),
+    !!f.nome.trim() &&
+      f.vantagens?.length === 1 &&
+      vantagens.some((v) => v.nome === f.vantagens?.[0]),
   ];
 }
 export function finalizar(f: Ficha) {
@@ -151,6 +160,7 @@ export function finalizar(f: Ficha) {
   return {
     ...f,
     nome: f.nome.trim(),
+    evolucao: 1,
     pv: maxPV(f),
     adv: 0,
     pronta: true,

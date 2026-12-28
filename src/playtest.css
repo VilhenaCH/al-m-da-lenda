@@ -1,0 +1,69 @@
+.vantagens,
+.escolher-regra,
+.efeito,
+.lista-regras {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vantagens {
+  margin: 12px 0 20px;
+}
+.vantagens h3,
+.efeito p {
+  margin: 0;
+}
+.trilha-vantagens {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+.trilha-vantagens i {
+  background: var(--line);
+  height: 4px;
+}
+.trilha-vantagens i[data-ativa="true"] {
+  background: #ffbf56;
+}
+.efeito {
+  padding: 12px;
+  background: var(--bg);
+  border-left: 2px solid #ffbf56;
+}
+.efeito strong,
+.vantagens .row strong {
+  color: #ffbf56;
+}
+.lista-regras {
+  overflow-y: auto;
+  max-height: min(39dvh, 330px);
+  gap: 0;
+}
+.lista-regras button {
+  min-height: 44px;
+  justify-content: space-between;
+  text-align: left;
+  white-space: normal;
+  border-width: 0 0 1px;
+}
+.escolher-regra :is(.busca, select) {
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+}
+.escolher-regra .efeito {
+  gap: 7px;
+}
+.escolher-regra label {
+  display: block;
+}
+.escolher-regra input[type="checkbox"] {
+  width: auto;
+  vertical-align: middle;
+}
+@media (min-width: 801px) {
+  .wizard .vantagens {
+    max-width: 640px;
+  }
+}

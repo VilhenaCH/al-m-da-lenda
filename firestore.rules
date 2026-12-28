@@ -41,7 +41,7 @@ service cloud.firestore {
         return !('cena' in c) || (c.cena is map
           && c.cena.keys().hasOnly(['numero','tipo','pavor'])
           && c.cena.numero is int && c.cena.numero >= 1 && c.cena.numero <= 1000000
-          && c.cena.tipo in ['Livre','Investigação','Combate','Perseguição','Furtividade']
+          && c.cena.tipo in ['Livre','Investigação','Combate','Perseguição','Furtividade','Interlúdio']
           && c.cena.pavor is string
           && (c.cena.pavor == '' || c.cena.pavor.matches('[0-9a-f-]{36}')));
       }

@@ -1,3 +1,4 @@
+import { Vantagens } from "./Vantagens";
 import { useCena } from "./Cinematica";
 import {
   useTelaCurta,
@@ -990,11 +991,9 @@ export function Mesa({
               <fieldset disabled={leitura}>
                 {aba === 3 && (
                   <>
-                    <Contador
-                      nome="Evolução própria"
-                      n={f.evolucao}
-                      max={6}
-                      set={(evolucao) => alterar({ evolucao })}
+                    <Vantagens
+                      {...{ f, alterar, leitura }}
+                      interludio={!f.mesa || cena.tipo === "Interlúdio"}
                     />
                     <Contador
                       nome="Exposição"

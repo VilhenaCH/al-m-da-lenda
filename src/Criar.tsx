@@ -1,3 +1,4 @@
+import { Vantagens } from "./Vantagens";
 import { Grade, useIndicador } from "./Transicoes";
 import { EscolhaTracos } from "./EscolhaTracos";
 import { grau, marcas } from "./regras/identidade";
@@ -66,7 +67,7 @@ const dicas = [
   "Use cada dado uma vez.",
   "Complete os treinos e o efeito da origem.",
   "Complete a seleção e distribua dois aumentos.",
-  "Informe o nome do sobrevivente.",
+  "Informe o nome e escolha uma Vantagem.",
 ];
 function Escolha({ f, alterar }: Editor) {
   const [q, buscar] = useState(""),
@@ -230,7 +231,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                 "Ao escolher um dado já usado, os atributos trocam de dado.",
                 "Os treinos de origem estão reservados. As demais habilidades começam em d4.",
                 "Escolha quatro traços ou cinco com um trauma. Distribua dois aumentos de grau.",
-                "Só o nome do sobrevivente é obrigatório.",
+                "Escolha uma Vantagem e informe o nome do sobrevivente.",
                 i > f.etapa
                   ? ""
                   : "Revise as escolhas antes de começar a jogar.",
@@ -349,7 +350,12 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
           </>
         )}
         {i === 3 && <EscolhaTracos {...{ f, alterar }} />}
-        {i === 4 && <Perfil {...{ f, alterar }} />}
+        {i === 4 && (
+          <>
+            <Vantagens {...{ f, alterar }} />
+            <Perfil {...{ f, alterar }} />
+          </>
+        )}
         {i === 5 && (
           <>
             {!pronto && (
@@ -377,6 +383,8 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
                     {dado(f, a) ? "d" + dado(f, a) : "A definir"}
                   </p>
                 ))}
+                <h3>Vantagem inicial</h3>
+                <p>{f.vantagens?.[0] || "Pendente"}</p>
                 <h3>Traços</h3>
                 {f.tracos.map((t, j) => (
                   <p key={j}>
