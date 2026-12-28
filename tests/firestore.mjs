@@ -23,7 +23,11 @@ import {
 } from "firebase/firestore";
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
-import { campanha, registrarEventos } from "../src/campanha.ts";
+import {
+  campanha,
+  registrarEventos,
+  conferirInterludio,
+} from "../src/campanha.ts";
 
 const projectId = "demo-alem-da-lenda";
 if (!/^127\.0\.0\.1:\d+$/.test(process.env.FIRESTORE_EMULATOR_HOST ?? ""))
@@ -171,10 +175,20 @@ test("Somente o mestre conduz cenas válidas e transações antigas não voltam 
   ])
     await assertFails(updateDoc(mesa(gm), { cena: { ...cena, ...patch } }));
   await assertSucceeds(campanha(gm).conduzir(c, cena));
+  const verificar = (campo, valor) =>
+    runTransaction(dono, (tx) =>
+      conferirInterludio(dono, tx, { ...vinculada, [campo]: valor }, vinculada),
+    );
+  for (const campo of ["ultimoBolso", "ultimoAvanco"]) {
+    await assertSucceeds(verificar(campo, id.slice(-16) + "/1"));
+    await assert.rejects(verificar(campo, id.slice(-16) + "/2"));
+  }
   await assert.rejects(campanha(gm).conduzir(c, { ...cena, tipo: "Combate" }));
   const nova = { numero: 2, tipo: "Combate", pavor: crypto.randomUUID() };
   await assertSucceeds(campanha(gm).conduzir({ ...c, cena }, nova));
   await assertFails(updateDoc(mesa(dono), { cena: { ...nova, pavor: "" } }));
+  await assert.rejects(verificar("ultimoAvanco", id.slice(-16) + "/1"));
+  await assert.rejects(verificar("ultimoBolso", id.slice(-16) + "/2"));
   assert.deepEqual((await getDoc(mesa(dono))).data().cena, nova);
   assert.equal((await getDoc(mesa(dono))).data().sessao, 7);
 });

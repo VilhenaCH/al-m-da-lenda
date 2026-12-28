@@ -116,6 +116,7 @@ export function lancar(
     va,
     vb,
     anulada,
+    aumento,
     aviso,
     base: anulada ? 0 : va + vb + c.bonus + item,
     disponivel: f.adv - Number(!!c.bazinga),

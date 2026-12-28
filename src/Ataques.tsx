@@ -306,6 +306,7 @@ function Arma({
     const n = d === 4 ? 6 : 4;
     const mod = "Munição 1d" + n;
     const nova = {
+      ...itens[k],
       nome: mod,
       modelo: mod,
       espacos: n === 6 ? 2 : 1,
@@ -435,6 +436,12 @@ function Arma({
                 n={a.segundo}
                 set={(segundo) => trocar({ segundo })}
               />
+              {a.segundo > 0 && penalidade(f, "Conflito", "Luta") > 0 && (
+                <small>
+                  2º alvo com condição · DT{" "}
+                  {a.segundo + penalidade(f, "Conflito", "Luta")}
+                </small>
+              )}
               <Numero
                 nome="RD do 2º alvo"
                 n={a.rdSegundo}

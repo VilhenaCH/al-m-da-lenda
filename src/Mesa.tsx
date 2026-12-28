@@ -1030,7 +1030,9 @@ export function Mesa({
               )}
               {aba === 2 && (
                 <Inventario
-                  interludio={!f.mesa || cena.tipo === "Interlúdio"}
+                  interludio={
+                    f.mesa ? cena.tipo === "Interlúdio" : !!f.interludioSolo
+                  }
                   key={JSON.stringify([f.mochila, f.itens])}
                   verAtaque={(i) => {
                     proximaArma.current = i;
@@ -1044,7 +1046,9 @@ export function Mesa({
                   <>
                     <Vantagens
                       {...{ f, alterar, leitura }}
-                      interludio={!f.mesa || cena.tipo === "Interlúdio"}
+                      interludio={
+                        f.mesa ? cena.tipo === "Interlúdio" : !!f.interludioSolo
+                      }
                     />
                     {!leitura && dona && <Apoio {...{ f, alterar }} />}
                     <MarcasParanormais />

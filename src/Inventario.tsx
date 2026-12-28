@@ -178,7 +178,9 @@ export function Inventario({
         <Bolso
           key={chaveIntervalo(f) + JSON.stringify(itens)}
           {...{ f, alterar }}
-          pode={interludio && !leitura && f.ultimoBolso !== chaveIntervalo(f)}
+          pode={
+            interludio && !leitura && !f.bolsos?.includes(chaveIntervalo(f))
+          }
         />
       )}
       {cap > 0 && grade("mochila", cap)}

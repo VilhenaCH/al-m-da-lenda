@@ -139,7 +139,7 @@ export function Vantagens({
   const [i, abrir] = useState<number>();
   const lista = vagas(f),
     pendente = lista.includes(""),
-    usado = chaveIntervalo(f) === f.ultimoAvanco;
+    usado = f.avancos?.includes(chaveIntervalo(f));
   const pode = !leitura && (!f.pronta || (!usado && interludio && !pendente));
   const blocos = lista.filter(Boolean).length;
   return (
@@ -155,6 +155,14 @@ export function Vantagens({
           <i key={j} data-ativa={j < blocos} />
         ))}
       </div>
+      {f.pronta && !f.mesa && !leitura && (
+        <button
+          aria-pressed={!!f.interludioSolo}
+          onClick={() => alterar({ interludioSolo: !f.interludioSolo })}
+        >
+          {f.interludioSolo ? "Encerrar Interlúdio" : "Abrir Interlúdio"}
+        </button>
+      )}
       {f.pronta && (
         <small>
           {pendente
@@ -184,11 +192,33 @@ export function Vantagens({
                 são individuais.
               </small>
             )}
-            {nome === "Treino Pesado" && f.origem === "Marombeiro" && (
-              <small>
-                {f.somarTreino ? "Dois aumentos" : "Um aumento"} · teto d12
-              </small>
-            )}
+            {nome === "Treino Pesado" &&
+              f.origem === "Marombeiro" &&
+              (f.pronta ? (
+                <small>
+                  {f.somarTreino ? "Dois aumentos" : "Um aumento"} · teto d12
+                </small>
+              ) : (
+                <label>
+                  Combinação com Marombeiro · decisão da mesa
+                  <select
+                    value={
+                      f.somarTreino == null ? "" : f.somarTreino ? "sim" : "nao"
+                    }
+                    onChange={(e) =>
+                      alterar({
+                        somarTreino: e.target.value
+                          ? e.target.value === "sim"
+                          : null,
+                      })
+                    }
+                  >
+                    <option value="">Escolha com o mestre</option>
+                    <option value="nao">Só um aumento</option>
+                    <option value="sim">Dois aumentos, até d12</option>
+                  </select>
+                </label>
+              ))}
             {pode && (!fixa || !f.pronta) && (
               <button onClick={() => abrir(j)}>Trocar Vantagem</button>
             )}

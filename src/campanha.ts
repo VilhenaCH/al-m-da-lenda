@@ -106,6 +106,27 @@ export function destino(e: Evento) {
       return [proprio, base + "segredos"];
   }
 }
+// Releia o tipo e o número na mesma transação, inclusive numa edição sem dados.
+export async function conferirInterludio(
+  db: Firestore,
+  tx: Transaction,
+  f: Ficha,
+  anterior?: Ficha,
+) {
+  if (!f.mesa || anterior?.mesa !== f.mesa) return;
+  const mudancas = (["ultimoAvanco", "ultimoBolso"] as const).filter(
+    (k) => f[k] !== anterior[k],
+  );
+  if (!mudancas.length) return;
+  const mesa = (await tx.get(doc(db, "mesas", f.mesa))).data();
+  if (
+    !mesa ||
+    mesa.encerrando ||
+    mesa.cena?.tipo !== "Interlúdio" ||
+    mudancas.some((k) => f[k] !== f.mesa!.slice(-16) + "/" + mesa.cena.numero)
+  )
+    throw Error("O Interlúdio mudou. Confira a cena antes de escolher.");
+}
 // O avanço de cena não escreve nas fichas. Leia a campanha na mesma
 // transação da rolagem para não aplicar um custo depois da virada.
 export async function registrarEventos(
@@ -186,6 +207,7 @@ export function campanha(db: Firestore) {
     async gerenciar(c: Campanha, r: Remota, patch: Partial<Ficha>) {
       const alvo = doc(fichas(r.dono), r.f.id);
       const campos = [
+        "porCansaco",
         "condicoes",
         "exausto",
         "ferimento",

@@ -45,7 +45,11 @@ export type Ficha = {
   evolucao: number;
   vantagens?: string[];
   permanentes?: string[];
-  somarTreino?: boolean;
+  somarTreino?: boolean | null;
+  porCansaco?: boolean;
+  avancos?: string[];
+  bolsos?: string[];
+  interludioSolo?: boolean;
   ultimoAvanco?: string;
   ultimoBolso?: string;
   condicoes?: import("./condicoes").Condicao[];
@@ -163,6 +167,11 @@ export function etapas(f: Ficha) {
     prontaIdentidade(f),
     !!f.nome.trim() &&
       f.vantagens?.length === 1 &&
+      !(
+        f.origem === "Marombeiro" &&
+        f.vantagens[0] === "Treino Pesado" &&
+        f.somarTreino == null
+      ) &&
       vantagens.some((v) => v.nome === f.vantagens?.[0]),
   ];
 }

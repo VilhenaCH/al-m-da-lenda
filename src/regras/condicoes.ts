@@ -130,7 +130,7 @@ export const condicoes = [
     inicio:
       "Resultado de 8 a 20 na tabela de 0 PV, com as sequelas de cada faixa.",
     texto:
-      "Garra + Sobrevivência nas aberturas das rodadas seguintes, em DT 7, 9, 12, 15… Se falhar, morre. Estabilizar encerra Morrendo no sucesso e recupera 1 PV. Confira outras formas de sair do estado em [Ao chegar a 0 PV](#ao-chegar-a-0-pv).",
+      "Garra + Sobrevivência nas aberturas das rodadas seguintes, em DT 7, 9, 12, 15… Se falhar, morre. Estabilizar encerra Morrendo no sucesso e recupera 1 PV. Ao registrar a recuperação de PV, a ficha encerra os estados ligados à queda.",
     situacao: "Regra atual",
     grupo: "Corpo e recuperação",
   },
@@ -250,6 +250,8 @@ function persistidas(f: Ficha) {
   return (f.condicoes ?? []).filter(
     (n) =>
       !derivadas.includes(n) &&
+      (n !== "Inconsciente" ||
+        (f.porCansaco ? f.fimCena === chaveIntervalo(f) : !f.pv)) &&
       (!deCena.includes(n) || !f.fimCena || f.fimCena === chaveIntervalo(f)),
   );
 }
@@ -265,12 +267,14 @@ export function aplicar(
   f: Ficha,
   nome: Condicao,
   atributo?: Atributo,
+  porCansaco = false,
 ): Partial<Ficha> {
   if (derivadas.includes(nome) || !condicoes.some((c) => c.nome === nome))
     throw Error("Condição controlada pela ficha.");
   const antigas = persistidas(f);
-  const cansaco: Condicao[] = ["Fatigado", "Exausto", "Inconsciente"];
-  const muda = cansaco.includes(nome);
+  const cansaco: Condicao[] = ["Fatigado", "Exausto"];
+  if (f.porCansaco) cansaco.push("Inconsciente");
+  const muda = nome === "Inconsciente" ? porCansaco : cansaco.includes(nome);
   const lista = antigas.filter(
     (x) => x !== nome && (!muda || !cansaco.includes(x)),
   );
@@ -278,6 +282,7 @@ export function aplicar(
     condicoes: [...lista, nome],
     fimCena: chaveIntervalo(f),
   };
+  if (nome === "Inconsciente") patch.porCansaco = porCansaco;
   if (nome === "Exausto") {
     if (!atributo) throw Error("Indique a causa da exaustão.");
     patch.exausto = atributo;

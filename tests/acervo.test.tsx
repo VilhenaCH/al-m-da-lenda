@@ -14,6 +14,8 @@ import { definir } from "../src/regras/vantagens";
 import { limiteItem } from "../src/regras/cena";
 import { jogar, gastar } from "../src/regras/jogada";
 import { padraoAtaque } from "../src/regras/combate";
+import { Ataques } from "../src/Ataques";
+import type { Controle } from "../src/Rolagens";
 import { Inventario } from "../src/Inventario";
 afterEach(cleanup);
 const f: Ficha = {
@@ -122,4 +124,46 @@ it("a mochila cheia não recebe um item isento nos bolsos", () => {
       { ...bolsa.itens[0], local: "mochila" },
     ),
   ).toMatch(/Sem espaço/);
+});
+it("voltar da ficha solo ao mesmo Interlúdio preserva a escolha do bolso e a de Vantagem", () => {
+  const mesa = { ...f, mesa: "a", cenaVinculo: "a/9" };
+  const primeira = {
+    ...mesa,
+    ...escolherBolso(mesa, [0, 1], true),
+    ...definir(mesa, 1, "Mãos Vazias", false, false, true),
+  };
+  const solo = { ...primeira, mesa: "", cenaVinculo: "" };
+  const volta = {
+    ...primeira,
+    ...escolherBolso(solo, [0, 1], true),
+    ...definir(solo, 2, "Jogo de Pernas", false, false, true),
+  };
+  expect(() => escolherBolso(volta, [0, 1], true)).toThrow();
+  expect(() => definir(volta, 3, "No Braço", false, false, true)).toThrow();
+});
+it("repor munição da Baladeira mantém a escolha de Bolso de Emergência", () => {
+  const a: Ficha = {
+    ...f,
+    itens: [
+      { nome: "Baladeira", local: "equipado", espacos: 1 },
+      { nome: "Munição 1d4", local: "bolso", espacos: 1, emergencia: true },
+    ],
+  };
+  const alterar = vi.fn();
+  render(
+    <Ataques
+      f={a}
+      alterar={alterar}
+      ctrl={{ dona: true, conectada: false } as Controle}
+    />,
+  );
+  fireEvent.click(screen.getByText("Repor um degrau entre cenas"));
+  const b = { ...a, ...alterar.mock.calls[0][0] };
+  expect(carga(b)).toBe(2);
+  expect(
+    carga({
+      ...b,
+      ...jogar(b, { tipo: "uso", indice: 1 }, "eu", () => 2).patch,
+    }),
+  ).toBe(0);
 });

@@ -79,3 +79,20 @@ it("Treino Pesado recalcula o teto sem dar cura e respeita escolha do Marombeiro
     20,
   );
 });
+it("Treino Pesado antes de Marombeiro também exige a decisão da mesa", () => {
+  const rascunho = {
+    ...f,
+    pronta: false,
+    ...definir(
+      { ...f, pronta: false },
+      0,
+      "Treino Pesado",
+      false,
+      false,
+      false,
+    ),
+    origem: "Marombeiro" as const,
+  };
+  expect(etapas(rascunho)[4]).toBe(false);
+  expect(etapas({ ...rascunho, somarTreino: false })[4]).toBe(true);
+});

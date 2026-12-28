@@ -88,7 +88,22 @@ export function vagas(f: Ficha) {
     : Array<string>(Math.min(6, Math.max(1, f.evolucao || 0))).fill("");
 }
 export const chaveIntervalo = (f: Ficha) =>
-  f.mesa ? f.cenaVinculo || "" : "solo/" + (f.cena ?? 0);
+  f.mesa
+    ? f.cenaVinculo?.startsWith(f.mesa + "/")
+      ? f.mesa.slice(-16) + "/" + f.cenaVinculo.split("/")[1]
+      : ""
+    : "solo/" + (f.cena ?? 0);
+export function registrarIntervalo(
+  anteriores: string[] | undefined,
+  chave: string,
+) {
+  return [
+    ...(anteriores ?? []).filter(
+      (id) => id.split("/")[0] !== chave.split("/")[0],
+    ),
+    chave,
+  ];
+}
 export const tem = (f: Ficha, nome: Vantagem) => !!f.vantagens?.includes(nome);
 export function definir(
   f: Ficha,
@@ -113,7 +128,7 @@ export function definir(
   const preenchendo = anterior === "";
   if (
     !preenchendo &&
-    (!interludio || !chave || f.ultimoAvanco === chave || lista.includes(""))
+    (!interludio || !chave || f.avancos?.includes(chave) || lista.includes(""))
   )
     throw Error("Aguarde o próximo Interlúdio.");
   if (anterior && f.permanentes?.includes(anterior))
@@ -127,11 +142,15 @@ export function definir(
       : (f.permanentes ?? []),
     somarTreino:
       nome === "Treino Pesado"
-        ? somar
+        ? f.origem === "Marombeiro"
+          ? somar
+          : null
         : anterior === "Treino Pesado"
           ? false
-          : !!f.somarTreino,
-    ...(!preenchendo ? { ultimoAvanco: chave } : {}),
+          : (f.somarTreino ?? null),
+    ...(!preenchendo
+      ? { ultimoAvanco: chave, avancos: registrarIntervalo(f.avancos, chave) }
+      : {}),
   };
   if (anterior === "Bolso de Emergência") {
     if (

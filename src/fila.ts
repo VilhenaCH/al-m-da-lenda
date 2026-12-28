@@ -30,6 +30,17 @@ export function enfileirar(
   patch: Partial<Ficha>,
   evento?: Evento,
 ) {
+  // Uma nova queda pode acontecer antes da confirmação da cura.
+  const condicoes = patch.condicoes ?? base.condicoes;
+  if (!base.pv && patch.pv && patch.pv > 0 && condicoes?.length) {
+    const cansaco = patch.porCansaco ?? base.porCansaco;
+    patch = {
+      ...patch,
+      condicoes: condicoes.filter(
+        (n) => n !== "Morrendo" && (n !== "Inconsciente" || cansaco),
+      ),
+    };
+  }
   const f = { ...base, ...patch };
   if (f.mesa) f.historico = [];
   const passos = anterior?.passos.slice() ?? [];

@@ -28,10 +28,12 @@ export function Condicoes({
     [nome, ver] = useState<Condicao>(),
     [a, mudar] = useState<Atributo | "">(""),
     [q, buscar] = useState("");
+  const [cansaco, esgotar] = useState(false);
   const lista = ativas(f).filter((n) => n !== "Apavorado" || verPavor);
   const atual = condicoes.find((x) => x.nome === nome);
   function selecionar(n?: Condicao) {
     ver(n);
+    esgotar(false);
     mudar(
       n === "Exausto"
         ? (f.exausto ?? "")
@@ -110,6 +112,22 @@ export function Condicoes({
                               </select>
                             </label>
                           )}
+                          {nome === "Inconsciente" && !lista.includes(nome) && (
+                            <label className="contexto-estado">
+                              <input
+                                type="checkbox"
+                                checked={cansaco}
+                                onChange={(e) => esgotar(e.target.checked)}
+                              />
+                              Por cansaço · encerra ao fim da cena
+                            </label>
+                          )}
+                          {nome === "Inconsciente" &&
+                            !cansaco &&
+                            !!f.pv &&
+                            !lista.includes(nome) && (
+                              <small>Inconsciência por queda exige 0 PV.</small>
+                            )}
                           {lista.includes(atual.nome) ? (
                             <button
                               onClick={() => {
@@ -122,9 +140,19 @@ export function Condicoes({
                           ) : (
                             <button
                               className="primary"
-                              disabled={nome === "Exausto" && !a}
+                              disabled={
+                                (nome === "Exausto" && !a) ||
+                                (nome === "Inconsciente" && !cansaco && !!f.pv)
+                              }
                               onClick={() => {
-                                alterar(aplicar(f, atual.nome, a || undefined));
+                                alterar(
+                                  aplicar(
+                                    f,
+                                    atual.nome,
+                                    a || undefined,
+                                    cansaco,
+                                  ),
+                                );
                                 fechar();
                               }}
                             >

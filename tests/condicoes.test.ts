@@ -1,3 +1,4 @@
+import { enfileirar } from "../src/fila";
 import { it, expect } from "vitest";
 import { nova, maxPV, dado, type Ficha } from "../src/regras/ficha";
 import {
@@ -166,4 +167,56 @@ it("Segura Minha Mão concede 2 sem revelar o resultado cego", () => {
   );
   expect(j.r?.base).toBe(9);
   expect(j.patch.superados).toBeUndefined();
+});
+it("a DT do segundo alvo da Varredura também aumenta", () => {
+  const a: Ficha = {
+    ...f,
+    condicoes: ["Exausto"],
+    exausto: "Conflito",
+    itens: [{ nome: "Facão", local: "equipado", espacos: 2 }],
+  };
+  const j = jogar(
+    a,
+    {
+      tipo: "ataque",
+      ataque: { ...padraoAtaque, indice: 0, segundo: 9 },
+      dt: 7,
+      bonus: 0,
+    },
+    "eu",
+    serie(5, 4, 3),
+  );
+  expect(j.texto).toContain("2º alvo · DT 11 · dano 0");
+});
+it("cansaço substitui só cansaço e a queda termina ao recuperar PV", () => {
+  const queda = { ...f, pv: 0, ...aplicar(f, "Inconsciente") };
+  expect(aplicar(queda, "Fatigado").condicoes).toContain("Inconsciente");
+  expect(ativas({ ...queda, pv: 1 })).not.toContain("Inconsciente");
+  const exausto = { ...f, ...aplicar(f, "Exausto", "Corpo") };
+  expect(aplicar(exausto, "Inconsciente").condicoes).toContain("Exausto");
+  const semForcas = {
+    ...exausto,
+    ...aplicar(exausto, "Inconsciente", undefined, true),
+  };
+  expect(ativas(semForcas)).toEqual(["Inconsciente"]);
+  expect(ativas({ ...semForcas, cena: 1 })).toEqual([]);
+});
+
+it("recuperar PV encerra a queda mesmo que a ficha volte a zerar antes de salvar", () => {
+  const queda: Ficha = {
+    ...f,
+    pv: 0,
+    condicoes: ["Morrendo", "Inconsciente", "Sangrando"],
+  };
+  const cura = enfileirar(undefined, "eu", queda, { pv: 1 });
+  const novaQueda = enfileirar(cura, "eu", cura.f, { pv: 0 });
+  expect(ativas(novaQueda.f)).toEqual(["Sangrando"]);
+  const porCansaco = {
+    ...queda,
+    ...aplicar(queda, "Inconsciente", undefined, true),
+  };
+  expect(ativas(enfileirar(undefined, "eu", porCansaco, { pv: 1 }).f)).toEqual([
+    "Sangrando",
+    "Inconsciente",
+  ]);
 });

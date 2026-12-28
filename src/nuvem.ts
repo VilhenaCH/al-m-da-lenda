@@ -15,7 +15,12 @@ import {
 } from "firebase/auth";
 import type { Ficha } from "./regras/ficha";
 
-import { campanha, registrarEventos, type Evento } from "./campanha";
+import {
+  campanha,
+  registrarEventos,
+  conferirInterludio,
+  type Evento,
+} from "./campanha";
 import { projeto } from "./config";
 export async function conectar() {
   const app = initializeApp(projeto);
@@ -67,6 +72,7 @@ export async function conectar() {
         const snap = await tx.get(ref);
         if ((snap.data()?.revisao ?? 0) !== anterior) throw Error("Conflito");
         const antiga = snap.data()?.ficha as Ficha | undefined;
+        await conferirInterludio(db, tx, f, antiga);
         const valida = await registrarEventos(db, tx, f, eventos);
         if (f.mesa && antiga && !antiga.mesa) {
           for (const x of antiga.historico

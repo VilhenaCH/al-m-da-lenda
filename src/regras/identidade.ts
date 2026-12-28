@@ -574,6 +574,7 @@ export function novaCena(f: Ficha): Partial<Ficha> {
     superados: [],
     socialFalhou: false,
     cena: (f.cena ?? 0) + 1,
+    interludioSolo: false,
   };
 }
 export const avancarPavor = (f: Ficha) => ({

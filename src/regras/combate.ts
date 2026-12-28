@@ -212,8 +212,9 @@ export function impacto(
   const final = evita ? 0 : Math.max(0, bruto - reducao - a.rd);
   const varredura =
     nome === "Facão" && a.segundo > 0 && sucesso && a.reacao !== "esquiva20";
+  const dtSegundo = a.segundo + r.aumento;
   const outro =
-    varredura && (total >= a.segundo || r.natural || r.critico)
+    varredura && (total >= dtSegundo || r.natural || r.critico)
       ? Math.max(0, menor - a.rdSegundo)
       : 0;
   const texto = [
@@ -225,7 +226,7 @@ export function impacto(
     reducao && "Bloqueio −" + reducao,
     a.rd && "RD " + a.rd,
     "Dano " + final,
-    varredura && "2º alvo · DT " + a.segundo + " · dano " + outro,
+    varredura && "2º alvo · DT " + dtSegundo + " · dano " + outro,
   ]
     .filter(Boolean)
     .join(" · ");

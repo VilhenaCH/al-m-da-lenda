@@ -37,7 +37,7 @@ import {
   municoes,
   type Icone,
 } from "../Icones";
-import { chaveIntervalo, tem } from "./vantagens";
+import { registrarIntervalo, chaveIntervalo, tem } from "./vantagens";
 import { dado, type Ficha } from "./ficha";
 export type Local = "bolso" | "mochila" | "equipado";
 export type Item = {
@@ -308,7 +308,7 @@ export function escolherBolso(
     !interludio ||
     !tem(f, "Bolso de Emergência") ||
     !chave ||
-    f.ultimoBolso === chave
+    f.bolsos?.includes(chave)
   )
     throw Error("Aguarde o próximo Interlúdio.");
   const itens = inventario(f);
@@ -321,7 +321,12 @@ export function escolherBolso(
   itens.forEach((item, i) => (item.emergencia = indices.includes(i)));
   if (usados(itens, "bolso") > 4)
     throw Error("Abra espaço nos bolsos antes de trocar.");
-  return { itens, mochila: 0, ultimoBolso: chave };
+  return {
+    itens,
+    mochila: 0,
+    ultimoBolso: chave,
+    bolsos: registrarIntervalo(f.bolsos, chave),
+  };
 }
 export function modelo(i: Item) {
   return (
