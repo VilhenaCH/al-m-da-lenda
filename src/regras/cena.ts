@@ -63,7 +63,7 @@ export function limiteItem(item: Item) {
   const m = modelo(item);
   return m.tipo === "proteção"
     ? usosMax(item.nome)
-    : m.nome === "Kit de Reparos"
+    : m.nome === "Kit de Reparos" || m.nome === "Kit de Medicina"
       ? 3
       : 0;
 }

@@ -12,6 +12,7 @@ import {
   type Sorteio,
 } from "./testes";
 import type { Atributo } from "./catalogo";
+import { tem } from "./vantagens";
 import { inventario } from "./inventario";
 import {
   consumir,
@@ -92,7 +93,12 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
         const itens = inventario(atual);
         if (info.preparo)
           itens[a.indice] = { ...itens[a.indice], preparada: false };
-        const c = consumir(itens, info.fixo ? a.municao : a.indice, rng);
+        const c = consumir(
+          itens,
+          info.fixo ? a.municao : a.indice,
+          rng,
+          tem(f, "Até Quebrar"),
+        );
         patch.itens = c.lista;
         patch.mochila = 0;
         j.dadoRecurso = { d: c.d, valor: c.valor };
@@ -190,7 +196,7 @@ export function jogar(
     j.esgotado = usados(f, p.indice) + 1 >= grau(f, p.indice);
   } else if (p.tipo === "uso") {
     const itens = inventario(f),
-      c = consumir(itens, p.indice, rng);
+      c = consumir(itens, p.indice, rng, tem(f, "Até Quebrar"));
     j.titulo = itens[p.indice].nome;
     j.resultado = c.texto;
     j.patch = { itens: c.lista, mochila: 0 };

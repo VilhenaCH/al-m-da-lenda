@@ -1,3 +1,5 @@
+import { Busca } from "./Busca";
+import { tem, chaveIntervalo } from "./regras/vantagens";
 import { motion } from "motion/react";
 import { useAjustes } from "./Ajustes";
 import { mola } from "./Movimento";
@@ -17,6 +19,10 @@ import { Janela, Campo, Contador, normal, type Editor } from "./ui";
 import {
   inventario,
   catalogo,
+  categorias,
+  categoria,
+  custo,
+  escolherBolso,
   modelo,
   capacidade,
   usados,
@@ -31,9 +37,11 @@ export function Inventario({
   alterar,
   leitura = false,
   ctrl,
+  interludio = false,
   verAtaque,
 }: Editor & {
   leitura?: boolean;
+  interludio?: boolean;
   ctrl?: Controle;
   verAtaque?: (indice: number) => void;
 }) {
@@ -46,6 +54,13 @@ export function Inventario({
     [nome, set] = useState(""),
     [n, num] = useState(1),
     [local, mover] = useState<Local>("bolso");
+  const [grupo, filtrar] = useState("");
+  const opcoes = catalogo.filter((x) => !cap || x.tipo !== "mochila");
+  const lista = opcoes.filter(
+    (x) =>
+      (!grupo || grupo === categoria(x)) &&
+      normal(x.nome + " " + categoria(x)).includes(normal(q.trim())),
+  );
   const [uso, definirUso] = useState(0);
   const atual = itens[indice ?? -1],
     m = atual ? modelo(atual) : novo,
@@ -73,6 +88,7 @@ export function Inventario({
     definirUso(x?.dadoUso ?? 0);
     escolher(undefined);
     buscar("");
+    filtrar("");
     mover(l);
     num(x?.capacidade || x?.espacos || 1);
     set(x?.nome || "");
@@ -117,7 +133,12 @@ export function Inventario({
                 )}
                 {!!x.dadoUso && <small>d{x.dadoUso}</small>}
                 {x.usos !== undefined && <small>{x.usos} usos</small>}
-                {l !== "equipado" && <small>{x.espacos} esp.</small>}
+                {l !== "equipado" && (
+                  <small>
+                    {custo(x)} esp.
+                    {x.emergencia && custo(x) === 0 ? " · Livre" : ""}
+                  </small>
+                )}
               </motion.button>
             );
           })}
@@ -153,6 +174,13 @@ export function Inventario({
       {ctrl?.dona && ctrl.conectada && <Publico ctrl={ctrl} />}
       {grade("equipado")}
       {grade("bolso", 4)}
+      {tem(f, "Bolso de Emergência") && (
+        <Bolso
+          key={chaveIntervalo(f) + JSON.stringify(itens)}
+          {...{ f, alterar }}
+          pode={interludio && !leitura && f.ultimoBolso !== chaveIntervalo(f)}
+        />
+      )}
       {cap > 0 && grade("mochila", cap)}
       {indice !== undefined && (
         <Janela
@@ -165,39 +193,73 @@ export function Inventario({
         >
           {!m ? (
             <>
-              <Campo titulo="Buscar item" valor={q} set={buscar} />
-              <div className="catalogo">
-                {catalogo
-                  .filter(
-                    (x) =>
-                      normal(x.nome).includes(normal(q)) &&
-                      (!cap || x.tipo !== "mochila"),
-                  )
-                  .map((x) => (
+              <div className="filtro-acervo">
+                <Busca
+                  nome="Buscar item"
+                  dica="Buscar item"
+                  valor={q}
+                  mudar={buscar}
+                />
+                <label>
+                  Categoria
+                  <select
+                    aria-label="Categoria"
+                    value={grupo}
+                    onChange={(e) => filtrar(e.target.value)}
+                  >
+                    <option value="">Todas ({opcoes.length})</option>
+                    {categorias.map((g) => {
+                      const n = opcoes.filter((x) => categoria(x) === g).length;
+                      return (
+                        n > 0 && (
+                          <option value={g} key={g}>
+                            {g} ({n})
+                          </option>
+                        )
+                      );
+                    })}
+                  </select>
+                </label>
+              </div>
+              <div className="catalogo" key={grupo + ":" + q}>
+                {!lista.length && (
+                  <p role="status">
+                    Nenhum item encontrado.{" "}
                     <button
-                      key={x.nome}
                       onClick={() => {
-                        escolher(x);
-                        num(x.tipo === "mochila" ? 8 : (x.custo ?? 1));
-                        mover(
-                          x.tipo === "mochila"
-                            ? "equipado"
-                            : local === "equipado" && !x.tipo
-                              ? "bolso"
-                              : local,
-                        );
+                        buscar("");
+                        filtrar("");
                       }}
                     >
-                      <x.Icon />
-                      <span>
-                        {x.nome}
-                        <small>
-                          {x.tipo ||
-                            (x.custo ? x.custo + " esp." : "Volume livre")}
-                        </small>
-                      </span>
+                      Limpar filtros
                     </button>
-                  ))}
+                  </p>
+                )}
+                {lista.map((x) => (
+                  <button
+                    key={x.nome}
+                    onClick={() => {
+                      escolher(x);
+                      num(x.tipo === "mochila" ? 8 : (x.custo ?? 1));
+                      mover(
+                        x.tipo === "mochila"
+                          ? "equipado"
+                          : local === "equipado" && !x.tipo
+                            ? "bolso"
+                            : local,
+                      );
+                    }}
+                  >
+                    <x.Icon />
+                    <span>
+                      {x.nome}
+                      <small>
+                        {categoria(x)}
+                        {x.custo ? " · " + x.custo + " esp." : ""}
+                      </small>
+                    </span>
+                  </button>
+                ))}
               </div>
             </>
           ) : (
@@ -218,6 +280,30 @@ export function Inventario({
                     Ver ataque · {m.nome}
                   </button>
                 )}
+              {atual?.resistiuQuebra && (
+                <p>Até Quebrar já protegeu esta arma.</p>
+              )}
+              {atual && m.nome === "Kit de Medicina" && (
+                <div className="row">
+                  <b>{atual.usos ?? 3}/3 usos</b>
+                  {!leitura && (
+                    <button
+                      disabled={atual.usos === 0}
+                      onClick={() =>
+                        salvar(
+                          itens.map((v, i) =>
+                            i === indice
+                              ? { ...v, usos: (v.usos ?? 3) - 1 }
+                              : v,
+                          ),
+                        )
+                      }
+                    >
+                      Gastar um uso
+                    </button>
+                  )}
+                </div>
+              )}
               {atual && armaCurta(atual) && !recurso(atual) && (
                 <p>Arma quebrada</p>
               )}
@@ -372,6 +458,60 @@ export function Inventario({
             </>
           )}
         </Janela>
+      )}
+    </div>
+  );
+}
+function Bolso({ f, alterar, pode }: Editor & { pode: boolean }) {
+  const [indices, marcar] = useState<number[]>([]);
+  const itens = inventario(f);
+  let escolha: Partial<typeof f> | undefined,
+    erro = "";
+  if (indices.length === 2)
+    try {
+      escolha = escolherBolso(f, indices, pode);
+    } catch (e) {
+      erro = (e as Error).message;
+    }
+  return (
+    <div className="efeito">
+      <strong>Bolso de Emergência</strong>
+      <small>
+        {pode
+          ? "Escolha dois itens diferentes de 1 espaço nos bolsos."
+          : "A escolha fica disponível no próximo Interlúdio."}
+      </small>
+      {pode && (
+        <>
+          {itens.map(
+            (x, i) =>
+              x.local === "bolso" &&
+              x.espacos === 1 && (
+                <button
+                  key={i}
+                  aria-pressed={indices.includes(i)}
+                  disabled={indices.length === 2 && !indices.includes(i)}
+                  onClick={() =>
+                    marcar(
+                      indices.includes(i)
+                        ? indices.filter((j) => j !== i)
+                        : [...indices, i],
+                    )
+                  }
+                >
+                  {x.nome}
+                </button>
+              ),
+          )}
+          {erro && <small role="alert">{erro}</small>}
+          <button
+            className="primary"
+            disabled={!escolha}
+            onClick={() => escolha && alterar(escolha)}
+          >
+            Confirmar · {indices.length}/2
+          </button>
+        </>
       )}
     </div>
   );

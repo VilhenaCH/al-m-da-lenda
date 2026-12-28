@@ -31,11 +31,13 @@ import {
   Media,
   Pesada,
   Reparos,
+  KitMedicina,
   Package,
   Backpack,
   municoes,
   type Icone,
 } from "../Icones";
+import { chaveIntervalo, tem } from "./vantagens";
 import { dado, type Ficha } from "./ficha";
 export type Local = "bolso" | "mochila" | "equipado";
 export type Item = {
@@ -49,6 +51,8 @@ export type Item = {
   desgaste?: number;
   preparada?: boolean;
   dadoUso?: number;
+  emergencia?: boolean;
+  resistiuQuebra?: boolean;
 };
 export type Modelo = {
   nome: string;
@@ -57,6 +61,7 @@ export type Modelo = {
   custo?: number;
   tipo?: "arma" | "proteção" | "mochila";
   corpo?: number;
+  distancia?: boolean;
 };
 export const catalogo: Modelo[] = [
   {
@@ -179,42 +184,49 @@ export const catalogo: Modelo[] = [
   },
   {
     nome: "Baladeira",
+    distancia: true,
     Icon: Baladeira,
     tipo: "arma",
     info: "Impacto · Dano 4 · Curto · Munição improvisada",
   },
   {
     nome: "Arco",
+    distancia: true,
     Icon: Arco,
     tipo: "arma",
     info: "Perfuração · Dano 5 · Longo · Lentidão",
   },
   {
     nome: "Besta",
+    distancia: true,
     Icon: Besta,
     tipo: "arma",
     info: "Perfuração · Dano 6 · Médio · Preparada",
   },
   {
     nome: "Pistola",
+    distancia: true,
     Icon: Pistola,
     tipo: "arma",
     info: "Balístico · Dano 7 · Médio",
   },
   {
     nome: "Espingarda",
+    distancia: true,
     Icon: Espingarda,
     tipo: "arma",
     info: "Balístico · Dano 10 · Curto",
   },
   {
     nome: "Submetralhadora",
+    distancia: true,
     Icon: Submetralhadora,
     tipo: "arma",
     info: "Balístico · Dano 8 · Médio",
   },
   {
     nome: "Rifle de caça",
+    distancia: true,
     Icon: Rifle,
     tipo: "arma",
     info: "Balístico · Dano 9 · Longo",
@@ -247,6 +259,11 @@ export const catalogo: Modelo[] = [
     info: "4 usos · Deslocamento 7,5 m",
   },
   {
+    nome: "Kit de Medicina",
+    Icon: KitMedicina,
+    info: "3 usos. Estabilizar gasta um por tentativa. Para tratar ou recuperar 4 PV entre cenas, a primeira falha poupa o uso.",
+  },
+  {
     nome: "Kit de Reparos",
     Icon: Reparos,
     info: "3 usos. Gaste um por tentativa de recuperar um uso da proteção entre cenas.",
@@ -257,6 +274,55 @@ export const catalogo: Modelo[] = [
     info: "Defina o nome e o volume com a mesa.",
   },
 ];
+export const categorias = [
+  "Corpo a corpo",
+  "À distância",
+  "Munições",
+  "Proteções",
+  "Acessórios",
+  "Kits",
+  "Mochilas",
+  "Personalizados",
+] as const;
+export function categoria(m: Modelo): (typeof categorias)[number] {
+  if (m.tipo === "arma") return m.distancia ? "À distância" : "Corpo a corpo";
+  if (m.tipo === "proteção") return "Proteções";
+  if (m.tipo === "mochila") return "Mochilas";
+  if (m.nome.startsWith("Munição ")) return "Munições";
+  if (m.nome.startsWith("Kit de ")) return "Kits";
+  return m.nome === "Item personalizado" ? "Personalizados" : "Acessórios";
+}
+export function custo(i: Item) {
+  return i.local === "equipado" ||
+    (i.emergencia && i.local === "bolso" && i.espacos === 1)
+    ? 0
+    : i.espacos;
+}
+export function escolherBolso(
+  f: Ficha,
+  indices: number[],
+  interludio: boolean,
+): Partial<Ficha> {
+  const chave = chaveIntervalo(f);
+  if (
+    !interludio ||
+    !tem(f, "Bolso de Emergência") ||
+    !chave ||
+    f.ultimoBolso === chave
+  )
+    throw Error("Aguarde o próximo Interlúdio.");
+  const itens = inventario(f);
+  if (
+    indices.length !== 2 ||
+    new Set(indices).size !== 2 ||
+    indices.some((i) => itens[i]?.espacos !== 1 || itens[i].local !== "bolso")
+  )
+    throw Error("Escolha dois itens diferentes de um espaço nos bolsos.");
+  itens.forEach((item, i) => (item.emergencia = indices.includes(i)));
+  if (usados(itens, "bolso") > 4)
+    throw Error("Abra espaço nos bolsos antes de trocar.");
+  return { itens, mochila: 0, ultimoBolso: chave };
+}
 export function modelo(i: Item) {
   return (
     catalogo.find((x) => x.nome === (i.modelo || i.nome)) ?? catalogo.at(-1)!
@@ -282,7 +348,7 @@ export function inventario(f: Ficha): Item[] {
 export const capacidade = (itens: Item[]) =>
   itens.find((i) => i.capacidade)?.capacidade ?? 0;
 export const usados = (itens: Item[], l: Local) =>
-  itens.reduce((n, i) => n + (i.local === l ? i.espacos : 0), 0);
+  itens.reduce((n, i) => n + (i.local === l ? custo(i) : 0), 0);
 export function impedimento(f: Ficha, itens: Item[], item: Item) {
   const m = modelo(item);
   if (item.capacidade)
@@ -306,7 +372,7 @@ export function impedimento(f: Ficha, itens: Item[], item: Item) {
       return "Guarde antes o equipamento em uso.";
   } else if (
     item.local &&
-    usados(itens, item.local) + item.espacos >
+    usados(itens, item.local) + custo(item) >
       (item.local === "bolso" ? 4 : capacidade(itens))
   )
     return "Sem espaço neste compartimento.";

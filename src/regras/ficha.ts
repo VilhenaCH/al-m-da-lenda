@@ -1,3 +1,4 @@
+import { custo } from "./inventario";
 import { vantagens } from "./vantagens";
 import { prontaIdentidade } from "./identidade";
 import {
@@ -46,6 +47,7 @@ export type Ficha = {
   permanentes?: string[];
   somarTreino?: boolean;
   ultimoAvanco?: string;
+  ultimoBolso?: string;
   pausa: boolean;
   socialFalhou: boolean;
   itens: import("./inventario").Item[];
@@ -167,8 +169,7 @@ export function finalizar(f: Ficha) {
     grausDefinidos: true,
   };
 }
-export const carga = (f: Ficha) =>
-  f.itens.reduce((a, b) => a + (b.local === "equipado" ? 0 : b.espacos), 0);
+export const carga = (f: Ficha) => f.itens.reduce((a, b) => a + custo(b), 0);
 export function registrar(f: Ficha, texto: string) {
   return [{ texto, quando: Date.now() }, ...f.historico].slice(0, 45);
 }

@@ -980,6 +980,7 @@ export function Mesa({
               )}
               {aba === 2 && (
                 <Inventario
+                  interludio={!f.mesa || cena.tipo === "Interlúdio"}
                   key={JSON.stringify([f.mochila, f.itens])}
                   verAtaque={(i) => {
                     proximaArma.current = i;

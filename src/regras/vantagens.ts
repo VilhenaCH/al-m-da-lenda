@@ -133,6 +133,13 @@ export function definir(
           : !!f.somarTreino,
     ...(!preenchendo ? { ultimoAvanco: chave } : {}),
   };
+  if (anterior === "Bolso de Emergência") {
+    if (
+      f.itens.reduce((s, x) => s + (x.local === "bolso" ? x.espacos : 0), 0) > 4
+    )
+      throw Error("Libere espaço nos bolsos antes de trocar esta Vantagem.");
+    patch.itens = f.itens.map((i) => ({ ...i, emergencia: false }));
+  }
   if (f.pronta) patch.pv = Math.min(f.pv, maxPV({ ...f, ...patch }));
   return patch;
 }

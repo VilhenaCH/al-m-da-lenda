@@ -67,7 +67,12 @@ export const recurso = (i: Item) =>
   municao(i) || (armaCurta(i) ? (i.desgaste ?? 8) : (i.dadoUso ?? 0));
 export const nomeRecurso = (i: Item) =>
   municao(i) ? "Munição" : armaCurta(i) ? "Desgaste" : "Uso";
-export function consumir(itens: Item[], indice: number, rng: Sorteio = rolar) {
+export function consumir(
+  itens: Item[],
+  indice: number,
+  rng: Sorteio = rolar,
+  ateQuebrar = false,
+) {
   const item = itens[indice],
     d = item && recurso(item);
   if (!degraus.includes(d)) throw Error("Recurso indisponível.");
@@ -76,6 +81,16 @@ export function consumir(itens: Item[], indice: number, rng: Sorteio = rolar) {
     throw Error("Face inválida.");
   const novo = valor <= 2 ? (degraus[degraus.indexOf(d) - 1] ?? 0) : d;
   const lista = itens.slice();
+  if (!novo && armaCurta(item) && ateQuebrar && !item.resistiuQuebra) {
+    lista[indice] = { ...item, desgaste: 4, resistiuQuebra: true };
+    return {
+      lista,
+      d,
+      valor,
+      novo: 4,
+      texto: "Desgaste d4 [" + valor + "] · Até Quebrar · mantém d4",
+    };
+  }
   if (novo !== d) {
     if (municao(item)) {
       if (!novo) lista.splice(indice, 1);
