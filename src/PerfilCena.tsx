@@ -12,7 +12,7 @@ import {
   perder,
 } from "./regras/identidade";
 import { type Editor, Janela } from "./ui";
-import { Segurar } from "./Segurar";
+import { ConfirmarAcao } from "./ConfirmarAcao";
 import { Dices } from "./Icones";
 import { Publico, type Controle } from "./Rolagens";
 export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
@@ -127,7 +127,9 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                   </>
                 )}
                 {ctrl.dona && (
-                  <Segurar
+                  <ConfirmarAcao
+                    titulo={"Perder " + nome + " permanentemente?"}
+                    confirmacao="Confirmar perda"
                     contexto={f}
                     disabled={ctrl.bloqueado}
                     executar={() => {
@@ -138,8 +140,8 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                       fechar();
                     }}
                   >
-                    Confirmar perda permanente
-                  </Segurar>
+                    Perder traço
+                  </ConfirmarAcao>
                 )}
               </>
             )}

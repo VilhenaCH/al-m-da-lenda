@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { Search, Plus, Minus, Check, ChevronDown } from "./Icones";
 import { Janela, type Editor } from "./ui";
-import { Segurar } from "./Segurar";
 import {
   tracos,
   traumas,
@@ -205,9 +204,9 @@ export function EscolhaTracos({ f, alterar }: Editor) {
           </p>
           <div className="actions">
             <button onClick={() => abrir(undefined)}>Cancelar</button>
-            <Segurar contexto={f} executar={reduzir}>
+            <button type="button" onClick={reduzir}>
               Remover seleção extra
-            </Segurar>
+            </button>
           </div>
         </Janela>
       ) : (

@@ -1,4 +1,3 @@
-import { Segurar } from "./Segurar";
 import { useAjustes } from "./Ajustes";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -403,10 +402,11 @@ export function DadosMestre({
             {editando.titulo} será removida dos atalhos. Os resultados
             permanecem no histórico.
           </p>
-          <Segurar
+          <button
+            type="button"
             className="wide"
             disabled={ocupado}
-            executar={() => {
+            onClick={() => {
               remover(false);
               void executar(async () => {
                 await rede.excluir(c, editando.id);
@@ -416,7 +416,7 @@ export function DadosMestre({
             }}
           >
             Confirmar exclusão
-          </Segurar>
+          </button>
         </Janela>
       )}
     </section>

@@ -8,7 +8,6 @@ import { Busca } from "./Busca";
 import { BarraCena, Gerenciar } from "./EscudoCena";
 import { emCena } from "./regras/cena";
 import { VincularFichas, type Propria, type Vincular } from "./VincularFichas";
-import { Segurar } from "./Segurar";
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
 import { Trash2, Pencil, ArrowLeft } from "./Icones";
@@ -755,11 +754,11 @@ function Participantes({
               ? "poderá entrar novamente com o convite."
               : "perderá acesso à campanha e não poderá usar o convite até ser desbloqueado. As fichas continuarão na conta do jogador."}
           </p>
-          <Segurar
-            liberar={bloqueado}
+          <button
+            type="button"
             className="wide primary"
             disabled={ocupado}
-            executar={async () => {
+            onClick={async () => {
               travar(true);
               try {
                 if (bloqueado) await rede.desbloquear(c, alvo);
@@ -780,7 +779,7 @@ function Participantes({
             }}
           >
             {bloqueado ? "Confirmar desbloqueio" : "Confirmar remoção"}
-          </Segurar>
+          </button>
         </Janela>
       )}
     </section>

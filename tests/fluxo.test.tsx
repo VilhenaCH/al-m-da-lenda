@@ -301,11 +301,25 @@ it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", a
   expect(excluirFicha).not.toHaveBeenCalled();
   clicar(/^Ações de Rui$/);
   clicar(/^Excluir Rui$/);
+  clicar(/^Excluir definitivamente$/);
+  expect(excluirFicha).not.toHaveBeenCalled();
   segurar(botao(/^Excluir definitivamente$/));
   await screen.findByText("Continuar criação");
   expect(excluirFicha).toHaveBeenCalledWith("dono", x.id);
   expect(screen.queryByText("Rui")).toBeNull();
   expect(screen.getByText("Sem nome")).toBeTruthy();
+});
+it("exclui o rascunho com confirmação simples e sem espera", async () => {
+  const x = { ...nova(), nome: "Lia" };
+  const excluirFicha = vi.fn(async () => {});
+  render(<App nuvem={{ ...conta, ler: async () => [x], excluirFicha }} />);
+  await screen.findByText("Lia");
+  clicar(/^Ações de Lia$/);
+  clicar(/^Excluir Lia$/);
+  expect(excluirFicha).not.toHaveBeenCalled();
+  expect(screen.queryByText("Segure 4 s")).toBeNull();
+  clicar(/^Excluir definitivamente$/);
+  await waitFor(() => expect(excluirFicha).toHaveBeenCalledWith("dono", x.id));
 });
 it("descarta o custo de uma jogada atrasada e libera a próxima tentativa", async () => {
   const c: Campanha = {

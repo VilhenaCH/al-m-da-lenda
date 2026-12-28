@@ -4,6 +4,17 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Playtest 01 · Regras de 28/12
+
+- **Criação** — Em **Toques finais**, escolha uma das 16 Vantagens. Quem já tinha uma ficha pode identificar as escolhas antigas em **Evolução**. Preencher essas vagas preserva o avanço da cena.
+- **Interlúdio** — O mestre muda o tipo de cena no escudo. Cada personagem pode adicionar ou trocar uma Vantagem, até seis espaços. Escolha a nova Vantagem e confirme a troca. Alterar a sessão ou reabrir o mesmo Interlúdio mantém a escolha feita. Na ficha solo, use **Evolução → Abrir Interlúdio**. Avance a cena para renovar a escolha.
+- **Condições** — Abra **Condições** no Perfil ou no escudo. Quando o teste depender da visão, da audição ou do foco, indique o contexto. A ficha mostra a DT com a maior penalidade aplicável. Por exemplo, com Doente e Fatigado, um teste de Corpo + Mobilidade com DT 9 passa a DT 11.
+- **Inventário** — Em **Adicionar item**, combine a busca com uma das oito categorias. No escudo, o mestre usa o mesmo acervo para entregar itens. Quem tem **Bolso de Emergência** pode escolher no Interlúdio dois itens distintos de um espaço que já estejam nos bolsos.
+
+A mesa decide quais Vantagens são permanentes e como combinar Treino Pesado com Marombeiro. Em **Família**, o grupo controla o saldo compartilhado de até 5 PA e confirma cada gasto com outro integrante. Os marcadores no site continuam individuais. Efeitos em aliados e consequências narrativas também dependem da confirmação do grupo.
+
+**Configuração da campanha** — Para salvar o tipo de cena Interlúdio, o administrador precisa publicar o conteúdo de [firestore.rules](firestore.rules) no Firestore. O Interlúdio solo funciona independentemente dessa atualização.
+
 ## Histórico e jogadas seguidas
 
 O histórico da ficha e do escudo mostra **cinco resultados por vez**. Use **Ver anteriores** e as setas para consultar até 40 registros adicionais. Toque no centro do navegador do histórico para voltar às últimas cinco. Abrir detalhes e consultar outras páginas mantém a lista dentro do painel.
@@ -28,7 +39,7 @@ No celular, toque em PV e PA para abrir ou recolher a gaveta. Ao equipar um item
 
 Mudanças de cena recebem um destaque breve. O aviso de Pavor reage quando o dado aparece ou aumenta para um personagem afetado. A abertura mantém a mesma sequência durante a verificação da conta. O botão do Google fica disponível assim que a verificação termina.
 
-Em **Ajustes → Movimento**, **Automático** acompanha o aparelho, **Reduzido** desativa o movimento e **Completo** prioriza a escolha manual, inclusive se o aparelho pedir menos movimento. A confirmação de exclusão continua exigindo quatro segundos contínuos, com o tempo restante em texto.
+Em **Ajustes → Movimento**, **Automático** acompanha o aparelho, **Reduzido** desativa o movimento e **Completo** prioriza a escolha manual, inclusive se o aparelho pedir menos movimento. Só a exclusão de um personagem pronto exige quatro segundos contínuos, com o tempo restante em texto.
 
 ## Instalar no celular
 
@@ -53,9 +64,9 @@ Abaixo dos PV e PA, cada etiqueta mostra o nome do traço e os usos restantes so
 
 Abra uma campanha em **Campanhas**. A primeira cena começa em **Livre**. O mestre pode alternar entre Livre, Investigação, Combate, Perseguição e Furtividade sem mudar os usos nem os alvos. **Próxima cena** pede confirmação, renova os usos e as interferências de trauma, reinicia a primeira falha social e desliga o Pavor. Quem entrar depois verá a mesma cena.
 
-- **Mestre** — Em **Fichas**, procure o sobrevivente e abra **Gerenciar**. Use − e + para gastar e devolver usos. Toque no traço para subir o grau ou registrar a perda. Em **Itens**, entregue pelo catálogo, ajuste os recursos ou abra o item para retirá-lo. Segure por quatro segundos para confirmar perdas e remoções.
+- **Mestre** — Em **Fichas**, procure o sobrevivente e abra **Gerenciar**. Use − e + para gastar e devolver usos. Toque no traço para subir o grau ou registrar a perda. Em **Itens**, entregue pelo catálogo, ajuste os recursos ou abra o item para retirá-lo. Confira o alvo e confirme a perda ou remoção.
 - **Pavor** — Clique em **Habilitar Pavor** e depois em **Aplicar Pavor** em cada ficha afetada. Começa em d6 e chega a d20. É possível ajustar ou encerrar individualmente. Desligar e religar começa sem alvos. Um resultado 1 encerra o dado automaticamente, exceto na rolagem só para o mestre, que exige ajuste manual.
-- **Jogador** — Abaixo dos PA, toque no traço para consultar o efeito, grau e saldo ou segure a confirmação para perdê-lo. O trauma permite testar **Superar**. Só quem receber o Pavor verá o dado na ficha e o incluirá nos testes. O público das rolagens continua sendo escolhido na ficha.
+- **Jogador** — Abaixo dos PA, toque no traço para consultar o efeito, grau e saldo ou escolha **Perder traço** e confirme. O trauma permite testar **Superar**. Só quem receber o Pavor verá o dado na ficha e o incluirá nos testes. O público das rolagens continua sendo escolhido na ficha.
 - **Permissões** — O mestre só ajusta recursos de fichas próprias ou com edição liberada para ele ou o grupo. A opção de edição exclusiva do dono também bloqueia a aplicação de Pavor pelo escudo.
 
 Para habilitar a gravação da cena, o responsável pelo Firebase precisa publicar [firestore.rules](firestore.rules) em **Firestore Database → Regras**.
@@ -64,7 +75,7 @@ Para habilitar a gravação da cena, o responsável pelo Firebase precisa public
 
 1. Na criação, escolha **4 traços** ou **5 e um trauma**. Distribua dois aumentos. Perspicaz está confirmado. As outras 18 habilidades estão em teste. Há 72 traumas com busca por nome ou descrição.
 2. Sem campanha, abra **Perfil**, abaixo dos PA. Cada traço mostra grau, dado e usos restantes na cena. Com o aval do mestre, role o dado em separado ou registre o uso sem rolar. A mesa aplica o efeito. Rerrolar o traço gasta outro uso. Em fichas anteriores, use **Distribuir aumentos iniciais** uma vez.
-3. Em **Perigo e Pavor**, indique a DT. Se falhar em **Perigo iminente**, ajuste os PA antes de aplicar Pavor. Se falhar em **Resistir à perda de traço**, abra o traço escolhido pela mesa, escolha o trauma e segure a confirmação por quatro segundos. O Teórico pode evitar os dois efeitos gastando 2 PA. O quarto trauma causa colapso.
+3. Em **Perigo e Pavor**, indique a DT. Se falhar em **Perigo iminente**, ajuste os PA antes de aplicar Pavor. Se falhar em **Resistir à perda de traço**, abra o traço escolhido pela mesa, escolha o trauma e confirme a perda. O Teórico pode evitar os dois efeitos gastando 2 PA. O quarto trauma causa colapso.
 4. Para uma manifestação, abra o trauma. O Pavor começa em d6 e cresce até d20. Em testes, anula sequências abaixo do valor sorteado e termina ao sair 1. Use **Superar** para gastar uma ação e testar apenas Garra contra DT 9 sem Pavor. **Nova cena** renova usos e interferências e preserva o Pavor.
 5. O canal escolhido também vale nesses testes. Em rolagem só para o mestre, confirme com ele as mudanças de estado e os PA. O resultado fica no histórico do mestre. No canal só do mestre, **Combate → Receber dano e reparar proteção** permite registrar o resultado que ele informar, sem gastar outro uso do kit. Para um golpe corpo a corpo nesse canal, use **Rolar desgaste** quando o mestre solicitar. O dano usa os dados originais se o ataque acertar. Essas escolhas estão no [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md).
 
@@ -96,7 +107,7 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - No celular, a ficha abre em **Habilidades**. Toque em **Perfil** para ver o cabeçalho do personagem, voltar à lista ou campanha, abrir o menu da ficha, consultar a cena, rolar atributos e ver traços e traumas. Toque no resumo de PV e PA para abrir ou recolher os pontos.
 - No **Perfil** do celular e na coluna da esquerda do computador, a Origem mostra os treinos e as regras completas do poder, incluindo exemplos e tabelas. A narrativa fica na criação, em **Ler origem e regra completa**.
 - Em **Campanhas**, busque a campanha pelo nome e use **Abrir mesa** no cartão. **Fechar mesa** volta à lista sem alterar a participação de ninguém. As fichas, rolagens, anotações e registros da mesa aparecem na campanha selecionada.
-- Para excluir, mantenha o botão pressionado durante quatro segundos até a barra encher. Soltar antes, tirar o dedo do botão ou mudar de janela cancela a exclusão. No teclado, segure Espaço ou Enter.
+- Para excluir um personagem pronto, mantenha o botão pressionado durante quatro segundos até a barra encher. Soltar antes, tirar o dedo do botão ou mudar de janela cancela a exclusão. No teclado, segure Espaço ou Enter. Para rascunhos, campanhas e outras remoções, confira o alvo e confirme com um toque.
 - Para levar seus próprios personagens à mesa como mestre, use **Campanhas → Abrir mesa → Fichas → Adicionar ficha**. Marque uma ou várias fichas finalizadas sem campanha. **Só eu** mantém as fichas privadas. **Toda a mesa** permite aos jogadores ler também as anotações. Nos dois casos, a edição começa restrita a você. Para transferir uma ficha já vinculada, abra-a em **Sobreviventes → ⋯ → Acesso**.
 - Só o mestre pode editar ou excluir a campanha. Após confirmação, a exclusão invalida o convite e apaga dados da mesa, inclusive rolagens e registros. Fichas e históricos pessoais ficam com os jogadores. Se a conexão cair durante a limpeza, use **Concluir exclusão**.
 - Publique o arquivo [firestore.rules](./firestore.rules) atualizado antes de usar as exclusões.

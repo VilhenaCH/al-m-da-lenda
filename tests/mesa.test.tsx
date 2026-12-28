@@ -1,7 +1,6 @@
 // @vitest-environment jsdom
 import { PreferenciasDoSite } from "../src/Ajustes";
 import { Segurar } from "../src/Segurar";
-import { segurar } from "./segurar";
 import { afterEach, beforeAll, expect, it, vi } from "vitest";
 import {
   act,
@@ -318,9 +317,11 @@ it("traz o trauma antigo, permite marcar perdas e protege a leitura", () => {
   render(<F base={solo} />);
   click(/Escuro Ativo/);
   click(/Marcar como perdido/);
+  click(/Confirmar perda/);
   expect(button(/Escuro Perdido/)).toBeTruthy();
   click(/Leal Ativo/);
-  segurar(button(/Confirmar perda/));
+  click(/Perder traço/);
+  click(/Confirmar perda/);
   expect(button(/Leal Perdido/)).toBeTruthy();
   cleanup();
   render(<F dona={false} />);
@@ -662,7 +663,8 @@ it("protege o traço do Teórico antes da perda e registra o quarto trauma", () 
   click(/Leal Ativo/);
   click(/Escolher trauma/);
   fireEvent.click(screen.getByText("Medo do fogo"));
-  segurar(button(/Confirmar perda/));
+  click(/Perder traço/);
+  click(/Confirmar perda/);
   expect(screen.getByText(/Colapso/)).toBeTruthy();
   expect(button(/Leal Perdido/)).toBeTruthy();
 }, 15000);
@@ -701,21 +703,11 @@ it("interrompe perda quando a ficha remota muda durante a confirmação", () => 
   );
   const { rerender } = render(tela(ficha));
   click(/Leal Ativo/);
-  const b = button(/Confirmar perda/);
-  vi.useFakeTimers();
-  try {
-    fireEvent.keyDown(b, { key: " " });
-    act(() => {
-      vi.advanceTimersByTime(2000);
-    });
-    rerender(tela({ ...ficha, adv: 4 }));
-    act(() => {
-      vi.advanceTimersByTime(2100);
-    });
-    expect(registrar).not.toHaveBeenCalled();
-  } finally {
-    vi.useRealTimers();
-  }
+  click(/Perder traço/);
+  expect(button(/Confirmar perda/)).toBeTruthy();
+  rerender(tela({ ...ficha, adv: 4 }));
+  expect(screen.queryByText(/Confirmar perda/)).toBeNull();
+  expect(registrar).not.toHaveBeenCalled();
 });
 it("registra o conserto revelado sem descontar outro uso do kit", () => {
   render(

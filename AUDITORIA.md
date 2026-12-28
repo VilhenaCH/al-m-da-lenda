@@ -2,6 +2,22 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Regras, acervo e confirmações · 28/12/2026 · Codex · OpenAI
+
+[Desenho das regras](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) · [Plano técnico](docs/superpowers/plans/2026-12-28-regras-e-acervo.md) · [Direção visual em avaliação](docs/design/2026-12-28-insignias/)
+
+| Área | Onde conferir | Comportamento |
+|---|---|---|
+| Criação e evolução | [Vantagens](src/Vantagens.tsx), [efeitos](src/regras/vantagens.ts), [testes](tests/evolucao.test.ts) | Uma escolha inicial, seis espaços separados de Exposição, uma adição ou troca por Interlúdio. Fichas antigas mantêm vagas a identificar. |
+| Cena | [Campanha](src/campanha.ts), [nuvem](src/nuvem.ts), [regras](firestore.rules) | Ao gravar escolhas, confirmar número e tipo no servidor. Uma chave por campanha e outra solo preservam o limite ao mudar de vínculo. O autor publica a inclusão de Interlúdio nas regras. |
+| Inventário | [Catálogo](src/regras/inventario.ts), [interface](src/Inventario.tsx), [testes](tests/acervo.test.tsx) | Busca e oito filtros no jogador e no escudo. Custo efetivo dos bolsos, uso dos kits e desgaste de armas. |
+| Condições | [Catálogo e efeitos](src/regras/condicoes.ts), [ações](src/Condicoes.tsx), [testes](tests/condicoes.test.ts) | Pavor e traumas derivam da ficha. A maior penalidade válida entra uma vez por teste. Ao curar, a fila encerra os efeitos da queda e preserva o cansaço. |
+| Exclusões | [Personagem](src/Personagem.tsx), [confirmação](src/ConfirmarAcao.tsx), [teste](tests/fluxo.test.tsx) | Quatro segundos apenas para personagem pronto. Nas outras remoções, a segunda ação é confirmar ou cancelar. Uma alteração do alvo cancela o aviso pendente. |
+
+**Verificação.** A suíte passou nos 209 testes e o build foi concluído. O emulador do Firestore passou nos 17 testes. No Edge com dados simulados, criação de item, escolha em Interlúdio e aplicação de condição foram verificadas em 320, 390, 820 e 1366 px. O fluxo de cancelar e confirmar a remoção da Lanterna foi verificado em 320, 390 e 1366 px. A conta do autor e os dados reais permaneceram fora do teste.
+
+**Limites do playtest.** A mesa coordena Família, efeitos em aliados, consequências, duração narrativa e comparação dos testes opostos com seus PA. Doente arredonda a recuperação fracionária para baixo. A acumulação de Treino Pesado com Marombeiro e a permanência dependem de escolha explícita. As insígnias, os estados visuais e o painel de exceções do mestre estão em desenho. As automações de regras ainda serão revistas à luz dessa direção.
+
 ## Regras de rolagem · 28/12/2026 · Codex · OpenAI
 
 O [motor de testes](src/regras/testes.ts) separa a explosão do atributo da face simples de habilidade. Queridinha mantém a explosão dos dois dados nos testes sociais. O crítico compara as faces iniciais depois de validar quais dados entram no resultado pelo Pavor. A [leitura do histórico](src/regras/historico.ts) reconhece os rótulos Crítico e Dupla explosão e conserva o resultado registrado.

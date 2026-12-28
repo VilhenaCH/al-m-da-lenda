@@ -6,6 +6,19 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 28/12/2026
 
+### Confirmações e revisão do playtest · Codex · OpenAI
+
+- Só excluir um personagem pronto exige segurar por quatro segundos. Rascunhos, campanhas, itens, fotos, participantes, anotações, atalhos, perdas e trocas usam confirmação simples.
+- Em Evolução, a ficha solo pode abrir e encerrar o Interlúdio. Voltar à mesma cena preserva as escolhas. O salvamento em campanha confere a cena antes de aplicar a mudança.
+- A Varredura considera a penalidade na DT do segundo alvo. Recuperar PV encerra a queda sem apagar uma inconsciência por cansaço. A munição reposta conserva a marca do bolso.
+- O [plano visual](docs/design/2026-12-28-insignias/) reúne os estudos das 16 Vantagens e dos 19 traços. As pranchas e os comandos de exceção do mestre são propostas para as próximas etapas.
+
+### Regras e acervo do Playtest 01 · Codex · OpenAI
+
+- Escolha inicial entre 16 Vantagens e seis espaços em Evolução. Identificação de escolhas antigas preservada. A mesa decide permanência, acumulação com Marombeiro e intervenções entre fichas.
+- Acervo da ficha e do escudo com 40 modelos, busca e oito categorias. Inclusão do Kit de Medicina, dois itens no Bolso de Emergência e primeira quebra evitada por arma em Até Quebrar.
+- Consulta de 25 condições e quatro marcas, maior penalidade aplicável à DT, ações de socorro, manobras e recuperação. O tipo de cena Interlúdio em campanha depende da publicação de [firestore.rules](firestore.rules) pelo autor.
+
 ### Críticos e explosões · Codex · OpenAI
 
 - O atributo explode. Queridinha também permite que a habilidade exploda em testes sociais.

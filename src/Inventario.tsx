@@ -12,7 +12,7 @@ import {
   municao,
 } from "./regras/combate";
 import { Publico, type Controle } from "./Rolagens";
-import { Segurar } from "./Segurar";
+import { ConfirmarAcao } from "./ConfirmarAcao";
 import { useState } from "react";
 import { Plus, Trash2, ChevronLeft } from "./Icones";
 import { Janela, Campo, Contador, normal, type Editor } from "./ui";
@@ -441,7 +441,8 @@ export function Inventario({
                   </button>
                   {atual && (
                     <>
-                      <Segurar
+                      <ConfirmarAcao
+                        titulo={"Remover " + atual.nome + "?"}
                         contexto={f}
                         className="wide"
                         disabled={!!bolsa && !!dentro}
@@ -449,7 +450,7 @@ export function Inventario({
                       >
                         <Trash2 />
                         Remover item
-                      </Segurar>
+                      </ConfirmarAcao>
                       {bolsa && !!dentro && (
                         <small>Esvazie a mochila para removê-la.</small>
                       )}

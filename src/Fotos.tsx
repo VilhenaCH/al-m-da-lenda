@@ -1,4 +1,4 @@
-import { Segurar } from "./Segurar";
+import { ConfirmarAcao } from "./ConfirmarAcao";
 import { useState, useEffect, useRef } from "react";
 import { Camera, UserRound, Trash2, Crop, ImagePlus } from "./Icones";
 
@@ -201,9 +201,14 @@ export function Foto({
             {lendo ? "Abrindo…" : (src ? "Trocar " : "Adicionar ") + nome}
           </button>
           {src && (
-            <Segurar aria-label={"Remover " + nome} executar={() => mudar("")}>
+            <ConfirmarAcao
+              contexto={src}
+              titulo={"Remover " + nome + "?"}
+              aria-label={"Remover " + nome}
+              executar={() => mudar("")}
+            >
               <Trash2 />
-            </Segurar>
+            </ConfirmarAcao>
           )}
         </div>
       )}

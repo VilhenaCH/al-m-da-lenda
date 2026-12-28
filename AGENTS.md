@@ -25,7 +25,8 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 
 - Deixe a entrada sem engrenagem. Mantenha o público junto das habilidades, o seletor de atributo discreto em cada linha e a gaveta recolhível. Mantenha os dados em 3D dentro da cápsula, inclusive as faces finais com movimento reduzido. Preserve o sigilo do mestre e o acesso ao restante da ficha e à navegação. Gravar cada tentativa no canal correto independe de fechar a cápsula. Rerrolar cria outro evento. Ajustar PA reaproveita dados e consumo.
 - No histórico da ficha e da campanha, mantenha o resumo clicável. Mostre dados, explosões, modificadores, efeitos e códigos nos detalhes. Preserve a leitura das jogadas antigas e o desfecho original.
-- Use [Segurar](src/Segurar.tsx) nas exclusões. São quatro segundos contínuos com indicação visível de progresso e cancelamento ao interromper. Diferencie exclusão de consumo por regra de jogo.
+- Reserve [Segurar](src/Segurar.tsx) para excluir um personagem pronto. Quatro segundos contínuos, progresso visível e interrupção ao soltar. Nas demais remoções, inclusive rascunho e campanha, ofereça uma confirmação simples. Preserve o aviso existente ou use [ConfirmarAcao](src/ConfirmarAcao.tsx) se faltar a segunda etapa. Consumo por regra de jogo continua direto.
+- Em novas interações, siga a [prancha das insígnias](docs/design/2026-12-28-insignias/). O símbolo representa o que acontece na cena. Preserve o estilo angular escolhido pelo autor, teste em miniatura sem cor ou rótulo e coloque o texto completo no detalhe. O plano ainda aguarda validação visual por etapa.
 - Use gravações de dados reais e instrumentos acústicos coerentes com o cenário. Evite bipes, graves isolados e cliques genéricos. Preserve as abas silenciosas e os sons de PV e PA opcionais. Ouça cada faixa, compare os volumes e confira o sigilo das jogadas antes de publicar. Consulte [os créditos](CREDITOS-SONS.md).
 
 ## Playtest assistido · Codex · 21/12/2026
@@ -65,6 +66,13 @@ Repita [o ensaio de toque e movimento](docs/design/2026-12-23/validacao.md) ao m
 ## Histórico e gravação · 28/12/2026 · Codex · OpenAI
 
 Mostre no máximo cinco resultados por vez, inclusive ao consultar as 40 tentativas anteriores. Confira a altura do documento ao navegar e o detalhe aberto ao receber outra jogada. Em [App](src/App.tsx), teste uma gravação que permanece em espera. O jogador deve conseguir rolar em sequência, trocar de aba e ajustar PA assim que sair o resultado. Não use o estado de sincronização para desativar a ficha. Preserve a ordem por ficha, o identificador, o canal e os custos de cada tentativa. Confira virada de cena, falha de gravação e sigilo de **Só o mestre**.
+
+## Playtest 01 · Codex · OpenAI · 28/12/2026
+
+- A [revisão de 28/12](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) orienta a evolução, as condições e a resolução de testes. Mantenha a distinção entre regra atual, proposta e ponto em revisão.
+- Preserve as escolhas antigas como vagas a identificar. Separe Vantagens de Exposição. A escolha do Interlúdio e a seleção do Bolso têm controles independentes por ficha, campanha e número de cena. Verifique a cena outra vez ao salvar. Alternar tipo ou sessão mantém os limites.
+- Calcule a maior penalidade aplicável uma vez por teste. Verifique a prévia, a execução, o segundo alvo, os canais privados e os ajustes por PA. Na ficha e no escudo use o mesmo catálogo e o mesmo cálculo de capacidade.
+- Mantenha Família e efeitos entre fichas sob controle da mesa. Uma condição sugerida pelo livro não autoriza retirar o controle do jogador. Para mudar o tipo de cena no servidor, entregue ao autor o link das regras testadas.
 
 ## Verificação e publicação
 

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Busca } from "./Busca";
 import { Check, ChevronRight, LockKeyhole, Plus, TrendingUp } from "./Icones";
 import { Presenca, Expansao } from "./Movimento";
-import { Segurar } from "./Segurar";
 import { Janela, normal, type Editor } from "./ui";
 import { chaveIntervalo, definir, vagas, vantagens } from "./regras/vantagens";
 import "./playtest.css";
@@ -78,24 +77,14 @@ function Escolher({
                   />{" "}
                   Permanente por decisão da mesa
                 </label>
-                {troca ? (
-                  <Segurar
-                    className="wide primary"
-                    contexto={f}
-                    disabled={combinar && !somar}
-                    executar={escolher}
-                  >
-                    Confirmar troca
-                  </Segurar>
-                ) : (
-                  <button
-                    className="wide primary"
-                    disabled={combinar && !somar}
-                    onClick={escolher}
-                  >
-                    Confirmar Vantagem <Check />
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="wide primary"
+                  disabled={combinar && !somar}
+                  onClick={escolher}
+                >
+                  {troca ? "Confirmar troca" : "Confirmar Vantagem"} <Check />
+                </button>
                 {erro && <p role="alert">{erro}</p>}
               </div>
             </Expansao>

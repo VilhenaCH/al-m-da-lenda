@@ -4,7 +4,7 @@ import { Etiqueta } from "./Etiqueta";
 import { alterarUsos } from "./regras/cena";
 import { useState } from "react";
 import { Plus, Minus, Dices, Flame, Eye, ChevronRight } from "./Icones";
-import { Segurar } from "./Segurar";
+import { ConfirmarAcao } from "./ConfirmarAcao";
 import { Janela, type Editor } from "./ui";
 import { Catalogo, Graus } from "./EscolhaTracos";
 import { Publico, type Controle } from "./Rolagens";
@@ -394,8 +394,10 @@ export function Tracos({
                     <small>
                       Traumas perdidos permanecem na contagem acumulada.
                     </small>
-                    <Segurar
-                      liberar={!!ctrl || m.perdida}
+                    <ConfirmarAcao
+                      titulo={"Marcar " + nome + " como perdido?"}
+                      confirmacao="Confirmar perda"
+                      direto={m.perdida}
                       contexto={f}
                       executar={() =>
                         salvar(
@@ -410,7 +412,7 @@ export function Tracos({
                       }
                     >
                       {m.perdida ? "Marcar como ativo" : "Marcar como perdido"}
-                    </Segurar>
+                    </ConfirmarAcao>
                   </>
                 )}
               </>
@@ -496,13 +498,21 @@ export function Tracos({
                             {troca || "Escolher trauma"}
                           </button>
                         )}
-                        <Segurar
+                        <ConfirmarAcao
+                          titulo={
+                            "Perder " +
+                            nome +
+                            " permanentemente" +
+                            (troca ? " e adquirir " + troca : "") +
+                            "?"
+                          }
+                          confirmacao="Confirmar perda"
                           contexto={f}
                           executar={() => salvar(perder(f, i, troca), true)}
                         >
-                          Confirmar perda permanente
+                          Perder traço
                           {troca ? " e trauma" : " sem trauma"}
-                        </Segurar>
+                        </ConfirmarAcao>
                       </>
                     )}
                   </>

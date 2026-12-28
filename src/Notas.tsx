@@ -1,4 +1,3 @@
-import { Segurar } from "./Segurar";
 import { useState } from "react";
 import { LockKeyhole, Pin, Plus, Save, Trash2 } from "./Icones";
 import type { Relato, Rede, Campanha } from "./campanha";
@@ -131,9 +130,9 @@ export function Notas({
                 <p>A anotação “{r.titulo}” será excluída da campanha.</p>
                 <div className="actions">
                   <button onClick={() => confirmar(false)}>Cancelar</button>
-                  <Segurar className="primary" executar={salvar}>
+                  <button type="button" className="primary" onClick={salvar}>
                     Excluir definitivamente
-                  </Segurar>
+                  </button>
                 </div>
               </>
             ) : (

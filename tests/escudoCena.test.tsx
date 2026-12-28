@@ -11,7 +11,6 @@ import type { Rede, Campanha, Remota } from "../src/campanha";
 import { Sessao, BarraCena, Gerenciar } from "../src/EscudoCena";
 import { nova } from "../src/regras/ficha";
 import { Mesa } from "../src/Mesa";
-import { segurar } from "./segurar";
 
 const c: Campanha = {
   id: "m",
@@ -153,7 +152,9 @@ it("perfil vinculado só consulta e confirma perda sem controles de mestre", () 
   expect(
     screen.queryByText(/Rolar traço|Registrar uso|Aumento de grau/),
   ).toBeNull();
-  segurar(btn(/Confirmar perda/));
+  click(/Perder traço/);
+  expect(alterar).not.toHaveBeenCalled();
+  click(/Confirmar perda/);
   expect(alterar.mock.calls[0][0].perdidos).toEqual(["Atento"]);
 });
 it("mostra o dado apenas com a ativação correta e sem controles", () => {
@@ -174,7 +175,7 @@ it("mostra o dado apenas com a ativação correta e sem controles", () => {
   a.rerender(tela("outra"));
   expect(screen.queryByText(/Apavorado|Pavor/)).toBeNull();
 });
-it("entrega pelo catálogo e exige segurar para retirar um item", async () => {
+it("entrega pelo catálogo e pede confirmação para retirar um item", async () => {
   const tela = (alvo: Remota) => (
     <Gerenciar r={alvo} c={c} rede={rede} uid="gm" />
   );
@@ -192,7 +193,7 @@ it("entrega pelo catálogo e exige segurar para retirar um item", async () => {
   const remover = btn(/Remover item/);
   fireEvent.click(remover);
   expect(gerenciar).toHaveBeenCalledTimes(1);
-  segurar(remover);
+  click(/Confirmar remoção/);
   await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));
   expect(gerenciar.mock.calls[1][2].itens).toHaveLength(1);
 });
@@ -279,7 +280,7 @@ it("mestre pode subir o grau e registrar perda de trauma apenas com confirmaçã
   const perda = btn(/Marcar como perdido/);
   fireEvent.click(perda);
   expect(gerenciar).toHaveBeenCalledTimes(1);
-  segurar(perda);
+  click(/Confirmar perda/);
   await waitFor(() =>
     expect(gerenciar).toHaveBeenCalledWith(
       c,

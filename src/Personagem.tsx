@@ -6,12 +6,14 @@ import { Janela, Perfil, type Editor } from "./ui";
 import type { Ficha } from "./regras/ficha";
 
 export function ConfirmarExclusao({
+  personagem = false,
   titulo,
   nome,
   detalhe,
   fechar,
   excluir,
 }: {
+  personagem?: boolean;
   titulo: string;
   nome: string;
   detalhe: string;
@@ -35,6 +37,7 @@ export function ConfirmarExclusao({
           Cancelar
         </button>
         <Segurar
+          liberar={!personagem}
           disabled={espera}
           className="primary"
           executar={async () => {
@@ -163,6 +166,7 @@ export function AcoesFicha({
       {janela === "editar" && <EditarPersonagem {...{ f, alterar, fechar }} />}
       {janela === "excluir" && excluir && (
         <ConfirmarExclusao
+          personagem={f.pronta}
           titulo={f.pronta ? "Excluir personagem?" : "Excluir rascunho?"}
           nome={nome}
           detalhe="A ficha e a foto serão apagadas da sua conta. Rolagens já enviadas à campanha permanecem no histórico. Esta ação é permanente."
