@@ -1,7 +1,7 @@
 import { Insignia } from "./Insignia";
 import { motion, useIsPresent } from "motion/react";
 import { useAjustes } from "./Ajustes";
-import { mola } from "./Movimento";
+import { expandir } from "./Movimento";
 import { useRealce } from "./Transicoes";
 import { grau, usados, dadoTraco, tracos } from "./regras/identidade";
 import type { Ficha } from "./regras/ficha";
@@ -35,7 +35,7 @@ export function Etiqueta({
       initial={suave ? { opacity: 0, scale: 0.94 } : false}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.91, y: 4, transition: { duration: 0.16 } }}
-      transition={mola}
+      transition={expandir}
       whileTap={suave ? { scale: 0.96 } : undefined}
       inert={!presente}
       aria-hidden={!presente}

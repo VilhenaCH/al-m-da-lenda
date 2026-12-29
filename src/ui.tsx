@@ -30,7 +30,7 @@ export function Janela({
 }) {
   const el = useRef<HTMLDialogElement>(null);
   const fora = useRef(false);
-  const saida = useRef<Animation | null>(null);
+  const saida = useRef<number | undefined>(undefined);
   function fundo(e: React.MouseEvent<HTMLDialogElement>) {
     if (!fecharFora || e.target !== e.currentTarget) return false;
     const r = e.currentTarget.getBoundingClientRect();
@@ -47,28 +47,26 @@ export function Janela({
   }, [fechar]);
   function dispensar() {
     const d = el.current;
-    if (!d?.animate || !document.querySelector('.site[data-suave="true"]'))
+    if (
+      !d ||
+      !document.querySelector('.site[data-suave="true"]') ||
+      !d.getAnimations
+    )
       return fechar();
     if (d.dataset.saindo) return;
     d.dataset.saindo = "true";
-    saida.current = d.animate(
-      [
-        { opacity: 1, transform: "none" },
-        { opacity: 0, transform: "translateY(8px) scale(.98)" },
-      ],
-      { duration: 125, easing: "ease-in" },
-    );
-    saida.current.onfinish = () => {
-      delete d.dataset.saindo;
-      if (d.isConnected) fecharAtual.current();
+    // A marca permanece até desmontar. Removê-la aqui reabria a entrada por um quadro.
+    const sair = () => {
+      if (d.isConnected && d.open) fecharAtual.current();
     };
+    saida.current = window.setTimeout(sair, 100);
   }
   useLayoutEffect(() => {
     const d = el.current!;
     const origem = document.activeElement;
     d.showModal();
     return () => {
-      saida.current?.cancel();
+      window.clearTimeout(saida.current);
       d.close();
       if (
         origem instanceof HTMLElement &&

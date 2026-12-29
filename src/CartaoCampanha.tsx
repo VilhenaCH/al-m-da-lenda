@@ -65,14 +65,12 @@ function Serra({ id }: { id: string }) {
 }
 export function CartaoCampanha({
   c,
-  ordem,
   gm,
   abrir,
   editar,
   excluir,
 }: {
   c: Campanha;
-  ordem: number;
   gm: boolean;
   abrir: () => void;
   editar: () => void;
@@ -80,7 +78,7 @@ export function CartaoCampanha({
 }) {
   const Papel = gm ? Shield : Contact;
   return (
-    <Cartao campanha ordem={ordem}>
+    <Cartao campanha>
       <button
         className="abrir-mesa"
         onClick={abrir}

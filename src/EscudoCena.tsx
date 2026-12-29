@@ -402,7 +402,7 @@ export function Gerenciar({
       </button>
       <Presenca>
         {aberto && (
-          <Expansao longa>
+          <Expansao>
             <div className="edicao-escudo">
               {erro && <p role="alert">{erro}</p>}
               {(ocupado || r.salvando) && (

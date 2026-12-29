@@ -272,7 +272,7 @@ button.teste-isolado {
     var(--limite-capsula),
     calc(var(--altura-capsula, 180px) + 3px)
   );
-  --expandir-capsula: 0.29s cubic-bezier(0.28, 0.06, 0.18, 1);
+  --expandir-capsula: 140ms ease-out;
 }
 .site[data-suave="true"] .mesa {
   transition: padding-bottom var(--expandir-capsula);

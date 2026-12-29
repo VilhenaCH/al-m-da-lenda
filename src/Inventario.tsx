@@ -3,7 +3,7 @@ import { Busca } from "./Busca";
 import { tem, chaveIntervalo } from "./regras/vantagens";
 import { motion } from "motion/react";
 import { useAjustes } from "./Ajustes";
-import { mola } from "./Movimento";
+import { expandir } from "./Movimento";
 import {
   recurso,
   regraArma,
@@ -118,7 +118,7 @@ export function Inventario({
               <motion.button
                 layout={suave && "position"}
                 layoutId={suave ? JSON.stringify([f.id, i, x.nome]) : undefined}
-                transition={mola}
+                transition={expandir}
                 className="slot"
                 style={{
                   gridColumn:

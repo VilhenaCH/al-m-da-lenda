@@ -49,90 +49,14 @@ export function useIndicador<T extends HTMLElement>(
   return barra;
 }
 
-// A revelação só observa a grade inicial. Filtrar, trocar a vista ou recuperar o
-// foco da ficha cancela a sequência, inclusive nos cartões abaixo da dobra.
 export function Grade({
   classe,
-  filtrando,
   children,
 }: {
   classe: string;
-  filtrando: boolean;
   children: ReactNode;
 }) {
-  const raiz = useRef<HTMLDivElement>(null);
-  const { suave } = useAjustes();
-  const ignorar = useRef(filtrando || !suave);
-  useLayoutEffect(() => {
-    const el = raiz.current;
-    if (!el) return;
-    if (filtrando || !suave || el.contains(document.activeElement))
-      ignorar.current = true;
-    if (
-      ignorar.current ||
-      !permitido(el) ||
-      typeof IntersectionObserver === "undefined" ||
-      !el.animate
-    )
-      return;
-    const animacoes = new Set<Animation>();
-    const alvos = el.querySelectorAll<HTMLElement>(
-      ":scope > :is(.cartao-personagem, .origin)",
-    );
-    let observando = true;
-    const io = new IntersectionObserver(
-      (lote) => {
-        if (!observando) return;
-        let i = 0;
-        for (const entrada of lote) {
-          if (!entrada.isIntersecting) continue;
-          const cartao = entrada.target;
-          io.unobserve(cartao);
-          cartao.removeAttribute("data-aguarda");
-          if (
-            !cartao.isConnected ||
-            cartao.contains(document.activeElement) ||
-            !permitido(cartao)
-          )
-            continue;
-          const mobile = curto();
-          const a = cartao.animate(
-            [
-              {
-                opacity: 0,
-                transform: "translateY(" + (mobile ? 9 : 13) + "px)",
-              },
-              { opacity: 1, transform: "none" },
-            ],
-            {
-              duration: mobile ? 220 : 320,
-              delay: Math.min(i++, 7) * (mobile ? 30 : 45),
-              easing: "ease-out",
-              fill: "backwards",
-            },
-          );
-          animacoes.add(a);
-          a.onfinish = () => animacoes.delete(a);
-        }
-      },
-      { threshold: 0.02 },
-    );
-    for (const card of alvos) {
-      card.setAttribute("data-aguarda", "");
-      io.observe(card);
-    }
-    return () => {
-      observando = false;
-      io.disconnect();
-      alvos.forEach((card) => card.removeAttribute("data-aguarda"));
-      animacoes.forEach((a) => a.cancel());
-    };
-  }, [filtrando, suave]);
-  return (
-    <div ref={raiz} className={classe}>
-      {children}
-    </div>
-  );
+  return <div className={classe}>{children}</div>;
 }
 
 // FLIP do retrato entre a biblioteca e a ficha. A camada transitória não

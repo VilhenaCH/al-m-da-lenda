@@ -610,10 +610,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               />
             )}
             {tela !== "mestre" && (
-              <Grade
-                filtrando={!!q || lista}
-                classe={"grid fichas-acervo" + (lista ? " em-lista" : "")}
-              >
+              <Grade classe={"grid fichas-acervo" + (lista ? " em-lista" : "")}>
                 {!filtradas.length && (
                   <p role="status">
                     {q
@@ -622,7 +619,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                   </p>
                 )}
                 {filtradas.map((x, i) => (
-                  <Cartao key={x.id} ordem={i}>
+                  <Cartao key={x.id}>
                     <button
                       className="origin"
                       data-ficha={x.id}

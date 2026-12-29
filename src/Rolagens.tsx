@@ -3,7 +3,7 @@ import { efeitoJogada } from "./regras/jogada";
 import { Ruido, SinalEnvio } from "./Estigma";
 import { useCritico } from "./Cinematica";
 import { motion, useIsPresent } from "motion/react";
-import { mola, Presenca } from "./Movimento";
+import { expandir, Presenca } from "./Movimento";
 import {
   useState,
   useEffect,
@@ -261,14 +261,10 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
     <motion.aside
       layout={suave && "position"}
       layoutDependency={posicao}
-      initial={suave ? { opacity: 0, y: alto ? -12 : 12 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ ...mola, opacity: { duration: 0.14 } }}
-      exit={{
-        opacity: 0,
-        y: alto ? -8 : 8,
-        transition: { duration: 0.17, ease: "easeIn" },
-      }}
+      initial={suave ? { opacity: 0 } : false}
+      animate={{ opacity: 1 }}
+      transition={expandir}
+      exit={{ opacity: 0 }}
       inert={!presente}
       aria-hidden={!presente}
       data-mini={mini}

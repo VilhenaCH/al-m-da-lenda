@@ -103,49 +103,21 @@
     min-width: 0;
   }
 }
-@keyframes entrar-painel {
-  from {
-    opacity: 0;
-    transform: translateY(7px) scale(0.975);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+/* Mesmo relógio para a janela e o fundo, inclusive ao inverter a direção. */
+body:has(.site[data-suave="true"]) dialog[open],
+body:has(.site[data-suave="true"]) dialog[open]::backdrop {
+  transition: opacity 100ms linear;
 }
-@keyframes fundo-janela {
-  from {
+@starting-style {
+  body:has(.site[data-suave="true"]) dialog[open],
+  body:has(.site[data-suave="true"]) dialog[open]::backdrop {
     opacity: 0;
   }
-  to {
-    opacity: 1;
-  }
 }
-@keyframes desdobrar {
-  from {
-    opacity: 0;
-    transform: translateY(-7px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.site[data-suave="true"] .menu-acoes .opcoes-menu {
-  transform-origin: top center;
-}
-
-body:has(.site[data-suave="true"]) dialog[open]:not([data-saindo]) {
-  animation: entrar-painel 0.22s cubic-bezier(0.16, 0.82, 0.28, 1);
-}
-body:has(.site[data-suave="true"]) dialog::backdrop {
-  animation: fundo-janela 0.18s ease-out;
-}
-dialog[data-saindo] {
-  pointer-events: none;
-}
+dialog[data-saindo],
 dialog[data-saindo]::backdrop {
-  animation: fundo-janela 0.125s ease-in reverse forwards !important;
+  opacity: 0;
+  pointer-events: none;
 }
 .site[data-suave="true"]
   :is(
@@ -160,9 +132,6 @@ dialog[data-saindo]::backdrop {
     background-color 0.18s;
 }
 
-.site[data-suave="true"] .mobile button[aria-pressed="true"] svg {
-  transform: translateY(-2px) scale(1.09);
-}
 @supports (interpolate-size: allow-keywords) {
   .site[data-suave="true"] details::details-content {
     interpolate-size: allow-keywords;
@@ -170,9 +139,9 @@ dialog[data-saindo]::backdrop {
     opacity: 0;
     overflow: clip;
     transition:
-      block-size 0.22s ease,
-      opacity 0.18s ease,
-      content-visibility 0.22s allow-discrete;
+      block-size 140ms ease-out,
+      opacity 140ms ease-out,
+      content-visibility 140ms allow-discrete;
   }
   .site[data-suave="true"] details[open]::details-content {
     block-size: auto;

@@ -320,10 +320,9 @@ export function Painel({
             valor={consulta}
             mudar={pesquisar}
           />
-          <Grade classe="grid campanhas" filtrando={!!consulta}>
+          <Grade classe="grid campanhas">
             {opcoes.map((m, i) => (
               <CartaoCampanha
-                ordem={i}
                 key={m.id}
                 c={m}
                 gm={m.mestre === uid}

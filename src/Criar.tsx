@@ -100,7 +100,7 @@ function Escolha({ f, alterar }: Editor) {
           )}
         </div>
       </div>
-      <Grade classe="grid origens" filtrando={!!q}>
+      <Grade classe="grid origens">
         {filtradas.map((x) => {
           const ativo = f.origem === x.name;
           return (

@@ -1,6 +1,6 @@
 import { motion } from "motion/react";
 import { useAjustes } from "./Ajustes";
-import { mola, Expansao, Presenca } from "./Movimento";
+import { expandir, Expansao, Presenca } from "./Movimento";
 import { useId, useState, type Ref } from "react";
 import { ArrowRight, ChevronDown, LockKeyhole } from "./Icones";
 import { canais, type Evento } from "./campanha";
@@ -55,7 +55,7 @@ export function EntradaHistorico({
     <motion.div
       layout={suave && !!recentes && "position"}
       layoutDependency={recentes}
-      transition={mola}
+      transition={expandir}
       className="event entrada-historico"
     >
       <button

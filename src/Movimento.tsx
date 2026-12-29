@@ -2,14 +2,7 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { useSyncExternalStore, type ReactNode, type Ref } from "react";
 import { useAjustes } from "./Ajustes";
 
-export const mola = {
-  type: "spring",
-  stiffness: 430,
-  damping: 37,
-  mass: 0.85,
-} as const;
-const abrir = { duration: 0.21, ease: [0.2, 0.8, 0.22, 1] } as const;
-const sair = { duration: 0.13, ease: "easeIn" } as const;
+export const expandir = { duration: 0.14, ease: "easeOut" } as const;
 
 export function Presenca({
   children,
@@ -25,8 +18,6 @@ export function Presenca({
     <>{children}</>
   );
 }
-
-// As ações deixam de aceitar foco e toques no primeiro quadro da saída.
 export function Opcoes({
   id,
   titulo,
@@ -38,35 +29,25 @@ export function Opcoes({
   concluir: () => void;
   children: ReactNode;
 }) {
-  const { suave } = useAjustes(),
-    presente = useIsPresent();
   return (
-    <motion.div
+    <div
       className="opcoes-menu"
-      inert={!presente}
-      aria-hidden={!presente}
       role="group"
       aria-label={titulo}
       id={id}
-      initial={suave ? { opacity: 0, y: -6, scale: 0.96 } : false}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={{ ...mola, opacity: { duration: 0.12 } }}
-      exit={{ opacity: 0, y: -4, scale: 0.98, transition: sair }}
       onClick={(e) => {
         if ((e.target as Element).closest("button")) concluir();
       }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
 export function Expansao({
-  longa = false,
   alvo,
   children,
 }: {
-  longa?: boolean;
   alvo?: Ref<HTMLDivElement>;
   children: ReactNode;
 }) {
@@ -79,11 +60,11 @@ export function Expansao({
       style={{ overflow: "clip" }}
       initial={suave ? { height: 0, opacity: 0 } : false}
       animate={{ height: "auto", opacity: 1 }}
-      transition={longa ? { ...abrir, duration: 0.29 } : abrir}
+      transition={expandir}
       exit={{
         height: 0,
         opacity: 0,
-        transition: longa ? { ease: "easeInOut", duration: 0.24 } : sair,
+        transition: expandir,
       }}
     >
       {alvo ? (
@@ -104,17 +85,7 @@ export function ConteudoAba({
   children: ReactNode;
   className: string;
 }) {
-  const { suave } = useAjustes();
-  return (
-    <motion.div
-      className={className}
-      initial={suave ? { opacity: 0, y: 5 } : false}
-      animate={{ opacity: 1, y: 0 }}
-      transition={abrir}
-    >
-      {children}
-    </motion.div>
-  );
+  return <div className={className}>{children}</div>;
 }
 
 function consultaTela(faixa: string) {
@@ -153,7 +124,7 @@ export function Reservas({
       animate={
         oculta ? { height: 0, opacity: 0 } : { height: "auto", opacity: 1 }
       }
-      transition={suave ? (oculta ? sair : abrir) : { duration: 0 }}
+      transition={suave ? expandir : { duration: 0 }}
     >
       <fieldset id="pontos-ficha" disabled={leitura} className="stats reservas">
         {children}
@@ -165,21 +136,15 @@ export function Reservas({
 export function Cartao({
   children,
   campanha = false,
-  ordem,
 }: {
   children: ReactNode;
   campanha?: boolean;
-  ordem: number;
 }) {
-  const { suave } = useAjustes();
   return (
-    <motion.div
-      layout={suave && "position"}
-      layoutDependency={ordem}
-      transition={mola}
+    <div
       className={campanha ? "cartao-personagem campanha" : "cartao-personagem"}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }

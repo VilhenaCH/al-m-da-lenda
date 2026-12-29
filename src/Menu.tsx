@@ -1,4 +1,4 @@
-import { Opcoes, Presenca } from "./Movimento";
+import { Opcoes } from "./Movimento";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Settings } from "./Icones";
 import { useAbrirAjustes } from "./Ajustes";
@@ -69,21 +69,20 @@ export function Menu({
       >
         {icone}
       </button>
-      <Presenca>
-        {aberto && (
-          <Opcoes
-            key={id}
-            id={id}
-            titulo={titulo}
-            concluir={() => {
-              botao.current?.focus();
-              recolher();
-            }}
-          >
-            {children}
-          </Opcoes>
-        )}
-      </Presenca>
+
+      {aberto && (
+        <Opcoes
+          key={id}
+          id={id}
+          titulo={titulo}
+          concluir={() => {
+            botao.current?.focus();
+            recolher();
+          }}
+        >
+          {children}
+        </Opcoes>
+      )}
     </div>
   );
 }

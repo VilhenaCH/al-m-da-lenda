@@ -12,59 +12,24 @@ afterEach(() => {
 function Acervo({ filtro = false }: { filtro?: boolean }) {
   return (
     <div className="site" data-suave="true">
-      <Grade classe="grid" filtrando={filtro}>
+      <Grade classe="grid">
         <div className="cartao-personagem">Lia</div>
+        {!filtro && <div>Caio</div>}
       </Grade>
     </div>
   );
 }
-
-it("revela uma vez, cancela a entrada ao buscar e não repete ao limpar", () => {
-  let callback: IntersectionObserverCallback;
-  const disconnect = vi.fn(),
-    observe = vi.fn(),
-    unobserve = vi.fn(),
-    cancel = vi.fn();
-  vi.stubGlobal(
-    "IntersectionObserver",
-    class {
-      constructor(fn: IntersectionObserverCallback) {
-        callback = fn;
-      }
-      observe = observe;
-      unobserve = unobserve;
-      disconnect = disconnect;
-    },
-  );
-  const animate = vi.fn(() => ({ cancel }));
-  Object.defineProperty(Element.prototype, "animate", {
-    configurable: true,
-    value: animate,
-  });
-  try {
-    const { rerender } = render(<Acervo />);
-    expect(observe).toHaveBeenCalledTimes(1);
-    const alvo = observe.mock.calls[0][0];
-    const entrar = () =>
-      callback(
-        [{ isIntersecting: true, target: alvo } as IntersectionObserverEntry],
-        {} as IntersectionObserver,
-      );
-    entrar();
-    expect(unobserve).toHaveBeenCalledWith(alvo);
-    expect(animate).toHaveBeenCalledTimes(1);
-    rerender(<Acervo filtro />);
-    expect(cancel).toHaveBeenCalledTimes(1);
-    expect(disconnect).toHaveBeenCalledTimes(1);
-    rerender(<Acervo />);
-    entrar();
-    expect(observe).toHaveBeenCalledTimes(1);
-    expect(animate).toHaveBeenCalledTimes(1);
-  } finally {
-    Reflect.deleteProperty(Element.prototype, "animate");
-  }
+it("mostra a grade imediatamente, inclusive ao filtrar e limpar", () => {
+  const observar = vi.fn();
+  vi.stubGlobal("IntersectionObserver", observar);
+  const { rerender, getByText, queryByText } = render(<Acervo />);
+  const lia = getByText("Lia");
+  rerender(<Acervo filtro />);
+  expect(queryByText("Caio")).toBeNull();
+  rerender(<Acervo />);
+  expect(getByText("Lia")).toBe(lia);
+  expect(observar).not.toHaveBeenCalled();
 });
-
 it("usa o total final desde o início para leitores de tela e interrompe a contagem se a mesa mudar", () => {
   let animar: FrameRequestCallback = () => {};
   const cancelar = vi.fn();
