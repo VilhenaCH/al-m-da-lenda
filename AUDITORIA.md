@@ -2,6 +2,19 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Polimento da ficha e do escudo · 29/12/2026 · Codex · OpenAI
+
+O [roteiro atual](docs/design/2026-12-29-polimento/README.md) registra as cinco decisões, os commits, as capturas e os limites do ensaio. Em caso de divergência, esta seção substitui as orientações de interface das entregas anteriores.
+
+| Área | Onde conferir | Comportamento atual |
+|---|---|---|
+| Criação | [App](src/App.tsx), [Criar](src/Criar.tsx), [identidade](src/regras/identidade.ts) | Rascunho só após escolha, etapas futuras bloqueadas e reconciliação de traumas ativos do catálogo. |
+| Consulta e movimento | [Regras](src/Regras.tsx), [Origem](src/Origem.tsx), [Movimento](src/Movimento.tsx), [janelas](src/ui.tsx) | Consulta por assunto, narrativa reservada à criação, janelas com opacidade sincronizada e expansões curtas. |
+| Jogada | [Inventário](src/Inventario.tsx), [Ataques](src/Ataques.tsx), [Rolagens](src/Rolagens.tsx), [histórico](src/EntradaHistorico.tsx) | Arma equipada reutiliza o ataque da ficha. A cápsula diferencia ganho de PA e jogada cega. Identificadores continuam internos. |
+| Mestre | [Painel](src/Painel.tsx), [Gerenciar](src/EscudoCena.tsx), [campanha](src/campanha.ts), [Notas](src/Notas.tsx), [dado livre](src/DadosMestre.tsx) | Fila por ficha e cena, sessão no editor, nota privada de Família e rolagem livre com reenvio. A etiqueta aproveita o campo `pasta`. Não há reserva automática. |
+
+Validação da [revisão do aplicativo](https://github.com/VilhenaCH/al-m-da-lenda/tree/76d5fcbb549e9e6fb880e07c206d52ad66588dd5) com 249 testes da aplicação e 18 do emulador. Nenhuma nova permissão de leitura ou escrita. A publicação do site continua pelo fluxo da main.
+
 ## Cartas e iniciativa livre · 29/12/2026 · Codex · OpenAI
 
 - [Carta](src/CartaAmeaca.tsx) e [motor de ameaças](src/regras/ameaca.ts). Cada carta fica em `mesas/{id}/registros` como um registro privado do tipo Criatura. O campo registro na própria carta mantém as últimas 300 decisões de poderes, filtradas pela cena. O Caderno antigo permanece separado. As rolagens de ameaça vão para o histórico secreto do mestre.

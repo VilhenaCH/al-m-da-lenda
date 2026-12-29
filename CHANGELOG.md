@@ -6,6 +6,16 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 29/12/2026
 
+### Ficha e escudo durante a sessão · Codex · OpenAI
+
+[Cinco etapas, capturas e commits](docs/design/2026-12-29-polimento/README.md) · [Versão da aplicação](https://github.com/VilhenaCH/al-m-da-lenda/commit/76d5fcbb549e9e6fb880e07c206d52ad66588dd5)
+
+- A janela e o fundo abrem e fecham juntos. Filtros, menus e abas respondem imediatamente. A criação espera a primeira escolha para salvar e permite retornar às etapas alcançadas.
+- A ficha evita traumas repetidos. O mestre pode ajustar recursos em sequência. Os cartões ficaram menores e o Perfil abre a regra da Origem com um toque.
+- A arma continua aberta ao equipar. A cápsula mostra o dano e o ganho efetivo de PA. O público da rolagem usa os mesmos nomes em todas as telas. No celular, Mais reúne Histórico, Evolução e Identidade.
+- O mestre edita o número da sessão junto da campanha. Anotações reúne os textos antigos, inclusive acordos de Família que o mestre queira registrar. O dado livre abre em segredo. Saíram a calculadora, o contador temporário e os testes individuais de som.
+- Passaram a compilação, 249 testes de aplicação e 18 do emulador. Opera GX conferido em quatro larguras. Sem alteração das regras do Firestore. Falta validação em telefone físico com sessão real.
+
 ### Cartas de ameaça e iniciativa livre · Codex · OpenAI
 
 - [Cartas de criatura](https://github.com/VilhenaCH/al-m-da-lenda/commit/bad109fe42e627a619d52d55b0f5cddaf1eb123a) no escudo com frente e verso, escala por Círculo, um ataque, resistência opcional e registro dos três poderes.

@@ -13,13 +13,15 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 - Trabalhe no diretório Git. O produto é a versão publicada no GitHub Pages. Rascunhos e fichas usam a nuvem. Evite criar versões locais paralelas.
 - O autor administra o Firebase. Deixe o login, o console e a publicação de regras com ele. Quando mudar [firestore.rules](firestore.rules), forneça o link para o arquivo da revisão testada e indique o que precisa ser publicado. O app usa configuração Web pública. Mantenha tokens e credenciais administrativas fora do Git.
 - Preserve a identidade em grafite e vermelho, a silhueta completa do corvo e o uso em celular. As campanhas abrem por escolha do usuário. Fechar uma mesa preserva os dados. Exclusões exigem confirmação e respeitam o proprietário.
-- O catálogo e a automação de regras ainda em desenvolvimento aparecem como **Em breve**. Confira o escopo solicitado antes de transformar uma anotação manual em regra automática.
+- Mostre só as ações disponíveis. Retire avisos de desenvolvimento, exemplos genéricos e identificadores técnicos da interface. Registre propostas de regra na documentação.
+- Diante de uma decisão relevante, confronte o pedido com o código, apresente A e B com prós, contras e recomendação curta e aguarde a escolha do autor. Valem as decisões já aprovadas. Explique mudanças intencionais de testes antes de alterar a expectativa.
+- [Polimento aprovado em 29/12](docs/design/2026-12-29-polimento/) · Codex · OpenAI. Menus e abas imediatos, janelas e fundo com opacidade sincronizada em 100 ms, expansões em 140 ms. Verifique no Opera GX sob carga, em 320 e 390 px, tablet e desktop, com movimento completo e reduzido.
 
 ## Critérios de revisão da interface · Codex · 18/12/2026
 
-- Compare as 15 Origens com o livro fornecido pelo autor (`rpg-regras-e-proximos-passos__2.md`). Reserve a narrativa e o resumo à criação. Na ficha, deixe os treinos e a regra completa visíveis, sem exigir toque para expandir. Confira custos, gatilhos, duração, limites, exceções, exemplos e tabelas. Um resumo deve orientar a escolha sem apagar as condições da regra.
+- Preserve as 15 Origens. Narrativa só na criação. Treinos na ficha e regra integral em um toque, inclusive exceções e tabelas. Use a mesma fonte em [Regras rápidas](src/Regras.tsx).
 - Mostre as condições no momento da decisão. Bazinga! exige internet ou fonte específica útil, custa 1 PA antes de rolar e vale uma vez por turno. O jogador sinaliza o próximo turno. A divulgação para toda a mesa exige escolha explícita em uma ficha privada.
-- Revise em 390 px e em desktop. Priorize a ação atual, mantenha a navegação curta e agrupe ações secundárias em menus. Use a engrenagem para preferências, texto legível nas regras e números alinhados. Deixe **Em breve** na consulta de regras.
+- Revise em 390 px e em desktop. Priorize a ação atual, mantenha a navegação curta e agrupe ações secundárias em menus. Use a engrenagem para preferências, texto legível nas regras e números alinhados.
 - Mantenha o corvo inteiro, facetado e voltado para fora do título. Use traços sutis nos corações ativos. Confira os estados de 1 para 0 PV e PA. Respeite movimento reduzido nas transições e nos dados.
 - Teste a rolagem rápida com DT e público escolhidos antes do toque, gasto posterior de PA, segredo do mestre e explosões consecutivas até o d20. Reutilize os valores já sorteados.
 
@@ -31,7 +33,7 @@ O projeto é um site de fichas de RPG em português brasileiro. O repositório d
 
 ## Playtest assistido · Codex · 21/12/2026
 
-Confira o [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md). As 18 habilidades propostas continuam identificadas. Preserve os 19 traços e os 72 traumas. O dado de traço é independente. Pavor compara totais após explosões, mantém empates, anula sucessos das sequências excluídas e nunca explode. Não revele o resultado de rolagem cega por mudança automática na ficha. Teste PA, consumo, nova cena, fichas antigas e a perda permanente.
+Confira o [desenho aprovado](docs/superpowers/specs/2026-12-21-tracos-e-pavor-design.md). As 18 habilidades propostas ficam identificadas apenas nos dados e na documentação. Preserve os 19 traços e os 72 traumas. O dado de traço é independente. Pavor compara totais após explosões, mantém empates, anula sucessos das sequências excluídas e nunca explode. Não revele o resultado de rolagem cega por mudança automática na ficha. Teste PA, consumo, nova cena, fichas antigas e a perda permanente.
 
 ## Escudo e cena · Codex · 21/12/2026
 
@@ -55,9 +57,9 @@ Quando uma informação surgir ou desaparecer e mudar o tamanho de um painel, an
 
 ## QA de 22/12 · revisão de 23/12/2026 · Codex · OpenAI
 
-Abra Sobreviventes até para contas vazias. Preserve as abas livres na criação. O índice da prévia é local ao componente. Grave a etapa alcançada apenas quando o jogador confirmar o avanço com os requisitos satisfeitos. Confira [o roteiro de regressão](docs/qa-2026-12-22.md).
+Abra Sobreviventes até para contas vazias. Abrir e sair sem escolher não cria rascunho. Libere as abas alcançadas e avance somente por Continuar com os requisitos satisfeitos. Mantenha busca, grade e lista da biblioteca a partir de seis itens.
 
-A entrada usa Web Animations desde a montagem para manter a mesma sequência durante a autenticação. GSAP continua sob demanda nos eventos da mesa. Automático acompanha o sistema, Reduzido desliga os efeitos e Completo é uma escolha explícita do jogador. Não faça a gravação da jogada depender da animação ou do anúncio de resultado.
+A entrada usa Web Animations desde a montagem para manter a mesma sequência durante a autenticação. GSAP continua sob demanda nos eventos da mesa. Do aparelho acompanha o sistema, Reduzido desliga os efeitos e Completo é uma escolha explícita do jogador. Não faça a gravação da jogada depender da animação ou do anúncio de resultado.
 
 ## Testes da interface de jogo · 23/12/2026 · Codex · OpenAI
 
@@ -72,7 +74,7 @@ Mostre no máximo cinco resultados por vez, inclusive ao consultar as 40 tentati
 - A [revisão de 28/12](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) orienta a evolução, as condições e a resolução de testes. Mantenha a distinção entre regra atual, proposta e ponto em revisão.
 - Preserve as escolhas antigas como vagas a identificar. Separe Vantagens de Exposição. A escolha do Interlúdio e a seleção do Bolso têm controles independentes por ficha, campanha e número de cena. Verifique a cena outra vez ao salvar. Alternar tipo ou sessão mantém os limites.
 - Calcule a maior penalidade aplicável uma vez por teste. Verifique a prévia, a execução, o segundo alvo, os canais privados e os ajustes por PA. Na ficha e no escudo use o mesmo catálogo e o mesmo cálculo de capacidade.
-- Mantenha Família e efeitos entre fichas sob controle da mesa. Uma condição sugerida pelo livro não autoriza retirar o controle do jogador. Para mudar o tipo de cena no servidor, entregue ao autor o link das regras testadas.
+- Mantenha Família e efeitos entre fichas sob controle da mesa. Família usa uma anotação privada do mestre por vínculo, sem contador. Uma condição sugerida pelo livro não autoriza retirar o controle do jogador. Para mudar o tipo de cena no servidor, entregue ao autor o link das regras testadas.
 
 ## Verificação e publicação
 
