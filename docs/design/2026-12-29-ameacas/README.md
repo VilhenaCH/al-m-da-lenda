@@ -25,3 +25,35 @@ O último escolhe outro participante para abrir a rodada. O losango de reação 
 Sem corte, um corte, dois cortes e X comunicam íntegro, ferido, muito ferido e zero PV. O símbolo da condição ocupa outro canto. Só o mestre recebe a vida exata da ameaça. O campo do jogador mostra o estado. As permissões das fichas de sobrevivente continuam iguais.
 
 Validar em 320, 390, 820 e 1080 px, com e sem movimento. Simular uma saída no meio do turno e dois pedidos simultâneos de passagem. Conferir as regras no emulador antes de compartilhar a cena. A publicação das regras do Firestore cabe ao responsável pela mesa.
+
+## Implementação
+
+[Versão testada](https://github.com/VilhenaCH/al-m-da-lenda/commit/01d41f36fc8b94118e7417fd3488f82c005016d8) · Codex · OpenAI. Capturas do componente real em campanha simulada. Dados e nomes de teste são descartáveis.
+
+### Carta no escudo
+
+Em **Campanhas → abrir campanha → Iniciativa → Criar ameaça**, escolha o Círculo e preencha a frente. Ajustar o Círculo reaplica os números sugeridos. Escolha uma das três insígnias ou envie uma imagem própria. Vire para escrever no verso. O botão Salvar carta grava os dois lados. Na carta salva, toque no último coração preenchido para tirar um ponto, inclusive o último PV. Toque no ataque ou na resistência para rolar em segredo.
+
+![Frente com poderes](cartaReal390.png) ![Verso do mestre](versoReal390.png)
+
+[Exemplo de Círculo VIII com campos opcionais vazios](altoReal390.png). Para forçar, ignorar ou desfazer um poder, abra as reticências ao lado dele. O registro marca a decisão. O mestre resolve os efeitos na mesa.
+
+### Ordem livre
+
+Em **Iniciativa → + Participantes**, inclua sobreviventes e ameaças. Volte ao campo e toque em quem inicia. Use **Passar a vez** e toque em um retrato com cantos dourados. No fim da rodada, escolha outra pessoa para abrir a próxima. Se só restar uma peça, o mestre pode abrir uma nova rodada em **Intervir na rodada**. Use esse menu também para resolver Vigília, devolver uma reação ou mudar a ordem.
+
+![Escudo do mestre](escudo1366.png)
+
+### Visão dos jogadores
+
+O campo mostra o estado visual. Com vida cheia, a peça fica intacta. Abaixo do máximo, recebe um corte. Na metade ou menos, recebe dois. A zero, recebe um X. Esse limiar é uma convenção visual. Para gastar a reação, toque na própria peça antes de passar a vez. Abrir uma ficha continua respeitando as permissões existentes.
+
+![Sem números no campo](jogadorReal390.png) ![Passagem em 320 px](escolherReal320.png)
+
+Para compartilhar, o mestre abre a carta de uma ameaça presente no campo e confirma **Revelar frente** ou **Revelar verso**. Um aviso abre a carta para quem o tocar. A edição de um segredo exige nova revelação para chegar aos jogadores. Recolher a carta encerra o acesso pela interface, sem desfazer o que a mesa já viu.
+
+### Validação
+
+A compilação, os 244 testes da aplicação e os 18 testes do emulador passaram. No Edge, em 320, 390, 820 e 1366 px, o ensaio percorreu a ativação de poder, a virada, a revelação confirmada, a troca de ponto de vista, a passagem pelo jogador, a criação de uma ameaça VIII, sua entrada no meio da cena, a intervenção e a saída. Nenhum desses estados excedeu a largura da página ou do diálogo. O ensaio de 820 px usou movimento reduzido.
+
+O Firestore foi exercitado em emulador. O teste visual utilizou dados em memória, sem entrar em contas reais. Para conferir ao vivo, publicar primeiro as [regras completas](../../../firestore.rules) e então abrir a mesma campanha em duas contas.

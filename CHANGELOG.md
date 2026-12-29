@@ -6,6 +6,12 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 29/12/2026
 
+### Cartas de ameaça e iniciativa livre · Codex · OpenAI
+
+- [Cartas de criatura](https://github.com/VilhenaCH/al-m-da-lenda/commit/bad109fe42e627a619d52d55b0f5cddaf1eb123a) no escudo com frente e verso, escala por Círculo, um ataque, resistência opcional e registro dos três poderes.
+- [Iniciativa da campanha](https://github.com/VilhenaCH/al-m-da-lenda/commit/01d41f36fc8b94118e7417fd3488f82c005016d8) com retratos, reações, passagem de vez, intervenção do mestre e revelação controlada. O campo do jogador mostra ferimentos e condições. As fichas conservam as permissões anteriores.
+- [Capturas e roteiro](docs/design/2026-12-29-ameacas/#implementação). Compilação concluída, 244 testes da aplicação e 18 do emulador passaram. Publicar as [regras](firestore.rules) antes de atualizar o site. Validar em uma campanha real após a publicação.
+
 ### Efeitos e coordenação de mesa · Codex · OpenAI
 
 - [Capturas e instruções](docs/design/2026-12-29-efeitos/). Desenhos para 25 condições e quatro marcas. A DT explica as penalidades ao toque sem lançar dados.

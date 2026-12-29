@@ -2,6 +2,13 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Cartas e iniciativa livre · 29/12/2026 · Codex · OpenAI
+
+- [Carta](src/CartaAmeaca.tsx) e [motor de ameaças](src/regras/ameaca.ts). Cada carta fica em `mesas/{id}/registros` como um registro privado do tipo Criatura. O campo registro na própria carta mantém as últimas 300 decisões de poderes, filtradas pela cena. O Caderno antigo permanece separado. As rolagens de ameaça vão para o histórico secreto do mestre.
+- [Iniciativa](src/Iniciativa.tsx), [campo](src/CampoLivre.tsx) e [transições permitidas](src/regras/iniciativa.ts). A tela de campanha aberta pelo mestre propaga estado e condições. O retrato do sobrevivente vem da ficha acessível a cada cliente. Sem acesso ou sem foto, a peça usa uma silhueta. O nome do participante e os estados entram no campo compartilhado quando o mestre o inclui.
+- [Rede](src/campanha.ts) e [regras](firestore.rules). O documento `mesas/{id}/iniciativa/atual` carrega a cena, revisão, atores, turno e reações. Só o mestre configura ou revela. O jogador pode gastar a própria reação e passar o próprio turno. A revisão evita escolha duplicada. A passagem de cena limpa o documento. Mudanças no tipo e no número da sessão preservam a ordem. As regras de leitura de fichas continuam iguais.
+- [Validação](docs/design/2026-12-29-ameacas/#implementação) com o [motor de cartas](tests/ameaca.test.ts), a [ordem livre](tests/iniciativa.test.ts) e o [emulador](tests/firestore.mjs). A publicação de regras continua a cargo do autor.
+
 ## Efeitos e coordenação · 29/12/2026 · Codex · OpenAI
 
 - [Desenhos e cálculo interativo](src/MarcaCondicao.tsx) usam a mesma lista de modificadores que [o motor](src/regras/condicoes.ts). A interface exibe todos os efeitos relevantes e o teste usa somente o maior.
