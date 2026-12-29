@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   PreferenciasDoSite,
   lerAjustes,
@@ -54,10 +54,11 @@ it("mostra a regra integral das 15 origens na ficha e reserva a narrativa à cri
   const limpar = (s: string) => s.replace(/[\s*|-]/g, "");
   for (const o of origens) {
     rerender(<Poder o={o} />);
-    expect(
-      container.querySelector("details, .abertura, .resumo-poder"),
-    ).toBeNull();
-    const texto = limpar(container.textContent!);
+    const painel = container.querySelector("details")!;
+    expect(painel.open).toBe(false);
+    fireEvent.click(painel.querySelector("summary")!);
+    expect(painel.open).toBe(true);
+    const texto = limpar(painel.querySelector(".livro")!.textContent!);
     expect(texto).toContain(limpar(o.power + o.effect));
     expect(texto).not.toContain(limpar(o.abertura));
     rerender(<PoderCriacao o={o} />);
@@ -74,6 +75,7 @@ it("mantém as 15 aberturas, regras, resumos e a tabela do Repórter", () => {
     expect(o.effect.length).toBeGreaterThan(o.resumo.length);
   }
   render(<Poder o={origens.find((o) => o.name === "Repórter")!} />);
+  fireEvent.click(document.querySelector("summary")!);
   expect(screen.getAllByRole("row").length).toBeGreaterThan(2);
 });
 it("sobrepõe a entrada do próximo dado à acomodação do anterior até o d20", () => {

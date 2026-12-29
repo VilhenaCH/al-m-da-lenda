@@ -1,3 +1,4 @@
+import { AtaqueDoItem } from "./Ataques";
 import { Insignia } from "./Insignia";
 import { Busca } from "./Busca";
 import { tem, chaveIntervalo } from "./regras/vantagens";
@@ -39,18 +40,25 @@ export function Inventario({
   leitura = false,
   ctrl,
   interludio = false,
-  verAtaque,
 }: Editor & {
   leitura?: boolean;
   interludio?: boolean;
   ctrl?: Controle;
-  verAtaque?: (indice: number) => void;
 }) {
   const { suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
-  const [indice, abrir] = useState<number>(),
-    [novo, escolher] = useState<Modelo>(),
+  const versao = JSON.stringify(itens);
+  const [esperada, esperar] = useState(versao);
+  const [selecao, abrir] = useState<number>();
+  // Uma alteração de outra pessoa pode mudar o item que ocupa o mesmo índice.
+  if (selecao !== undefined && esperada !== versao) abrir(undefined);
+  const indice = esperada === versao ? selecao : undefined;
+  function atualizarArma(p: Partial<typeof f>) {
+    esperar(JSON.stringify(inventario({ ...f, ...p })));
+    alterar(p);
+  }
+  const [novo, escolher] = useState<Modelo>(),
     [q, buscar] = useState(""),
     [nome, set] = useState(""),
     [n, num] = useState(1),
@@ -85,6 +93,7 @@ export function Inventario({
       : impedimento(f, resto, item);
   function iniciar(l: Local, i = -1) {
     const x = itens[i];
+    esperar(versao);
     abrir(i);
     definirUso(x?.dadoUso ?? 0);
     escolher(undefined);
@@ -272,17 +281,28 @@ export function Inventario({
                   <ChevronLeft /> Catálogo
                 </button>
               )}
-              <p>
-                {m.info} {m.corpo && "Corpo mínimo d" + m.corpo + "."}
-              </p>
-              {m.tipo === "arma" && <p>{regraArma[m.nome]}</p>}
-              {verAtaque &&
-                m.tipo === "arma" &&
-                atual?.local === "equipado" && (
-                  <button onClick={() => verAtaque(indice)}>
-                    Ver ataque · {m.nome}
-                  </button>
-                )}
+              {ctrl &&
+              !leitura &&
+              m.tipo === "arma" &&
+              atual?.local === "equipado" ? (
+                <AtaqueDoItem
+                  {...{ f, ctrl, indice }}
+                  alterar={atualizarArma}
+                  fechar={() => abrir(undefined)}
+                />
+              ) : (
+                <>
+                  <p>
+                    {m.info} {m.corpo && "Corpo mínimo d" + m.corpo + "."}
+                  </p>
+                  {m.tipo === "arma" && (
+                    <details>
+                      <summary>Regra da arma</summary>
+                      <p>{regraArma[m.nome]}</p>
+                    </details>
+                  )}
+                </>
+              )}
               {atual?.resistiuQuebra && (
                 <p>Até Quebrar já protegeu esta arma.</p>
               )}
@@ -334,6 +354,7 @@ export function Inventario({
                   {ctrl &&
                     atual &&
                     indice !== undefined &&
+                    !(m.tipo === "arma" && atual.local === "equipado") &&
                     !!recurso(atual) && (
                       <button
                         className="wide"
@@ -384,14 +405,20 @@ export function Inventario({
                         }) ||
                         (armaCurta(item) && !recurso(item))
                       }
-                      className="wide"
-                      onClick={() =>
-                        salvar(
-                          itens.map((x, i) =>
-                            i === indice ? { ...item, local: "equipado" } : x,
-                          ),
-                        )
-                      }
+                      className="wide primary"
+                      onClick={() => {
+                        const lista = itens.map((x, i) =>
+                          i === indice
+                            ? { ...item, local: "equipado" as const }
+                            : x,
+                        );
+                        if (!ctrl) {
+                          salvar(lista);
+                          return;
+                        }
+                        mover("equipado");
+                        atualizarArma({ itens: lista, mochila: 0 });
+                      }}
                     >
                       Equipar arma
                     </button>

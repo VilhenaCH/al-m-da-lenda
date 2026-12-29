@@ -115,18 +115,22 @@ it("no celular, só Perfil mostra a identificação, a cena, os atributos, os po
     for (const seletor of blocos)
       expect(container.querySelector(seletor)).toBeTruthy();
     click(/^Recolher PV e PA$/);
-    expect(container.querySelector(".identity .livro")?.textContent).toContain(
-      "Siga as demais regras do teste.",
-    );
+    fireEvent.click(container.querySelector(".identity summary")!);
+    expect(
+      container.querySelector(".identity details[open] .livro")?.textContent,
+    ).toContain("Siga as demais regras do teste.");
     for (const nome of [
       /^Habilidades$/,
       /^Abrir combate$/,
       /^Abrir itens$/,
-      /^Recursos$/,
+      /^Mais$/,
     ]) {
       click(nome);
       expect(container.querySelector(blocos.join(","))).toBeNull();
     }
+    expect(container.querySelector(".abas-recursos")).toBeNull();
+    click(/^Evolução$/);
+    expect(screen.getByText("Evolução")).toBeTruthy();
     click(/^Perfil$/);
     expect(button(/^Recolher PV e PA$/).getAttribute("aria-expanded")).toBe(
       "true",
@@ -147,12 +151,11 @@ it("no computador mantém o perfil e as regras da origem ao consultar o inventá
   expect(container.querySelector(".treinos-origem")?.textContent).toContain(
     "Tecnologia d6 · Investigação d6",
   );
-  expect(container.querySelector(".identity .livro")?.textContent).toContain(
-    "Siga as demais regras do teste.",
-  );
+  fireEvent.click(container.querySelector(".identity summary")!);
   expect(
-    container.querySelector(".identity details, .identity .abertura"),
-  ).toBeNull();
+    container.querySelector(".identity details[open] .livro")?.textContent,
+  ).toContain("Siga as demais regras do teste.");
+  expect(container.querySelector(".identity .abertura")).toBeNull();
 });
 it("troca só o atributo da habilidade escolhida e registra também a rerrolagem", () => {
   render(<F />);
@@ -598,7 +601,7 @@ it("exige novo turno após Bazinga! e não repete uma divulgação pública de f
   fireEvent.click(canal);
   click(/^Toda a mesa vê$/);
   fireEvent.click(screen.getByText(/Opções do teste/));
-  expect(screen.getByText(/livro ou manual/)).toBeTruthy();
+  expect(screen.getByText(/internet ou fonte útil/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Bazinga!"), {
     target: { value: "Tecnologia" },
   });
@@ -816,13 +819,13 @@ it("abre o combate pelo histórico vazio sem disparar um ataque", () => {
   expect(registrar).not.toHaveBeenCalled();
 });
 
-it("leva da pistola equipada ao ataque e explica o consumo antes da rolagem", () => {
+it("equipa a pistola sem fechar, ataca e explica o consumo antes da rolagem", () => {
   render(
     <F
       base={{
         ...solo,
         itens: [
-          { nome: "Pistola", espacos: 1, local: "equipado" },
+          { nome: "Pistola", espacos: 1, local: "bolso" },
           { nome: "Munição 1d6", espacos: 2, local: "bolso" },
         ],
       }}
@@ -830,14 +833,22 @@ it("leva da pistola equipada ao ataque e explica o consumo antes da rolagem", ()
   );
   click(/^Inventário$/);
   click(/^Pistola/);
-  click(/^Ver ataque · Pistola$/);
+  const janela = screen.getByRole("dialog");
+  click(/^Equipar arma$/);
+  expect(screen.getByRole("dialog")).toBe(janela);
+  expect(screen.getByText("Equipada")).toBeTruthy();
   const ataque = button(/^Atacar · Pistola · DT 9$/);
   const consumo = button(/^Rolar só a munição d6$/);
   expect(screen.getByText("Inclui munição d6")).toBeTruthy();
   expect(
     ataque.compareDocumentPosition(consumo) & Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
-  expect(registrar).not.toHaveBeenCalled();
+  expect(registrar).toHaveBeenCalledTimes(1);
+  fireEvent.click(ataque);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(registrar.mock.calls.at(-1)?.[0].historico[0].texto).toContain(
+    "Munição",
+  );
 });
 it("informa o total original e o limite do Pavor somente em rolagens reveladas", () => {
   render(<F base={{ ...solo, pavor: 6 }} />);
@@ -898,4 +909,24 @@ it("mantém o detalhe antigo na tela quando outra pessoa rola", () => {
     "Item 10 DT 9",
   );
   expect(container.querySelectorAll(".event")).toHaveLength(5);
+});
+
+it("mostra apenas o PA recebido, respeitando o limite e o sigilo", () => {
+  vi.spyOn(Math, "random").mockReturnValue(0);
+  for (const adv of [0, 5]) {
+    const { container, unmount } = render(<F base={{ ...solo, adv }} />);
+    click(/^Rolagem rápida$/);
+    click(/^Luta ·/);
+    const texto = container.querySelector(".capsula")!.textContent!;
+    expect(texto.includes("+1 PA")).toBe(!adv);
+    unmount();
+  }
+  const { container } = render(<F />);
+  click(/^Quem vê/);
+  click(/^Só o mestre vê$/);
+  click(/^Rolagem rápida$/);
+  click(/^Luta ·/);
+  expect(container.querySelector(".capsula")!.textContent).not.toMatch(
+    /Falha|Sucesso|\+1 PA/,
+  );
 });

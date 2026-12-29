@@ -48,7 +48,8 @@ it("mantém os dados recolhidos e a mesma entrada aberta quando chega outra mais
     screen.getByRole("button", { name: /Garra/ }).getAttribute("aria-expanded"),
   ).toBe("false");
   expect(linha.getAttribute("aria-expanded")).toBe("true");
-  expect(screen.getByText(/ff0011/)).toBeTruthy();
+  expect(screen.queryByText(/ff0011/)).toBeNull();
+  expect(screen.getByText("Mente")).toBeTruthy();
   fireEvent.click(linha);
   expect(screen.queryByText(/ff0011|Mente|Bônus/)).toBeNull();
 });
@@ -140,5 +141,6 @@ it("não anuncia sucesso ao registrar uma jogada sem efeito na virada", () => {
   const r = lerRolagem("Sem efeito · A cena ou o Pavor mudou · " + e.texto);
   expect(r.titulo).toContain("Sem efeito");
   expect(r.resultado).toBeUndefined();
-  expect(r.notas).toContain(e.texto);
+  expect(r.notas).toContain(e.texto.slice(10));
+  expect(r.notas.join(" ")).not.toContain("#ff0011");
 });

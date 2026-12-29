@@ -207,7 +207,7 @@ export function CampoLivre({
                     {x.condicoes.length > 3 && "+"}
                   </span>
                 </span>
-                <b>{x.nome}</b>
+                <b title={x.nome}>{x.nome}</b>
                 {gm && pv && <small>{pv} PV</small>}
               </motion.button>
             );
@@ -284,7 +284,7 @@ export function CampoLivre({
           </div>
           {gm && (
             <details className="campo-controle">
-              <summary>Intervir na rodada</summary>
+              <summary>Ajustar turnos</summary>
               {ativos.map((k) => (
                 <button key={k} onClick={() => detalhe(k)}>
                   {f.atores[k].nome}

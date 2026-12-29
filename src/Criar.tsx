@@ -1,3 +1,4 @@
+import { Ajuda } from "./Regras";
 import { Insignia } from "./Insignia";
 import { Vantagens } from "./Vantagens";
 import { Grade, useIndicador } from "./Transicoes";
@@ -195,7 +196,24 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             </button>
           ))}
         </nav>
-        {i !== 0 && <h2 className="heading">{titulos[i]}</h2>}
+        {i !== 0 && (
+          <div className="row">
+            <h2 className="heading">{titulos[i]}</h2>
+            {i < 5 && (
+              <Ajuda
+                assunto={
+                  i === 1
+                    ? "Atributos"
+                    : i === 2
+                      ? "Testes"
+                      : i === 3
+                        ? "Traços e traumas"
+                        : "Vantagens e condições"
+                }
+              />
+            )}
+          </div>
+        )}
         {i === 0 && <Escolha {...{ f, alterar }} />}
         {i === 1 && (
           <>
@@ -243,10 +261,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             {f.origem === "Militar" && (
               <>
                 <h3>Militar</h3>
-                <p>
-                  Escolha uma habilidade. Sem treino, o dado sobe de d4 para d6.
-                  Com treino, de d6 para d8.
-                </p>
+                <p>Escolha um treino para subir um passo.</p>
                 <div className="actions">
                   {militar.map((t) => (
                     <button

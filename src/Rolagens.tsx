@@ -277,7 +277,7 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
               {j && (
                 <small aria-live={mini ? "polite" : "off"}>
                   {mini && !cego && !ctrl.animando
-                    ? j.resultado
+                    ? textoPlacar(j)
                     : canais[j.canal]}
                   {!mini && (
                     <span className="sincronizando" role="status">
@@ -292,12 +292,14 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
                 </small>
               )}
             </button>
-            <button
-              aria-label={alto ? "Fixar embaixo" : "Fixar no alto"}
-              onClick={() => fixar(alto ? "baixo" : "alto")}
-            >
-              {alto ? <ArrowDownToLine /> : <ArrowUpToLine />}
-            </button>
+            {mini && (
+              <button
+                aria-label={alto ? "Fixar embaixo" : "Fixar no alto"}
+                onClick={() => fixar(alto ? "baixo" : "alto")}
+              >
+                {alto ? <ArrowDownToLine /> : <ArrowUpToLine />}
+              </button>
+            )}
             <button aria-label="Fechar rolagem" onClick={fechar}>
               <X />
             </button>
@@ -328,6 +330,16 @@ function detalheVisivel({ r, detalhe }: Jogada) {
     .replace(r.h + " anulado pelo Pavor", explicar(r.h, r.b.total));
 }
 
+function textoPlacar(j: Jogada) {
+  const ganho =
+    j.canal !== "mestre" &&
+    j.sucesso === false &&
+    j.r &&
+    j.patch.adv !== undefined
+      ? j.patch.adv - (j.r.disponivel - j.gasto)
+      : 0;
+  return j.resultado + (ganho > 0 ? " · +" + ganho + " PA" : "");
+}
 function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const { som, dados } = useAjustes();
   const { r, canal } = j;
@@ -404,7 +416,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                   <Insignia nome={gesto} />
                 </span>
               )}
-              {j.resultado}
+              {textoPlacar(j)}
             </div>
           )}
         </div>
@@ -426,7 +438,10 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                 Pavor d{j.pavor.d} · {j.pavor.valor}
               </small>
             )}
-            {j.detalhe && (
+            {j.pedido.tipo === "ataque" && j.dano !== undefined && (
+              <strong className="dano-direto">Dano {j.dano}</strong>
+            )}
+            {j.detalhe && !r && (
               <div className="detalhe-jogada">{detalheVisivel(j)}</div>
             )}
             {r && (
@@ -436,6 +451,9 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                   {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
                   {j.gasto > 0 && " · +" + j.gasto + " PA"}
                 </summary>
+                {j.detalhe && (
+                  <div className="detalhe-jogada">{detalheVisivel(j)}</div>
+                )}
                 <p>
                   {r.c.atributo} · {linha(r.a)}
                   <br />

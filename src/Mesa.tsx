@@ -22,7 +22,8 @@ import { PerfilCena } from "./PerfilCena";
 import { inicioCena } from "./campanha";
 
 import { useAjustes } from "./Ajustes";
-import { Poder, fonteBazinga, exemplosSociais } from "./Origem";
+import { Ajuda } from "./Regras";
+import { Poder } from "./Origem";
 import { Busca } from "./Busca";
 import { normal } from "./ui";
 import {
@@ -160,7 +161,7 @@ function Preparar({
               <b>Bazinga!</b>
               <small>1 PA por uso</small>
             </div>
-            <p>{fonteBazinga} Use uma vez por turno, antes de rolar.</p>
+            <small>1 PA · Requer internet ou fonte útil</small>
             {f.bazingaUsado ? (
               <div className="row">
                 <small>Já usado neste turno</small>
@@ -209,13 +210,10 @@ function Preparar({
               />{" "}
               Teste social
             </label>
-            <p>{exemplosSociais}</p>
           </div>
         )}
 
-        <small>
-          Vale o maior bônus de Item. Some as outras fontes distintas.
-        </small>
+        <Ajuda assunto="Testes" />
         {["Equipamento", "Gambiarra", "Outras fontes"].map((t, i) => (
           <label key={t}>
             {t}
@@ -697,19 +695,9 @@ export function Mesa({
 
   const [aba, mudar] = useState(0),
     [sec, ir] = useState(1);
-  const [mostrarOrigem, expandirOrigem] = useState(true);
+  const [mais, abrirMais] = useState(false);
   const o = origem(f)!;
   const recursosRef = useIndicador<HTMLDivElement>(aba + ":" + sec);
-  const proximaArma = useRef<number | null>(null);
-  useEffect(() => {
-    if (aba !== 1 || proximaArma.current === null) return;
-    const alvo = recursosRef.current?.parentElement?.querySelector<HTMLElement>(
-      `[data-arma="${proximaArma.current}"]`,
-    );
-    proximaArma.current = null;
-    alvo?.focus({ preventScroll: true });
-    alvo?.scrollIntoView?.({ block: "center" });
-  }, [aba, recursosRef]);
   const rodapeRef = useIndicador<HTMLElement>(aba + ":" + sec, true);
   const mobile = useTelaCurta();
   const tablet = useTelaMedia();
@@ -962,30 +950,18 @@ export function Mesa({
               <Condicoes {...{ f, alterar, leitura, ctrl, verPavor }} />
               <article className={"identity " + (sec === 0 ? "visible" : "")}>
                 <div className="chapa-origem">
-                  <button
-                    className="actions"
-                    aria-expanded={mostrarOrigem}
-                    onClick={() => expandirOrigem(!mostrarOrigem)}
-                  >
+                  <div className="actions">
                     <span className="placa-origem">
                       <Simbolo nome={o.name} />
                     </span>
                     <strong>{o.name}</strong>
-                    <ChevronDown />
-                  </button>
-                  <Presenca>
-                    {mostrarOrigem && (
-                      <Expansao>
-                        <small className="treinos-origem">
-                          Treinos de origem ·{" "}
-                          {fixos(f)
-                            .map((t) => t + " d" + treino(f, t))
-                            .join(" · ")}
-                        </small>
-                        <Poder o={o} />
-                      </Expansao>
-                    )}
-                  </Presenca>
+                  </div>
+                  <small className="treinos-origem">
+                    {fixos(f)
+                      .map((t) => t + " d" + treino(f, t))
+                      .join(" · ")}
+                  </small>
+                  <Poder o={o} />
                 </div>
                 {!f.pv && (
                   <h3 className="queda-pv">
@@ -1005,29 +981,36 @@ export function Mesa({
           <Habilidades {...{ f, alterar, ctrl }} />
         </article>
         <article className={"tools " + (sec === 2 ? "visible" : "")}>
-          <div ref={recursosRef} className="actions abas-recursos">
-            {[
-              "Histórico",
-              "Combate",
-              "Inventário",
-              "Evolução",
-              "Identidade",
-            ].map((t, i) => {
-              const I = [History, Swords, Backpack, TrendingUp, NotebookPen][i];
-              return (
-                <button
-                  key={t}
-                  title={t}
-                  aria-label={t}
-                  aria-pressed={i === aba}
-                  onClick={() => mudar(i)}
-                >
-                  <I />
-                  <span>{t}</span>
-                </button>
-              );
-            })}
-          </div>
+          {!mobile && (
+            <div ref={recursosRef} className="actions abas-recursos">
+              {[
+                "Histórico",
+                "Combate",
+                "Inventário",
+                "Evolução",
+                "Identidade",
+              ].map((t, i) => {
+                const I = [History, Swords, Backpack, TrendingUp, NotebookPen][
+                  i
+                ];
+                return (
+                  <button
+                    key={t}
+                    title={t}
+                    aria-label={t}
+                    aria-pressed={i === aba}
+                    onClick={() => mudar(i)}
+                  >
+                    <I />
+                    <span>{t}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+          {mobile && ![1, 2].includes(aba) && (
+            <h3>{["Histórico", "", "", "Evolução", "Identidade"][aba]}</h3>
+          )}
           <div className="conteudo-aba">
             <ConteudoAba key={aba} className="secao-atual">
               {aba === 0 && (
@@ -1051,11 +1034,7 @@ export function Mesa({
                   interludio={
                     f.mesa ? cena.tipo === "Interlúdio" : !!f.interludioSolo
                   }
-                  key={JSON.stringify([f.mochila, f.itens])}
-                  verAtaque={(i) => {
-                    proximaArma.current = i;
-                    mudar(1);
-                  }}
+                  key={f.id}
                   {...{ f, alterar, leitura, ctrl }}
                 />
               )}
@@ -1113,32 +1092,58 @@ export function Mesa({
         </article>
       </div>
       <Capsula {...{ ctrl, f }} />
+      {mais && mobile && (
+        <Janela titulo="Mais" fechar={() => abrirMais(false)}>
+          {(
+            [
+              ["Histórico", 0, History],
+              ["Evolução", 3, TrendingUp],
+              ["Identidade", 4, NotebookPen],
+            ] as const
+          ).map(([nome, index, I]) => (
+            <button
+              className="line"
+              key={nome}
+              onClick={() => {
+                mudar(index);
+                ir(2);
+                abrirMais(false);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <I />
+              {nome}
+            </button>
+          ))}
+        </Janela>
+      )}
       <footer ref={rodapeRef} className="mobile">
-        {["Perfil", "Habilidades", "Combate", "Itens", "Recursos"].map(
-          (t, j) => {
-            const I = [UserRound, Dices, Swords, Backpack, LayoutGrid][j];
-            const ativo = sec === 2 ? (aba === 1 ? 2 : aba === 2 ? 3 : 4) : sec;
-            return (
-              <button
-                key={t}
-                aria-label={
-                  j === 2 ? "Abrir combate" : j === 3 ? "Abrir itens" : t
+        {["Perfil", "Habilidades", "Combate", "Itens", "Mais"].map((t, j) => {
+          const I = [UserRound, Dices, Swords, Backpack, LayoutGrid][j];
+          const ativo = sec === 2 ? (aba === 1 ? 2 : aba === 2 ? 3 : 4) : sec;
+          return (
+            <button
+              key={t}
+              aria-label={
+                j === 2 ? "Abrir combate" : j === 3 ? "Abrir itens" : t
+              }
+              aria-pressed={ativo === j}
+              onClick={() => {
+                if (j === 4) {
+                  abrirMais(true);
+                  return;
                 }
-                aria-pressed={ativo === j}
-                onClick={() => {
-                  ir(Math.min(2, j));
-                  if (j >= 2)
-                    mudar(j === 4 ? (aba === 1 || aba === 2 ? 0 : aba) : j - 1);
-                  abrirGaveta(j === 0);
-                  window.scrollTo(0, 0);
-                }}
-              >
-                <I />
-                {t}
-              </button>
-            );
-          },
-        )}
+                ir(Math.min(2, j));
+                if (j >= 2) mudar(j - 1);
+                abrirGaveta(j === 0);
+                window.scrollTo(0, 0);
+              }}
+            >
+              <I />
+              {t}
+            </button>
+          );
+        })}
       </footer>
     </main>
   );

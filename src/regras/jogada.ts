@@ -70,6 +70,7 @@ export type Jogada = {
   gasto: number;
   r?: Rolagem;
   sucesso?: boolean;
+  dano?: number;
   consumo?: string;
   esgotado?: boolean;
   isolado?: Rolagem["a"];
@@ -125,6 +126,7 @@ function concluir(j: Jogada, r: Rolagem, atual: Ficha, rng: Sorteio): Jogada {
   if (p.tipo === "ataque") {
     const a = p.ataque,
       dano = impacto(f, a, r, fim.sucesso, fim.total);
+    j.dano = dano.final;
     extra = dano.texto;
     if (
       a.indice === -1 &&

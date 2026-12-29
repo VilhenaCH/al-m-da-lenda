@@ -26,7 +26,7 @@ import { Historico } from "./Mesa";
 import { marcas, grau, usados } from "./regras/identidade";
 import { maxPV } from "./regras/ficha";
 import { Copy, Plus, LockKeyhole, Users } from "./Icones";
-import { Sessao } from "./EscudoCena";
+import { useEscudoEstreito } from "./Movimento";
 import { CartaoCampanha, circulos } from "./CartaoCampanha";
 export function Painel({
   estado,
@@ -57,6 +57,8 @@ export function Painel({
     perfis,
     erroPerfil,
   } = estado;
+  const estreito = useEscudoEstreito();
+  const [feed, mostrarFeed] = useState(false);
   const [nome, set] = useState(""),
     [codigo, digitar] = useState(""),
     [msg, aviso] = useState(""),
@@ -79,6 +81,7 @@ export function Painel({
     (m) => mesas.length < 6 || normal(m.nome).includes(normal(consulta.trim())),
   );
   function mudarMesa(id: string) {
+    mostrarFeed(false);
     window.scrollTo(0, 0);
     selecionar(id);
     trocar(0);
@@ -139,11 +142,7 @@ export function Painel({
       </div>
       <h1>{c.nome}</h1>
       <div className="dados-mesa">
-        {gm && rede ? (
-          <Sessao key={c.id} c={c} rede={rede} />
-        ) : (
-          <b className="numero-sessao">Sessão {c.sessao ?? 1}</b>
-        )}
+        <b className="numero-sessao">Sessão {c.sessao ?? 1}</b>
         <span>
           <Users /> <Contagem key={c.id} total={c.membros.length} />{" "}
           {c.membros.length === 1 ? "participante" : "participantes"}
@@ -295,15 +294,28 @@ export function Painel({
           />
           <div className="escudo" key={c.id}>
             <article className="historico">
-              <h3>
-                <Radio /> Rolagens ao vivo
-              </h3>
-              {gm && <DadosMestre key={c.id} {...{ c, rede }} />}
-              <Historico
-                key={c.id}
-                dados={[]}
-                extras={eventos.filter((x) => x.mesa === c.id)}
-              />
+              {estreito ? (
+                <button
+                  className="wide"
+                  aria-expanded={feed}
+                  onClick={() => mostrarFeed(!feed)}
+                >
+                  <Radio />
+                  {feed ? "Recolher histórico" : "Rolagens ao vivo"}
+                </button>
+              ) : (
+                <h3>
+                  <Radio /> Rolagens ao vivo
+                </h3>
+              )}
+              <div hidden={estreito && !feed}>
+                {gm && <DadosMestre key={c.id} {...{ c, rede }} />}
+                <Historico
+                  key={c.id}
+                  dados={[]}
+                  extras={eventos.filter((x) => x.mesa === c.id)}
+                />
+              </div>
             </article>
             <article className="operacoes">
               <div ref={abasRef} className="abas-mesa">
@@ -473,7 +485,7 @@ export function Painel({
     </div>
   );
 }
-function Configuracao({
+export function Configuracao({
   c,
   rede,
   fechar,
@@ -482,6 +494,10 @@ function Configuracao({
   rede: Rede;
   fechar: () => void;
 }) {
+  const [base] = useState(c);
+  const [numero, digitar] = useState(String(c.sessao ?? 1));
+  const valido = /^\d{1,4}$/.test(numero);
+  const mudou = base.sessao !== c.sessao;
   const [capa, trocar] = useState(c.capa || ""),
     [nome, set] = useState(c.nome),
     [circulo, mudar] = useState(c.circulo),
@@ -493,6 +509,22 @@ function Configuracao({
       <fieldset disabled={ocupado}>
         <Foto tipo="capa" src={capa} mudar={trocar} pendente={cortar} />
         <Campo titulo="Nome da campanha" valor={nome} set={set} />
+        <label>
+          Número da sessão
+          <input
+            inputMode="numeric"
+            required
+            maxLength={4}
+            value={numero}
+            onFocus={(e) => e.target.select()}
+            onChange={(e) => digitar(e.target.value)}
+          />
+        </label>
+        {mudou ? (
+          <p role="alert">A sessão mudou. Reabra a campanha para editar.</p>
+        ) : (
+          !valido && <small>Use um número de 0 a 9999.</small>
+        )}
         <label>
           Círculo atual
           <select value={circulo} onChange={(e) => mudar(+e.target.value)}>
@@ -506,11 +538,17 @@ function Configuracao({
         {erro && <p role="alert">{erro}</p>}
         <button
           className="wide primary"
-          disabled={!nome.trim() || cortando}
+          disabled={!nome.trim() || cortando || !valido || mudou}
           onClick={async () => {
             salvando(true);
             try {
-              await rede.configurar(c, nome.trim(), capa, circulo);
+              if (Number(numero) !== (base.sessao ?? 1))
+                await rede.definirSessao(base, Number(numero), {
+                  nome: nome.trim(),
+                  capa,
+                  circulo,
+                });
+              else await rede.configurar(c, nome.trim(), capa, circulo);
               fechar();
             } catch {
               aviso(
@@ -546,6 +584,7 @@ function Participantes({
   perfis: ReturnType<typeof useRede>["perfis"];
   erroPerfil: boolean;
 }) {
+  const [manual, copiar] = useState(false);
   const [q, buscar] = useState(""),
     [alvo, confirmar] = useState(""),
     [msg, aviso] = useState(""),
@@ -553,7 +592,9 @@ function Participantes({
   const dados = (id: string) => perfis.find((p) => p.id === id);
   const meus = (id: string) => fichas.filter((r) => r.dono === id);
   const nome = (id: string) =>
-    dados(id)?.nome || meus(id)[0]?.f.jogador || "Jogador " + id.slice(0, 6);
+    dados(id)?.nome ||
+    meus(id)[0]?.f.jogador ||
+    "Jogador " + (1 + [...c.membros, ...c.bloqueados].indexOf(id));
   const bloqueado = c.bloqueados.includes(alvo);
   const lista = c.membros.filter((id) =>
     normal([nome(id), ...meus(id).map((r) => r.f.nome)].join(" ")).includes(
@@ -565,15 +606,28 @@ function Participantes({
       <h3>Participantes · {c.membros.length}</h3>
       {gm && (
         <div className="convite">
-          <small>Convite da campanha</small>
-          <code>{c.id}</code>
+          {manual && (
+            <label>
+              Selecione e copie o convite
+              <input
+                aria-label="Convite"
+                readOnly
+                autoFocus
+                value={c.id}
+                onFocus={(e) => e.target.select()}
+                onClick={(e) => e.currentTarget.select()}
+              />
+            </label>
+          )}
           <button
             onClick={async () => {
               try {
                 await navigator.clipboard.writeText(c.id);
+                copiar(false);
                 aviso("Convite copiado.");
               } catch {
-                aviso("Selecione e copie o código acima.");
+                aviso("");
+                copiar(true);
               }
             }}
           >

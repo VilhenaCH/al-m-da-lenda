@@ -1,3 +1,4 @@
+import { Ajuda } from "./Regras";
 import { ExplicarDT } from "./MarcaCondicao";
 import { impactos } from "./regras/condicoes";
 import { Insignia } from "./Insignia";
@@ -102,7 +103,9 @@ export function Ataques({ f, alterar, ctrl }: Props) {
   return (
     <section className="combate">
       <div className="row">
-        <h3>Ataques</h3>
+        <h3>
+          Ataques <Ajuda assunto="Combate" />
+        </h3>
         <Publico ctrl={ctrl} />
       </div>
       <small>
@@ -131,10 +134,7 @@ export function Ataques({ f, alterar, ctrl }: Props) {
           </button>
         ))}
       </div>
-      {!armas.length && (
-        <p>Equipe uma arma no inventário para ver o ataque dela aqui.</p>
-      )}
-      {[...armas, -1].map((i, k) => (
+      {(armas.length ? armas : [-1]).map((i, k) => (
         <Arma
           key={i + ":" + itens[i]?.nome}
           {...{ f, alterar, ctrl, dt, reservas }}
@@ -142,14 +142,10 @@ export function Ataques({ f, alterar, ctrl }: Props) {
           segunda={k === 1 && i !== -1}
         />
       ))}
-      <details className="defesa">
-        <summary>
+      <section className="defesa reacao">
+        <h4>
           <Shield /> Reação defensiva
-        </summary>
-        <p>
-          Escolha o multiplicador declarado pelo atacante. Use ×1 para corpo a
-          corpo.
-        </p>
+        </h4>
         <Multiplicar n={mult} set={multiplicar} />
         <small>
           Conflito + Luta · DT{" "}
@@ -199,14 +195,9 @@ export function Ataques({ f, alterar, ctrl }: Props) {
             </button>
           ))}
         </div>
-      </details>
-      <details className="defesa">
-        <summary>Manobras</summary>
-        <p>
-          Uma ação principal. Compare os totais com a mesa. O 20 natural tem
-          prioridade sobre o crítico. Em empate, ambos repetem. Registre o PA da
-          falha após comparar.
-        </p>
+      </section>
+      <section className="defesa">
+        <h4>Manobras · 1 ação</h4>
         {tem(f, "Vem pro Chão") && (
           <label className="contexto-estado">
             <input
@@ -218,25 +209,33 @@ export function Ataques({ f, alterar, ctrl }: Props) {
             Vem pro Chão · Derrubar com Corpo + Esforço
           </label>
         )}
-        {Object.entries(manobras).map(([n, t]) => (
-          <div className="acao-regra" key={n}>
-            <button
-              disabled={ctrl.bloqueado}
-              onClick={() =>
-                ctrl.lancar({
-                  tipo: "manobra",
-                  nome: n as keyof typeof manobras,
-                  esforco,
-                })
-              }
-            >
-              <Dices />
-              {n}
-            </button>
-            <small>{t}</small>
-          </div>
-        ))}
-      </details>
+        <div className="grade-manobras">
+          {Object.keys(manobras).map((n) => (
+            <div className="acao-regra" key={n}>
+              <button
+                disabled={ctrl.bloqueado}
+                onClick={() =>
+                  ctrl.lancar({
+                    tipo: "manobra",
+                    nome: n as keyof typeof manobras,
+                    esforco,
+                  })
+                }
+              >
+                <Dices />
+                {n}
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+      {armas.length > 0 && (
+        <Arma
+          {...{ f, alterar, ctrl, dt, reservas }}
+          indice={-1}
+          segunda={false}
+        />
+      )}
       <Receber {...{ f, alterar, ctrl, dt }} />
       <details className="defesa">
         <summary>Estabilizar aliado</summary>
@@ -284,6 +283,46 @@ export function Ataques({ f, alterar, ctrl }: Props) {
           Medicina · DT {estabilizar + penalidade(f, "Mente", "Medicina")}
         </button>
       </details>
+    </section>
+  );
+}
+export function AtaqueDoItem({
+  f,
+  alterar,
+  ctrl,
+  indice,
+  fechar,
+}: Props & { indice: number; fechar: () => void }) {
+  const [dt, definir] = useState(9);
+  const itens = inventario(f);
+  const reservas = itens.flatMap((x, i) => (municao(x) ? [i] : []));
+  const segunda = itens
+    .slice(0, indice)
+    .some((x) => x.local === "equipado" && modelo(x).tipo === "arma");
+  return (
+    <section className="combate ataque-item">
+      <div className="row">
+        <strong role="status">Equipada</strong>
+        <Publico ctrl={ctrl} />
+      </div>
+      <div className="actions base-combate">
+        {[7, 9, 12].map((v) => (
+          <button key={v} aria-pressed={dt === v} onClick={() => definir(v)}>
+            DT {v}
+          </button>
+        ))}
+      </div>
+      <Arma
+        {...{ f, alterar, indice, dt, reservas, segunda }}
+        ctrl={{
+          ...ctrl,
+          lancar: (...args) => {
+            const ok = ctrl.lancar(...args);
+            fechar();
+            return ok;
+          },
+        }}
+      />
     </section>
   );
 }
@@ -357,7 +396,7 @@ function Arma({
         </b>
         {item && <small>{tiro ? "Disparo" : "Corpo a corpo"}</small>}
       </div>
-      <p>{m?.info ?? "Impacto · menor dado após as explosões"}</p>
+
       {segunda && <small>Segundo ataque · gaste a reação.</small>}
       {nome === "Florete" && (
         <label>
@@ -400,7 +439,8 @@ function Arma({
               >
                 {reservas.map((k) => (
                   <option value={k} key={k}>
-                    {itens[k].nome} · {itens[k].local} #{k + 1}
+                    {itens[k].nome} · {itens[k].local} · reserva{" "}
+                    {reservas.indexOf(k) + 1}
                   </option>
                 ))}
               </select>
@@ -421,7 +461,11 @@ function Arma({
       )}
       <details>
         <summary>Opções do ataque</summary>
-        {m && <p>{regraArma[nome]}</p>}
+        <p>
+          {m
+            ? [m.info, regraArma[nome]].join(" ")
+            : "Impacto · menor dado após as explosões"}
+        </p>
         <label>
           Defesa do alvo
           <select

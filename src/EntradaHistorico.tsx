@@ -49,7 +49,12 @@ export function EntradaHistorico({
     minute: "2-digit",
   });
   const pessoa = livre ? "Mestre" : nome;
-  const acao = r.tipo ? r.tipo + " · " + r.titulo : r.titulo;
+  const acao =
+    r.tipo === "Rerrolagem"
+      ? "Rerrolagem de " + r.titulo
+      : r.tipo
+        ? r.tipo + " · " + r.titulo
+        : r.titulo;
   const canalVisivel = canais[canal];
   return (
     <motion.div
@@ -123,13 +128,6 @@ export function EntradaHistorico({
                 <div>
                   {canalVisivel} · {data.toLocaleString("pt-BR")}
                 </div>
-                {(r.codigo || r.origem) && (
-                  <div>
-                    {r.codigo && "Jogada " + r.codigo}
-                    {r.codigo && r.origem && " · "}
-                    {r.origem && "Original " + r.origem}
-                  </div>
-                )}
               </div>
             </div>
           </Expansao>

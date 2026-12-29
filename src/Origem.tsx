@@ -1,11 +1,6 @@
 import { BookOpen } from "./Icones";
 import type { Origem } from "./regras/catalogo";
 
-export const fonteBazinga =
-  "Você precisa de acesso à internet ou a uma fonte específica que ajude na ação, como um livro ou manual que possa consultar.";
-export const exemplosSociais =
-  "Persuadir, enganar, dar apoio ou conseguir informações numa entrevista.";
-
 export function Destaques({ texto }: { texto: string }) {
   return (
     <>
@@ -73,51 +68,52 @@ function Texto({ texto }: { texto: string }) {
     </>
   );
 }
-function Regra({ o }: { o: Origem }) {
+export function RegraOrigem({
+  o,
+  criacao = false,
+}: {
+  o: Origem;
+  criacao?: boolean;
+}) {
   return (
-    <>
-      <Texto texto={o.effect} />
-      {o.name === "Nerdola" && (
-        <aside>
-          Por exemplo, um manual de manutenção em mãos pode ajudar a consertar
-          um motor.
-        </aside>
+    <div className="livro">
+      {criacao && (
+        <div className="abertura">
+          <Texto texto={o.abertura} />
+        </div>
       )}
-    </>
+      <h4>{o.power}</h4>
+      <Texto texto={o.effect} />
+    </div>
   );
 }
-
-export function Poder({ o }: { o: Origem }) {
+export function Poder({
+  o,
+  criacao = false,
+}: {
+  o: Origem;
+  criacao?: boolean;
+}) {
   return (
     <section className="poder-origem">
-      <h3>{o.power}</h3>
-      <div className="livro">
-        <Regra o={o} />
-      </div>
-    </section>
-  );
-}
-
-export function PoderCriacao({ o }: { o: Origem }) {
-  return (
-    <section className="poder-origem">
-      <h3>{o.power}</h3>
-      <p className="resumo-poder">
-        <Destaques texto={o.resumo} />
-      </p>
+      {criacao && (
+        <>
+          <h3>{o.power}</h3>
+          <p className="resumo-poder">
+            <Destaques texto={o.resumo} />
+          </p>
+        </>
+      )}
       <details>
         <summary>
           <BookOpen />
-          Ler origem e regra completa
+          {criacao ? "Ler origem e regra completa" : o.power}
         </summary>
-        <div className="livro">
-          <div className="abertura">
-            <Texto texto={o.abertura} />
-          </div>
-          <h4>{o.power}</h4>
-          <Regra o={o} />
-        </div>
+        <RegraOrigem o={o} criacao={criacao} />
       </details>
     </section>
   );
+}
+export function PoderCriacao({ o }: { o: Origem }) {
+  return <Poder o={o} criacao />;
 }

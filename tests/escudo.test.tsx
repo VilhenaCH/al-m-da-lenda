@@ -443,3 +443,14 @@ it("o mestre pode rolar novamente com envio pendente e refazer o envio sem sorte
   expect(enviar.mock.calls[1][1].canal).toBe("grupo");
   await waitFor(() => expect(screen.queryByText(/Tentar de novo/)).toBeNull());
 });
+
+it("só oferece o convite para cópia manual quando o navegador nega a automática", async () => {
+  painel("gm");
+  click("Participantes");
+  expect(screen.queryByLabelText("Convite")).toBeNull();
+  expect(document.querySelector(".convite")!.textContent).not.toContain(c.id);
+  click("Copiar convite");
+  expect(
+    ((await screen.findByLabelText("Convite")) as HTMLInputElement).value,
+  ).toBe(c.id);
+});

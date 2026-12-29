@@ -1805,3 +1805,143 @@ dialog .acoes-marca {
     font-size: 12px;
   }
 }
+
+.site .mesa .cols > .skills,
+.site .lista-habilidades {
+  align-self: start;
+  align-content: start;
+  min-height: 0;
+  height: auto;
+}
+.site .ajuda-regra {
+  padding: 0;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--ambar);
+  vertical-align: middle;
+}
+.consulta-regras summary,
+.poder-origem summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  color: var(--ambar);
+}
+.consulta-regras details {
+  border-top: 1px solid var(--linha);
+}
+.consulta-regras details details {
+  padding-inline-start: 12px;
+}
+.site .grade-manobras {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.site .grade-manobras .acao-regra {
+  display: block;
+  padding: 0;
+  border: none;
+}
+.site .grade-manobras button,
+.site .reacao .actions button {
+  width: 100%;
+  min-height: 44px;
+  gap: 5px;
+  padding: 6px 3px;
+  font-size: 13px;
+}
+.site .combate h4 {
+  margin: 10px 0;
+}
+.site .ataque-item {
+  margin-bottom: 16px;
+}
+.ataque-item strong[role="status"] {
+  color: var(--ambar);
+}
+.site .ataque-item .arma-pronta {
+  margin-top: 6px;
+}
+.site .ataque-item .arma-pronta .row:first-child {
+  display: none;
+}
+.site .ataque-item .atacar {
+  width: 100%;
+}
+.site .ataque-item .dado-uso {
+  width: 100%;
+  background: transparent;
+}
+
+.site .ataque-item strong[role="status"] {
+  white-space: nowrap;
+  flex: none;
+  font-size: 13px;
+}
+.site .ataque-item .row .gatilho {
+  white-space: normal;
+  line-height: 1.2;
+  min-height: 44px;
+  height: auto;
+  padding-inline: 5px;
+  font-size: 12px;
+}
+.site .ataque-item .publico-teste {
+  min-width: 0;
+}
+.site .ataque-item .dado-uso {
+  font-size: 12px;
+  padding-inline: 3px;
+}
+.site .combate h3:has(.ajuda-regra) {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  gap: 3px;
+}
+.site .combate .row:has(.ajuda-regra) {
+  flex-wrap: wrap;
+}
+.site .combate .row:has(.ajuda-regra) .gatilho {
+  padding: 4px;
+  font-size: 12px;
+}
+.site .capsula .dano-direto {
+  display: block;
+  color: var(--ambar);
+  font-size: 15px;
+}
+.site .destino-livre {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+.site .destino-livre button {
+  font-size: 13px;
+  text-wrap: balance;
+  padding-inline: 5px;
+}
+@media (max-width: 380px) {
+  .site .capsula .placar {
+    font-size: clamp(15px, 4.9vw, 18px);
+  }
+  .site .estigma {
+    gap: 10px;
+    grid-template-columns: 30% 1fr;
+  }
+  .site .combate h3:has(.ajuda-regra) {
+    font-size: 15px;
+  }
+  .site .combate .row:has(.ajuda-regra) .publico-teste {
+    max-width: 49%;
+  }
+  .site .combate .row:has(.ajuda-regra) .gatilho {
+    white-space: normal;
+    line-height: 1.15;
+    min-height: 44px;
+    height: auto;
+  }
+}

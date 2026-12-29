@@ -58,7 +58,7 @@ export function DadosMestre({ c, rede }: { c: Campanha; rede: Rede }) {
       </button>
       {aberto ? (
         <Janela titulo="Rolar dado" fechar={() => abrir(false)}>
-          <div className="actions">
+          <div className="actions destino-livre">
             {(["mestre", "grupo"] as const).map((k) => (
               <button
                 key={k}

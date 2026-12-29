@@ -349,22 +349,34 @@ export function CartaAmeaca({
                       ))}
                     </div>
                   )}
-                  <div className="pista">
-                    <ArrowRight />
-                    {rascunho
-                      ? texto("Deslocamento", a.movimento, (movimento) =>
+                  {(rascunho || a.movimento?.trim()) && (
+                    <div className="pista">
+                      <ArrowRight />
+                      {rascunho ? (
+                        texto("Deslocamento", a.movimento, (movimento) =>
                           mudar({ movimento }),
                         )
-                      : a.movimento || "—"}
-                  </div>
-                  <div className="pista">
-                    <Eye />
-                    {rascunho
-                      ? texto("Sentido", a.sentido, (sentido) =>
+                      ) : (
+                        <span>
+                          <b>Deslocamento</b> · {a.movimento}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  {(rascunho || a.sentido?.trim()) && (
+                    <div className="pista">
+                      <Eye />
+                      {rascunho ? (
+                        texto("Sentido", a.sentido, (sentido) =>
                           mudar({ sentido }),
                         )
-                      : a.sentido || "—"}
-                  </div>
+                      ) : (
+                        <span>
+                          <b>Sentido</b> · {a.sentido}
+                        </span>
+                      )}
+                    </div>
+                  )}
                   {rascunho ? (
                     <div className="preparo-ataque">
                       {texto(

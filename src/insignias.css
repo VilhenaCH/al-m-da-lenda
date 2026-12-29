@@ -232,6 +232,10 @@
   padding: 6px;
 }
 
+.exposicao strong {
+  white-space: nowrap;
+  font-size: 14px;
+}
 .exposicao span {
   text-align: right;
 }
@@ -300,23 +304,10 @@
   color: #ffbc52;
   padding-bottom: 5px;
 }
-.chapa-origem > button.actions {
+.chapa-origem > .actions {
   display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  padding: 0;
-  background: none;
-  border: 0;
-}
-.chapa-origem button > svg:last-child {
-  margin-left: auto;
-}
-.chapa-origem button[aria-expanded="true"] > svg:last-child {
-  transform: rotate(180deg);
-}
-.site[data-suave="true"] .chapa-origem button > svg:last-child {
-  transition: transform 0.16s;
 }
 .vantagens h3 {
   display: flex;

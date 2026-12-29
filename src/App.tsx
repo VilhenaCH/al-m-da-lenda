@@ -1,3 +1,4 @@
+import { Regras } from "./Regras";
 import { reconciliarTraumas } from "./regras/identidade";
 import { Instalar } from "./Instalar";
 import { Cartao } from "./Movimento";
@@ -735,61 +736,13 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
               </button>
             </>
           ) : (
-            <>
-              <h3>Testes</h3>
-              <p>
-                Role atributo e habilidade. Some as duas sequências. Igualar a
-                dificuldade já é sucesso. As DTs usuais são 7, 9 e 12.
-              </p>
-              <h3>Explosões</h3>
-              <p>
-                Só o atributo explode por padrão. No máximo, some outro dado um
-                passo acima até chegar ao d20. Queridinha também permite
-                explosões da habilidade em testes sociais. O crítico exige o
-                máximo natural do atributo e a metade superior de uma habilidade
-                d6 ou maior. Ambos precisam contar. Um 20 natural válido tem
-                prioridade.
-              </p>
-              <h3>Adversidade</h3>
-              <p>
-                Comece com zero. Antes de confirmar, cada ponto gasto soma +1.
-                Uma falha final rende um ponto, até cinco. Habilidades de origem
-                podem mudar esse ganho.
-              </p>
-              <h3>Na mesa</h3>
-              <p>
-                O mestre define o que o teste resolve. Efeitos de origem sem
-                controle próprio são administrados pela mesa nos contadores e
-                anotações.
-              </p>
-              <h3>Traços e traumas</h3>
-              <p>
-                Escolha quatro traços ou cinco e um trauma. Distribua dois
-                aumentos. Graus 1, 2 e 3 permitem um, dois e três usos por cena
-                com d4, d6 e d8. O dado de traço é separado. A mesa aplica a
-                habilidade proposta.
-              </p>
-              <p>
-                {(!f?.mesa ||
-                  ((dono === uid || campanha?.mestre === uid) &&
-                    !!emCena(f, campanha).pavor)) && (
-                  <>
-                    Com Pavor, ignore sequências abaixo do dado após as
-                    explosões. Se nenhuma restar, a falha é automática. Um 1
-                    encerra o Pavor.{" "}
-                  </>
-                )}
-                Superar um trauma exige uma ação e Garra pura contra DT 9. O
-                quarto trauma causa colapso.
-              </p>
-              <h3>Vantagens e condições</h3>
-              <p>
-                Comece com uma Vantagem. No Interlúdio, adicione uma ou troque
-                uma que não seja permanente. A Exposição segue independente dos
-                seis espaços. Condições leves, médias e graves sobem a DT em 1,
-                2 e 3. Só vale o maior aumento aplicável.
-              </p>
-            </>
+            <Regras
+              pavor={
+                !f?.mesa ||
+                ((dono === uid || campanha?.mestre === uid) &&
+                  !!emCena(f, campanha).pavor)
+              }
+            />
           )}
         </Janela>
       )}

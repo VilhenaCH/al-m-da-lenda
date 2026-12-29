@@ -188,7 +188,11 @@ export function campanha(db: Firestore) {
     doc(db, "usuarios", uid, "perfil", "principal");
   const participante = (id: string, uid: string) => doc(ref(id), "perfis", uid);
   return {
-    async definirSessao(c: Campanha, sessao: number) {
+    async definirSessao(
+      c: Campanha,
+      sessao: number,
+      config?: Pick<Campanha, "nome" | "circulo" | "capa">,
+    ) {
       if (!Number.isSafeInteger(sessao) || sessao < 0 || sessao > 9999)
         throw Error("Use um número inteiro de 0 a 9999.");
       const mesa = ref(c.id);
@@ -198,7 +202,17 @@ export function campanha(db: Firestore) {
           throw Error(
             "A sessão mudou. Confira o número atual e tente novamente.",
           );
-        tx.update(mesa, { sessao });
+        tx.update(
+          mesa,
+          config
+            ? {
+                sessao,
+                nome: config.nome,
+                circulo: config.circulo,
+                capa: config.capa ?? "",
+              }
+            : { sessao },
+        );
       });
     },
     async conduzir(c: Campanha, cena: CenaMesa) {

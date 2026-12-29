@@ -82,7 +82,13 @@ export function lerRolagem(texto: string, livre = false): Leitura {
     return {
       ...r,
       titulo: partes[0],
-      notas: [partes[1], partes.slice(2).join(" · ")],
+      notas: [
+        partes[1],
+        partes
+          .slice(2)
+          .filter((x) => !/^((Ajuste|Rerrolagem de) )?#[0-9a-f]+$/i.test(x))
+          .join(" · "),
+      ],
     };
   }
   if (!livre) {

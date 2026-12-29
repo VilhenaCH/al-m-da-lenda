@@ -88,9 +88,15 @@
   font-size: clamp(11px, 3.7cqw, 14px);
   line-height: 1.4;
   max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.peca-campo b {
+  min-height: 2.8em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .peca-campo small {
   font-size: 12px;

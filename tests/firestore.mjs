@@ -155,11 +155,15 @@ test("Sessão compartilhada só aceita o mestre e não altera a cena", async () 
   await assertSucceeds(campanha(gm).definirSessao(inicial, 0));
   await assert.rejects(campanha(gm).definirSessao(inicial, 8));
   await assertSucceeds(
-    campanha(gm).definirSessao({ ...inicial, sessao: 0 }, 7),
+    campanha(gm).definirSessao({ ...inicial, sessao: 0 }, 7, {
+      nome: "Retorno",
+      capa: "",
+      circulo: 2,
+    }),
   );
   assert.deepEqual(
     { ...(await getDoc(mesa(dono))).data(), id },
-    { ...inicial, sessao: 7 },
+    { ...inicial, sessao: 7, nome: "Retorno", capa: "", circulo: 2 },
   );
 });
 test("Somente o mestre conduz cenas válidas e transações antigas não voltam a cena", async () => {

@@ -99,6 +99,7 @@ function consultaTela(faixa: string) {
     return useSyncExternalStore(observar, () => tela()?.matches ?? false);
   };
 }
+export const useEscudoEstreito = consultaTela("(max-width: 1100px)");
 export const useTelaCurta = consultaTela("(max-width: 800px)");
 export const useTelaMedia = consultaTela(
   "(min-width: 801px) and (max-width: 1020px)",
