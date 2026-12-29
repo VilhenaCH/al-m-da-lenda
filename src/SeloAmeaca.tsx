@@ -1,3 +1,4 @@
+import { imagemSegura } from "./Fotos";
 // Arestas duplas e losango partido distinguem ameaças das Vantagens.
 const gravuras = {
   Véu: (
@@ -70,9 +71,11 @@ export const selos = Object.keys(gravuras) as Gravura[];
 export function Selo({
   tipo,
   moldura = true,
+  arte,
 }: {
   tipo: Gravura;
   moldura?: boolean;
+  arte?: string;
 }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 240 240" className="selo-ameaca">
@@ -91,15 +94,30 @@ export function Selo({
           />
         </>
       )}
-      <g
-        transform={
-          moldura
-            ? "translate(50 46) scale(.7)"
-            : "translate(12 10) scale(1.08)"
-        }
-      >
-        {gravuras[tipo] ?? gravuras.Eclipse}
-      </g>
+      {imagemSegura(arte) ? (
+        <image
+          href={arte}
+          x={moldura ? 21 : 0}
+          y={moldura ? 21 : 0}
+          width={moldura ? 198 : 240}
+          height={moldura ? 198 : 240}
+          style={{
+            clipPath: moldura
+              ? "polygon(50% 9%,91% 50%,50% 91%,9% 50%)"
+              : undefined,
+          }}
+        />
+      ) : (
+        <g
+          transform={
+            moldura
+              ? "translate(50 46) scale(.7)"
+              : "translate(12 10) scale(1.08)"
+          }
+        >
+          {gravuras[tipo] ?? gravuras.Eclipse}
+        </g>
+      )}
     </svg>
   );
 }

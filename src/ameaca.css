@@ -45,8 +45,8 @@
   flex-direction: column;
   border: none;
   font-size: 12px;
-  flex: 0 0 96px;
-  max-width: 96px;
+  flex: 0 0 124px;
+  max-width: 124px;
   padding: 4px;
 }
 .selos-mesa span {
@@ -313,4 +313,13 @@ dialog:has(.carta-ameaca) > .row h2 {
   .poder small {
     font-size: 10px;
   }
+}
+
+.carta-ameaca [role="status"] {
+  background: #241f16;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 10px;
+  box-shadow: inset 2px 0 #efb95a;
 }

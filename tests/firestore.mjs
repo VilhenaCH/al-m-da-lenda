@@ -440,3 +440,73 @@ test("Exclusão direta da interface cancela o convite e limpa a campanha", async
   await rede.excluirCampanha(c);
   await assertFails(updateDoc(referencia, { membros: arrayUnion("mestre") }));
 });
+
+test("Campo compartilhado só permite reação própria e passagem válida pelo ator", async () => {
+  const cod = await campanha(gm).criar("Campo", "mestre");
+  const c = { id: cod, nome: "Campo", mestre: "mestre" };
+  await campanha(dono).entrar(cod, "jogador");
+  const ref = (db) => doc(db, "mesas", cod, "iniciativa", "atual");
+  const privado = (db) => doc(db, "mesas", cod, "registros", "carta");
+  const atores = {
+    a: { dono: "jogador" },
+    b: { dono: "mestre" },
+    c: { dono: "jogador" },
+  };
+  const f = {
+    atores,
+    cena: 1,
+    rodada: 1,
+    feitos: [],
+    gastas: [],
+    vez: "a",
+    passando: false,
+    revisao: 0,
+  };
+  await assertFails(setDoc(ref(dono), { ...f, revisao: 1 }));
+  await assertSucceeds(campanha(gm).mudarCampo(c, f));
+  await assertSucceeds(setDoc(privado(gm), { pv: 8, verso: "segredo" }));
+  await assertFails(getDoc(privado(dono)));
+  await assertFails(getDoc(ref(outro)));
+  await assertFails(getDoc(ref(visitante)));
+  await assertSucceeds(getDoc(ref(dono)));
+  const alterar = (revisao, p) => updateDoc(ref(dono), { revisao, ...p });
+  await assertFails(alterar(2, { gastas: ["b"] }));
+  await assertFails(alterar(2, { atores: {} }));
+  await assertFails(alterar(2, { vez: "b", feitos: ["a"] }));
+  await assertSucceeds(alterar(2, { gastas: ["c"] }));
+  await assertFails(alterar(3, { gastas: [] }));
+  await assertSucceeds(updateDoc(ref(gm), { revisao: 3, gastas: [] }));
+  await assertSucceeds(alterar(4, { passando: true }));
+  await assertFails(
+    alterar(5, { vez: "c", feitos: [], passando: false, rodada: 2 }),
+  );
+  await assertSucceeds(
+    alterar(5, { vez: "b", feitos: ["a"], passando: false }),
+  );
+  await assertFails(alterar(6, { passando: true }));
+  await assert.rejects(campanha(gm).mudarCampo(c, f));
+  await assertSucceeds(
+    updateDoc(ref(gm), {
+      revisao: 6,
+      vez: "c",
+      feitos: ["a", "b"],
+      passando: true,
+    }),
+  );
+  await assertSucceeds(
+    alterar(7, {
+      rodada: 2,
+      vez: "a",
+      feitos: [],
+      gastas: [],
+      passando: false,
+    }),
+  );
+  await assertSucceeds(
+    updateDoc(doc(gm, "mesas", cod), {
+      cena: { numero: 2, tipo: "Combate", pavor: "" },
+    }),
+  );
+  await assertFails(alterar(8, { passando: true }));
+  await assertSucceeds(campanha(gm).excluirCampanha(c));
+});

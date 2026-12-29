@@ -1,3 +1,15 @@
+import { useEffect } from "react";
+import { CampoLivre } from "./CampoLivre";
+import {
+  novoCampo,
+  sobrevivente,
+  criatura,
+  aplicar,
+  type Campo,
+} from "./regras/iniciativa";
+import { revelar } from "./regras/ameaca";
+import { ConfirmarAcao } from "./ConfirmarAcao";
+import { Eye } from "./Icones";
 import { useState } from "react";
 import type { Campanha, Rede, Relato, Remota } from "./campanha";
 import { Selo } from "./SeloAmeaca";
@@ -11,10 +23,11 @@ type Props = {
   rede: Rede;
   docs: Relato[];
   gm: boolean;
+  ativa: boolean;
   uid: string;
   fichas: Remota[];
 };
-export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
+export function Iniciativa({ c, rede, docs, gm, uid, fichas, ativa }: Props) {
   const cartas = docs.filter(
     (r): r is Relato & { carta: Carta } => r.tipo === "Criatura" && !!r.carta,
   );
@@ -28,6 +41,116 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
   const privada =
     nova ?? ref?.carta ?? (id === local?.id ? local.carta : undefined);
   const cena = c.cena?.numero ?? 1;
+  const [remoto, receber] = useState<Campo | null>();
+  const [falha, erro] = useState("");
+  const [indisponivel, bloquear] = useState(false);
+  const [tentativa, tentar] = useState(0);
+  useEffect(() => {
+    if (!rede.observarCampo) return;
+    bloquear(false);
+    receber(undefined);
+    return rede.observarCampo(c, receber, () => bloquear(true));
+  }, [rede, c.id, tentativa]);
+  const campo =
+    remoto?.cena === cena
+      ? remoto
+      : { ...novoCampo(cena), revisao: remoto?.revisao ?? 0 };
+  const chave = Object.keys(campo.atores).find(
+    (k) => campo.atores[k].selo && campo.atores[k].origem === id,
+  );
+  async function salvar(f: Campo) {
+    erro("");
+    try {
+      await rede.mudarCampo(c, f);
+      return true;
+    } catch {
+      erro("Não foi possível atualizar. Confira o campo e tente de novo.");
+      return false;
+    }
+  }
+  // Atualiza somente as marcas e a frente já revelada. Nunca serializa a ficha.
+  useEffect(() => {
+    if (!gm || !remoto || remoto.cena !== cena) return;
+    const atores = { ...remoto.atores };
+    let mudou = false;
+    for (const [k, x] of Object.entries(atores)) {
+      const carta = cartas.find((r) => r.id === x.origem)?.carta;
+      const ficha = fichas.find(
+        (r) => r.dono === x.dono && r.f.id === x.origem,
+      );
+      const proximo = x.selo
+        ? carta
+          ? criatura(x.origem, carta, uid, x)
+          : null
+        : ficha
+          ? sobrevivente(ficha)
+          : null;
+      if (
+        proximo &&
+        (proximo.nome !== x.nome ||
+          proximo.vida !== x.vida ||
+          proximo.selo !== x.selo ||
+          proximo.arte !== x.arte ||
+          JSON.stringify(proximo.condicoes) !== JSON.stringify(x.condicoes) ||
+          !iguais(proximo.carta, x.carta))
+      ) {
+        atores[k] = proximo;
+        mudou = true;
+      }
+    }
+    if (mudou) {
+      const timer = setTimeout(() => void salvar({ ...remoto, atores }), 100);
+      return () => clearTimeout(timer);
+    }
+  }, [
+    gm,
+    remoto,
+    cena,
+    docs,
+    JSON.stringify(fichas.map((r) => sobrevivente(r))),
+  ]);
+  function compartilhar(verso: boolean) {
+    if (!privada || !chave)
+      return <small>Inclua a ameaça no campo para revelar.</small>;
+    const x = campo.atores[chave];
+    async function enviar(ocultar = false) {
+      const ok = await salvar({
+        ...campo,
+        atores: {
+          ...campo.atores,
+          [chave!]: { ...x, carta: ocultar ? null : revelar(privada!, verso) },
+        },
+      });
+      avisar(
+        ok
+          ? ocultar
+            ? "Carta recolhida."
+            : verso
+              ? "Verso revelado."
+              : "Frente revelada."
+          : "Confira o campo e tente de novo.",
+      );
+    }
+    return (
+      <>
+        <ConfirmarAcao
+          titulo={
+            verso
+              ? "Revelar todos os segredos à mesa?"
+              : "Mostrar só a frente à mesa?"
+          }
+          confirmacao="Confirmar revelação"
+          icone={<Eye />}
+          executar={() => void enviar()}
+        >
+          {verso ? "Revelar verso" : "Revelar frente"}
+        </ConfirmarAcao>
+        {x.carta && (
+          <button onClick={() => void enviar(true)}>Recolher carta</button>
+        )}
+      </>
+    );
+  }
   function escolher(chave: string) {
     abrir(chave);
     criar(undefined);
@@ -56,6 +179,11 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
         if (e && e.id !== privada?.registro[0]?.id)
           avisar(e.poder + " · " + e.acao + " · Cena " + cena);
       } else {
+        if (
+          chave &&
+          !(await salvar(aplicar(campo, { tipo: "sair", id: chave }, uid, gm)))
+        )
+          throw Error();
         await rede.excluir(c, id);
         escolher("");
       }
@@ -87,6 +215,10 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
       })
       .catch(() => avisar(texto + " · Falha ao registrar"));
   }
+  useEffect(() => {
+    if (!ativa) escolher("");
+  }, [ativa]);
+  if (!ativa) return null;
   return (
     <div className="iniciativa">
       {gm && (
@@ -107,7 +239,7 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
             <div className="selos-mesa">
               {cartas.map((r) => (
                 <button key={r.id} onClick={() => escolher(r.id)}>
-                  <Selo tipo={r.carta.selo} />
+                  <Selo arte={r.carta.arte} tipo={r.carta.selo} />
                   <span>{r.titulo}</span>
                 </button>
               ))}
@@ -126,11 +258,40 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas }: Props) {
                 salvar: gravar,
                 excluir: () => void gravar(),
                 rolar,
+                compartilhar,
               }}
             />
           )}
         </>
       )}
+      {indisponivel ? (
+        <div role="alert">
+          Campo indisponível. Confira a conexão e as regras da campanha.{" "}
+          <button onClick={() => tentar((t) => t + 1)}>Reconectar</button>
+        </div>
+      ) : remoto === undefined ? (
+        <p>Conectando à cena…</p>
+      ) : (
+        <CampoLivre
+          key={cena}
+          {...{ gm, uid, fichas, cartas, salvar }}
+          abrir={escolher}
+          f={campo}
+        />
+      )}
+      {falha && <p role="alert">{falha}</p>}
     </div>
+  );
+}
+// O Firestore devolve as chaves de mapas em outra ordem.
+function iguais(a: unknown, b: unknown): boolean {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== "object" || typeof b !== "object") return false;
+  return (
+    Object.keys(a).length === Object.keys(b).length &&
+    Object.entries(a).every(
+      ([k, v]) =>
+        Object.hasOwn(b, k) && iguais(v, (b as Record<string, unknown>)[k]),
+    )
   );
 }

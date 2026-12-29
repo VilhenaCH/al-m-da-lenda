@@ -95,6 +95,43 @@ service cloud.firestore {
         allow delete: if limpando();
         allow create: if membro(id) && ativa() && evento() && autorValido() && request.resource.data.mesa == id && request.resource.data.canal in ['dupla','mestre'];
       }
+      match /iniciativa/{campo} {
+        function proxima(a,b) {
+          let fim = a.feitos.size() + 1 == a.atores.size();
+          return a.passando && !b.passando && b.vez != a.vez && b.vez in a.atores
+            && (fim
+              ? b.feitos == [] && b.gastas == [] && b.rodada == a.rodada + 1
+              : !(b.vez in a.feitos) && b.feitos == a.feitos.concat([a.vez])
+                && b.rodada == a.rodada && b.gastas == a.gastas);
+        }
+        function reacao(a,b) {
+          let soma = b.gastas.removeAll(a.gastas);
+          return soma.size() == 1 && a.atores[soma[0]].dono == eu()
+            && b.gastas == a.gastas.concat(soma);
+        }
+        function jogador(a,b) {
+          let keys = b.diff(a).affectedKeys();
+          return keys.hasOnly(['revisao','gastas','vez','feitos','rodada','passando'])
+            && ((keys.hasOnly(['gastas','revisao']) && reacao(a,b))
+              || (a.vez != '' && a.atores[a.vez].dono == eu()
+                && ((keys.hasOnly(['passando','revisao']) && b.passando != a.passando)
+                    || proxima(a,b))));
+        }
+        function validaCampo(b) {
+          return campo == 'atual' && b.keys().hasOnly(['atores','revisao','gastas','vez','feitos','rodada','passando','cena'])
+            && b.cena == mesa(id).get('cena',{'numero':1}).numero
+            && b.atores is map && b.rodada is int && b.rodada >= 1
+            && b.revisao is int && b.passando is bool && b.vez is string
+            && (b.vez == '' || b.vez in b.atores) && b.feitos is list && b.gastas is list;
+        }
+        allow read: if membro(id);
+        allow create: if mestre(id) && ativa() && validaCampo(request.resource.data)
+          && request.resource.data.revisao == 1;
+        allow update: if membro(id) && ativa() && validaCampo(request.resource.data)
+          && request.resource.data.revisao == resource.data.revisao + 1
+          && (mestre(id) || jogador(resource.data, request.resource.data));
+        allow delete: if mestre(id);
+      }
       match /registros/{r} {
         allow read,delete: if mestre(id);
         allow create,update: if mestre(id) && ativa();

@@ -17,6 +17,7 @@ export type Frente = {
   nome: string;
   circulo: number;
   selo: Gravura;
+  arte?: string;
   presenca: string;
   defesa: number;
   movimento: string;
@@ -116,6 +117,7 @@ export function revelar(a: Carta, verso: boolean): Revelada {
     resistencia,
     encerra: circulo >= 7 ? encerra : "",
     poderes,
+    ...(a.arte ? { arte: a.arte } : {}),
     ...(verso ? { verso: a.verso } : {}),
   };
 }

@@ -426,6 +426,12 @@ export function Painel({
                   </button>
                 ))}
               </div>
+              {(gm || aba === 2) && (
+                <Iniciativa
+                  ativa={aba === 2}
+                  {...{ c, rede, gm, docs, uid, fichas }}
+                />
+              )}
               <ConteudoAba className="conteudo-aba" key={aba}>
                 {(aba === 0 || (!gm && aba > 2)) && (
                   <>
@@ -563,9 +569,7 @@ export function Painel({
                     {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
                   />
                 )}
-                {aba === 2 && (
-                  <Iniciativa {...{ c, rede, gm, docs, uid, fichas }} />
-                )}
+
                 {gm && aba === 3 && <DadosMestre {...{ c, rede, docs }} />}
                 {gm && aba === 4 && <Notas {...{ c, rede, docs }} />}
                 {gm && aba === 5 && (

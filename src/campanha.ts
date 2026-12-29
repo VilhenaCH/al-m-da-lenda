@@ -1,3 +1,4 @@
+import type { Campo } from "./regras/iniciativa";
 import { semEfeito } from "./fila.ts";
 import {
   collection,
@@ -209,6 +210,8 @@ export function campanha(db: Firestore) {
           throw Error(
             "A cena mudou. Confira a mesa antes de tentar novamente.",
           );
+        if (cena.numero !== (atual.cena?.numero ?? 1))
+          tx.delete(doc(mesa, "iniciativa", "atual"));
         tx.update(mesa, { cena });
       });
     },
@@ -320,7 +323,13 @@ export function campanha(db: Firestore) {
         if (!snap.data()?.encerrando)
           tx.update(campanha, { encerrando: true, membros: [c.mestre] });
       });
-      for (const grupo of ["publicas", "segredos", "registros", "perfis"]) {
+      for (const grupo of [
+        "publicas",
+        "segredos",
+        "registros",
+        "perfis",
+        "iniciativa",
+      ]) {
         const pagina = query(collection(campanha, grupo), limit(100));
         while (true) {
           const docs = await getDocsFromServer(pagina);
@@ -423,6 +432,30 @@ export function campanha(db: Firestore) {
         fn,
         erro,
       ),
+    observarCampo(
+      c: Campanha,
+      fn: (v: Campo | null) => void,
+      erro: () => void,
+    ) {
+      return onSnapshot(
+        doc(ref(c.id), "iniciativa", "atual"),
+        { includeMetadataChanges: true },
+        (s) => {
+          if (!s.metadata.fromCache && !s.metadata.hasPendingWrites)
+            fn((s.data() as Campo | undefined) ?? null);
+        },
+        erro,
+      );
+    },
+    async mudarCampo(c: Campanha, proximo: Campo) {
+      const endereco = doc(ref(c.id), "iniciativa", "atual");
+      await runTransaction(db, async (tx) => {
+        const anterior = (await tx.get(endereco)).data();
+        if ((anterior?.revisao ?? 0) !== proximo.revisao)
+          throw Error("A iniciativa mudou");
+        tx.set(endereco, { ...proximo, revisao: proximo.revisao + 1 });
+      });
+    },
     registros: (c: Campanha, fn: (v: Relato[]) => void, erro: () => void) =>
       escutar(collection(ref(c.id), "registros"), fn, erro),
     registrar: (c: Campanha, r: Relato) =>
