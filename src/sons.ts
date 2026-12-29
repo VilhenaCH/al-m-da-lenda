@@ -1,22 +1,8 @@
 import arquivo from "./audio/mesa.mp3?url";
 
-export const opcoesSom = {
-  dados: "Lançamento dos dados",
-  explosao: "Explosão",
-  sucesso: "Sucesso",
-  falha: "Falha",
-  critico: "20 natural e crítico",
-  pv: "Batimento",
-  pa: "Fogueira",
-};
-export type Efeito = keyof typeof opcoesSom;
-export const grupos = {
-  somDados: "Dados",
-  somExplosao: "Explosões",
-  somResultado: "Resultados",
-  somPontos: "PV e PA",
-};
-type Grupo = keyof typeof grupos;
+export type Efeito =
+  "dados" | "explosao" | "sucesso" | "falha" | "critico" | "pv" | "pa";
+type Grupo = "somDados" | "somExplosao" | "somResultado" | "somPontos";
 type Selecao = Record<Grupo, boolean>;
 const grupo: Record<Efeito, Grupo> = {
   dados: "somDados",
@@ -120,12 +106,11 @@ export class Sons {
     }
   }
 
-  tocar(efeito: Efeito, atraso = 0, erroAmostra?: () => void) {
+  tocar(efeito: Efeito, atraso = 0) {
     const ctx = this.ctx,
       ganho = this.ganho;
     if (!ctx || !ganho || !this.volume || document.hidden) return;
-    // O botão Testar permite ouvir uma categoria antes de habilitá-la.
-    if (!erroAmostra && !this.ligado(efeito)) return;
+    if (!this.ligado(efeito)) return;
     const [inicio, duracao] =
       cortes[efeito][efeito === "dados" ? this.vez++ % cortes.dados.length : 0];
     const quando = ctx.currentTime + atraso;
@@ -144,8 +129,7 @@ export class Sons {
     this.ativos.set(efeito, parar);
     const iniciar = (buffer: AudioBuffer) => {
       if (this.ativos.get(efeito) !== parar) return;
-      if (document.hidden || (!erroAmostra && ctx.currentTime - quando > 0.25))
-        return limpar();
+      if (document.hidden || ctx.currentTime - quando > 0.25) return limpar();
       const no = ctx.createBufferSource();
       no.buffer = buffer;
       no.connect(ganho);
@@ -154,7 +138,6 @@ export class Sons {
       fonte = no;
     };
     const falha = () => {
-      if (this.ativos.get(efeito) === parar) erroAmostra?.();
       limpar();
     };
     if (decodificado) {

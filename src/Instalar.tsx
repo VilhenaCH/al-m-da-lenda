@@ -37,28 +37,12 @@ export function Instalar() {
         try {
           await atual.prompt();
         } catch {
-          /* As instruções manuais continuam disponíveis. */
+          /* O navegador mantém o menu nativo. */
         }
       }}
     >
       <ArrowDownToLine />
       Instalar Além da Lenda
     </button>
-  ) : (
-    <details className="instalacao">
-      <summary>Instalar no dispositivo</summary>
-      <p>
-        No Android, abra o menu do navegador e escolha “Instalar aplicativo” ou
-        “Adicionar à tela inicial”.
-      </p>
-      <p>
-        No iPhone ou iPad, toque em Compartilhar e em “Adicionar à Tela de
-        Início”. Ative “Abrir como App” se aparecer.
-      </p>
-      <p>
-        No computador, procure o ícone de instalação na barra de endereço. As
-        fichas precisam de internet.
-      </p>
-    </details>
-  );
+  ) : null;
 }

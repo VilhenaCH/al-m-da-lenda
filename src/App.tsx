@@ -1,5 +1,5 @@
 import { reconciliarTraumas } from "./regras/identidade";
-import { MemoriaMesa } from "./Coordenar";
+import { Instalar } from "./Instalar";
 import { Cartao } from "./Movimento";
 import { Abertura } from "./Cinematica";
 import { Grade, useIndicador, useRetrato } from "./Transicoes";
@@ -12,7 +12,6 @@ import {
 } from "react";
 import {
   BookOpen,
-  Heart,
   LayoutGrid,
   Rows3,
   Users,
@@ -29,7 +28,7 @@ import { Busca } from "./Busca";
 import { Criar } from "./Criar";
 import { emCena, novoVinculo } from "./regras/cena";
 import { Mesa } from "./Mesa";
-import { nova, maxPV, type Ficha } from "./regras/ficha";
+import { nova, type Ficha } from "./regras/ficha";
 import { Janela, Simbolo, normal } from "./ui";
 import type { conectar } from "./nuvem";
 import { Cena } from "./Paisagem";
@@ -336,8 +335,10 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       },
     };
   }
-  const filtradas = minhas.filter((x) =>
-    normal(x.nome + " " + x.origem).includes(normal(q.trim())),
+  const grande = minhas.length >= 6;
+  const filtradas = minhas.filter(
+    (x) =>
+      !grande || normal(x.nome + " " + x.origem).includes(normal(q.trim())),
   );
   const concluidas = filtradas.filter((x) => x.pronta).length;
   const rascunhos = filtradas.length - concluidas;
@@ -382,10 +383,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                   <b>Lenda</b>
                 </span>
               </h1>
-              <p>
-                Crie sobreviventes e jogue suas campanhas em qualquer
-                dispositivo.
-              </p>
+
               {estado === "Falha ao carregar" ? (
                 <>
                   <p role="status">{estado}</p>
@@ -443,375 +441,358 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     );
   return (
     <PreferenciasDoSite key={uid} uid={uid}>
-      <MemoriaMesa>
-        <header>
-          <div className="wrap row">
+      <header>
+        <div className="wrap row">
+          <button
+            aria-label="Além da Lenda"
+            className="logo"
+            onClick={() => navegar("fichas")}
+          >
+            <Marca />
+            <span className="nome-site">ALÉM DA LENDA</span>
+          </button>
+          <nav ref={principal}>
             <button
-              aria-label="Além da Lenda"
-              className="logo"
+              aria-pressed={tela !== "mestre"}
               onClick={() => navegar("fichas")}
             >
-              <Marca />
-              <span className="nome-site">ALÉM DA LENDA</span>
+              <Users />
+              Sobreviventes
             </button>
-            <nav ref={principal}>
-              <button
-                aria-pressed={tela !== "mestre"}
-                onClick={() => navegar("fichas")}
-              >
-                <Users />
-                Sobreviventes
+            <button
+              aria-pressed={tela === "mestre"}
+              onClick={() => {
+                estadoRede.selecionar("");
+                navegar("mestre");
+              }}
+            >
+              <Shield />
+              Campanhas
+            </button>
+          </nav>
+          <div className="actions conta">
+            <Engrenagem />
+            <Menu
+              titulo="Menu da conta"
+              icone={
+                <Avatar
+                  src={estadoRede.jogador?.avatar}
+                  nome={estadoRede.jogador?.nome}
+                />
+              }
+            >
+              <button onClick={() => ver("Meu perfil")}>
+                <UserRound />
+                Meu perfil
               </button>
+              <button onClick={() => ver("Regras rápidas")}>
+                <BookOpen />
+                Regras rápidas
+              </button>
+              <Instalar />
+              <button disabled={!!fila.current.size} onClick={desconectar}>
+                <LogOut />
+                Sair
+              </button>
+            </Menu>
+          </div>
+        </div>
+      </header>
+      {estado !== "Na nuvem" && estado !== "Salvando…" && (
+        <button className="aviso-nuvem" onClick={() => ver("Salvamento")}>
+          <Cloud />
+          {estado}
+        </button>
+      )}
+      {tela === "editor" && f ? (
+        f.pronta ? (
+          <Mesa
+            key={chave}
+            voltarParaMesa={!!autor}
+            abrirAcesso={abrirAcesso}
+            cancelamento={cancelamentos[chave]}
+            registrando={!!fila.current.get(chave)?.jogada}
+            {...props}
+            uid={uid}
+            {...(uid === dono ? exclusao(f) : {})}
+            dona={uid === dono}
+            leitura={leitura}
+            mesas={estadoRede.mesas}
+            eventos={[
+              ...estadoRede.eventos,
+              ...aguardando.filter(
+                (e) =>
+                  dono === uid &&
+                  e.autor === uid &&
+                  e.ficha === id &&
+                  e.mesa === campanha?.id,
+              ),
+            ].filter(
+              (e) =>
+                e.ficha === id &&
+                (e.mesa === f.mesa || (!e.mesa && e.autor === uid)),
+            )}
+          />
+        ) : (
+          <Criar key={id} {...props} />
+        )
+      ) : (
+        <main key={tela} className="wrap library">
+          {(tela !== "mestre" || !estadoRede.atual) && (
+            <Cena>
+              <div className="titulo-acervo">
+                <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
+                {tela === "fichas" && (
+                  <div
+                    className="total-acervo"
+                    aria-live="polite"
+                    aria-atomic="true"
+                  >
+                    {concluidas} {concluidas === 1 ? "ficha" : "fichas"} ·{" "}
+                    {rascunhos} {rascunhos === 1 ? "rascunho" : "rascunhos"}
+                  </div>
+                )}
+              </div>
+            </Cena>
+          )}
+          {tela !== "mestre" && (
+            <div className="barra-acervo">
+              {grande && (
+                <>
+                  <Busca
+                    nome="Filtrar fichas"
+                    dica="Nome ou origem"
+                    valor={q}
+                    mudar={buscar}
+                  />
+                  <div className="alternar-lista">
+                    <button
+                      onClick={() => emLista(false)}
+                      aria-label="Ver em grade"
+                      title="Ver em grade"
+                      aria-pressed={!lista}
+                    >
+                      <LayoutGrid />
+                    </button>
+                    <button
+                      onClick={() => emLista(true)}
+                      aria-label="Ver em lista"
+                      title="Ver em lista"
+                      aria-pressed={lista}
+                    >
+                      <Rows3 />
+                    </button>
+                  </div>
+                </>
+              )}
               <button
-                aria-pressed={tela === "mestre"}
+                className="primary"
+                aria-label="Criar sobrevivente"
                 onClick={() => {
-                  estadoRede.selecionar("");
-                  navegar("mestre");
+                  buscar("");
+                  const x = nova();
+                  x.jogador = estadoRede.jogador?.nome || "";
+                  iniciar(x);
+                  editar(x);
                 }}
               >
-                <Shield />
-                Campanhas
+                <Plus />
+                <span>Criar sobrevivente</span>
               </button>
-            </nav>
-            <div className="actions conta">
-              <Engrenagem />
-              <Menu
-                titulo="Menu da conta"
-                icone={
-                  <Avatar
-                    src={estadoRede.jogador?.avatar}
-                    nome={estadoRede.jogador?.nome}
-                  />
-                }
-              >
-                <button onClick={() => ver("Meu perfil")}>
-                  <UserRound />
-                  Meu perfil
-                </button>
-                <button onClick={() => ver("Regras rápidas")}>
-                  <BookOpen />
-                  Regras rápidas
-                </button>
-                <button onClick={() => ver("Salvamento")}>
-                  <Cloud />
-                  Salvamento <small>{estado}</small>
-                </button>
-                <button disabled={!!fila.current.size} onClick={desconectar}>
-                  <LogOut />
-                  Sair
-                </button>
-              </Menu>
             </div>
-          </div>
-        </header>
-        {estado !== "Na nuvem" && estado !== "Salvando…" && (
-          <button className="aviso-nuvem" onClick={() => ver("Salvamento")}>
-            <Cloud />
-            {estado}
-          </button>
-        )}
-        {tela === "editor" && f ? (
-          f.pronta ? (
-            <Mesa
-              key={chave}
-              voltarParaMesa={!!autor}
-              abrirAcesso={abrirAcesso}
-              cancelamento={cancelamentos[chave]}
-              registrando={!!fila.current.get(chave)?.jogada}
-              {...props}
+          )}
+          {tela === "mestre" && (
+            <Painel
+              estado={estadoRede}
               uid={uid}
-              {...(uid === dono ? exclusao(f) : {})}
-              dona={uid === dono}
-              leitura={leitura}
-              mesas={estadoRede.mesas}
-              eventos={[
-                ...estadoRede.eventos,
-                ...aguardando.filter(
-                  (e) =>
-                    dono === uid &&
-                    e.autor === uid &&
-                    e.ficha === id &&
-                    e.mesa === campanha?.id,
-                ),
-              ].filter(
-                (e) =>
-                  e.ficha === id &&
-                  (e.mesa === f.mesa || (!e.mesa && e.autor === uid)),
-              )}
+              rede={nuvem.rede}
+              abrir={(r) => editar(r.f, r.dono)}
+              vincular={vincular}
+              proprias={prontas.map((f) => ({
+                f,
+                dono: uid,
+                revisao:
+                  nuvem.revisaoAtual?.(uid, f.id) ??
+                  revisoes.current.get(uid + "/" + f.id) ??
+                  0,
+                salvando: fila.current.has(uid + "/" + f.id),
+              }))}
             />
-          ) : (
-            <Criar key={id} {...props} />
-          )
-        ) : (
-          <main key={tela} className="wrap library">
-            {(tela !== "mestre" || !estadoRede.atual) && (
-              <Cena>
-                <div className="titulo-acervo">
-                  <h1>{tela === "mestre" ? "Campanhas" : "Sobreviventes"}</h1>
-                  {tela === "fichas" && (
-                    <div
-                      className="total-acervo"
-                      aria-live="polite"
-                      aria-atomic="true"
-                    >
-                      {concluidas} {concluidas === 1 ? "ficha" : "fichas"} ·{" "}
-                      {rascunhos} {rascunhos === 1 ? "rascunho" : "rascunhos"}
-                    </div>
-                  )}
-                </div>
-              </Cena>
-            )}
-            {tela !== "mestre" && (
-              <div className="barra-acervo">
-                <Busca
-                  nome="Filtrar fichas"
-                  dica="Nome ou origem"
-                  valor={q}
-                  mudar={buscar}
-                />
-                <div className="alternar-lista">
+          )}
+          {tela !== "mestre" && (
+            <Grade
+              classe={
+                "grid fichas-acervo" + (grande && lista ? " em-lista" : "")
+              }
+            >
+              {!filtradas.length && (
+                <p role="status">
+                  {q
+                    ? "Nenhuma ficha encontrada."
+                    : "Crie um sobrevivente para começar."}
+                </p>
+              )}
+              {filtradas.map((x, i) => (
+                <Cartao key={x.id}>
                   <button
-                    onClick={() => emLista(false)}
-                    aria-label="Ver em grade"
-                    title="Ver em grade"
-                    aria-pressed={!lista}
+                    className="origin"
+                    data-ficha={x.id}
+                    aria-label={[
+                      x.nome || "Sem nome",
+                      x.origem || "Origem pendente",
+                      x.pronta
+                        ? estadoRede.mesas.find((m) => m.id === x.mesa)?.nome
+                        : "Rascunho · Etapa " + (x.etapa + 1),
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onClick={() => editar(x)}
                   >
-                    <LayoutGrid />
+                    {imagemSegura(x.foto) ? (
+                      <span className="moldura-retrato">
+                        <img
+                          loading="lazy"
+                          className="retrato"
+                          alt=""
+                          src={x.foto}
+                        />
+                      </span>
+                    ) : (
+                      <Simbolo nome={x.origem} />
+                    )}
+                    <span>
+                      <strong>{x.nome || "Sem nome"}</strong>
+                      <small>{x.origem || "Origem pendente"}</small>
+                    </span>
                   </button>
-                  <button
-                    onClick={() => emLista(true)}
-                    aria-label="Ver em lista"
-                    title="Ver em lista"
-                    aria-pressed={lista}
-                  >
-                    <Rows3 />
-                  </button>
-                </div>
-                <button
-                  className="primary"
-                  aria-label="Criar sobrevivente"
-                  onClick={() => {
-                    buscar("");
-                    const x = nova();
-                    x.jogador = estadoRede.jogador?.nome || "";
-                    iniciar(x);
-                    editar(x);
-                  }}
-                >
-                  <Plus />
-                  <span>Criar sobrevivente</span>
-                </button>
-              </div>
-            )}
-            {tela === "mestre" && (
-              <Painel
-                estado={estadoRede}
+                  <div className="rodape-personagem">
+                    {x.pronta ? (
+                      <small>
+                        {estadoRede.mesas.find((m) => m.id === x.mesa)?.nome}
+                      </small>
+                    ) : (
+                      <span className="rascunho">Etapa {x.etapa + 1}/6</span>
+                    )}
+                    {!x.pronta && (
+                      <button onClick={() => editar(x)}>
+                        Continuar criação
+                      </button>
+                    )}
+                    <AcoesFicha
+                      cartao
+                      acesso={x.pronta ? () => editar(x, "", true) : undefined}
+                      f={x}
+                      alterar={(p) => salvar(x, uid, p)}
+                      {...exclusao(x)}
+                    />
+                  </div>
+                </Cartao>
+              ))}
+            </Grade>
+          )}
+        </main>
+      )}
+      {modal && (
+        <Janela titulo={modal} fechar={() => ver("")}>
+          {modal === "Meu perfil" ? (
+            estadoRede.jogador !== undefined && nuvem.rede ? (
+              <Conta
                 uid={uid}
                 rede={nuvem.rede}
-                abrir={(r) => editar(r.f, r.dono)}
-                vincular={vincular}
-                proprias={prontas.map((f) => ({
-                  f,
-                  dono: uid,
-                  revisao:
-                    nuvem.revisaoAtual?.(uid, f.id) ??
-                    revisoes.current.get(uid + "/" + f.id) ??
-                    0,
-                  salvando: fila.current.has(uid + "/" + f.id),
-                }))}
+                mesas={estadoRede.mesas}
+                inicial={estadoRede.jogador}
+                fechar={() => ver("")}
               />
-            )}
-            {tela !== "mestre" && (
-              <Grade classe={"grid fichas-acervo" + (lista ? " em-lista" : "")}>
-                {!filtradas.length && (
-                  <p role="status">
-                    {q
-                      ? "Nenhuma ficha encontrada."
-                      : "Crie um sobrevivente para começar."}
-                  </p>
-                )}
-                {filtradas.map((x, i) => (
-                  <Cartao key={x.id}>
-                    <button
-                      className="origin"
-                      data-ficha={x.id}
-                      aria-label={[
-                        x.nome || "Sem nome",
-                        x.origem || "Origem pendente",
-                        x.pronta
-                          ? x.pv + "/" + maxPV(x) + " PV"
-                          : "Rascunho · Etapa " + (x.etapa + 1),
-                        x.pronta ? x.tracos.join(", ") : "",
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                      onClick={() => editar(x)}
-                    >
-                      {imagemSegura(x.foto) ? (
-                        <span className="moldura-retrato">
-                          <img
-                            loading="lazy"
-                            className="retrato"
-                            alt=""
-                            src={x.foto}
-                          />
-                        </span>
-                      ) : (
-                        <Simbolo nome={x.origem} />
-                      )}
-                      <span>
-                        <strong>{x.nome || "Sem nome"}</strong>
-                        <small>{x.origem || "Origem pendente"}</small>
-                      </span>
-
-                      {x.pronta && (
-                        <span
-                          className="lista-tracos"
-                          aria-label="Traços ativos"
-                        >
-                          {x.tracos.length
-                            ? x.tracos.map((t, i) => <span key={i}>{t}</span>)
-                            : "Sem traços ativos"}
-                        </span>
-                      )}
-                    </button>
-                    <div className="rodape-personagem">
-                      {x.pronta ? (
-                        <span className="pv-acervo">
-                          <Heart />
-                          {x.pv}/{maxPV(x)} PV
-                        </span>
-                      ) : (
-                        <span className="rascunho">Etapa {x.etapa + 1}/6</span>
-                      )}
-                      {!x.pronta && (
-                        <button onClick={() => editar(x)}>
-                          Continuar criação
-                        </button>
-                      )}
-                      <AcoesFicha
-                        cartao
-                        acesso={
-                          x.pronta ? () => editar(x, "", true) : undefined
-                        }
-                        f={x}
-                        alterar={(p) => salvar(x, uid, p)}
-                        {...exclusao(x)}
-                      />
-                    </div>
-                  </Cartao>
-                ))}
-              </Grade>
-            )}
-          </main>
-        )}
-        {modal && (
-          <Janela titulo={modal} fechar={() => ver("")}>
-            {modal === "Meu perfil" ? (
-              estadoRede.jogador !== undefined && nuvem.rede ? (
-                <Conta
-                  uid={uid}
-                  rede={nuvem.rede}
-                  mesas={estadoRede.mesas}
-                  inicial={estadoRede.jogador}
-                  fechar={() => ver("")}
-                />
-              ) : (
-                <p>
-                  {estadoRede.erroPerfil
-                    ? "Perfil indisponível. Confira as regras do Firestore e recarregue a página."
-                    : "Carregando perfil…"}
-                </p>
-              )
-            ) : modal === "Salvamento" ? (
-              <>
-                <h3>{estado}</h3>
-                {estado === "Falha ao salvar" && (
-                  <button
-                    onClick={() => {
-                      status("Salvando…");
-                      agendar((n) => n + 1);
-                    }}
-                  >
-                    Tentar salvar de novo
-                  </button>
-                )}
-                {estado === "Conflito entre versões" && (
-                  <p>
-                    Outra sessão modificou a ficha. Copie suas alterações antes
-                    de recarregar. A nuvem foi preservada.
-                  </p>
-                )}
-                <button disabled={!!fila.current.size} onClick={desconectar}>
-                  <LogOut />
-                  Sair
-                </button>
-              </>
             ) : (
-              <>
-                <h3>Testes</h3>
+              <p>
+                {estadoRede.erroPerfil
+                  ? "Perfil indisponível. Confira as regras do Firestore e recarregue a página."
+                  : "Carregando perfil…"}
+              </p>
+            )
+          ) : modal === "Salvamento" ? (
+            <>
+              <h3>{estado}</h3>
+              {estado === "Falha ao salvar" && (
+                <button
+                  onClick={() => {
+                    status("Salvando…");
+                    agendar((n) => n + 1);
+                  }}
+                >
+                  Tentar salvar de novo
+                </button>
+              )}
+              {estado === "Conflito entre versões" && (
                 <p>
-                  Role atributo e habilidade. Some as duas sequências. Igualar a
-                  dificuldade já é sucesso. As DTs usuais são 7, 9 e 12.
+                  Outra sessão modificou a ficha. Copie suas alterações antes de
+                  recarregar. A nuvem foi preservada.
                 </p>
-                <h3>Explosões</h3>
-                <p>
-                  Só o atributo explode por padrão. No máximo, some outro dado
-                  um passo acima até chegar ao d20. Queridinha também permite
-                  explosões da habilidade em testes sociais. O crítico exige o
-                  máximo natural do atributo e a metade superior de uma
-                  habilidade d6 ou maior. Ambos precisam contar. Um 20 natural
-                  válido tem prioridade.
-                </p>
-                <h3>Adversidade</h3>
-                <p>
-                  Comece com zero. Antes de confirmar, cada ponto gasto soma +1.
-                  Uma falha final rende um ponto, até cinco. Habilidades de
-                  origem podem mudar esse ganho.
-                </p>
-                <h3>Na mesa</h3>
-                <p>
-                  O mestre define o que o teste resolve. Efeitos de origem sem
-                  controle próprio são administrados pela mesa nos contadores e
-                  anotações.
-                </p>
-                <h3>Traços e traumas</h3>
-                <p>
-                  Escolha quatro traços ou cinco e um trauma. Distribua dois
-                  aumentos. Graus 1, 2 e 3 permitem um, dois e três usos por
-                  cena com d4, d6 e d8. O dado de traço é separado. A mesa
-                  aplica a habilidade proposta.
-                </p>
-                <p>
-                  {(!f?.mesa ||
-                    ((dono === uid || campanha?.mestre === uid) &&
-                      !!emCena(f, campanha).pavor)) && (
-                    <>
-                      Com Pavor, ignore sequências abaixo do dado após as
-                      explosões. Se nenhuma restar, a falha é automática. Um 1
-                      encerra o Pavor.{" "}
-                    </>
-                  )}
-                  Superar um trauma exige uma ação e Garra pura contra DT 9. O
-                  quarto trauma causa colapso.
-                </p>
-                <h3>Vantagens e condições</h3>
-                <p>
-                  Comece com uma Vantagem. No Interlúdio, adicione uma ou troque
-                  uma que não seja permanente. A Exposição segue independente
-                  dos seis espaços. Condições leves, médias e graves sobem a DT
-                  em 1, 2 e 3. Só vale o maior aumento aplicável.
-                </p>
-                <h3>Em breve</h3>
-                <p>
-                  Cartas de Convergência, rituais e comparação automática de
-                  testes opostos.
-                </p>
-              </>
-            )}
-          </Janela>
-        )}
-      </MemoriaMesa>
+              )}
+              <button disabled={!!fila.current.size} onClick={desconectar}>
+                <LogOut />
+                Sair
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>Testes</h3>
+              <p>
+                Role atributo e habilidade. Some as duas sequências. Igualar a
+                dificuldade já é sucesso. As DTs usuais são 7, 9 e 12.
+              </p>
+              <h3>Explosões</h3>
+              <p>
+                Só o atributo explode por padrão. No máximo, some outro dado um
+                passo acima até chegar ao d20. Queridinha também permite
+                explosões da habilidade em testes sociais. O crítico exige o
+                máximo natural do atributo e a metade superior de uma habilidade
+                d6 ou maior. Ambos precisam contar. Um 20 natural válido tem
+                prioridade.
+              </p>
+              <h3>Adversidade</h3>
+              <p>
+                Comece com zero. Antes de confirmar, cada ponto gasto soma +1.
+                Uma falha final rende um ponto, até cinco. Habilidades de origem
+                podem mudar esse ganho.
+              </p>
+              <h3>Na mesa</h3>
+              <p>
+                O mestre define o que o teste resolve. Efeitos de origem sem
+                controle próprio são administrados pela mesa nos contadores e
+                anotações.
+              </p>
+              <h3>Traços e traumas</h3>
+              <p>
+                Escolha quatro traços ou cinco e um trauma. Distribua dois
+                aumentos. Graus 1, 2 e 3 permitem um, dois e três usos por cena
+                com d4, d6 e d8. O dado de traço é separado. A mesa aplica a
+                habilidade proposta.
+              </p>
+              <p>
+                {(!f?.mesa ||
+                  ((dono === uid || campanha?.mestre === uid) &&
+                    !!emCena(f, campanha).pavor)) && (
+                  <>
+                    Com Pavor, ignore sequências abaixo do dado após as
+                    explosões. Se nenhuma restar, a falha é automática. Um 1
+                    encerra o Pavor.{" "}
+                  </>
+                )}
+                Superar um trauma exige uma ação e Garra pura contra DT 9. O
+                quarto trauma causa colapso.
+              </p>
+              <h3>Vantagens e condições</h3>
+              <p>
+                Comece com uma Vantagem. No Interlúdio, adicione uma ou troque
+                uma que não seja permanente. A Exposição segue independente dos
+                seis espaços. Condições leves, médias e graves sobem a DT em 1,
+                2 e 3. Só vale o maior aumento aplicável.
+              </p>
+            </>
+          )}
+        </Janela>
+      )}
     </PreferenciasDoSite>
   );
 }

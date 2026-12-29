@@ -185,7 +185,7 @@ export function Publico({
   titulo?: string;
 }) {
   const { canal, conectada, selecionar } = ctrl;
-  if (!conectada) return <small className="so-eu">Só eu</small>;
+  if (!conectada) return <small className="so-eu">{canais.eu}</small>;
   return (
     <div className="publico-teste">
       <Menu
@@ -193,17 +193,7 @@ export function Publico({
         icone={
           <>
             {canal === "grupo" ? <Eye /> : <EyeOff />}
-            <span className="canal-extenso">{canais[canal]}</span>
-            <span className="canal-curto" aria-hidden="true">
-              {
-                {
-                  grupo: "Mesa",
-                  dupla: "Eu e mestre",
-                  eu: "Só eu",
-                  mestre: "Só mestre",
-                }[canal]
-              }
-            </span>
+            <span>{canais[canal]}</span>
             <ChevronDown />
           </>
         }

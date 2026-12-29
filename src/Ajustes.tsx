@@ -6,10 +6,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { Dices, Flame, Trees, Settings2, Volume2, Play } from "./Icones";
+import { Dices, Settings2, Volume2 } from "./Icones";
 import { canais, type Canal } from "./campanha";
-import { Sons, grupos, opcoesSom, type Efeito } from "./sons";
-import { Instalar } from "./Instalar";
+import { Sons } from "./sons";
 import { Janela } from "./ui";
 
 type Movimento = "auto" | "reduzido" | "completo";
@@ -129,8 +128,6 @@ export function PreferenciasDoSite({
 }) {
   const [p, set] = useState(() => lerAjustes(uid));
   const [som] = useState(() => new Sons(p.sons ? p.volume : 0, p));
-  const [amostra, escolherAmostra] = useState<Efeito>("dados");
-  const [indisponivel, avisoSom] = useState(false);
   useEffect(() => {
     function aquecer() {
       if (uid && !document.hidden) som.ativar();
@@ -204,7 +201,7 @@ export function PreferenciasDoSite({
             <div className="modos" role="group" aria-label="Movimento">
               {(
                 [
-                  ["auto", "Automático"],
+                  ["auto", "Do aparelho"],
                   ["reduzido", "Reduzido"],
                   ["completo", "Completo"],
                 ] as const
@@ -218,39 +215,21 @@ export function PreferenciasDoSite({
                 </button>
               ))}
             </div>
-            <p>
-              {p.modo === "auto"
-                ? "Segue o aparelho. " +
-                  (reduzir
-                    ? "O sistema pediu movimento reduzido."
-                    : "As animações selecionadas estão ativas.")
-                : p.modo === "reduzido"
-                  ? "As animações estão pausadas. Suas escolhas serão mantidas."
-                  : "Ativa as transições e os efeitos selecionados, mesmo quando o aparelho pede menos movimento."}
-            </p>
-            {(
-              [
-                ["cenario", "Cenário animado", Trees],
-                ["pontos", "Corações e chamas", Flame],
-                ["dados", "Animação dos dados 3D", Dices],
-              ] as const
-            ).map(([key, label, Icon]) => (
-              <label key={key} className="preferencia">
-                <Icon />
-                {label}
-                <input
-                  type="checkbox"
-                  role="switch"
-                  aria-label={label}
-                  checked={ativos[key]}
-                  disabled={!suave}
-                  onChange={(e) => mudar({ [key]: e.target.checked })}
-                />
-              </label>
-            ))}
+            <label className="preferencia">
+              <Dices />
+              Dados 3D
+              <input
+                type="checkbox"
+                role="switch"
+                aria-label="Dados 3D"
+                checked={ativos.dados}
+                disabled={!suave}
+                onChange={(e) => mudar({ dados: e.target.checked })}
+              />
+            </label>
             <h3>
               <Volume2 />
-              Áudio
+              Som
             </h3>
             <label className="preferencia">
               Efeitos sonoros
@@ -267,23 +246,6 @@ export function PreferenciasDoSite({
                 }
               />
             </label>
-            <div className="grupos-som">
-              {(Object.keys(grupos) as Array<keyof typeof grupos>).map(
-                (chave) => (
-                  <label key={chave} className="preferencia">
-                    {grupos[chave]}
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      aria-label={grupos[chave]}
-                      disabled={!p.sons}
-                      checked={p[chave]}
-                      onChange={(e) => mudar({ [chave]: e.target.checked })}
-                    />
-                  </label>
-                ),
-              )}
-            </div>
             <div className="volume-mesa">
               <label>
                 Volume · {p.volume}%
@@ -300,56 +262,9 @@ export function PreferenciasDoSite({
                 />
               </label>
             </div>
-            <div className="volume-mesa">
-              <label>
-                Amostra
-                <select
-                  aria-label="Amostra de som"
-                  value={amostra}
-                  disabled={!p.sons}
-                  onChange={(e) => {
-                    som.parar();
-                    escolherAmostra(e.target.value as Efeito);
-                  }}
-                >
-                  {Object.entries(opcoesSom).map(([k, nome]) => (
-                    <option key={k} value={k}>
-                      {nome}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <button
-                type="button"
-                disabled={!p.sons || !p.volume}
-                onClick={() => {
-                  const ok = som.ativar();
-                  avisoSom(!ok);
-                  if (ok) {
-                    som.parar();
-                    som.tocar(amostra, 0, () => avisoSom(true));
-                  }
-                }}
-              >
-                <Play />
-                Testar
-              </button>
-            </div>
-            {indisponivel && (
-              <p role="alert">O áudio não está disponível neste navegador.</p>
+            {falhou && (
+              <small role="alert">Não foi possível salvar estes ajustes.</small>
             )}
-            <p>
-              Teste cada som antes de ativar. Na rolagem só para o mestre toca
-              apenas o som dos dados, sem revelar o resultado.
-            </p>
-            <small role="status">
-              {falhou
-                ? "O navegador bloqueou o armazenamento. Os ajustes valem nesta sessão."
-                : uid
-                  ? "Preferências desta conta neste navegador."
-                  : "Preferências deste navegador para a entrada e contas sem ajustes."}
-            </small>
-            <Instalar />
             <button className="primary wide" onClick={() => abrir(false)}>
               Concluir
             </button>

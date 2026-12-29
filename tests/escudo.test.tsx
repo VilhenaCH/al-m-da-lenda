@@ -14,7 +14,7 @@ import { Conta } from "../src/Conta";
 import { useRede } from "../src/useRede";
 import { Painel } from "../src/Painel";
 import { corte, imagemSegura, Foto } from "../src/Fotos";
-import { rolagemLivre, notacao, type Formula } from "../src/regras/livre";
+import { rolagemLivre } from "../src/regras/livre";
 import type { Campanha, Rede, Relato } from "../src/campanha";
 const c: Campanha = {
   id: "mesa",
@@ -29,7 +29,6 @@ const registrar = vi.fn(async () => {}),
   salvarPerfil = vi.fn(async () => {}),
   remover = vi.fn(async () => {});
 const rede = { registrar, rolar, salvarPerfil, remover } as unknown as Rede;
-const f: Formula = { dados: [4, 8, 4], bonus: -2, dt: 17, explodir: true };
 const btn = (name: string) => screen.getByRole("button", { name });
 const click = (name: string) => fireEvent.click(btn(name));
 const escrever = (titulo: string, value: string) =>
@@ -96,76 +95,37 @@ it("grava perfil e avatar nas campanhas da conta", async () => {
     ),
   );
 });
-it("combina dados, modificador e explosões e usa a DT inclusiva", () => {
-  const seq = [4, 1, 8, 2, 4, 2];
-  const r = rolagemLivre(f, () => seq.shift()!);
-  expect(notacao(f)).toBe("2d4 + 1d8 − 2");
-  expect(r.total).toBe(19);
-  expect(r.sucesso).toBe(true);
-  expect(r.linhas.map((l) => l.length)).toEqual([2, 2, 2]);
-  expect(
-    rolagemLivre({ ...f, dt: 14, explodir: false }, (d) => d).sucesso,
-  ).toBe(true);
-  expect(
-    rolagemLivre({ ...f, dt: null, explodir: false }, (d) => d).sucesso,
-  ).toBe(null);
-  expect(rolagemLivre({ ...f, explodir: false }, (d) => d).sucesso).toBe(false);
-  for (const dados of [[], [7], Array(13).fill(4)])
-    expect(() => rolagemLivre({ ...f, dados })).toThrow();
+it("rola um dado ou a sequência explosiva da ameaça", () => {
+  expect(rolagemLivre([6], false, () => 6).total).toBe(6);
+  const seq = [4, 2, 1];
+  expect(rolagemLivre([4, 6], true, () => seq.shift()!).total).toBe(7);
+  for (const dados of [[], [999], Array(13).fill(6)])
+    expect(() => rolagemLivre(dados, true)).toThrow();
 });
-it("oferece rolagens do mestre secretas por padrão e públicas quando solicitado", async () => {
-  render(<DadosMestre c={c} docs={[]} rede={rede} />);
-  escrever("Nome da rolagem", "Perseguição");
-  click("Adicionar d6");
-  click("Rolar em segredo");
-  await waitFor(() =>
-    expect(rolar).toHaveBeenCalledWith(
-      c,
-      expect.objectContaining({
-        livre: true,
-        canal: "mestre",
-        autor: "gm",
-        texto: expect.stringMatching(/Perseguição/),
-      }),
-    ),
+it("reabre em segredo e só publica por escolha", () => {
+  render(<DadosMestre c={c} rede={rede} />);
+  click("Rolar dado");
+  click("d6");
+  expect(rolar).toHaveBeenCalledWith(
+    c,
+    expect.objectContaining({
+      livre: true,
+      autor: "gm",
+      canal: "mestre",
+      texto: expect.stringMatching(/1d6/),
+    }),
   );
-  click("Toda a mesa");
-  click("Rolar para a mesa");
-  await waitFor(() =>
-    expect(rolar).toHaveBeenCalledWith(
-      c,
-      expect.objectContaining({ canal: "grupo" }),
-    ),
+  click("Toda a mesa vê");
+  click("d8");
+  expect(rolar).toHaveBeenLastCalledWith(
+    c,
+    expect.objectContaining({ canal: "grupo" }),
   );
-  click("Salvar rolagem");
-  await waitFor(() =>
-    expect(registrar).toHaveBeenCalledWith(
-      c,
-      expect.objectContaining({
-        tipo: "Dados",
-        formula: expect.objectContaining({ dados: [20, 6] }),
-      }),
-    ),
-  );
+  click("Fechar");
+  click("Rolar dado");
+  expect(btn("Só o mestre vê").getAttribute("aria-pressed")).toBe("true");
 });
-it("retorna ao modo secreto ao selecionar uma rolagem nomeada", () => {
-  const doc: Relato = {
-    titulo: "Alarme",
-    id: "x",
-    tipo: "Dados",
-    formula: f,
-    texto: "",
-    circulo: 2,
-  };
-  render(<DadosMestre c={c} docs={[doc]} rede={rede} />);
-  click("Toda a mesa");
-  escrever("Rolagens salvas", "x");
-  expect(btn("Só o mestre").getAttribute("aria-pressed")).toBe("true");
-  expect(
-    (screen.getByLabelText("Nome da rolagem") as HTMLInputElement).value,
-  ).toBe("Alarme");
-});
-it("filtra notas privadas e salva em pasta com destaque", async () => {
+it("filtra notas privadas e salva com etiqueta com destaque", async () => {
   const nota: Relato = {
     titulo: "Árvore",
     id: "a",
@@ -178,7 +138,7 @@ it("filtra notas privadas e salva em pasta com destaque", async () => {
   expect(screen.getByText("Árvore")).toBeTruthy();
   click("Nova anotação");
   escrever("Título", "Mapa");
-  escrever("Pasta", "Pistas");
+  escrever("Etiqueta", "Pistas");
   escrever("Conteúdo", "Bosque");
   fireEvent.click(screen.getByLabelText("Fixar no topo"));
   click("Salvar anotação");
@@ -337,7 +297,12 @@ it("abre uma mesa por vez e desliga os dados ao voltar aos cards", () => {
   const historico = vi.fn(ignorar);
   const r = {
     listar: (_uid: string, fn: (mesas: Campanha[]) => void) => {
-      fn([c, segunda, terceira]);
+      fn([
+        c,
+        segunda,
+        terceira,
+        ...["Vale", "Ilha", "Pico"].map((nome) => ({ ...c, id: nome, nome })),
+      ]);
       return () => {};
     },
     perfil: ignorar,
@@ -423,6 +388,9 @@ it("conta apenas alvos da ativação atual na mesa do mestre e preserva a leitur
       ficha("Vera", "mesa", "agora"),
       ficha("Ivo", "mesa", "antes"),
       ficha("Caio", "outra", "agora"),
+      ...["Bia", "Nina", "Lia", "Mila"].map((nome) =>
+        ficha(nome, "mesa", "antes"),
+      ),
     ],
     eventos: [],
     docs: [],
@@ -460,17 +428,18 @@ it("o mestre pode rolar novamente com envio pendente e refazer o envio sem sorte
           falhar = () => reject(Error("Sem rede"));
         }),
     );
-  render(<DadosMestre c={c} docs={[]} rede={{ ...rede, rolar: enviar }} />);
-  click("Rolar em segredo");
-  expect(btn("Rolar em segredo").matches(":disabled")).toBe(false);
+  render(<DadosMestre c={c} rede={{ ...rede, rolar: enviar }} />);
+  click("Rolar dado");
+  click("d6");
+  expect(btn("d6").matches(":disabled")).toBe(false);
   expect(screen.getByText(/^Total /)).toBeTruthy();
-  click("Toda a mesa");
-  click("Rolar para a mesa");
+  click("Toda a mesa vê");
+  click("d8");
   expect(enviar).toHaveBeenCalledTimes(2);
   falhar();
-  await screen.findByRole("button", { name: "Reenviar 1 rolagem" });
-  click("Reenviar 1 rolagem");
+  await screen.findByRole("button", { name: "Não salvou. Tentar de novo" });
+  click("Não salvou. Tentar de novo");
   expect(enviar.mock.calls[2][1]).toEqual(enviar.mock.calls[0][1]);
   expect(enviar.mock.calls[1][1].canal).toBe("grupo");
-  await waitFor(() => expect(screen.queryByText(/Reenviar/)).toBeNull());
+  await waitFor(() => expect(screen.queryByText(/Tentar de novo/)).toBeNull());
 });

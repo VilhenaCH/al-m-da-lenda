@@ -235,7 +235,7 @@ it("preserva o canal e a cápsula ao mudar apenas o tipo, fecha ao trocar a cena
   );
   const a = render(tela(2, "x"));
   click(/^Quem vê/);
-  click(/^Só eu$/);
+  click(/^Só eu vejo$/);
   click(/^Rolagem rápida$/);
   click(/^Luta/);
   const aberta = () =>

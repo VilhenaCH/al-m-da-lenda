@@ -39,13 +39,10 @@ it("mantém volume e estado por conta mesmo com movimento reduzido", () => {
   );
   fireEvent.click(screen.getByRole("button", { name: "Ajustes" }));
   fireEvent.click(screen.getByRole("button", { name: "Reduzido" }));
-  fireEvent.click(screen.getByRole("switch", { name: "Resultados" }));
-  fireEvent.click(screen.getByRole("switch", { name: "PV e PA" }));
-  expect(lerAjustes("a")).toMatchObject({
-    somResultado: false,
-    somPontos: true,
-    somDados: true,
-  });
+  expect(screen.queryByRole("switch", { name: "Resultados" })).toBeNull();
+  expect(
+    screen.getByRole("switch", { name: "Dados 3D" }).hasAttribute("disabled"),
+  ).toBe(true);
   const barra = screen.getByRole("slider");
   fireEvent.change(barra, { target: { value: "26" } });
   const on = screen.getByRole("switch", { name: "Efeitos sonoros" });
@@ -56,9 +53,7 @@ it("mantém volume e estado por conta mesmo com movimento reduzido", () => {
     modo: "reduzido",
   });
   expect(lerAjustes("b")).toMatchObject({ volume: 45, sons: true });
-  expect(
-    screen.getByRole("button", { name: "Testar" }).hasAttribute("disabled"),
-  ).toBe(true);
+  expect(screen.queryByRole("button", { name: "Testar" })).toBeNull();
   fireEvent.click(on);
   expect(lerAjustes("a")).toMatchObject({ volume: 26, sons: true });
 });

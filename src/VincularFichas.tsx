@@ -1,3 +1,4 @@
+import { canais } from "./campanha";
 import { useState } from "react";
 import { Check, LockKeyhole, Plus, Users } from "./Icones";
 import type { Remota } from "./campanha";
@@ -106,11 +107,11 @@ export function VincularFichas({
                 >
                   <button aria-pressed={privada} onClick={() => privar(true)}>
                     <LockKeyhole />
-                    Só eu
+                    {canais.eu}
                   </button>
                   <button aria-pressed={!privada} onClick={() => privar(false)}>
                     <Users />
-                    Toda a mesa
+                    {canais.grupo}
                   </button>
                 </div>
                 <small>

@@ -12,7 +12,8 @@ import {
 import { ExplicarDT, MarcaCondicao } from "../src/MarcaCondicao";
 import { Insignia } from "../src/Insignia";
 import { Vantagens } from "../src/Vantagens";
-import { Reserva, MemoriaMesa } from "../src/Coordenar";
+import { Notas } from "../src/Notas";
+import type { Campanha, Relato, Rede } from "../src/campanha";
 beforeAll(() => {
   HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
@@ -120,45 +121,40 @@ it("preparar um efeito entre fichas não consome recurso", () => {
   expect(alterar).not.toHaveBeenCalled();
 });
 
-it("isola os vínculos, limita a cinco, exige outro integrante por gasto e não grava nas fichas", () => {
-  const fichas = ["Lia", "Ivo", "Tom"].map((nome, i) => ({
-    revisao: 1,
-    dono: String(i),
-    f: { ...f, nome, id: String(i) },
+it("reúne as notas antigas e o acordo de Família sem alterar a ficha", () => {
+  const tipos: Relato["tipo"][] = [
+    "Cenas",
+    "Anotações",
+    "Ameaças",
+    "Criatura",
+    "Dados",
+  ];
+  const docs = tipos.map((tipo, i) => ({
+    tipo,
+    id: String(i),
+    titulo: "Nota " + i,
+    texto: i === 1 ? "Família" : "teste",
+    fixado: i === 1,
+    circulo: 1,
   }));
-  const tela = (ativo = true) => (
-    <MemoriaMesa>{ativo && <Reserva mesa="a" fichas={fichas} />}</MemoriaMesa>
+  const antes = f.adv;
+  const { container } = render(
+    <Notas c={{ id: "a" } as Campanha} docs={docs} rede={{} as Rede} />,
   );
-  const r = render(tela());
-  click(/Reserva de Família/);
-  click(/^Lia$/);
-  click(/^Ivo$/);
-  const selecionar = (label: RegExp, i: number) => {
-    const campo = screen.getByLabelText(label) as HTMLSelectElement;
-    fireEvent.change(campo, { target: { value: campo.options[i].value } });
-  };
-  selecionar(/^Personagem/, 1);
-  for (let i = 0; i < 6; i++) click(/Ganho/);
-  expect(screen.getByText("5 / 5 PA")).toBeTruthy();
-  click(/Registrar gasto/);
-  expect(screen.getByText("5 / 5 PA")).toBeTruthy();
-  selecionar(/Quem concordou/, 1);
-  click(/Registrar gasto/);
-  click(/Registrar gasto/);
-  expect(screen.getByText("4 / 5 PA")).toBeTruthy();
-  expect(screen.getByText(/Lia gastou 1 PA com o acordo de Ivo/)).toBeTruthy();
-  click(/^Tom$/);
-  expect(screen.getByText("0 / 5 PA")).toBeTruthy();
-  click(/^Tom$/);
-  r.rerender(tela(false));
-  r.rerender(tela());
-  click(/Reserva de Família/);
-  expect(screen.getByText("4 / 5 PA")).toBeTruthy();
-  click(/Desfazer no contador/);
-  expect(screen.getByText("5 / 5 PA")).toBeTruthy();
-  expect(fichas.map((r) => r.f.adv)).toEqual([0, 0, 0]);
+  expect(
+    Array.from(
+      container.querySelectorAll(".nota strong"),
+      (x) => x.textContent,
+    ),
+  ).toEqual(["Nota 1", "Nota 0", "Nota 2"]);
+  fireEvent.change(screen.getByLabelText("Buscar nas anotações"), {
+    target: { value: "familia" },
+  });
+  expect(container.querySelectorAll(".nota")).toHaveLength(1);
+  fireEvent.click(screen.getByText("Nota 1"));
+  expect(screen.getByDisplayValue("Família")).toBeTruthy();
+  expect(f.adv).toBe(antes);
 });
-
 import { jogar, efeitoJogada } from "../src/regras/jogada";
 it("a cápsula exibe o efeito real e o oculta em rolagens só do mestre", () => {
   const alvo = {

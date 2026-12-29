@@ -62,7 +62,6 @@
   :is(
     .arte-escolha,
     .gesto-jogada,
-    .saldo-familia,
     .peca:is(:hover, :focus-visible),
     .detalhe-selo:has(.combinar [aria-expanded="true"]) .arte-escolha,
     label:has(input:checked),
@@ -258,16 +257,12 @@
 .estados-presentes,
 .estados-presentes button,
 .conta-dt summary,
-.ver-penalidade,
-.vinculo-familia,
-.operar-reserva,
-.saldo-familia {
+.ver-penalidade {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.estados-presentes,
-.vinculo-familia {
+.estados-presentes {
   flex-wrap: wrap;
   gap: 4px;
 }
@@ -284,11 +279,11 @@
 .estados-presentes .marca-condicao {
   width: 19px;
 }
-dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child {
+dialog:has(.conta-dt, .detalhe-selo) > .row:first-child {
   gap: 5px;
   padding-bottom: 5px;
 }
-dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child h2 {
+dialog:has(.conta-dt, .detalhe-selo) > .row:first-child h2 {
   font-size: clamp(17px, 5vw, 21px);
   margin: 0;
   text-wrap: balance;
@@ -399,8 +394,7 @@ dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child h2 {
 .motivo-insignia {
   color: #ffbc52;
 }
-.combinar label,
-.reserva-familia label {
+.combinar label {
   display: grid;
   gap: 6px;
   margin: 0;
@@ -413,82 +407,12 @@ dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child h2 {
   padding-left: 12px;
   border-left: 2px solid #ffbc52;
 }
-.escudo button.abrir-reserva {
-  margin: 10px 0;
-  gap: 8px;
-  width: 100%;
-  justify-content: flex-start;
-}
-.escudo button.abrir-reserva .insignia {
-  width: 36px;
-  height: auto;
-}
-.reserva-familia {
-  padding-top: 14px;
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  overflow-wrap: anywhere;
-}
-.reserva-familia button {
-  min-height: 44px;
-  white-space: normal;
-  max-width: 100%;
-}
-.reserva-familia select,
 .combinar input {
   width: 100%;
   min-width: 0;
   margin: 0;
 }
-.saldo-familia {
-  gap: 7px;
-}
-.saldo-familia strong {
-  margin-right: auto;
-  font-size: 17px;
-}
-.saldo-familia i {
-  width: 12px;
-  height: 17px;
-  transform: skew(-14deg);
-  background: #44453f;
-}
-.saldo-familia i[data-cheio="true"] {
-  background: #ffbc52;
-}
-.operar-reserva button {
-  flex: 1;
-  padding-inline: 4px;
-}
-
 .site .pulso-envio {
   display: inline-block;
   vertical-align: middle;
-}
-@media (max-width: 360px) {
-  dialog:has(.reserva-familia) {
-    padding: 9px 12px;
-  }
-  .reserva-familia {
-    gap: 9px;
-    padding-top: 9px;
-  }
-  .reserva-familia small {
-    font-size: 12px;
-    line-height: 1.32;
-  }
-}
-.reserva-familia .registro-familia {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.reserva-familia .registro-familia small {
-  flex: 1;
-}
-.reserva-familia .registro-familia button {
-  padding-inline: 8px;
-  font-size: 13px;
 }

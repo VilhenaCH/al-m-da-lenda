@@ -264,19 +264,15 @@
   flex-wrap: wrap;
 }
 .pessoa button,
-.convite button,
-.formula button {
+.convite button {
   min-height: 36px;
   padding: 7px 11px;
   font-size: 12px;
 }
-.pessoa .actions button,
-.formula .actions button {
+.pessoa .actions button {
   color: #ebebe7;
 }
-.convite,
-.formula,
-.total-livre {
+.convite {
   background: #0e0f0d;
   border: 1px solid #3a3931;
   padding: 16px;
@@ -301,61 +297,37 @@
 .nota svg {
   color: #ebebe7;
 }
-.dados-botoes {
+.editar-nota {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.dados-botoes button {
-  font-size: 17px;
-  padding: 10px 0;
-  color: #ebebe7;
-  background: linear-gradient(#2c2c24, #191a16);
-  border-color: #41423e;
-}
-.formula .actions:not(:empty) {
-  margin-top: 12px;
-}
-.formula strong {
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-.formula button svg {
-  width: 14px;
-}
-.visibilidade {
-  margin: 15px 0 0;
-}
-.total-livre {
-  border-top: 2px solid #c3c4be;
-  text-align: center;
-}
-.total-livre strong {
-  display: block;
-  font-size: 23px;
-  margin-top: 12px;
-  color: #ebebe7;
-}
-.total-livre p {
-  font-size: 12px;
-}
-.faces,
-.faces > div {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
-}
-.faces > div {
-  margin-top: 12px;
-  background: #1b1a15;
-  padding: 5px;
+  gap: 14px;
   min-width: 0;
 }
-.faces canvas {
-  width: 74px;
-  height: 74px;
-  display: block;
+.editar-nota label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.editar-nota .fixar-nota {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 10px;
+}
+.editar-nota .fixar-nota input {
+  width: 20px;
+  min-height: 20px;
+  height: 20px;
+  margin: 0;
+}
+.dados-livres {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 14px 0;
+}
+.rolar-livre {
+  width: 100%;
+  margin-bottom: 10px;
 }
 @media (max-width: 1050px) {
   .escudo {
@@ -422,7 +394,7 @@
     grid-column: 2;
     justify-self: start;
   }
-  .dados-botoes button {
+  .dados-livres button {
     font-size: 14px;
   }
   .escudo .par button {

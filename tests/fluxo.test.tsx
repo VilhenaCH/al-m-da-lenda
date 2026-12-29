@@ -95,7 +95,7 @@ it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volt
   const lista = within(screen.getByRole("dialog", { name: "Minhas fichas" }));
   expect(lista.queryByText("Rascunho")).toBeNull();
   expect(lista.queryByText("Elisa")).toBeNull();
-  expect(botao(/^Só eu$/).getAttribute("aria-pressed")).toBe("true");
+  expect(botao(/^Só eu vejo$/).getAttribute("aria-pressed")).toBe("true");
   expect((botao(/^Adicionar à campanha$/) as HTMLButtonElement).disabled).toBe(
     true,
   );
@@ -124,7 +124,7 @@ it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volt
   clicar(/^Adicionar ficha$/);
   expect(within(screen.getByRole("dialog")).queryByText("Lia")).toBeNull();
   clicar(/^Rita · Nerdola$/);
-  clicar(/^Toda a mesa$/);
+  clicar(/^Toda a mesa vê$/);
   clicar(/^Adicionar à campanha \(1\)$/);
   await waitFor(
     () =>
@@ -155,12 +155,9 @@ it("pesquisa sem acentos e permite confirmar os dois treinos fixos", async () =>
   fireEvent.click(
     await screen.findByRole("button", { name: "Criar sobrevivente" }),
   );
-  await screen.findByLabelText("Buscar origem");
-  fireEvent.change(screen.getByLabelText("Buscar origem"), {
-    target: { value: "conspiracao" },
-  });
+  await screen.findByText("Trambiqueiro");
+  expect(screen.queryByLabelText("Buscar origem")).toBeNull();
   expect(botao(/Teórico/)).toBeTruthy();
-  clicar(/Limpar busca/);
   clicar(/Trambiqueiro/);
   clicar(/Confirmar origem/);
   expect((botao(/Continuar/) as HTMLButtonElement).disabled).toBe(false);
@@ -170,7 +167,7 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   fireEvent.click(
     await screen.findByRole("button", { name: "Criar sobrevivente" }),
   );
-  await screen.findByLabelText("Buscar origem");
+  await screen.findByText("Trambiqueiro");
   clicar(/Nerdola/);
   clicar(/Investigação d6/);
   clicar(/Confirmar origem/);
@@ -223,7 +220,8 @@ it("finaliza uma ficha, resolve uma falha, verifica recursos e separa o históri
   ).toBeNull();
   expect(screen.queryByText(/Histórico da mesa/)).toBeNull();
   clicar(/^Sobreviventes$/);
-  expect(botao(/24\/24 PV/)).toBeTruthy();
+  expect(botao(/^Lia · Nerdola/)).toBeTruthy();
+  expect(screen.queryByText(/24\/24 PV/)).toBeNull();
 }, 15000);
 it("exige autenticação antes de exibir as fichas e explica o bloqueio do popup", async () => {
   const entrar = vi.fn().mockRejectedValue({ code: "auth/popup-blocked" });
@@ -252,11 +250,11 @@ it("envia a última edição do rascunho à conta conectada", async () => {
   fireEvent.click(
     await screen.findByRole("button", { name: "Criar sobrevivente" }),
   );
-  await screen.findByLabelText("Buscar origem");
+  await screen.findByText("Trambiqueiro");
   clicar(/Trambiqueiro/);
   clicar(/Confirmar origem/);
   clicar(/Menu da conta/);
-  await screen.findByText("Na nuvem", {}, { timeout: 2500 });
+  await waitFor(() => expect(gravar).toHaveBeenCalled(), { timeout: 2500 });
   expect(gravar).toHaveBeenCalledWith(
     "dono",
     expect.objectContaining({ origem: "Trambiqueiro", escolha: "Crime" }),
@@ -267,8 +265,7 @@ it("pausa e retoma a paisagem sem perder a criação em andamento", async () => 
   fireEvent.click(
     await screen.findByRole("button", { name: "Criar sobrevivente" }),
   );
-  const busca = await screen.findByLabelText("Buscar origem");
-  fireEvent.change(busca, { target: { value: "nerdola" } });
+  const origem = await screen.findByText("Nerdola");
   expect(container.querySelector("header .corvo")).toBeTruthy();
   clicar(/^Ajustes$/);
   expect(screen.queryByText(/Quem vê/)).toBeNull();
@@ -277,9 +274,9 @@ it("pausa e retoma a paisagem sem perder a criação em andamento", async () => 
   clicar(/^Completo$/);
   clicar(/^Concluir$/);
   expect(container.querySelector(".hero.pausada")).toBeNull();
-  expect(screen.getByDisplayValue("nerdola")).toBe(busca);
+  expect(screen.getByText("Nerdola")).toBe(origem);
 });
-it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", async () => {
+it("omite traços no cartão e confirma a exclusão só da ficha escolhida", async () => {
   const x: Ficha = {
     ...nova(),
     nome: "Rui",
@@ -293,7 +290,8 @@ it("destaca traços no cartão e confirma a exclusão só da ficha escolhida", a
   render(
     <App nuvem={{ ...conta, ler: async () => [x, nova()], excluirFicha }} />,
   );
-  await screen.findByText("Leal");
+  await screen.findByText("Rui");
+  expect(screen.queryByText("Leal")).toBeNull();
   expect(screen.queryByText(/3\/5 PA/)).toBeNull();
   clicar(/^Ações de Rui$/);
   clicar(/^Excluir Rui$/);
@@ -375,15 +373,29 @@ it("mantém busca, modo de exibição e acesso aos PV ao abrir e voltar da ficha
     origem: "Militar",
     pv: 12,
   };
-  render(<App nuvem={{ ...conta, ler: async () => [f, nova()] }} />);
+  render(
+    <App
+      nuvem={{
+        ...conta,
+        ler: async () => [
+          f,
+          nova(),
+          ...Array.from({ length: 4 }, (_, i) => ({
+            ...nova(),
+            nome: "Extra " + i,
+          })),
+        ],
+      }}
+    />,
+  );
   const buscar = await screen.findByLabelText("Filtrar fichas");
   fireEvent.change(buscar, { target: { value: "agata" } });
   clicar(/^Ver em lista$/);
   expect(screen.queryByText("Sem nome")).toBeNull();
-  clicar(/^Ágata · Militar · 12\//);
+  clicar(/^Ágata · Militar/);
   clicar(/^Fichas$/);
   expect(botao(/^Ver em lista$/).getAttribute("aria-pressed")).toBe("true");
-  expect(document.activeElement).toBe(botao(/^Ágata · Militar · 12\//));
+  expect(document.activeElement).toBe(botao(/^Ágata · Militar/));
   expect(screen.getByDisplayValue("agata")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Filtrar fichas"), {
     target: { value: "inexistente" },
@@ -442,9 +454,11 @@ it("filtra e pluraliza fichas e rascunhos separadamente", async () => {
     { ...nova(), pronta: true, nome: "Eva", origem: "Nerdola" },
     nova(),
     nova(),
+    nova(),
+    nova(),
   ];
   render(<App nuvem={{ ...conta, ler: async () => fichas }} />);
-  expect(await screen.findByText("2 fichas · 2 rascunhos")).toBeTruthy();
+  expect(await screen.findByText("2 fichas · 4 rascunhos")).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Filtrar fichas"), {
     target: { value: "Lia" },
   });
@@ -557,11 +571,11 @@ it("aceita novas jogadas durante a gravação e preserva canais, ordem e identid
   receber([primeiro]);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
   clicar(/^Quem vê/);
-  clicar(/^Só o mestre$/);
+  clicar(/^Só o mestre vê$/);
   clicar(/^Amparo ·/);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
   clicar(/^Quem vê/);
-  clicar(/^Só eu$/);
+  clicar(/^Só eu vejo$/);
   clicar(/^Crime ·/);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(2);
   expect(gravar).toHaveBeenCalledTimes(1);

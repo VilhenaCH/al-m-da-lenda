@@ -52,10 +52,10 @@ export type Campanha = {
   circulo: number;
 };
 export const canais = {
-  grupo: "Toda a mesa",
-  dupla: "Eu e o mestre",
-  eu: "Só eu",
-  mestre: "Só o mestre",
+  grupo: "Toda a mesa vê",
+  dupla: "Eu e o mestre vemos",
+  eu: "Só eu vejo",
+  mestre: "Só o mestre vê",
 };
 export type Canal = keyof typeof canais;
 export type Evento = {
@@ -83,7 +83,6 @@ export type Relato = {
   fixado?: boolean;
   atualizado?: number;
   pasta?: string;
-  formula?: import("./regras/livre").Formula;
   titulo: string;
   texto: string;
   circulo: number;

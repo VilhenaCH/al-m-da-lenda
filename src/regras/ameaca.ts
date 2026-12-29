@@ -145,7 +145,7 @@ export function acionar(
 }
 export function testeAmeaca(a: Frente, resistir = false, rng?: Sorteio) {
   const dados = resistir ? [a.resistencia] : a.dados;
-  const r = rolagemLivre({ dados, bonus: 0, dt: null, explodir: true }, rng);
+  const r = rolagemLivre(dados, true, rng);
   const dano =
     Math.max(...r.linhas.map((l) => l.reduce((n, v) => n + v.valor, 0))) +
     a.bonus;

@@ -12,20 +12,16 @@ export function Notas({
   docs: Relato[];
 }) {
   const [q, buscar] = useState(""),
-    [pasta, filtrar] = useState(""),
     [r, editar] = useState<Relato>(),
     [apagar, confirmar] = useState(false),
     [erro, aviso] = useState(""),
     [ocupado, travar] = useState(false);
-  const todas = docs.filter((x) => x.tipo === "Anotações");
-  const pastas = Array.from(new Set(todas.map((x) => x.pasta || "Geral"))).sort(
-    (a, b) => a.localeCompare(b),
-  );
+  const todas = docs.filter((x) => x.tipo !== "Criatura" && x.tipo !== "Dados");
+  const etiqueta = (x: Relato) =>
+    x.pasta ?? (x.tipo === "Anotações" ? "" : x.tipo);
   const lista = todas
-    .filter(
-      (x) =>
-        (!pasta || pasta === (x.pasta || "Geral")) &&
-        normal(x.titulo + " " + x.texto + " " + x.pasta).includes(normal(q)),
+    .filter((x) =>
+      normal([x.titulo, x.texto, etiqueta(x)].join(" ")).includes(normal(q)),
     )
     .sort(
       (a, b) =>
@@ -47,10 +43,10 @@ export function Notas({
         await rede.registrar(c, {
           ...r,
           titulo: r.titulo.trim(),
-          pasta: r.pasta?.trim() || "Geral",
+          pasta: etiqueta(r).trim(),
           atualizado: Date.now(),
         });
-      filtrar("");
+
       buscar("");
       abrir();
     } catch {
@@ -76,7 +72,7 @@ export function Notas({
             titulo: "",
             texto: "",
             circulo: c.circulo,
-            pasta,
+            pasta: "",
           })
         }
       >
@@ -86,30 +82,21 @@ export function Notas({
       {todas.length > 0 && (
         <>
           <Campo titulo="Buscar nas anotações" valor={q} set={buscar} />
-          <label>
-            Filtrar por pasta
-            <select value={pasta} onChange={(e) => filtrar(e.target.value)}>
-              <option value="">Todas as pastas</option>
-              {pastas.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </label>
         </>
       )}
-      {!lista.length && (
-        <p>
-          {todas.length
-            ? "Nenhuma anotação encontrada."
-            : "Guarde pistas, segredos e planos da próxima sessão."}
-        </p>
-      )}
+      {!lista.length && q && <p>Nenhuma anotação encontrada.</p>}
       {lista.map((x) => (
         <button key={x.id} className="nota line" onClick={() => abrir(x)}>
           <span>
             <small>
-              {x.pasta || "Geral"} ·{" "}
-              {new Date(x.atualizado || 0).toLocaleDateString("pt-BR")}
+              {[
+                etiqueta(x),
+                x.atualizado
+                  ? new Date(x.atualizado).toLocaleDateString("pt-BR")
+                  : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </small>
             <strong>{x.titulo}</strong>
             <small>{x.texto.slice(0, 100)}</small>
@@ -124,7 +111,7 @@ export function Notas({
             if (!ocupado) abrir();
           }}
         >
-          <fieldset disabled={ocupado}>
+          <fieldset className="editar-nota" disabled={ocupado}>
             {apagar ? (
               <>
                 <p>A anotação “{r.titulo}” será excluída da campanha.</p>
@@ -142,28 +129,18 @@ export function Notas({
                   valor={r.titulo}
                   set={(titulo) => editar({ ...r, titulo })}
                 />
-                <label>
-                  Pasta
-                  <input
-                    maxLength={60}
-                    list="pastas"
-                    value={r.pasta || ""}
-                    placeholder="Geral"
-                    onChange={(e) => editar({ ...r, pasta: e.target.value })}
-                  />
-                </label>
-                <datalist id="pastas">
-                  {pastas.map((p) => (
-                    <option key={p} value={p} />
-                  ))}
-                </datalist>
+                <Campo
+                  titulo="Etiqueta"
+                  valor={etiqueta(r)}
+                  set={(pasta) => editar({ ...r, pasta })}
+                />
                 <Campo
                   longo
                   titulo="Conteúdo"
                   valor={r.texto}
                   set={(texto) => editar({ ...r, texto })}
                 />
-                <label>
+                <label className="fixar-nota">
                   <input
                     type="checkbox"
                     checked={!!r.fixado}

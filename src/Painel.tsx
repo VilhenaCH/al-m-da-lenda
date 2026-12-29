@@ -1,6 +1,6 @@
 import { Iniciativa } from "./Iniciativa";
 import { Swords } from "./Icones";
-import { Reserva } from "./Coordenar";
+
 import { Menu } from "./Menu";
 import { Ellipsis } from "./Icones";
 import { useCena } from "./Cinematica";
@@ -19,7 +19,7 @@ import { Cena } from "./Paisagem";
 import { Foto, Avatar, imagemSegura } from "./Fotos";
 import { DadosMestre } from "./DadosMestre";
 import { Notas } from "./Notas";
-import { Shield, BookOpen, Dices, NotebookPen, Contact, Radio } from "./Icones";
+import { Shield, NotebookPen, Contact, Radio } from "./Icones";
 import { Campo, Janela, normal } from "./ui";
 import type { useRede } from "./useRede";
 import { Historico } from "./Mesa";
@@ -28,116 +28,6 @@ import { maxPV } from "./regras/ficha";
 import { Copy, Plus, LockKeyhole, Users } from "./Icones";
 import { Sessao } from "./EscudoCena";
 import { CartaoCampanha, circulos } from "./CartaoCampanha";
-function Caderno({
-  c,
-  rede,
-  docs,
-  executar,
-}: {
-  c: Campanha;
-  rede: Rede;
-  docs: Relato[];
-  executar: (t: () => Promise<void>) => void;
-}) {
-  const [tipo, trocar] = useState<Relato["tipo"]>("Ameaças"),
-    [r, editar] = useState<Relato>(),
-    [filtro, filtrar] = useState(c.circulo);
-  const abas = ["Ameaças", "Cenas", "Combates", "Relatórios"] as const;
-  const lista = docs.filter(
-    (x) => x.tipo === tipo && (!filtro || x.circulo === filtro),
-  );
-  return (
-    <section className="caderno">
-      <h3>Caderno do mestre</h3>
-      <div className="actions">
-        {abas.map((t) => (
-          <button key={t} aria-pressed={tipo === t} onClick={() => trocar(t)}>
-            {t}
-          </button>
-        ))}
-      </div>
-      <label>
-        Filtrar por círculo
-        <select value={filtro} onChange={(e) => filtrar(+e.target.value)}>
-          <option value={0}>Todos</option>
-          {circulos.map((v, i) => (
-            <option key={v} value={i + 1}>
-              {v}
-            </option>
-          ))}
-        </select>
-      </label>
-      {lista.map((x) => (
-        <button className="line" key={x.id} onClick={() => editar(x)}>
-          {x.titulo} · {circulos[x.circulo - 1]}
-        </button>
-      ))}
-      {!lista.length && <p>Nenhum registro neste filtro.</p>}
-      <button
-        className="wide"
-        onClick={() =>
-          editar({
-            tipo,
-            id: crypto.randomUUID(),
-            titulo: "",
-            texto: "",
-            circulo: filtro || c.circulo,
-          })
-        }
-      >
-        <Plus />
-        Novo registro
-      </button>
-      {r && (
-        <Janela titulo={tipo} fechar={() => editar(undefined)}>
-          <Campo
-            titulo="Título"
-            valor={r.titulo}
-            set={(titulo) => editar({ ...r, titulo })}
-          />
-          <label>
-            Círculo
-            <select
-              value={r.circulo}
-              onChange={(e) => editar({ ...r, circulo: +e.target.value })}
-            >
-              {circulos.map((v, i) => (
-                <option key={v} value={i + 1}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Campo
-            longo
-            titulo={
-              tipo === "Ameaças"
-                ? "Descrição, atributos e ataques"
-                : tipo === "Combates"
-                  ? "Iniciativa, rodadas e participantes"
-                  : "Anotações privadas"
-            }
-            valor={r.texto}
-            set={(texto) => editar({ ...r, texto })}
-          />
-          <button
-            className="wide primary"
-            disabled={!r.titulo.trim()}
-            onClick={() =>
-              executar(async () => {
-                await rede.registrar(c, r);
-                filtrar(r.circulo);
-                editar(undefined);
-              })
-            }
-          >
-            Salvar registro
-          </button>
-        </Janela>
-      )}
-    </section>
-  );
-}
 export function Painel({
   estado,
   rede,
@@ -185,8 +75,8 @@ export function Painel({
     (c?.id ?? "") + ":" + aba + ":" + gm,
   );
   const emEdicao = mesas.find((m) => m.id === config && m.mestre === uid);
-  const opcoes = mesas.filter((m) =>
-    normal(m.nome).includes(normal(consulta.trim())),
+  const opcoes = mesas.filter(
+    (m) => mesas.length < 6 || normal(m.nome).includes(normal(consulta.trim())),
   );
   function mudarMesa(id: string) {
     window.scrollTo(0, 0);
@@ -203,14 +93,16 @@ export function Painel({
     gm && c?.cena?.pavor
       ? fichas.filter((r) => emCena(r.f, c).pavor).length
       : 0;
-  const visiveis = fichas.filter((r) =>
-    normal(
-      r.f.nome +
-        " " +
-        r.f.jogador +
-        " " +
-        (perfis.find((p) => p.id === r.dono)?.nome || ""),
-    ).includes(normal(filtro)),
+  const visiveis = fichas.filter(
+    (r) =>
+      fichas.length < 6 ||
+      normal(
+        r.f.nome +
+          " " +
+          r.f.jogador +
+          " " +
+          (perfis.find((p) => p.id === r.dono)?.nome || ""),
+      ).includes(normal(filtro)),
   );
   async function executar(t: () => Promise<void>) {
     if (ocupado) return;
@@ -263,9 +155,7 @@ export function Painel({
     ["Fichas", Contact],
     ["Participantes", Users],
     ["Iniciativa", Swords],
-    ["Dados", Dices],
     ["Anotações", NotebookPen],
-    ["Caderno", BookOpen],
   ] as const;
   return (
     <div
@@ -314,12 +204,14 @@ export function Painel({
       {msg && <p role="status">{msg}</p>}
       {rede && !c && mesas.length > 0 && (
         <>
-          <Busca
-            nome="Buscar campanha"
-            dica="Buscar por nome da campanha"
-            valor={consulta}
-            mudar={pesquisar}
-          />
+          {mesas.length >= 6 && (
+            <Busca
+              nome="Buscar campanha"
+              dica="Buscar por nome da campanha"
+              valor={consulta}
+              mudar={pesquisar}
+            />
+          )}
           <Grade classe="grid campanhas">
             {opcoes.map((m, i) => (
               <CartaoCampanha
@@ -357,7 +249,7 @@ export function Painel({
         <ConfirmarExclusao
           titulo="Excluir campanha?"
           nome={excluir.nome}
-          detalhe="A campanha será encerrada. O convite, a capa, o histórico da mesa, as anotações e o caderno serão apagados permanentemente. As fichas e os históricos pessoais permanecem nas contas dos jogadores."
+          detalhe="A campanha será encerrada. O convite, a capa, o histórico da mesa, as anotações serão apagados permanentemente. As fichas e os históricos pessoais permanecem nas contas dos jogadores."
           fechar={() => apagar(undefined)}
           excluir={async () => {
             await rede.excluirCampanha(excluir);
@@ -406,6 +298,7 @@ export function Painel({
               <h3>
                 <Radio /> Rolagens ao vivo
               </h3>
+              {gm && <DadosMestre key={c.id} {...{ c, rede }} />}
               <Historico
                 key={c.id}
                 dados={[]}
@@ -414,7 +307,7 @@ export function Painel({
             </article>
             <article className="operacoes">
               <div ref={abasRef} className="abas-mesa">
-                {abas.slice(0, gm ? 6 : 3).map(([t, I], i) => (
+                {abas.slice(0, gm ? 4 : 3).map(([t, I], i) => (
                   <button
                     key={t}
                     aria-pressed={i === aba}
@@ -455,7 +348,7 @@ export function Painel({
                         />
                       )}
                     </div>
-                    {gm && <Reserva key={c.id} mesa={c.id} fichas={fichas} />}
+
                     {!fichas.length ? (
                       <p>
                         {gm
@@ -464,12 +357,14 @@ export function Painel({
                       </p>
                     ) : (
                       <>
-                        <Busca
-                          nome="Buscar na campanha"
-                          dica="Buscar sobrevivente ou jogador"
-                          valor={filtro}
-                          mudar={buscar}
-                        />
+                        {fichas.length >= 6 && (
+                          <Busca
+                            nome="Buscar na campanha"
+                            dica="Buscar sobrevivente ou jogador"
+                            valor={filtro}
+                            mudar={buscar}
+                          />
+                        )}
                         {!visiveis.length && (
                           <p role="status">Nenhum sobrevivente encontrado.</p>
                         )}
@@ -569,20 +464,12 @@ export function Painel({
                   />
                 )}
 
-                {gm && aba === 3 && <DadosMestre {...{ c, rede, docs }} />}
-                {gm && aba === 4 && <Notas {...{ c, rede, docs }} />}
-                {gm && aba === 5 && (
-                  <Caderno key={c.id} {...{ c, rede, docs, executar }} />
-                )}
+                {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
               </ConteudoAba>
             </article>
           </div>
         </>
       )}
-      <details>
-        <summary>Em breve</summary>
-        <p>Mapas de investigação.</p>
-      </details>
     </div>
   );
 }

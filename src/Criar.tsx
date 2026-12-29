@@ -15,7 +15,6 @@ import {
   Check,
   ChevronRight,
   LockKeyhole,
-  Search,
   X,
 } from "./Icones";
 import {
@@ -38,15 +37,7 @@ import {
   maxPV,
   treino,
 } from "./regras/ficha";
-import {
-  campos,
-  chaves,
-  Janela,
-  normal,
-  Perfil,
-  Simbolo,
-  type Editor,
-} from "./ui";
+import { campos, chaves, Janela, Perfil, Simbolo, type Editor } from "./ui";
 const passos = [
   "Origem",
   "Atributos",
@@ -71,37 +62,13 @@ const dicas = [
   "Informe o nome e escolha uma Vantagem.",
 ];
 function Escolha({ f, alterar }: Editor) {
-  const [q, buscar] = useState(""),
-    [o, ver] = useState<Origem>(),
+  const [o, ver] = useState<Origem>(),
     [s, marcar] = useState<Habilidade>();
-  const filtradas = origens.filter((x) =>
-    normal([x.name, x.power, x.fixed, ...x.options].join(" ")).includes(
-      normal(q.trim()),
-    ),
-  );
   return (
     <>
-      <div className="row heading">
-        <h2>
-          {titulos[0]} <small>{filtradas.length} / 15</small>
-        </h2>
-        <div className="search">
-          <Search />
-          <input
-            aria-label="Buscar origem"
-            placeholder="Buscar origem ou treino"
-            value={q}
-            onChange={(e) => buscar(e.target.value)}
-          />
-          {q && (
-            <button aria-label="Limpar busca" onClick={() => buscar("")}>
-              <X />
-            </button>
-          )}
-        </div>
-      </div>
+      <h2 className="heading">{titulos[0]}</h2>
       <Grade classe="grid origens">
-        {filtradas.map((x) => {
+        {origens.map((x) => {
           const ativo = f.origem === x.name;
           return (
             <button
@@ -136,9 +103,7 @@ function Escolha({ f, alterar }: Editor) {
           );
         })}
       </Grade>
-      {!filtradas.length && (
-        <p>Nenhum resultado. Tente outro nome ou treino.</p>
-      )}
+
       {o && (
         <Janela titulo={o.name} fechar={() => ver(undefined)}>
           <PoderCriacao o={o} />
@@ -177,7 +142,6 @@ function Escolha({ f, alterar }: Editor) {
             onClick={() => {
               alterar(escolher(f, o, s!));
               ver(undefined);
-              buscar("");
             }}
           >
             Confirmar origem <Check />

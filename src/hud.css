@@ -5,7 +5,7 @@
   --carvao: #211c14;
 }
 .site .numero-sessao,
-.site .dados-botoes svg,
+.site .dados-livres svg,
 .site .icon svg,
 .site .slot svg,
 .site .icone-atributo,
@@ -13,11 +13,11 @@
 .site .escudo .gerenciar svg {
   color: var(--ambar);
 }
-.site .dados-botoes button {
+.site .dados-livres button {
   flex-direction: column;
   gap: 4px;
 }
-.site .dados-botoes svg {
+.site .dados-livres svg {
   width: 24px;
   height: 24px;
 }
@@ -96,10 +96,10 @@
   .site textarea {
     font-size: 16px;
   }
-  .site .dados-botoes {
+  .site .dados-livres {
     gap: 4px;
   }
-  .site .dados-botoes button {
+  .site .dados-livres button {
     min-width: 0;
   }
 }

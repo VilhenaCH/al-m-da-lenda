@@ -572,7 +572,7 @@ it("rola no toque, conserva DT e público e aplica PA sem sortear de novo", () =
   expect(canal.textContent).toContain("Eu e o mestre");
   fireEvent.change(dt, { target: { value: "3" } });
   fireEvent.click(canal);
-  click(/^Só eu$/);
+  click(/^Só eu vejo$/);
   const rng = vi.spyOn(Math, "random").mockReturnValue(0);
   click(/^Luta/);
   const janela = within(
@@ -596,7 +596,7 @@ it("exige novo turno após Bazinga! e não repete uma divulgação pública de f
   click(/^Rolagem rápida$/);
   const canal = button(/^Quem vê/);
   fireEvent.click(canal);
-  click(/^Toda a mesa$/);
+  click(/^Toda a mesa vê$/);
   fireEvent.click(screen.getByText(/Opções do teste/));
   expect(screen.getByText(/livro ou manual/)).toBeTruthy();
   fireEvent.change(screen.getByLabelText("Bazinga!"), {

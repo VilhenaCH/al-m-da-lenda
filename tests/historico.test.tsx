@@ -3,7 +3,6 @@ import { afterEach, expect, it } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { Historico } from "../src/Mesa";
 import { lerRolagem } from "../src/regras/historico";
-import { rolagemLivre } from "../src/regras/livre";
 import type { Evento } from "../src/campanha";
 
 afterEach(cleanup);
@@ -102,10 +101,7 @@ it("preserva a referência da rerrolagem e exibe atributo sem DT", () => {
   expect(r.dados[0].faces).toHaveLength(2);
 });
 it("exibe dados livres do mestre com modificador e título e sem DT", () => {
-  const { texto } = rolagemLivre(
-    { dados: [4, 6], dt: null, bonus: -5, explodir: false },
-    () => 1,
-  );
+  const texto = "1d4 + 1d6 − 5 · d4 [1] + d6 [1] · Total -3";
   const r = lerRolagem("Vento · norte · " + texto, true);
   expect(r).toMatchObject({
     titulo: "Vento · norte",
@@ -115,11 +111,7 @@ it("exibe dados livres do mestre com modificador e título e sem DT", () => {
   expect(r.dados).toHaveLength(2);
   expect(r.resultado).toBeUndefined();
   expect(
-    lerRolagem(
-      rolagemLivre({ dados: [6], dt: 3, bonus: 0, explodir: false }, () => 1)
-        .texto,
-      true,
-    ),
+    lerRolagem("1d6 · d6 [1] · Total 1 · DT 3 · Falha", true),
   ).toMatchObject({
     titulo: "Rolagem livre",
     total: "1",

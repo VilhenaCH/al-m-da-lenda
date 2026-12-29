@@ -577,9 +577,6 @@ button.teste-isolado {
   }
 }
 
-.canal-curto {
-  display: none;
-}
 .controle-testes {
   align-self: start;
   background: var(--painel);
@@ -669,12 +666,14 @@ button.teste-isolado {
   }
 }
 @media (max-width: 440px), (min-width: 1021px) and (max-width: 1269px) {
-  .controle-testes .gatilho .canal-extenso,
   .controle-testes .gatilho svg:last-child {
     display: none;
   }
-  .controle-testes .gatilho .canal-curto {
-    display: inline;
+  .controle-testes .gatilho span {
+    white-space: normal;
+    line-height: 1.15;
+    font-size: 12px;
+    text-wrap: balance;
   }
   .controle-testes .faixa-teste .gatilho,
   .controle-testes .topo-habilidades button {
