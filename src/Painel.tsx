@@ -128,9 +128,7 @@ export function Painel({
       try {
         await rede?.publicarPerfil(id, uid, jogador);
       } catch {
-        aviso(
-          "Você entrou na campanha, mas o perfil não sincronizou. Salve seu perfil novamente.",
-        );
+        aviso("Você entrou na campanha. Tente salvar seu perfil de novo.");
       }
     }
   }
@@ -551,9 +549,7 @@ export function Configuracao({
               else await rede.configurar(c, nome.trim(), capa, circulo);
               fechar();
             } catch {
-              aviso(
-                "Não foi possível salvar. Verifique a conexão e as regras do Firestore.",
-              );
+              aviso("Não salvou. Verifique a conexão e tente de novo.");
             } finally {
               salvando(false);
             }
@@ -596,10 +592,12 @@ function Participantes({
     meus(id)[0]?.f.jogador ||
     "Jogador " + (1 + [...c.membros, ...c.bloqueados].indexOf(id));
   const bloqueado = c.bloqueados.includes(alvo);
-  const lista = c.membros.filter((id) =>
-    normal([nome(id), ...meus(id).map((r) => r.f.nome)].join(" ")).includes(
-      normal(q),
-    ),
+  const lista = c.membros.filter(
+    (id) =>
+      c.membros.length < 6 ||
+      normal([nome(id), ...meus(id).map((r) => r.f.nome)].join(" ")).includes(
+        normal(q),
+      ),
   );
   return (
     <section className="participantes">
@@ -637,14 +635,16 @@ function Participantes({
         </div>
       )}
       {erroPerfil && (
-        <small>Perfis indisponíveis. Confira as regras do Firestore.</small>
+        <small>Perfis indisponíveis. Tente de novo mais tarde.</small>
       )}
       {msg && <p role="status">{msg}</p>}
-      <Campo
-        titulo="Buscar participante ou personagem"
-        valor={q}
-        set={buscar}
-      />
+      {c.membros.length >= 6 && (
+        <Campo
+          titulo="Buscar participante ou personagem"
+          valor={q}
+          set={buscar}
+        />
+      )}
       {!lista.length && <p>Nenhum participante encontrado.</p>}
       {lista.map((id) => (
         <div className="pessoa" key={id}>

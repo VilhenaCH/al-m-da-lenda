@@ -92,7 +92,7 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                 <p>{traumas.find((t) => t.nome === nome)?.texto ?? nome}</p>
                 {ctrl.dona && !ts[i].perdida && !f.superados?.includes(i) && (
                   <>
-                    <p>Uma ação principal · Garra pura contra DT 9.</p>
+                    <small>1 ação principal</small>
                     <AjudaTrauma ajuda={ajuda} mudar={ajudar} />
                     <Publico ctrl={ctrl} />
                     <button
@@ -123,7 +123,6 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
                 </strong>
                 {info && (
                   <>
-                    {info.proposta && <small>Habilidade proposta</small>}
                     <div className="arte-escolha">
                       <Insignia
                         nome={nome}

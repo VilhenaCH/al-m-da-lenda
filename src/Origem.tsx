@@ -82,7 +82,6 @@ export function RegraOrigem({
           <Texto texto={o.abertura} />
         </div>
       )}
-      <h4>{o.power}</h4>
       <Texto texto={o.effect} />
     </div>
   );

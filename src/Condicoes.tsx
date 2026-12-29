@@ -1,3 +1,4 @@
+import { Ajuda } from "./Regras";
 import { MarcaCondicao } from "./MarcaCondicao";
 import { Insignia } from "./Insignia";
 import { useState } from "react";
@@ -242,10 +243,7 @@ export function Condicoes({
               ))}
               {!filtradas.length && <p>Nenhuma condição encontrada.</p>}
             </div>
-            <small>
-              Apenas a maior penalidade altera a DT. Confirme com a mesa o fim
-              de cada efeito de turno e a aplicação de dano.
-            </small>
+            <Ajuda assunto="Vantagens e condições" />
           </div>
         </Janela>
       )}

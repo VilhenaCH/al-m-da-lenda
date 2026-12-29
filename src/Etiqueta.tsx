@@ -54,6 +54,9 @@ export function Etiqueta({
       <span ref={realce} aria-hidden="true" className="realce" />
       <Insignia nome={f.tracos[i]} grau={g} saldo={saldo} />
       <span>{f.tracos[i]}</span>
+      <small className="saldo-traco">
+        {saldo}/{g}
+      </small>
     </motion.button>
   );
 }

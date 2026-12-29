@@ -389,10 +389,7 @@ function Detalhe({
       <p>{v.texto}</p>{" "}
       {f.pronta && (mestre || dona) && <Combinar nome={v.nome} f={f} />}
       {nome === "Família" && (
-        <small>
-          Combine o saldo e o gasto com o grupo. Os PA nas fichas continuam
-          individuais.
-        </small>
+        <small>O mestre pode fixar o acordo em Anotações.</small>
       )}
       {nome === "Até Quebrar" &&
         f.itens

@@ -139,7 +139,8 @@ export function BarraCena({
       </fieldset>
       {ocupado && (
         <small role="status">
-          <SinalEnvio /> Salvando cena…
+          <SinalEnvio />
+          <span className="apenas-leitor">Salvando…</span>
         </small>
       )}
       {erro && !proxima && <p role="alert">{erro}</p>}

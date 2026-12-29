@@ -160,6 +160,7 @@ export function Pontos({ tipo, nome, n, max, set }: Props) {
               type="button"
               key={numero}
               aria-label={numero + " " + sigla}
+              aria-description={dica}
               title={dica}
               aria-pressed={numero <= n}
               tabIndex={numero === Math.max(n, 1) ? 0 : -1}

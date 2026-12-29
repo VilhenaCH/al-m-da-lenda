@@ -76,13 +76,7 @@ export function Catalogo({
                   <strong>{t.nome}</strong>
                   {ocupado || selecionado === t.nome ? <Check /> : <Plus />}
                 </span>
-                <small>
-                  {"categoria" in t
-                    ? t.categoria
-                    : t.proposta
-                      ? "Habilidade proposta"
-                      : "Confirmado"}
-                </small>
+                {"categoria" in t && <small>{t.categoria}</small>}
                 <span>{t.texto}</span>
               </button>
             );
@@ -184,10 +178,6 @@ export function EscolhaTracos({ f, alterar }: Editor) {
       </div>
       {cinco && (
         <>
-          <p>
-            O trauma pode se manifestar na primeira cena e conta para o limite
-            de quatro.
-          </p>
           <button className="wide" onClick={() => abrir("trauma")}>
             {inicial || "Escolher trauma"}
             <ChevronDown />
@@ -195,10 +185,7 @@ export function EscolhaTracos({ f, alterar }: Editor) {
         </>
       )}
       <Graus {...{ f, alterar }} trocar={abrir} />
-      <p>
-        O grau indica quantas vezes você pode ativar o traço na cena e qual dado
-        pedir ao mestre.
-      </p>
+
       {alvo === "reduzir" ? (
         <Janela
           titulo="Voltar a quatro traços?"

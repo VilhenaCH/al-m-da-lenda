@@ -139,7 +139,7 @@ it("apresenta pausas, consumo isolado e mantém legíveis descrições antigas",
 });
 it("não anuncia sucesso ao registrar uma jogada sem efeito na virada", () => {
   const r = lerRolagem("Sem efeito · A cena ou o Pavor mudou · " + e.texto);
-  expect(r.titulo).toContain("Sem efeito");
+  expect(r.titulo).toContain("Custo não aplicado");
   expect(r.resultado).toBeUndefined();
   expect(r.notas).toContain(e.texto.slice(10));
   expect(r.notas.join(" ")).not.toContain("#ff0011");

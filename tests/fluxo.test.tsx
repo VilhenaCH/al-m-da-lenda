@@ -357,7 +357,11 @@ it("descarta o custo de uma jogada atrasada e libera a próxima tentativa", asyn
   clicar(/^Rolagem rápida$/);
   vi.spyOn(Math, "random").mockReturnValue(0);
   clicar(/^Luta/);
-  await screen.findByText(/Jogada sem efeito/, {}, { timeout: 2000 });
+  await screen.findByText(
+    /A cena ou o Pavor mudou. O custo não foi aplicado/,
+    {},
+    { timeout: 2000 },
+  );
   expect(
     screen.queryByRole("complementary", { name: "Última rolagem" }) === null,
   ).toBe(true);

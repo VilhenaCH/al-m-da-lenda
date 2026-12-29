@@ -50,7 +50,7 @@ export function ConfirmarExclusao({
               aviso(
                 e instanceof Error && e.message === "Conflito"
                   ? "Os dados mudaram. Recarregue a página e confira antes de excluir."
-                  : "Não foi possível concluir. Confira a conexão e as regras do Firestore e tente novamente.",
+                  : "Não foi possível concluir. Confira a conexão e tente novamente.",
               );
               travar(false);
             }

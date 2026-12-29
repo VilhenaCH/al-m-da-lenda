@@ -58,8 +58,8 @@ it("mostra a regra integral das 15 origens na ficha e reserva a narrativa à cri
     expect(painel.open).toBe(false);
     fireEvent.click(painel.querySelector("summary")!);
     expect(painel.open).toBe(true);
-    const texto = limpar(painel.querySelector(".livro")!.textContent!);
-    expect(texto).toContain(limpar(o.power + o.effect));
+    const texto = limpar(painel.textContent!);
+    expect(texto).toBe(limpar(o.power + o.effect));
     expect(texto).not.toContain(limpar(o.abertura));
     rerender(<PoderCriacao o={o} />);
     expect(limpar(container.querySelector(".abertura")!.textContent!)).toBe(

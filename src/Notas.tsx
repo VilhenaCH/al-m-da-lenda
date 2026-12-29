@@ -80,9 +80,7 @@ export function Notas({
         Nova anotação
       </button>
       {todas.length > 0 && (
-        <>
-          <Campo titulo="Buscar nas anotações" valor={q} set={buscar} />
-        </>
+        <Campo titulo="Buscar nas anotações" valor={q} set={buscar} />
       )}
       {!lista.length && q && <p>Nenhuma anotação encontrada.</p>}
       {lista.map((x) => (

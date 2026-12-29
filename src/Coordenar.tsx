@@ -66,9 +66,6 @@ export function Combinar({ nome, f }: { nome: Vantagem; f: Ficha }) {
                 f,
               )}
             </p>
-            <small>
-              Proposta para falar na mesa. Nada é enviado ou aplicado.
-            </small>
           </Expansao>
         )}
       </Presenca>

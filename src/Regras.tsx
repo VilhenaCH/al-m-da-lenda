@@ -35,7 +35,7 @@ const assuntos = {
       Toque para definir os Pontos de Vida (PV) e os Pontos de Adversidade (PA).
       Toque no último símbolo aceso para gastar um. Cada PA gasto após a rolagem
       soma +1. A falha final rende um PA, até cinco. A origem pode mudar o
-      ganho.
+      ganho. Uma pausa curta é permitida entre descansos completos.
     </p>
   ),
   "Traços e traumas": (
@@ -43,7 +43,8 @@ const assuntos = {
       Escolha quatro traços ou cinco e um trauma. Distribua dois aumentos. Graus
       1, 2 e 3 permitem um, dois e três usos por cena com d4, d6 e d8. O dado de
       traço é separado. Superar um trauma exige uma ação e Garra pura contra DT
-      9. O quarto trauma causa colapso.
+      9. O trauma inicial pode se manifestar desde a primeira cena. O quarto
+      trauma causa colapso.
     </p>
   ),
   "Vantagens e condições": (
@@ -74,8 +75,9 @@ const assuntos = {
   ),
   Pavor: (
     <p>
-      Após as explosões, ignore sequências abaixo do dado de Pavor. Sem
-      sequências válidas, a falha é automática. Um 1 encerra o Pavor.
+      Comece em d6 e suba um passo a cada novo efeito até d20. Após as
+      explosões, ignore sequências abaixo do dado de Pavor. Sem sequências
+      válidas, a falha é automática. Um 1 encerra o Pavor.
     </p>
   ),
 };
@@ -115,7 +117,9 @@ export function Regras({ pavor }: { pavor: boolean }) {
         <summary>Origens</summary>
         {origens.map((o) => (
           <details key={o.name}>
-            <summary>{o.name}</summary>
+            <summary>
+              {o.name} · {o.power}
+            </summary>
             <RegraOrigem o={o} />
           </details>
         ))}

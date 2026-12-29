@@ -433,17 +433,20 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
           </p>
         ) : (
           <>
-            {j.pavor && r && (
-              <small className="leitura-pavor">
-                Pavor d{j.pavor.d} · {j.pavor.valor}
-              </small>
-            )}
-            {j.pedido.tipo === "ataque" && j.dano !== undefined && (
-              <strong className="dano-direto">Dano {j.dano}</strong>
-            )}
-            {j.detalhe && !r && (
-              <div className="detalhe-jogada">{detalheVisivel(j)}</div>
-            )}
+            <div className="resumo-efeitos">
+              {j.pavor && r && (
+                <small className="leitura-pavor">
+                  Pavor d{j.pavor.d} · {j.pavor.valor}
+                </small>
+              )}
+              {j.pedido.tipo === "ataque" && j.dano !== undefined && (
+                <strong className="dano-direto">Dano {j.dano}</strong>
+              )}
+            </div>
+            {j.detalhe &&
+              (!r || !["ataque", "teste"].includes(j.pedido.tipo)) && (
+                <div className="detalhe-jogada">{detalheVisivel(j)}</div>
+              )}
             {r && (
               <details>
                 <summary>
@@ -451,7 +454,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                   {r.c.atributo} {r.va} {!r.puro && " + " + r.h + " " + r.vb}
                   {j.gasto > 0 && " · +" + j.gasto + " PA"}
                 </summary>
-                {j.detalhe && (
+                {j.detalhe && ["ataque", "teste"].includes(j.pedido.tipo) && (
                   <div className="detalhe-jogada">{detalheVisivel(j)}</div>
                 )}
                 <p>

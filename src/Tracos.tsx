@@ -1,3 +1,4 @@
+import { Ajuda } from "./Regras";
 import { Insignia } from "./Insignia";
 import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
@@ -89,10 +90,7 @@ export function Tracos({
         : "Traço ativo";
   const risco = (
     <div className="acoes-marca">
-      <p>
-        Risco de perda e perigo iminente usam Garra + Sangue-frio. A mesa decide
-        as consequências após ajustar PA.
-      </p>
+      <small>Garra + Sangue-frio</small>
       <label>
         DT do mestre
         <input
@@ -116,10 +114,7 @@ export function Tracos({
         <Dices />
         Resistir à perda de traço
       </button>
-      <small>
-        Falhou no perigo? Aplique Pavor. Se falhou ao resistir à perda, abra o
-        traço em risco e escolha o trauma.
-      </small>
+
       <button onClick={aplicar}>
         Aplicar Pavor · d{avancarPavor(f).pavor}
       </button>
@@ -180,6 +175,9 @@ export function Tracos({
                 >
                   <Insignia nome={t} grau={g} saldo={g - u} />
                   <span>{t}</span>
+                  <small className="saldo-traco">
+                    {g - u}/{g}
+                  </small>
                 </button>
                 {!ctrl && pode && (
                   <>
@@ -261,7 +259,7 @@ export function Tracos({
           onClick={() => abrir("pavor")}
         >
           <Eye />
-          {f.pavor ? "Apavorado · d" + f.pavor : "Perigo e Pavor"}
+          {f.pavor ? "Apavorado · d" + f.pavor : "Perigo"}
           <ChevronRight />
         </button>
       )}
@@ -307,10 +305,7 @@ export function Tracos({
       {alvo === "pavor" && (
         <Janela titulo="Perigo e Pavor" fechar={fechar}>
           <div className="identidade-jogo acoes-marca">
-            <p>
-              Um Pavor começa em d6 e sobe a cada novo efeito, até d20. Anula
-              sequências abaixo dele após explosões. Se sair 1, o Pavor acaba.
-            </p>
+            <Ajuda assunto="Pavor" />
             {publico}
             {pode && risco}
           </div>
@@ -344,18 +339,11 @@ export function Tracos({
                       <>
                         {ctrl && (
                           <>
-                            <p>
-                              A manifestação aplica Pavor sem teste. A mesa
-                              decide o ganho de PA.
-                            </p>
+                            <small>Sem teste · PA a critério da mesa</small>
                             <button onClick={aplicar}>
                               Manifestar trauma · d{avancarPavor(f).pavor}
                             </button>
-                            <p>
-                              Gaste uma ação principal para superar a
-                              interferência nesta cena. Role somente Garra, sem
-                              Pavor.
-                            </p>
+                            <small>1 ação principal · sem Pavor</small>
                             <AjudaTrauma ajuda={ajuda} mudar={ajudar} />
                             {publico}
                             <button
@@ -421,9 +409,6 @@ export function Tracos({
               <>
                 {info && (
                   <>
-                    <small>
-                      {info.proposta ? "Habilidade proposta" : "Confirmado"}
-                    </small>
                     <div className="arte-escolha">
                       <Insignia
                         nome={nome}
@@ -526,7 +511,7 @@ export function Tracos({
                         {(!velha || !ctrl) && grau(f, i) < 3 && (
                           <details>
                             <summary>Aumento de grau</summary>
-                            <p>Somente por decisão do mestre.</p>
+
                             <button
                               onClick={() =>
                                 salvar({

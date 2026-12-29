@@ -518,3 +518,13 @@ dialog:has(> .seletor-vantagens) > .row h2::before {
     transform: none;
   }
 }
+
+.site .peca .saldo-traco {
+  color: var(--ambar);
+  font-size: 12px;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+.site .peca[data-gasto="true"] .saldo-traco {
+  color: var(--muted);
+}

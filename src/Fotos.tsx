@@ -145,7 +145,7 @@ export function Foto({
             width={largura}
             height={altura}
             ref={ref}
-            aria-label="Prévia do recorte"
+            aria-label="Recorte"
           />
           {(["zoom", "x", "y"] as const).map((k, i) => (
             <label key={k}>
@@ -184,7 +184,7 @@ export function Foto({
       ) : (
         <div className="actions">
           {imagemSegura(src) ? (
-            <img className="miniatura" src={src} alt={"Prévia de " + nome} />
+            <img className="miniatura" src={src} alt={"Foto de " + nome} />
           ) : (
             tipo !== "capa" && (
               <div className="miniatura">

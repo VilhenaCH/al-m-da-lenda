@@ -103,7 +103,7 @@ function Preparar({
             <small>{nome}</small>
           </button>
         ))}
-        <label className="dt-livre" title="Editar DT">
+        <label className="dt-livre" title="Dificuldade (DT)">
           <input
             inputMode="numeric"
             onFocus={(e) => e.currentTarget.select()}
@@ -344,6 +344,7 @@ function Habilidades({
             {rapida && (
               <button
                 className="dt-rapida"
+                title="Dificuldade (DT)"
                 aria-label={"DT " + (c.dt || "—") + " · Ajustar teste"}
                 aria-expanded={ajustes}
                 onClick={() => mostrarAjustes(!ajustes)}
@@ -475,8 +476,11 @@ function Recuperar({ f, alterar, ctrl }: Editor & { ctrl: Controle }) {
   const fixa = pausa(f, 7);
   return (
     <>
-      <h3>Recuperação</h3>
-      <p>Pausa curta · uma vez entre descansos completos.</p>
+      <div className="row">
+        <h3>Recuperação</h3>
+        <Ajuda assunto="PV e PA" />
+      </div>
+      <small>{f.pausa ? "Pausa usada" : "Pausa curta"}</small>
       <div className="actions">
         {["+" + fixa.cura + " PV", "+2d6 PV"].map((t, i) => (
           <button
@@ -775,7 +779,7 @@ export function Mesa({
                 alterar({ mesa: e.target.value, privada: true, edicao: "dono" })
               }
             >
-              <option value="">Sem campanha · só eu</option>
+              <option value="">Sem campanha · só eu vejo</option>
               {f.mesa && !campanha && (
                 <option value={f.mesa}>Campanha indisponível</option>
               )}
@@ -786,9 +790,7 @@ export function Mesa({
               ))}
             </select>
           </label>
-          {!mesas.length && (
-            <p>Crie uma campanha ou use um convite em Mestre · Campanhas.</p>
-          )}
+          {!mesas.length && <p>Crie ou entre em uma mesa em Campanhas.</p>}
           {campanha && (
             <>
               <label>
@@ -805,7 +807,7 @@ export function Mesa({
                     })
                   }
                 />{" "}
-                Ficha privada · só eu e o mestre
+                Ficha privada · eu e o mestre vemos
               </label>
               <label>
                 Quem pode editar?
@@ -821,9 +823,8 @@ export function Mesa({
                 </select>
               </label>
               <p>
-                A ficha inclui suas anotações. Cada rolagem tem seu próprio
-                público. Alterar o acesso não recolhe resultados já
-                compartilhados.
+                Quem vê a ficha também lê suas anotações. Rolagens anteriores
+                mantêm o público escolhido.
               </p>
             </>
           )}
@@ -928,14 +929,14 @@ export function Mesa({
             <Reservas aberta={gaveta} leitura={leitura}>
               <Pontos
                 tipo="pv"
-                nome="Pontos de vida"
+                nome="Pontos de Vida"
                 n={f.pv}
                 max={maxPV(f)}
                 set={(pv) => alterar({ pv })}
               />
               <Pontos
                 tipo="pa"
-                nome="Adversidade"
+                nome="Pontos de Adversidade"
                 n={f.adv}
                 max={5}
                 set={(adv) => alterar({ adv })}
@@ -1057,7 +1058,7 @@ export function Mesa({
                         mudar={(exposicao) => alterar({ exposicao })}
                       />
                       {[3, 5, 6].includes(f.exposicao) && (
-                        <p>Marco de transformação · registre as mudanças.</p>
+                        <small>Marco de transformação</small>
                       )}
                       <Campo
                         longo

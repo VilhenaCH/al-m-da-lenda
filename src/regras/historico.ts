@@ -81,7 +81,7 @@ export function lerRolagem(texto: string, livre = false): Leitura {
   ) {
     return {
       ...r,
-      titulo: partes[0],
+      titulo: "Custo não aplicado",
       notas: [
         partes[1],
         partes

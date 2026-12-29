@@ -392,3 +392,17 @@ dialog .pontos {
     position: static;
   }
 }
+
+@media (max-width: 650px) {
+  .site .reservas .pa {
+    display: block;
+  }
+  .site .reservas .pa .cabecalho-pontos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .site .reservas .pa .marcadores button {
+    min-height: 39px;
+  }
+}

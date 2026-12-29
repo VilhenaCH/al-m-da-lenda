@@ -53,10 +53,7 @@ export function Conta({
           />
         </label>
         {erro && (
-          <p role="alert">
-            Não foi possível salvar o perfil. Confira as regras do Firestore e a
-            conexão.
-          </p>
+          <p role="alert">Não salvou. Verifique a conexão e tente de novo.</p>
         )}
         <button className="primary wide" disabled={editando || !nome.trim()}>
           <Save />

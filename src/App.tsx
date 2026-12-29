@@ -250,14 +250,14 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
           }
           status(
             atrasada
-              ? "Jogada sem efeito · A cena ou o Pavor mudou"
+              ? "A cena ou o Pavor mudou. O custo não foi aplicado."
               : "Na nuvem",
           );
         } catch (e) {
           if (sessao.current !== atual) return;
           status(
             e instanceof Error && e.message === "Conflito"
-              ? "Conflito entre versões"
+              ? "A ficha mudou em outro aparelho"
               : "Falha ao salvar",
           );
         } finally {
@@ -500,7 +500,11 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         </div>
       </header>
       {estado !== "Na nuvem" && estado !== "Salvando…" && (
-        <button className="aviso-nuvem" onClick={() => ver("Salvamento")}>
+        <button
+          aria-live="polite"
+          className="aviso-nuvem"
+          onClick={() => ver("Salvamento")}
+        >
           <Cloud />
           {estado}
         </button>
@@ -707,7 +711,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
             ) : (
               <p>
                 {estadoRede.erroPerfil
-                  ? "Perfil indisponível. Confira as regras do Firestore e recarregue a página."
+                  ? "Perfil indisponível. Tente recarregar a página."
                   : "Carregando perfil…"}
               </p>
             )
@@ -721,14 +725,11 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     agendar((n) => n + 1);
                   }}
                 >
-                  Tentar salvar de novo
+                  Tentar de novo
                 </button>
               )}
-              {estado === "Conflito entre versões" && (
-                <p>
-                  Outra sessão modificou a ficha. Copie suas alterações antes de
-                  recarregar. A nuvem foi preservada.
-                </p>
+              {estado === "A ficha mudou em outro aparelho" && (
+                <p>Copie suas alterações antes de recarregar a ficha.</p>
               )}
               <button disabled={!!fila.current.size} onClick={desconectar}>
                 <LogOut />
