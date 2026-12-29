@@ -113,7 +113,11 @@ it("aplica apenas no alvo editável e desconta o uso pelo painel", async () => {
   await waitFor(() =>
     expect(gerenciar).toHaveBeenCalledWith(
       c,
-      r,
+      expect.objectContaining({
+        dono: r.dono,
+        revisao: 3,
+        f: expect.objectContaining({ id: r.f.id, pavor: 6 }),
+      }),
       expect.objectContaining({ usosTracos: [1] }),
     ),
   );
@@ -122,7 +126,11 @@ it("aplica apenas no alvo editável e desconta o uso pelo painel", async () => {
   await waitFor(() =>
     expect(gerenciar).toHaveBeenCalledWith(
       c,
-      r,
+      expect.objectContaining({
+        dono: r.dono,
+        revisao: 4,
+        f: expect.objectContaining({ id: r.f.id, usosTracos: [1] }),
+      }),
       expect.objectContaining({
         itens: [expect.objectContaining({ usos: 2 })],
       }),
@@ -290,7 +298,11 @@ it("mestre pode subir o grau e registrar perda de trauma após confirmação sim
   await waitFor(() =>
     expect(gerenciar).toHaveBeenCalledWith(
       c,
-      alvo,
+      expect.objectContaining({
+        dono: alvo.dono,
+        revisao: 3,
+        f: expect.objectContaining({ id: alvo.f.id, graus: [3] }),
+      }),
       expect.objectContaining({ marcas: [{ nome: "Escuro", perdida: true }] }),
     ),
   );
@@ -458,4 +470,36 @@ it("o Bolso de Emergência é configurável pelo escudo no Interlúdio", () => {
   click(/Gerenciar/);
   click(/^Itens$/);
   expect(screen.getByText(/Escolha dois itens diferentes/)).toBeTruthy();
+});
+
+it("guarda três cliques durante a gravação lenta e avança as revisões", async () => {
+  let terminar!: () => void;
+  gerenciar.mockImplementationOnce(
+    () =>
+      new Promise<void>((res) => {
+        terminar = res;
+      }),
+  );
+  render(
+    <Gerenciar
+      c={c}
+      uid="gm"
+      rede={rede}
+      r={{ ...r, f: { ...r.f, adv: 0 } }}
+    />,
+  );
+  click(/Gerenciar/);
+  click(/Aumentar PA/);
+  click(/Aumentar PA/);
+  click(/Aumentar PA/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  terminar();
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(3));
+  expect(
+    gerenciar.mock.calls.map(([, base, p]) => [base.revisao, p.adv]),
+  ).toEqual([
+    [2, 1],
+    [3, 2],
+    [4, 3],
+  ]);
 });

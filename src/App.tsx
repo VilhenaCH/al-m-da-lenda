@@ -1,3 +1,4 @@
+import { reconciliarTraumas } from "./regras/identidade";
 import { MemoriaMesa } from "./Coordenar";
 import { Cartao } from "./Movimento";
 import { Abertura } from "./Cinematica";
@@ -135,16 +136,20 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
   const remota = estadoRede.compartilhadas.find(
     (r) => r.dono === dono && r.f.id === id,
   );
-  const minhas = dados.map((x) =>
-    x.mesa &&
-    estadoRede.confirmadas &&
-    !estadoRede.mesas.some((c) => c.id === x.mesa)
-      ? { ...x, ...novoVinculo(""), privada: true, edicao: "dono" as const }
-      : x,
-  );
+  const [emBranco, iniciar] = useState<Ficha>();
+  const minhas = dados
+    .map(reconciliarTraumas)
+    .map((x) =>
+      x.mesa &&
+      estadoRede.confirmadas &&
+      !estadoRede.mesas.some((c) => c.id === x.mesa)
+        ? { ...x, ...novoVinculo(""), privada: true, edicao: "dono" as const }
+        : x,
+    );
   const f =
     dono === uid
-      ? minhas.find((x) => x.id === id)
+      ? (minhas.find((x) => x.id === id) ??
+        (emBranco?.id === id ? emBranco : undefined))
       : remota && (fila.current.get(chave)?.f ?? remota.f);
   const campanha = estadoRede.mesas.find((c) => c.id === f?.mesa);
   const leitura = !!f && !podeEditar(f, dono, uid, campanha);
@@ -171,6 +176,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       emLista(false);
       retorno.current = null;
       informar("");
+      iniciar(undefined);
       set([]);
       abrir("");
       if (!u) {
@@ -265,6 +271,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     return () => clearTimeout(timer);
   }, [mudanca, uid, nuvem]);
   function navegar(t: Tela) {
+    if (t !== "editor") iniciar(undefined);
     if (t === "fichas" && tela === "editor" && retorno.current?.id === id)
       prepararRetrato(id);
     if (t === "fichas") estadoRede.selecionar("");
@@ -296,7 +303,12 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
       chave = dono + "/" + id;
     const nova = enfileirar(fila.current.get(chave), dono, f, patch, evento);
     if (dono === uid)
-      set((antes) => antes.map((x) => (x.id === id ? nova.f : x)));
+      set((antes) =>
+        antes.some((x) => x.id === id)
+          ? antes.map((x) => (x.id === id ? nova.f : x))
+          : [...antes, nova.f],
+      );
+    if (emBranco?.id === id) iniciar(undefined);
     if (uid) {
       fila.current.set(chave, nova);
       if (evento && evento.autor === uid && evento.canal !== "mestre")
@@ -582,7 +594,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
                     buscar("");
                     const x = nova();
                     x.jogador = estadoRede.jogador?.nome || "";
-                    set([...dados, x]);
+                    iniciar(x);
                     editar(x);
                   }}
                 >

@@ -6,7 +6,7 @@ import { chaveIntervalo } from "./regras/vantagens";
 import { Condicoes } from "./Condicoes";
 import { useAjustes } from "./Ajustes";
 import { Expansao, Presenca } from "./Movimento";
-import { useMemo, useRef, useState } from "react";
+import { useSyncExternalStore, useMemo, useRef, useState } from "react";
 import {
   ChevronDown,
   ChevronUp,
@@ -294,6 +294,82 @@ function Recursos({ f, alterar }: Editor) {
   );
 }
 
+// Uma fila por ficha sobrevive à troca de aba. Cada escrita usa a revisão
+// que a anterior acabou de confirmar. Em conflito, não reaplicar sobre outro estado.
+type EstadoFila = { projecao?: Remota; pendentes: number; erro?: string };
+function criarFila(liberar: () => void) {
+  let estado: EstadoFila = { pendentes: 0 },
+    cauda = Promise.resolve(),
+    geracao = 0;
+  const ouvintes = new Set<() => void>();
+  function mudar(e: EstadoFila) {
+    estado = e;
+    ouvintes.forEach((fn) => fn());
+  }
+  return {
+    ler: () => estado,
+    ouvir: (fn: () => void) => {
+      ouvintes.add(fn);
+      return () => {
+        ouvintes.delete(fn);
+        if (!ouvintes.size && !estado.pendentes) liberar();
+      };
+    },
+    gravar(
+      rede: Rede,
+      c: Campanha,
+      base: Remota,
+      p: Partial<Ficha>,
+      sucesso: () => void,
+    ) {
+      const lote = geracao;
+      mudar({
+        projecao: {
+          ...base,
+          f: { ...base.f, ...p },
+          revisao: base.revisao + 1,
+        },
+        pendentes: estado.pendentes + 1,
+      });
+      cauda = cauda.then(async () => {
+        if (lote !== geracao) return;
+        try {
+          await rede.gerenciar(c, base, p);
+          mudar({ ...estado, pendentes: estado.pendentes - 1 });
+          sucesso();
+          if (!ouvintes.size && !estado.pendentes) liberar();
+        } catch (e) {
+          geracao++;
+          mudar({
+            pendentes: 0,
+            erro:
+              "Não salvou " +
+              estado.pendentes +
+              " ajuste(s). " +
+              (e instanceof Error && e.message.startsWith("A ficha mudou")
+                ? "A ficha mudou. Confira os valores."
+                : "Confira a conexão e a permissão."),
+          });
+        }
+      });
+      return cauda;
+    },
+  };
+}
+const porRede = new WeakMap<Rede, Map<string, ReturnType<typeof criarFila>>>();
+function filaFicha(rede: Rede, chave: string) {
+  let filas = porRede.get(rede);
+  if (!filas) {
+    filas = new Map();
+    porRede.set(rede, filas);
+  }
+  if (!filas.has(chave))
+    filas.set(
+      chave,
+      criarFila(() => filas.delete(chave)),
+    );
+  return filas.get(chave)!;
+}
 export function Gerenciar({
   r,
   c,
@@ -315,10 +391,18 @@ export function Gerenciar({
       depois: Partial<Ficha>;
     }>();
   const chave = JSON.stringify([c.id, c.cena, c.sessao, r.dono, r.f.id]);
+  const fila = filaFicha(rede, chave);
+  const { projecao, pendentes, erro } = useSyncExternalStore(
+    fila.ouvir,
+    fila.ler,
+  );
+  const ocupado = pendentes > 0;
+  const base = projecao && projecao.revisao > r.revisao ? projecao : r;
   const undo =
-    volta?.chave === chave && volta.revisao <= r.revisao ? volta : null;
-  const { ocupado, executar, erro } = useComando();
-  const f = useMemo(() => emCena(r.f, c), [r.f, c]);
+    !ocupado && volta?.chave === chave && volta.revisao <= base.revisao
+      ? volta
+      : null;
+  const f = useMemo(() => emCena(base.f, c), [base.f, c]);
   const ativacao = c.cena?.pavor;
   if (uid !== c.mestre || r.f.mesa !== c.id) return null;
   if (!podeEditar(r.f, r.dono, uid, c))
@@ -341,10 +425,9 @@ export function Gerenciar({
     const depois = Object.fromEntries(
       [...campos, ...dependencias].map((k) => [k, k in p ? p[k] : f[k]]),
     );
-    return executar(async () => {
-      await rede.gerenciar(c, r, gravarCena(f, p));
-      lembrar({ chave, revisao: r.revisao + 1, antes, depois });
-    });
+    return fila.gravar(rede, c, base, gravarCena(f, p), () =>
+      lembrar({ chave, revisao: base.revisao + 1, antes, depois }),
+    );
   }
   const campos = undo ? (Object.keys(undo.depois) as (keyof Ficha)[]) : [];
   const conflito =
@@ -357,10 +440,9 @@ export function Gerenciar({
       : null;
   function desfazer() {
     if (!undo || r.salvando) return;
-    return executar(async () => {
-      await rede.gerenciar(c, r, gravarCena(f, undo.antes));
-      lembrar(undefined);
-    });
+    return fila.gravar(rede, c, base, gravarCena(f, undo.antes), () =>
+      lembrar(undefined),
+    );
   }
   const medo = f.pavor ?? 0;
   function ajustar(d: number) {
@@ -407,11 +489,12 @@ export function Gerenciar({
               {erro && <p role="alert">{erro}</p>}
               {(ocupado || r.salvando) && (
                 <small role="status">
-                  <SinalEnvio /> Salvando…
+                  <SinalEnvio />
+                  <span className="apenas-leitor">Salvando…</span>
                 </small>
               )}
               <fieldset
-                disabled={ocupado || r.salvando}
+                disabled={r.salvando}
                 aria-label={"Recursos de " + f.nome}
               >
                 {undo &&
@@ -548,7 +631,7 @@ export function Gerenciar({
                 {modo === "Vantagens" ? (
                   <>
                     <Vantagens
-                      key={r.revisao}
+                      key={chave}
                       mestre
                       f={f}
                       alterar={alterar}
@@ -589,19 +672,14 @@ export function Gerenciar({
                         </button>
                       )}
                     <Inventario
-                      key={r.revisao}
+                      key={chave}
                       f={f}
                       alterar={alterar}
                       interludio={c.cena?.tipo === "Interlúdio"}
                     />
                   </>
                 ) : (
-                  <Tracos
-                    f={f}
-                    alterar={alterar}
-                    leitura={false}
-                    key={r.revisao}
-                  />
+                  <Tracos f={f} alterar={alterar} leitura={false} key={chave} />
                 )}
               </fieldset>
             </div>

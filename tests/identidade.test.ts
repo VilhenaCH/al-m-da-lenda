@@ -81,3 +81,19 @@ it("conclui o rascunho antigo com homônimos sem liberá-los em novas fichas", (
   expect(etapas(a)[3]).toBe(true);
   expect(etapas({ ...a, catalogoInicial: true })[3]).toBe(false);
 });
+
+import { reconciliarTraumas } from "../src/regras/identidade";
+it("corrige trauma ativo duplicado sem apagar perdido, legado ou trocar a superação", () => {
+  const m = { nome: "Medo do escuro", perdida: false };
+  const raro = { nome: "Antigo", perdida: false };
+  const pronta = {
+    ...f,
+    marcas: [m, { ...m }, raro, { ...m, perdida: true }, raro],
+    superados: [1, 2],
+  };
+  const v = reconciliarTraumas(pronta);
+  expect(v.marcas).toEqual([m, raro, { ...m, perdida: true }, raro]);
+  expect(v.superados).toEqual([0, 1]);
+  expect(reconciliarTraumas(v)).toBe(v);
+  expect(() => perder(v, 0, m.nome)).toThrow();
+});

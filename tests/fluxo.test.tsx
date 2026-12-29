@@ -401,15 +401,23 @@ it("abre Sobreviventes também no primeiro acesso sem criar um rascunho", async 
   expect(screen.queryByLabelText("Buscar origem")).toBeNull();
   expect(gravar).not.toHaveBeenCalled();
 });
-it("separa prévia, avanço confirmado e retorno às etapas anteriores", async () => {
+it("abrir e sair da criação sem escolher não deixa rascunho", async () => {
+  const gravar = vi.fn();
+  render(<App nuvem={{ ...conta, ler: async () => [], gravar }} />);
+  await screen.findByRole("button", { name: "Criar sobrevivente" });
+  clicar(/^Criar sobrevivente$/);
+  clicar(/^Sobreviventes$/);
+  expect(screen.getByText("0 fichas · 0 rascunhos")).toBeTruthy();
+  expect(gravar).not.toHaveBeenCalled();
+});
+it("exige Continuar e permite retorno às etapas anteriores", async () => {
   const f = nova(),
     gravar = vi.fn(async (_uid: string, _f: Ficha) => {});
   render(<App nuvem={{ ...conta, ler: async () => [f], gravar }} />);
   expect(await screen.findByText("0 fichas · 1 rascunho")).toBeTruthy();
   clicar(/Sem nome.*Etapa 1/);
   for (const aba of [/Atributos/, /Habilidades/, /Revisão/]) clicar(aba);
-  expect(screen.getByText("Prévia · Revisão")).toBeTruthy();
-  expect(screen.getByText(/Rascunho na etapa 1 · Origem/)).toBeTruthy();
+  expect(screen.getByText("Etapa 1 de 6")).toBeTruthy();
   expect(screen.queryByText("Etapa 6 de 6")).toBeNull();
   expect(screen.queryByText(/d—/)).toBeNull();
   clicar(/^Sobreviventes$/);

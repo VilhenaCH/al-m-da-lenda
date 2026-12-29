@@ -14,11 +14,13 @@ import {
 export function Catalogo({
   trauma,
   ocupados = [],
+  selecionado,
   escolher,
   fechar,
 }: {
   trauma: boolean;
   ocupados?: string[];
+  selecionado?: string;
   escolher: (nome: string) => void;
   fechar: () => void;
 }) {
@@ -66,12 +68,13 @@ export function Catalogo({
               <button
                 key={t.nome}
                 disabled={ocupado}
+                aria-pressed={trauma ? t.nome === selecionado : undefined}
                 onClick={() => escolher(t.nome)}
               >
                 <span>
                   {!trauma && <Insignia nome={t.nome} grau={1} />}
                   <strong>{t.nome}</strong>
-                  {ocupado ? <Check /> : <Plus />}
+                  {ocupado || selecionado === t.nome ? <Check /> : <Plus />}
                 </span>
                 <small>
                   {"categoria" in t
@@ -216,13 +219,18 @@ export function EscolhaTracos({ f, alterar }: Editor) {
         alvo !== undefined && (
           <Catalogo
             trauma={alvo === "trauma"}
+            selecionado={inicial}
             ocupados={
               alvo === "trauma" ? [] : f.tracos.filter((_, j) => j !== alvo)
             }
             escolher={(nome) => {
               alterar(
                 alvo === "trauma"
-                  ? { marcas: [{ nome, perdida: false }], traumas: "" }
+                  ? {
+                      marcas:
+                        nome === inicial ? [] : [{ nome, perdida: false }],
+                      traumas: "",
+                    }
                   : { tracos: f.tracos.map((t, j) => (j === alvo ? nome : t)) },
               );
               abrir(undefined);

@@ -1,3 +1,4 @@
+import { reconciliarTraumas } from "./regras/identidade";
 import { useState, useEffect } from "react";
 import type {
   Jogador,
@@ -119,6 +120,7 @@ export function useRede(
   }, [atual?.id, atual?.mestre, rede, uid]);
   const compartilhadas = Object.values(remotas)
     .flat()
+    .map((r) => ({ ...r, f: reconciliarTraumas(r.f) }))
     .filter(
       ({ f, dono }) =>
         !!atual &&

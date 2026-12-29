@@ -536,6 +536,37 @@ export const traumas = [
     categoria: "Alterações de percepção e crença",
   },
 ];
+// Corrigir só repetições ativas do catálogo. Perdas e marcas autorais são históricas.
+
+export function reconciliarTraumas(f: Ficha): Ficha {
+  if (!f.marcas?.length) return f;
+  const vistos = new Map<string, number>();
+  const unicas: NonNullable<Ficha["marcas"]> = [];
+  const indices = f.marcas.map((m) => {
+    const id = chave(m.nome);
+    if (!m.perdida && nomesTrauma.has(id)) {
+      if (vistos.has(id)) return vistos.get(id)!;
+      vistos.set(id, unicas.length);
+    }
+    return unicas.push(m) - 1;
+  });
+  if (unicas.length === f.marcas.length) return f;
+  return {
+    ...f,
+    marcas: unicas,
+    ...(f.superados
+      ? {
+          superados: [
+            ...new Set(
+              f.superados
+                .filter((i) => indices[i] !== undefined)
+                .map((i) => indices[i]),
+            ),
+          ],
+        }
+      : {}),
+  };
+}
 export const marcas = (f: Ficha) =>
   f.marcas ?? (f.traumas.trim() ? [{ nome: f.traumas, perdida: false }] : []);
 export const grau = (f: Ficha, i: number) => f.graus?.[i] ?? 1;
@@ -549,6 +580,7 @@ export const chave = (s: string) =>
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+const nomesTrauma = new Set(traumas.map((t) => chave(t.nome)));
 export function prontaIdentidade(f: Ficha) {
   const nomes = f.tracos.map(chave),
     ts = marcas(f);
@@ -582,6 +614,12 @@ export const avancarPavor = (f: Ficha) => ({
 });
 export function perder(f: Ficha, i: number, trauma?: string): Partial<Ficha> {
   if (!f.tracos[i]) throw Error("Traço indisponível.");
+  if (
+    trauma &&
+    (marcas(f).length >= 4 ||
+      marcas(f).some((m) => chave(m.nome) === chave(trauma)))
+  )
+    throw Error("Trauma indisponível.");
   const manter = (_: unknown, j: number) => j !== i;
   return {
     tracos: f.tracos.filter(manter),

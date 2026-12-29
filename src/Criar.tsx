@@ -213,32 +213,8 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
     <>
       <Cena>
         <div className="wrap topo-criacao">
-          <div className="eyebrow">
-            {i > f.etapa
-              ? "Prévia · " + passos[i]
-              : "Etapa " + (i + 1) + " de 6"}
-          </div>
+          <div className="eyebrow">{"Etapa " + (i + 1) + " de 6"}</div>
           <h1>Novo sobrevivente</h1>
-          <p>
-            {i > f.etapa && (
-              <strong className="previa">
-                Rascunho na etapa {f.etapa + 1} · {passos[f.etapa]}. Use
-                Continuar para avançar.{" "}
-              </strong>
-            )}
-            {
-              [
-                "Escolha uma origem e confirme dois treinos.",
-                "Ao escolher um dado já usado, os atributos trocam de dado.",
-                "Os treinos de origem estão reservados. As demais habilidades começam em d4.",
-                "Escolha quatro traços ou cinco com um trauma. Distribua dois aumentos de grau.",
-                "Escolha uma Vantagem e informe o nome do sobrevivente.",
-                i > f.etapa
-                  ? ""
-                  : "Revise as escolhas antes de começar a jogar.",
-              ][i]
-            }
-          </p>
         </div>
       </Cena>
       <div className="wrap wizard">
@@ -246,6 +222,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
           {passos.map((p, j) => (
             <button
               key={p}
+              disabled={j > f.etapa}
               aria-current={i === j ? "step" : undefined}
               onClick={() => ir(j)}
             >
@@ -440,7 +417,7 @@ export function Criar({ f, alterar, sair }: Editor & { sair: () => void }) {
             disabled={i < 5 ? !ok[i] : !pronto}
             onClick={() => {
               if (i < 5) {
-                // Consultar uma etapa futura não permite saltar requisitos pendentes.
+                if (i === f.etapa && !ok.slice(0, i + 1).every(Boolean)) return;
                 if (i >= f.etapa && ok.slice(0, i + 1).every(Boolean))
                   alterar({ etapa: i + 1 });
                 ir(i + 1);

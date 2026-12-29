@@ -269,7 +269,9 @@ export function Tracos({
       {(alvo === "novo" || alvo === "trauma") && pode && (
         <Catalogo
           trauma={alvo === "trauma"}
-          ocupados={alvo === "novo" ? [...f.tracos, ...perdidos] : []}
+          ocupados={
+            alvo === "novo" ? [...f.tracos, ...perdidos] : ts.map((m) => m.nome)
+          }
           fechar={fechar}
           escolher={(t) => {
             if (alvo === "novo" && f.tracos.length < 6)
@@ -277,7 +279,11 @@ export function Tracos({
                 tracos: [...f.tracos, t],
                 graus: [...f.tracos.map((_, j) => grau(f, j)), 1],
               });
-            else if (alvo === "trauma" && ts.length < 4)
+            else if (
+              alvo === "trauma" &&
+              ts.length < 4 &&
+              !ts.some((m) => chave(m.nome) === chave(t))
+            )
               salvar(
                 { marcas: [...ts, { nome: t, perdida: false }], traumas: "" },
                 true,
@@ -312,7 +318,12 @@ export function Tracos({
       )}
 
       {detalhe && atual === nome && troca === "?" && pode && (
-        <Catalogo trauma fechar={() => trocar("")} escolher={trocar} />
+        <Catalogo
+          trauma
+          ocupados={ts.map((t) => t.nome)}
+          fechar={() => trocar("")}
+          escolher={trocar}
+        />
       )}
       {detalhe && atual === nome && troca !== "?" && (
         <Janela
@@ -382,6 +393,12 @@ export function Tracos({
                       titulo={"Marcar " + nome + " como perdido?"}
                       confirmacao="Confirmar perda"
                       direto={m.perdida}
+                      disabled={
+                        m.perdida &&
+                        ts.some(
+                          (t) => !t.perdida && chave(t.nome) === chave(m.nome),
+                        )
+                      }
                       contexto={f}
                       executar={() =>
                         salvar(
