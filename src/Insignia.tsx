@@ -1,6 +1,26 @@
+import type { Vantagem } from "./regras/vantagens";
+import "./efeitos.css";
 import { arte } from "./arteInsignias";
 import "./insignias.css";
 
+const gestos: Record<Vantagem, string> = {
+  Família: "brasa",
+  "Treino Pesado": "peso",
+  "Nós Vamos Viver para Sempre": "pulso",
+  "Na Minha Frente": "interceptar",
+  "Segura Minha Mão": "aperto",
+  "Deixa Que Eu Aguento": "receber",
+  "Ninguém Fica pra Trás": "passo",
+  "Corta Caminho": "trilha",
+  "Jogo de Pernas": "esquiva",
+  "Vem pro Chão": "queda",
+  "Bolso de Emergência": "encaixe",
+  "Até Quebrar": "fratura",
+  "Mãos Vazias": "socorro",
+  "Eu Descanso Depois": "excedente",
+  "Eu Pago a Conta": "espinho",
+  "No Braço": "gancho",
+};
 const luz = ["#F0EDE3", "#FFBC52", "#FF5144", "#74D3C5"];
 const sombra = ["#282A25", "#3C2C17", "#421D19", "#193834"];
 export const estados = [
@@ -44,6 +64,9 @@ export function Insignia({
   return (
     <svg
       className="insignia"
+      data-gesto={
+        Object.hasOwn(gestos, nome) ? gestos[nome as Vantagem] : undefined
+      }
       aria-hidden="true"
       viewBox="-70 -70 140 140"
       data-estado={!nome ? "Vazia" : usada ? "Usada" : estado}
@@ -75,10 +98,12 @@ export function Insignia({
             opacity=".54"
             fill="#0b0c0a"
           />
-          <g transform="scale(.72) translate(-50 -50)">
-            <path data-figura={nome} d={d} fill={fria ? "#91948c" : luz[0]} />
-            <path d={k} fill="#121311" />
-            {l && <path d={l} fill={c} />}
+          <g transform="scale(.72) translate(-50 -50)" key={estado}>
+            <g className="gesto-base">
+              <path data-figura={nome} d={d} fill={fria ? "#91948c" : luz[0]} />
+              <path d={k} fill="#121311" />
+            </g>
+            {l && <path className="gesto-acento" d={l} fill={c} />}
           </g>
           <path
             d="M-31 -12 -12 -21 -19 -16ZM-4 20 37 0 22 10ZM-26 20 -2 7 -13 15Z"

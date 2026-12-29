@@ -1,3 +1,4 @@
+import { SinalEnvio } from "./Estigma";
 import { useAjustes } from "./Ajustes";
 import { useState, useRef, useEffect } from "react";
 import {
@@ -350,7 +351,11 @@ export function DadosMestre({
         </fieldset>
       </form>
       {msg && <p role="status">{msg}</p>}
-      {envios > 0 && <small role="status">Sincronizando…</small>}
+      {envios > 0 && (
+        <small role="status">
+          <SinalEnvio /> Sincronizando…
+        </small>
+      )}
       {falhas.length > 0 && (
         <div role="alert">
           <p>

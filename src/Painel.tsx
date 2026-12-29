@@ -1,3 +1,4 @@
+import { Reserva } from "./Coordenar";
 import { Menu } from "./Menu";
 import { Ellipsis } from "./Icones";
 import { useCena } from "./Cinematica";
@@ -446,6 +447,7 @@ export function Painel({
                         />
                       )}
                     </div>
+                    {gm && <Reserva key={c.id} mesa={c.id} fichas={fichas} />}
                     {!fichas.length ? (
                       <p>
                         {gm

@@ -303,7 +303,7 @@ export function encerrar(f: Ficha, nome: Condicao): Partial<Ficha> {
     ...(nome === "Ferimento temporário" ? { ferimento: "" as const } : {}),
   };
 }
-export function penalidade(
+export function impactos(
   f: Ficha,
   a: Atributo,
   h: Habilidade | undefined,
@@ -315,29 +315,33 @@ export function penalidade(
   } = {},
 ) {
   const lista = persistidas(f);
-  return Math.max(
-    0,
-    ...lista.map((n) => {
-      switch (n) {
-        case "Cegado":
-          return ctx.visual ? 3 : 0;
-        case "Ofuscado":
-          return ctx.visual || ctx.disparo ? 1 : 0;
-        case "Surdo":
-          return ctx.auditivo ? 1 : 0;
-        case "Fatigado":
-          return h === "Mobilidade" || h === "Esforço" ? 1 : 0;
-        case "Doente":
-          return a === "Corpo" ? 2 : 0;
-        case "Exausto":
-          return a === f.exausto ? 2 : 0;
-        case "Fascinado":
-          return ctx.foco ? 0 : 1;
-        default:
-          return 0;
-      }
-    }),
-  );
+  function calcular(n: Condicao) {
+    switch (n) {
+      case "Cegado":
+        return ctx.visual ? 3 : 0;
+      case "Ofuscado":
+        return ctx.visual || ctx.disparo ? 1 : 0;
+      case "Surdo":
+        return ctx.auditivo ? 1 : 0;
+      case "Fatigado":
+        return h === "Mobilidade" || h === "Esforço" ? 1 : 0;
+      case "Doente":
+        return a === "Corpo" ? 2 : 0;
+      case "Exausto":
+        return a === f.exausto ? 2 : 0;
+      case "Fascinado":
+        return ctx.foco ? 0 : 1;
+      default:
+        return 0;
+    }
+  }
+  return lista
+    .map((nome) => ({ nome, valor: calcular(nome) }))
+    .filter((x) => x.valor > 0)
+    .sort((a, b) => b.valor - a.valor);
+}
+export function penalidade(...args: Parameters<typeof impactos>) {
+  return impactos(...args)[0]?.valor ?? 0;
 }
 export function semReacao(f: Ficha, esquiva = false) {
   const lista = persistidas(f);

@@ -2,6 +2,13 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Efeitos e coordenação · 29/12/2026 · Codex · OpenAI
+
+- [Desenhos e cálculo interativo](src/MarcaCondicao.tsx) usam a mesma lista de modificadores que [o motor](src/regras/condicoes.ts). A interface exibe todos os efeitos relevantes e o teste usa somente o maior.
+- [Insígnias](src/Insignia.tsx), [movimento](src/efeitos.css) e [estados](src/regras/vantagens.ts) separam marca manual e disponibilidade calculada. A cápsula filtra jogadas cegas antes de exibir o efeito. Uma ficha consultada por outro jogador omite o Pavor ao calcular a insígnia.
+- [Coordenação](src/Coordenar.tsx) mantém os saldos na memória da sessão, separados por campanha e conjunto de fichas. Não transmite nomes de aliados, consentimentos ou saldos. O administrador continua responsável pelo Firebase. Esta etapa não altera as regras nem as permissões.
+- [Capturas e limites](docs/design/2026-12-29-efeitos/) · [Testes novos](tests/efeitos.test.tsx). Compilação concluída, 234 testes aprovados. Edge com dados simulados em 320, 390, 820 e 1366 px. Sem login ou verificação de contas reais.
+
 ## Regras, acervo e confirmações · 28/12/2026 · Codex · OpenAI
 
 [Desenho das regras](docs/superpowers/specs/2026-12-28-regras-e-acervo-design.md) · [Plano técnico](docs/superpowers/plans/2026-12-28-regras-e-acervo.md) · [Capturas da interface e direção visual](docs/design/2026-12-28-insignias/)

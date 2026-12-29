@@ -1,3 +1,4 @@
+import { SinalEnvio } from "./Estigma";
 import { ConfirmarAcao } from "./ConfirmarAcao";
 import { Vantagens } from "./Vantagens";
 import { maxPV, type Ficha } from "./regras/ficha";
@@ -209,7 +210,11 @@ export function BarraCena({
           Próxima cena
         </button>
       </fieldset>
-      {ocupado && <small role="status">Salvando cena…</small>}
+      {ocupado && (
+        <small role="status">
+          <SinalEnvio /> Salvando cena…
+        </small>
+      )}
       {erro && !proxima && <p role="alert">{erro}</p>}
       {proxima && (
         <Janela
@@ -401,7 +406,9 @@ export function Gerenciar({
             <div className="edicao-escudo">
               {erro && <p role="alert">{erro}</p>}
               {(ocupado || r.salvando) && (
-                <small role="status">Salvando…</small>
+                <small role="status">
+                  <SinalEnvio /> Salvando…
+                </small>
               )}
               <fieldset
                 disabled={ocupado || r.salvando}

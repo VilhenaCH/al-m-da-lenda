@@ -447,3 +447,49 @@ export function gastar(j: Jogada, f: Ficha, rng: Sorteio = rolar) {
     throw Error("O saldo ou a cena mudou. Faça outro teste.");
   return concluir({ ...j, gasto: j.gasto + 1 }, j.r, f, rng);
 }
+
+export function efeitoJogada(j: Jogada) {
+  if (j.canal === "mestre") return;
+  const p = j.pedido,
+    f = j.anterior;
+  if (
+    p.tipo === "defesa" &&
+    p.pernas &&
+    p.acao === "Esquiva" &&
+    tem(f, "Jogo de Pernas")
+  )
+    return "Jogo de Pernas";
+  if (
+    p.tipo === "manobra" &&
+    p.esforco &&
+    p.nome === "Derrubar" &&
+    tem(f, "Vem pro Chão")
+  )
+    return "Vem pro Chão";
+  if (p.tipo === "superar" && p.ajuda) return "Segura Minha Mão";
+  if (
+    p.tipo === "pausa" &&
+    j.isolado &&
+    j.segundo &&
+    pausa(f, j.isolado.total + j.segundo.total).excedente > 0
+  )
+    return "Eu Descanso Depois";
+  if (p.tipo === "estabilizar") {
+    if (j.sucesso && tem(f, "Nós Vamos Viver para Sempre"))
+      return "Nós Vamos Viver para Sempre";
+    if (p.semKit) return "Mãos Vazias";
+  }
+  if (
+    p.tipo === "ataque" &&
+    p.ataque.indice === -1 &&
+    j.sucesso &&
+    p.ataque.reacao !== "esquiva20" &&
+    tem(f, "No Braço")
+  )
+    return "No Braço";
+  if (p.tipo === "ataque" || p.tipo === "uso") {
+    const i = p.tipo === "ataque" ? p.ataque.indice : p.indice;
+    if (!f.itens[i]?.resistiuQuebra && j.patch.itens?.[i]?.resistiuQuebra)
+      return "Até Quebrar";
+  }
+}

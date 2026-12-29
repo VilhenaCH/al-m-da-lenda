@@ -1,7 +1,8 @@
 import { Estigma, Ruido } from "./Estigma";
 import { Insignia } from "./Insignia";
 import { Condicoes, MarcasParanormais } from "./Condicoes";
-import { ativas, penalidade, pausa, descanso } from "./regras/condicoes";
+import { ExplicarDT } from "./MarcaCondicao";
+import { ativas, impactos, pausa, descanso } from "./regras/condicoes";
 import { tem } from "./regras/vantagens";
 import { Vantagens } from "./Vantagens";
 import { useCena } from "./Cinematica";
@@ -401,11 +402,11 @@ function Habilidades({
         {visiveis.map((s) => {
           const a = trocas[s] || habilidades[s],
             ativo = !rapida && h === s;
-          const acrescimo = penalidade(f, a, c.bazinga || s, c);
+          const efeitos = impactos(f, a, c.bazinga || s, c);
           const dados = "d" + dado(f, a) + " + d" + treino(f, c.bazinga || s);
           return (
             <div key={s} className="habilidade">
-              <div className="linha-hab">
+              <div className="linha-hab" data-ajustada={!!efeitos.length}>
                 <button
                   className="line"
                   aria-label={s + " · " + a + " · " + dados}
@@ -416,27 +417,7 @@ function Habilidades({
                   }
                 >
                   <SeloHabilidade nome={s} />
-                  <span>
-                    {s}
-                    {acrescimo > 0 && (
-                      <small
-                        className="penalidade"
-                        title={ativas(f)
-                          .filter(
-                            (n) =>
-                              penalidade(
-                                { ...f, condicoes: [n] },
-                                a,
-                                c.bazinga || s,
-                                c,
-                              ) === acrescimo,
-                          )
-                          .join(" · ")}
-                      >
-                        DT {c.dt + acrescimo} (+{acrescimo})
-                      </small>
-                    )}
-                  </span>
+                  <span>{s}</span>
                   <b>{dados}</b>
                   <IconeDado d={dado(f, a)} />
                 </button>
@@ -464,6 +445,7 @@ function Habilidades({
                     ))}
                   </select>
                 </label>
+                <ExplicarDT base={c.dt} teste={s} efeitos={efeitos} />
               </div>
               <Presenca>
                 {ativo && (
@@ -1083,7 +1065,8 @@ export function Mesa({
                     <Vantagens
                       dona={dona}
                       sessao={campanha?.sessao}
-                      {...{ f, alterar, leitura }}
+                      f={verPavor ? f : { ...f, pavor: 0 }}
+                      {...{ alterar, leitura }}
                       interludio={
                         f.mesa ? cena.tipo === "Interlúdio" : !!f.interludioSolo
                       }

@@ -1,5 +1,15 @@
-import { Minus, Plus } from "./Icones";
+import { Cloud, Minus, Plus } from "./Icones";
 import { useAjustes } from "./Ajustes";
+export function SinalEnvio() {
+  const { suave } = useAjustes();
+  return suave ? (
+    <span className="pulso-envio" aria-hidden="true">
+      <i>..:|:/+:</i>
+    </span>
+  ) : (
+    <Cloud aria-hidden="true" />
+  );
+}
 const ramos = [
   "M-2 -9 6 -24 -13 -39 -6 -23 -12 -7Z",
   "M4 11 -8 25 10 38 0 23 14 8Z",
@@ -8,15 +18,23 @@ const ramos = [
   "M7 -8 27 -28 38 -29 19 -11 45 -19 31 -4Z",
   "M-7 8 -27 28 -38 29 -19 11 -45 19 -31 4Z",
 ];
-export function Ruido({ tipo }: { tipo: "ritual" | "explosao" | "perigo" }) {
+export function Ruido({
+  tipo,
+}: {
+  tipo: "ritual" | "explosao" | "perigo" | "pavor" | "critico";
+}) {
   const { suave } = useAjustes();
   if (!suave) return null;
   return (
     <span aria-hidden="true" className={"ruido " + tipo}>
       <i>
-        {tipo === "ritual"
-          ? ".. / : # | : . / : ## / :"
-          : "../ . : / | # : / . /.."}
+        {tipo === "pavor"
+          ? "</!> / : # ! : / </!>"
+          : tipo === "critico"
+            ? "// + + * + + //"
+            : tipo === "ritual"
+              ? ".. / : # | : . / : ## / :"
+              : "../ . : / | # : / . /.."}
       </i>
       <i>
         {tipo === "perigo"

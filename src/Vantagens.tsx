@@ -6,7 +6,8 @@ import { Janela, normal, type Editor } from "./ui";
 import { chaveIntervalo, definir, vagas, vantagens } from "./regras/vantagens";
 import "./playtest.css";
 import { Insignia, estados, curto, type Estado } from "./Insignia";
-import { sinal, prazo, retirarVantagem } from "./regras/vantagens";
+import { Combinar } from "./Coordenar";
+import { sinal, situacao, prazo, retirarVantagem } from "./regras/vantagens";
 import { ConfirmarAcao } from "./ConfirmarAcao";
 
 function Escolher({
@@ -354,9 +355,18 @@ function Detalhe({
 }) {
   const nome = v.nome,
     fixa = f.permanentes?.includes(nome),
-    estado = sinal(f, nome, sessao);
-  const [tempo, durar] = useState("Cena");
-  const [novo, marcar] = useState<Estado | "Automático">("Automático");
+    { estado, motivo, manual } = situacao(f, nome, sessao);
+  const validade = manual ? f.sinais?.[nome]?.prazo : undefined;
+  const [tempo, durar] = useState(
+    validade === ""
+      ? "Até remover"
+      : validade?.includes("#")
+        ? "Sessão"
+        : "Cena",
+  );
+  const [novo, marcar] = useState<Estado | "Automático">(
+    manual ? estado : "Automático",
+  );
   function enviar(p: Parameters<typeof alterar>[0]) {
     alterar(p);
     fechar();
@@ -375,7 +385,9 @@ function Detalhe({
           {estado} · {fixa ? "Permanente" : "Trocável"}
         </strong>
       </div>
-      <p>{v.texto}</p>
+      {motivo && <small className="motivo-insignia">{motivo}</small>}
+      <p>{v.texto}</p>{" "}
+      {f.pronta && (mestre || dona) && <Combinar nome={v.nome} f={f} />}
       {nome === "Família" && (
         <small>
           Combine o saldo e o gasto com o grupo. Os PA nas fichas continuam

@@ -1,3 +1,5 @@
+import { armaCurta, recurso } from "./combate";
+import type { Estado } from "../Insignia";
 import { maxPV, type Ficha } from "./ficha";
 export const vantagens = [
   {
@@ -204,21 +206,79 @@ export function prazo(f: Ficha, sessao: number, duracao: string) {
       ? chave.split("/")[0] + "#" + sessao
       : "";
 }
-export function sinal(
+export function situacao(
   f: Ficha,
   nome: string,
   sessao = 1,
-): import("../Insignia").Estado {
-  const s = f.sinais?.[nome];
+): { estado: Estado; motivo: string; manual?: boolean } {
+  const marca = f.sinais?.[nome];
   if (
-    s &&
-    (!s.prazo ||
-      s.prazo === prazo(f, sessao, "Sessão") ||
-      s.prazo === chaveIntervalo(f))
-  )
-    return s.estado;
-  if (nome === "Bolso de Emergência" && f.bolsos?.includes(chaveIntervalo(f)))
-    return "Usada";
-  if (nome === "Treino Pesado" && f.pronta) return "Ativa";
-  return "Disponível";
+    marca &&
+    (!marca.prazo ||
+      marca.prazo === prazo(f, sessao, "Sessão") ||
+      marca.prazo === chaveIntervalo(f))
+  ) {
+    const ate = !marca.prazo
+      ? "até remover"
+      : marca.prazo.includes("#")
+        ? "nesta sessão"
+        : "nesta cena";
+    return {
+      estado: marca.estado,
+      motivo: "Marca da mesa · " + ate,
+      manual: true,
+    };
+  }
+  if (f.pronta)
+    switch (nome) {
+      case "Treino Pesado":
+        return {
+          estado: "Ativa",
+          motivo: "O aumento já entra no dado de Corpo.",
+        };
+      case "Bolso de Emergência":
+        if (f.bolsos?.includes(chaveIntervalo(f)))
+          return {
+            estado: "Usada",
+            motivo: "Nova escolha no próximo Interlúdio.",
+          };
+        break;
+      case "Eu Descanso Depois":
+        if (f.pausa)
+          return {
+            estado: "Recarga",
+            motivo: "Uma nova pausa exige descanso completo.",
+          };
+        break;
+      case "Deixa Que Eu Aguento":
+        if (f.pavor)
+          return { estado: "Bloqueada", motivo: "Você já está sob Pavor." };
+        break;
+      case "Eu Pago a Conta":
+        if (!f.adv)
+          return {
+            estado: "Bloqueada",
+            motivo: "Você precisa de 1 PA para assumir a consequência.",
+          };
+        break;
+      case "Até Quebrar": {
+        const armas = f.itens.filter((x) => armaCurta(x) && recurso(x) > 0);
+        if (!armas.length)
+          return {
+            estado: "Bloqueada",
+            motivo: "Sem arma corpo a corpo utilizável.",
+          };
+        if (armas.every((x) => x.resistiuQuebra))
+          return {
+            estado: "Usada",
+            motivo:
+              "Todas as armas disponíveis já resistiram à primeira quebra.",
+          };
+        break;
+      }
+    }
+  return { estado: "Disponível", motivo: "" };
+}
+export function sinal(f: Ficha, nome: string, sessao = 1) {
+  return situacao(f, nome, sessao).estado;
 }

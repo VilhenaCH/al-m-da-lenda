@@ -1,3 +1,4 @@
+import { MarcaCondicao } from "./MarcaCondicao";
 import { Insignia } from "./Insignia";
 import { useState } from "react";
 import { Busca } from "./Busca";
@@ -71,7 +72,25 @@ export function Condicoes({
         <Estado /> Condições {lista.length > 0 && "· " + lista.length}
         <ChevronRight />
       </button>
-      {lista.length > 0 && <small>{lista.join(" · ")}</small>}
+      {lista.length > 0 && (
+        <div className="estados-presentes">
+          {lista.map((n) => (
+            <button
+              type="button"
+              key={n}
+              aria-label={"Consultar " + n}
+              title={n}
+              onClick={() => {
+                selecionar(n);
+                abrir(true);
+              }}
+            >
+              <MarcaCondicao nome={n} />
+              <span>{n}</span>
+            </button>
+          ))}
+        </div>
+      )}
       {aberta && (
         <Janela titulo="Condições" fechar={fechar}>
           <div className="escolher-regra">
@@ -84,7 +103,10 @@ export function Condicoes({
                 <Expansao key="estado">
                   <div className="efeito">
                     <div className="row">
-                      <strong>{atual.nome}</strong>
+                      <strong className="nome-condicao">
+                        <MarcaCondicao nome={atual.nome} />
+                        {atual.nome}
+                      </strong>
                       <small>{atual.situacao}</small>
                     </div>
                     <small>{atual.inicio}</small>
@@ -206,7 +228,8 @@ export function Condicoes({
                   aria-pressed={x.nome === nome}
                   onClick={() => selecionar(x.nome)}
                 >
-                  <span>
+                  <MarcaCondicao nome={x.nome} />
+                  <span style={{ flex: 1 }}>
                     {x.nome}
                     <small>{x.grupo}</small>
                   </span>
@@ -352,7 +375,11 @@ export function MarcasParanormais() {
       <summary>Marcas paranormais</summary>
       {marcasParanormais.map((m) => (
         <p key={m.nome}>
-          <b>{m.nome}</b> · {m.situacao}
+          <b className="nome-condicao">
+            <MarcaCondicao nome={m.nome} />
+            {m.nome}
+          </b>{" "}
+          · {m.situacao}
           <br />
           {m.texto}
         </p>

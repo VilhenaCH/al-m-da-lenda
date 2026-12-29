@@ -4,6 +4,15 @@
 
 As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada identificador abre a alteração completa. As datas das implementações são as dos commits. As fases descrevem entregas do projeto.
 
+## 29/12/2026
+
+### Efeitos e coordenação de mesa · Codex · OpenAI
+
+- [Capturas e instruções](docs/design/2026-12-29-efeitos/). Desenhos para 25 condições e quatro marcas. A DT explica as penalidades ao toque sem lançar dados.
+- Gestos para as 16 Vantagens e disponibilidade automática em seis casos. A cápsula preserva o sigilo e a preferência de movimento. O envio, os críticos e o Pavor receberam sinais ASCII.
+- O contador de Família no escudo e as propostas de intervenção ficam na janela atual. A mesa coordena os efeitos e os gastos. Sem atualização do Firebase.
+- Compilação e 234 testes aprovados. Validação em navegador com dados simulados. O uso em aparelhos físicos ainda depende de playtest.
+
 ## 28/12/2026
 
 ### Seleção de Vantagens · Codex · OpenAI

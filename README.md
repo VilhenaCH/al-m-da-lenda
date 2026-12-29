@@ -4,6 +4,10 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Condições e apoio entre personagens
+
+[Veja exemplos no celular](docs/design/2026-12-29-efeitos/). Toque na DT alterada para conferir as penalidades antes de rolar. Em Evolução, **Combinar com a mesa** prepara a intervenção para discutir com o grupo. O mestre encontra **Reserva de Família** na lista da campanha quando duas fichas têm essa Vantagem. Esse contador serve para anotar acordos verbais na janela atual. Recarregar zera o saldo.
+
 ## Playtest 01 · Regras de 28/12
 
 [Ver a ficha no celular, no PC e no escudo](docs/design/2026-12-28-insignias/#como-conferir-na-ficha)

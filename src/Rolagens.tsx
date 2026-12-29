@@ -1,4 +1,6 @@
-import { Ruido } from "./Estigma";
+import { Insignia } from "./Insignia";
+import { efeitoJogada } from "./regras/jogada";
+import { Ruido, SinalEnvio } from "./Estigma";
 import { useCritico } from "./Cinematica";
 import { motion, useIsPresent } from "motion/react";
 import { mola, Presenca } from "./Movimento";
@@ -11,7 +13,6 @@ import {
   useRef,
 } from "react";
 import {
-  Cloud,
   ArrowDownToLine,
   ArrowUpToLine,
   ChevronUp,
@@ -296,7 +297,7 @@ function PainelRolagem({ ctrl, f }: { ctrl: Controle; f: Ficha }) {
                     <span className="sincronizando" role="status">
                       {ctrl.registrando && (
                         <>
-                          <Cloud aria-hidden="true" />
+                          <SinalEnvio />
                           <span className="apenas-leitor">Sincronizando…</span>
                         </>
                       )}
@@ -349,6 +350,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
   const cego = canal === "mestre",
     restrita = cego;
   const { animando, pronto } = ctrl;
+  const gesto = !cego && !animando ? efeitoJogada(j) : null;
   const curta =
     !dados && (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu);
   const efeito =
@@ -395,9 +397,13 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
       >
         {!cego &&
           !animando &&
-          (r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu) && (
+          (r?.pavor && (!r.va || !r.vb) ? (
+            <Ruido tipo="pavor" />
+          ) : r?.a.explodiu || r?.b.explodiu || j.isolado?.explodiu ? (
             <Ruido tipo="explosao" />
-          )}
+          ) : efeito === "critico" ? (
+            <Ruido tipo="critico" />
+          ) : null)}
         <div role="status" aria-live="polite" aria-atomic="true">
           {!animando && !cego && (
             <div
@@ -407,6 +413,11 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
                 (j.sucesso === undefined ? "" : j.sucesso ? "acerto" : "erro")
               }
             >
+              {gesto && (
+                <span className="gesto-jogada" title={gesto}>
+                  <Insignia nome={gesto} />
+                </span>
+              )}
               {j.resultado}
             </div>
           )}

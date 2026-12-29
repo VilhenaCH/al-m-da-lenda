@@ -1,0 +1,494 @@
+/* A ilustração continua legível no quadro final, inclusive com movimento desligado. */
+.insignia[data-gesto="brasa"] {
+  --acento: acender-brasa;
+}
+.insignia[data-gesto="peso"] {
+  --figura: erguer-peso;
+  --acento: faiscas;
+}
+.insignia[data-gesto="pulso"] {
+  --figura: batida;
+  --acento: gota;
+}
+.insignia[data-gesto="interceptar"] {
+  --acento: interceptar;
+}
+.insignia[data-gesto="aperto"] {
+  --figura: aperto;
+  --acento: faiscas;
+}
+.insignia[data-gesto="receber"] {
+  --acento: receber-dado;
+}
+.insignia[data-gesto="passo"] {
+  --figura: passada;
+  --acento: passada;
+}
+.insignia[data-gesto="trilha"] {
+  --acento: abrir-trilha;
+}
+.insignia[data-gesto="esquiva"] {
+  --figura: abaixar;
+  --acento: rasante;
+}
+.insignia[data-gesto="queda"] {
+  --figura: derrubar;
+  --acento: impacto-solo;
+}
+.insignia[data-gesto="encaixe"] {
+  --acento: encaixar;
+}
+.insignia[data-gesto="fratura"] {
+  --figura: tranco;
+  --acento: fraturar;
+}
+.insignia[data-gesto="socorro"] {
+  --acento: erguer-cruz;
+}
+.insignia[data-gesto="excedente"] {
+  --acento: doar-vida;
+}
+.insignia[data-gesto="espinho"] {
+  --acento: trocar-alvo;
+}
+.insignia[data-gesto="gancho"] {
+  --acento: fechar-gancho;
+}
+.insignia[data-gesto] :is(.gesto-base, .gesto-acento) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.site[data-suave="true"]
+  :is(
+    .arte-escolha,
+    .gesto-jogada,
+    .saldo-familia,
+    .peca:is(:hover, :focus-visible),
+    .detalhe-selo:has(.combinar [aria-expanded="true"]) .arte-escolha,
+    label:has(input:checked),
+    details[open] > summary
+  )
+  .insignia[data-gesto],
+.site[data-suave="true"] .peca .insignia[data-estado="Ativa"] {
+  & .gesto-base {
+    animation: var(--figura, none) 340ms cubic-bezier(0.22, 0.64, 0.32, 1);
+  }
+  & .gesto-acento {
+    animation: var(--acento, none) 340ms cubic-bezier(0.22, 0.64, 0.32, 1);
+  }
+}
+@keyframes acender-brasa {
+  0% {
+    transform: translateY(8px) scale(0.35);
+    opacity: 0.2;
+  }
+  60% {
+    transform: translateY(-3px) scale(1.06, 1.23);
+  }
+}
+@keyframes erguer-peso {
+  0% {
+    transform: translateY(14px) rotate(8deg);
+  }
+  65% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes faiscas {
+  0%,
+  30% {
+    opacity: 0;
+    transform: scale(0.45);
+  }
+  70% {
+    transform: scale(1.2);
+  }
+}
+@keyframes batida {
+  25%,
+  70% {
+    transform: scale(1.12);
+  }
+  50% {
+    transform: scale(0.98);
+  }
+}
+@keyframes gota {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+}
+@keyframes interceptar {
+  0% {
+    transform: translate(22px, -21px);
+    opacity: 0;
+  }
+  55% {
+    transform: translate(-3px, 3px);
+  }
+}
+@keyframes aperto {
+  0% {
+    transform: rotate(-9deg) scale(1.13);
+  }
+  68% {
+    transform: scale(0.92);
+  }
+}
+@keyframes receber-dado {
+  from {
+    transform: translate(22px, -22px) rotate(85deg);
+    opacity: 0.15;
+  }
+}
+@keyframes passada {
+  0% {
+    transform: translate(-10px, 2px) rotate(-6deg);
+  }
+  55% {
+    transform: translate(0, -6px) rotate(3deg);
+  }
+}
+@keyframes abrir-trilha {
+  from {
+    clip-path: inset(94% 82% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes abaixar {
+  42% {
+    transform: translateY(10px) skewX(-12deg) scaleY(0.75);
+  }
+}
+@keyframes rasante {
+  from {
+    transform: translateX(-24px);
+    opacity: 0;
+  }
+  50% {
+    transform: translateX(13px);
+  }
+}
+@keyframes derrubar {
+  0% {
+    transform: translateY(-17px) rotate(-30deg);
+  }
+  64% {
+    transform: translateY(4px) rotate(5deg);
+  }
+}
+@keyframes impacto-solo {
+  0%,
+  40% {
+    transform: scaleX(0.18);
+    opacity: 0;
+  }
+  75% {
+    transform: scaleX(1.1);
+  }
+}
+@keyframes encaixar {
+  from {
+    transform: translateY(-16px);
+  }
+  60% {
+    transform: translateY(5px);
+  }
+}
+@keyframes tranco {
+  35% {
+    transform: rotate(12deg);
+  }
+  55% {
+    transform: rotate(-6deg);
+  }
+}
+@keyframes fraturar {
+  0%,
+  32% {
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes erguer-cruz {
+  from {
+    transform: translateY(18px) scale(0.6);
+  }
+  70% {
+    transform: translateY(-3px);
+  }
+}
+@keyframes doar-vida {
+  0% {
+    transform: translate(-14px, -24px) scale(0.5);
+    opacity: 0.1;
+  }
+  68% {
+    transform: translate(6px, -9px);
+  }
+}
+@keyframes trocar-alvo {
+  0% {
+    clip-path: inset(0 97% 0 0);
+    transform: translateX(-8px);
+  }
+  76% {
+    clip-path: inset(0);
+    transform: translateX(4px);
+  }
+}
+@keyframes fechar-gancho {
+  from {
+    transform: rotate(-34deg) translateX(-8px);
+  }
+  65% {
+    transform: rotate(8deg);
+  }
+}
+.marca-condicao {
+  color: #f0ede3;
+  flex: none;
+}
+.nome-condicao,
+.estados-presentes,
+.estados-presentes button,
+.conta-dt summary,
+.ver-penalidade,
+.vinculo-familia,
+.operar-reserva,
+.saldo-familia {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.estados-presentes,
+.vinculo-familia {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.estados-presentes button {
+  min-height: 44px;
+  padding: 4px 7px;
+  font-size: 12px;
+  line-height: 1.18;
+  text-align: left;
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.estados-presentes .marca-condicao {
+  width: 19px;
+}
+dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child {
+  gap: 5px;
+  padding-bottom: 5px;
+}
+dialog:has(.conta-dt, .detalhe-selo, .reserva-familia) > .row:first-child h2 {
+  font-size: clamp(17px, 5vw, 21px);
+  margin: 0;
+  text-wrap: balance;
+}
+.conta-dt {
+  padding-top: 16px;
+}
+.conta-dt > strong {
+  display: block;
+  color: #ffbc52;
+  font-size: 24px;
+}
+.conta-dt > small {
+  display: block;
+  margin: 5px 0 16px;
+}
+.conta-dt summary {
+  min-height: 48px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.conta-dt summary b {
+  margin-left: auto;
+  color: #ffbc52;
+}
+.conta-dt summary:after {
+  content: "";
+  height: 8px;
+  width: 8px;
+  transform: rotate(45deg);
+  border: solid #bebfb6;
+  border-width: 0 2px 2px 0;
+  margin: 0 4px 4px 6px;
+}
+.conta-dt details[open] summary:after {
+  transform: rotate(225deg);
+  margin-block: 4px 0;
+}
+.conta-dt summary {
+  list-style: none;
+}
+.conta-dt summary::-webkit-details-marker {
+  display: none;
+}
+.conta-dt details[open] summary {
+  color: #ffbc52;
+}
+.conta-dt p {
+  margin: 0 0 16px;
+}
+.mesa .skills .linha-hab[data-ajustada="true"] .line {
+  min-height: 80px;
+  padding-bottom: 22px;
+}
+.mesa .skills .linha-hab[data-ajustada="true"] label.troca-atributo {
+  bottom: 0;
+  height: 40px;
+}
+.mesa button.ver-penalidade {
+  color: #ffbc52;
+  min-height: 44px;
+  padding: 4px 6px;
+  font-size: 12px;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+}
+.mesa .skills .linha-hab button.ver-penalidade {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+.ver-penalidade .marca-condicao {
+  width: 18px;
+}
+.pulso-envio {
+  display: inline-block;
+  overflow: hidden;
+  width: 16px;
+  height: 15px;
+}
+.pulso-envio i {
+  display: block;
+  width: max-content;
+  font: 700 12px/15px monospace;
+  animation: registro-ascii 0.95s steps(6) infinite;
+}
+@keyframes registro-ascii {
+  to {
+    transform: translateX(-6ch);
+  }
+}
+.ruido.pavor,
+.ruido.critico {
+  top: -8px;
+  text-align: right;
+}
+.ruido.critico {
+  color: #ffbc52;
+}
+.placar .gesto-jogada .insignia {
+  vertical-align: middle;
+  width: 35px;
+  height: 35px;
+  margin-right: 6px;
+}
+.motivo-insignia {
+  color: #ffbc52;
+}
+.combinar label,
+.reserva-familia label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.combinar label {
+  padding-top: 12px;
+}
+.combinar p {
+  margin: 12px 0 6px;
+  padding-left: 12px;
+  border-left: 2px solid #ffbc52;
+}
+.escudo button.abrir-reserva {
+  margin: 10px 0;
+  gap: 8px;
+  width: 100%;
+  justify-content: flex-start;
+}
+.escudo button.abrir-reserva .insignia {
+  width: 36px;
+  height: auto;
+}
+.reserva-familia {
+  padding-top: 14px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.reserva-familia button {
+  min-height: 44px;
+  white-space: normal;
+  max-width: 100%;
+}
+.reserva-familia select,
+.combinar input {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.saldo-familia {
+  gap: 7px;
+}
+.saldo-familia strong {
+  margin-right: auto;
+  font-size: 17px;
+}
+.saldo-familia i {
+  width: 12px;
+  height: 17px;
+  transform: skew(-14deg);
+  background: #44453f;
+}
+.saldo-familia i[data-cheio="true"] {
+  background: #ffbc52;
+}
+.operar-reserva button {
+  flex: 1;
+  padding-inline: 4px;
+}
+
+.site .pulso-envio {
+  display: inline-block;
+  vertical-align: middle;
+}
+@media (max-width: 360px) {
+  dialog:has(.reserva-familia) {
+    padding: 9px 12px;
+  }
+  .reserva-familia {
+    gap: 9px;
+    padding-top: 9px;
+  }
+  .reserva-familia small {
+    font-size: 12px;
+    line-height: 1.32;
+  }
+}
+.reserva-familia .registro-familia {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.reserva-familia .registro-familia small {
+  flex: 1;
+}
+.reserva-familia .registro-familia button {
+  padding-inline: 8px;
+  font-size: 13px;
+}

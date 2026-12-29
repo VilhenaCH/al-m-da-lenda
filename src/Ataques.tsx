@@ -1,3 +1,5 @@
+import { ExplicarDT } from "./MarcaCondicao";
+import { impactos } from "./regras/condicoes";
 import { Insignia } from "./Insignia";
 import { semReacao, deslocamento, penalidade } from "./regras/condicoes";
 import { tem, vantagens } from "./regras/vantagens";
@@ -154,6 +156,11 @@ export function Ataques({ f, alterar, ctrl }: Props) {
           {dt + ajusteDT[mult] + penalidade(f, "Conflito", "Luta")} · bônus +
           {bonusReacao[mult]}
         </small>
+        <ExplicarDT
+          base={dt + ajusteDT[mult]}
+          efeitos={impactos(f, "Conflito", "Luta")}
+          teste="Defesa"
+        />
         {tem(f, "Jogo de Pernas") && (
           <label className="contexto-estado">
             <input
@@ -165,6 +172,13 @@ export function Ataques({ f, alterar, ctrl }: Props) {
             Jogo de Pernas · Esquiva com Corpo + Mobilidade · DT{" "}
             {dt + ajusteDT[mult] + penalidade(f, "Corpo", "Mobilidade")}
           </label>
+        )}
+        {pernas && tem(f, "Jogo de Pernas") && (
+          <ExplicarDT
+            base={dt + ajusteDT[mult]}
+            efeitos={impactos(f, "Corpo", "Mobilidade")}
+            teste="Jogo de Pernas"
+          />
         )}
         {semReacao(f, true) && (
           <small>
@@ -250,6 +264,11 @@ export function Ataques({ f, alterar, ctrl }: Props) {
               : "Adicione um kit de Medicina."}
           </small>
         )}
+        <ExplicarDT
+          teste="Estabilizar"
+          base={estabilizar}
+          efeitos={impactos(f, "Mente", "Medicina")}
+        />
         <button
           className="wide"
           disabled={ctrl.bloqueado || (!kit && !semKit)}
@@ -296,14 +315,12 @@ function Arma({
   const trocar = (p: Partial<Ataque>) => set({ ...op, ...p });
   const uso = tiro ? idx : indice;
   const d = itens[uso] ? recurso(itens[uso]) : 0;
-  const alvo =
-    dt +
-    ajusteDT[a.mult] +
-    (a.reacao === "esquiva" ? 2 : 0) +
-    penalidade(f, nome === "Florete" ? a.atributo : "Conflito", h, {
-      disparo: tiro,
-      visual: tiro,
-    });
+  const base = dt + ajusteDT[a.mult] + (a.reacao === "esquiva" ? 2 : 0);
+  const efeitos = impactos(f, nome === "Florete" ? a.atributo : "Conflito", h, {
+    disparo: tiro,
+    visual: tiro,
+  });
+  const alvo = base + (efeitos[0]?.valor ?? 0);
   const pronto = nome === "Besta" && item.preparada;
   function preparar() {
     itens[indice].preparada = !pronto;
@@ -444,11 +461,12 @@ function Arma({
                 n={a.segundo}
                 set={(segundo) => trocar({ segundo })}
               />
-              {a.segundo > 0 && penalidade(f, "Conflito", "Luta") > 0 && (
-                <small>
-                  2º alvo com condição · DT{" "}
-                  {a.segundo + penalidade(f, "Conflito", "Luta")}
-                </small>
+              {a.segundo > 0 && (
+                <ExplicarDT
+                  teste="Segundo alvo"
+                  base={a.segundo}
+                  efeitos={impactos(f, "Conflito", "Luta")}
+                />
               )}
               <Numero
                 nome="RD do 2º alvo"
@@ -466,6 +484,7 @@ function Arma({
       {tiro && !!d && (
         <small className="consumo-ataque">Inclui munição d{d}</small>
       )}
+      <ExplicarDT base={base} efeitos={efeitos} teste={nome} />
       <button
         className="primary atacar"
         disabled={
@@ -568,6 +587,11 @@ function Receber({ f, alterar, ctrl, dt }: Props & { dt: number }) {
             Entre cenas, recupere um uso da proteção com um teste de Reparos.
             Cada tentativa gasta um uso do kit, mesmo em caso de falha.
           </p>
+          <ExplicarDT
+            teste="Reparos"
+            base={dt}
+            efeitos={impactos(f, "Mente", "Reparos")}
+          />
           {kit ? (
             <button
               disabled={ctrl.bloqueado}
