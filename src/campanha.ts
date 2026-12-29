@@ -70,7 +70,15 @@ export type Evento = {
 };
 export type Remota = { f: Ficha; dono: string; revisao: number };
 export type Relato = {
-  tipo: "Ameaças" | "Cenas" | "Combates" | "Relatórios" | "Anotações" | "Dados";
+  carta?: import("./regras/ameaca").Carta;
+  tipo:
+    | "Criatura"
+    | "Ameaças"
+    | "Cenas"
+    | "Combates"
+    | "Relatórios"
+    | "Anotações"
+    | "Dados";
   fixado?: boolean;
   atualizado?: number;
   pasta?: string;

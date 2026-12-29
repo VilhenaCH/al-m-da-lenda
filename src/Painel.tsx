@@ -1,3 +1,5 @@
+import { Iniciativa } from "./Iniciativa";
+import { Swords } from "./Icones";
 import { Reserva } from "./Coordenar";
 import { Menu } from "./Menu";
 import { Ellipsis } from "./Icones";
@@ -260,6 +262,7 @@ export function Painel({
   const abas = [
     ["Fichas", Contact],
     ["Participantes", Users],
+    ["Iniciativa", Swords],
     ["Dados", Dices],
     ["Anotações", NotebookPen],
     ["Caderno", BookOpen],
@@ -412,7 +415,7 @@ export function Painel({
             </article>
             <article className="operacoes">
               <div ref={abasRef} className="abas-mesa">
-                {abas.slice(0, gm ? 5 : 2).map(([t, I], i) => (
+                {abas.slice(0, gm ? 6 : 3).map(([t, I], i) => (
                   <button
                     key={t}
                     aria-pressed={i === aba}
@@ -424,7 +427,7 @@ export function Painel({
                 ))}
               </div>
               <ConteudoAba className="conteudo-aba" key={aba}>
-                {(aba === 0 || (!gm && aba > 1)) && (
+                {(aba === 0 || (!gm && aba > 2)) && (
                   <>
                     <div className="topo-vinculos">
                       <div>
@@ -560,9 +563,12 @@ export function Painel({
                     {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
                   />
                 )}
-                {gm && aba === 2 && <DadosMestre {...{ c, rede, docs }} />}
-                {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
-                {gm && aba === 4 && (
+                {aba === 2 && (
+                  <Iniciativa {...{ c, rede, gm, docs, uid, fichas }} />
+                )}
+                {gm && aba === 3 && <DadosMestre {...{ c, rede, docs }} />}
+                {gm && aba === 4 && <Notas {...{ c, rede, docs }} />}
+                {gm && aba === 5 && (
                   <Caderno key={c.id} {...{ c, rede, docs, executar }} />
                 )}
               </ConteudoAba>
@@ -572,10 +578,7 @@ export function Painel({
       )}
       <details>
         <summary>Em breve</summary>
-        <p>
-          Mapas de investigação, iniciativa automática, fichas de criaturas com
-          ataques roláveis.
-        </p>
+        <p>Mapas de investigação.</p>
       </details>
     </div>
   );
