@@ -1,14 +1,7 @@
 import { Cloud, Minus, Plus } from "./Icones";
 import { useAjustes } from "./Ajustes";
 export function SinalEnvio() {
-  const { suave } = useAjustes();
-  return suave ? (
-    <span className="pulso-envio" aria-hidden="true">
-      <i>..:|:/+:</i>
-    </span>
-  ) : (
-    <Cloud aria-hidden="true" />
-  );
+  return <Cloud aria-hidden="true" />;
 }
 const ramos = [
   "M-2 -9 6 -24 -13 -39 -6 -23 -12 -7Z",

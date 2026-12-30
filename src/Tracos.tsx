@@ -1,3 +1,4 @@
+import {CorrigirTrauma} from "./CorrigirTrauma";
 import { Ajuda } from "./Regras";
 import { Insignia } from "./Insignia";
 import { AjudaTrauma } from "./Condicoes";
@@ -221,7 +222,7 @@ export function Tracos({
         </button>
       )}
       <div className="linha-marca">
-        <strong>Traumas · {ts.length}/4</strong>
+        <strong className='lista-traumas' tabIndex={-1}>Traumas · {ts.length}/4</strong>
         {pode && ts.length < 4 && (
           <button aria-label="Adicionar trauma" onClick={() => abrir("trauma")}>
             <Plus />
@@ -402,6 +403,7 @@ export function Tracos({
                     >
                       {m.perdida ? "Marcar como ativo" : "Marcar como perdido"}
                     </ConfirmarAcao>
+<CorrigirTrauma {...{f,alterar,i,fechar}}/>
                   </>
                 )}
               </>

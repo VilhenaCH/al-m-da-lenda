@@ -8,7 +8,7 @@ import { inicioCena } from "./campanha";
 import { ConteudoAba } from "./Movimento";
 import { useIndicador, Grade, Contagem } from "./Transicoes";
 import { Busca } from "./Busca";
-import { BarraCena, Gerenciar } from "./EscudoCena";
+import { BarraCena, Gerenciar, ResumoAtual } from "./EscudoCena";
 import { emCena } from "./regras/cena";
 import { VincularFichas, type Propria, type Vincular } from "./VincularFichas";
 import { useState } from "react";
@@ -378,8 +378,7 @@ export function Painel({
                         {!visiveis.length && (
                           <p role="status">Nenhum sobrevivente encontrado.</p>
                         )}
-                        {visiveis.map((r) => {
-                          const f = emCena(r.f, c);
+                        {visiveis.map((r) => <ResumoAtual key={r.dono+"/"+r.f.id} {...{c,r,rede}}>{(f)=>{
                           return (
                             <div
                               className="sobrevivente-mesa"
@@ -463,12 +462,7 @@ export function Painel({
                               </div>
                             </div>
                           );
-                        })}
-                      </>
-                    )}
-                  </>
-                )}
-                {aba === 1 && (
+                        }}</ResumoAtual>)} </>)} </>)} {aba === 1 && (
                   <Participantes
                     {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
                   />

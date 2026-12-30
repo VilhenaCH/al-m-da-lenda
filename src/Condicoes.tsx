@@ -7,7 +7,7 @@ import { Janela, normal, type Editor } from "./ui";
 import { Presenca, Expansao } from "./Movimento";
 import { atributos, type Atributo } from "./regras/catalogo";
 import {
-  ativas,
+  ativas,grauCondicao,pesos,
   aplicar,
   condicoes,
   derivadas,
@@ -25,19 +25,20 @@ export function Condicoes({
   leitura = false,
   ctrl,
   verPavor = true,
-  mestre = false,
+  mestre = false,consultarTrauma,
 }: Editor & {
   leitura?: boolean;
   ctrl?: Controle;
   verPavor?: boolean;
-  mestre?: boolean;
+  mestre?: boolean;consultarTrauma?:(el:HTMLButtonElement)=>void;
 }) {
   const [aberta, abrir] = useState(false),
     [nome, ver] = useState<Condicao>(),
     [a, mudar] = useState<Atributo | "">(""),
     [q, buscar] = useState("");
   const [cansaco, esgotar] = useState(false);
-  const lista = ativas(f).filter((n) => n !== "Apavorado" || verPavor);
+  const lista = ativas(f).filter((n) => n !== "Apavorado" || verPavor).sort((a,b)=>Number(b==='Trauma')-Number(a==='Trauma'));
+ const chips=lista.filter(n=>n!=='Trauma'||!!consultarTrauma);
   const atual = condicoes.find((x) => x.nome === nome);
   function selecionar(n?: Condicao) {
     ver(n);
@@ -59,7 +60,7 @@ export function Condicoes({
   const filtradas = condicoes
     .filter((x) => normal(x.nome + " " + x.grupo).includes(normal(q.trim())))
     .sort(
-      (a, b) => Number(lista.includes(b.nome)) - Number(lista.includes(a.nome)),
+      (a,b)=> (lista.includes(b.nome)?(b.nome==='Trauma'?2:1):0)-(lista.includes(a.nome)?(a.nome==='Trauma'?2:1):0),
     );
   return (
     <section className="condicoes">
@@ -73,15 +74,15 @@ export function Condicoes({
         <Estado /> Condições {lista.length > 0 && "· " + lista.length}
         <ChevronRight />
       </button>
-      {lista.length > 0 && (
+      {chips.length > 0 && (
         <div className="estados-presentes">
-          {lista.map((n) => (
+          {chips.map((n) => (
             <button
               type="button"
               key={n}
               aria-label={"Consultar " + n}
               title={n}
-              onClick={() => {
+              onClick={(e) => {if(n==="Trauma"&&consultarTrauma)return consultarTrauma(e.currentTarget);
                 selecionar(n);
                 abrir(true);
               }}
@@ -108,13 +109,13 @@ export function Condicoes({
                         <MarcaCondicao nome={atual.nome} />
                         {atual.nome}
                       </strong>
-                      <small>{atual.situacao}</small>
+                      <small>{grauCondicao(pesos[atual.nome])}</small>
                     </div>
                     <small>{atual.inicio}</small>
                     <p>{atual.texto}</p>
                     {derivadas.includes(atual.nome) ? (
                       <small>
-                        Este estado acompanha a ficha automaticamente.
+                        {atual.nome==="Trauma"?"Enquanto houver um trauma ativo na ficha, esta condição continua. Superá-lo vale só nesta cena.":"Este estado acompanha a ficha automaticamente."}
                       </small>
                     ) : (
                       !leitura && (
@@ -377,7 +378,7 @@ export function MarcasParanormais() {
             <MarcaCondicao nome={m.nome} />
             {m.nome}
           </b>{" "}
-          · {m.situacao}
+          
           <br />
           {m.texto}
         </p>

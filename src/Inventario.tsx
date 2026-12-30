@@ -1,3 +1,4 @@
+import { conteudo } from "./regras/conteudo";
 import { AtaqueDoItem } from "./Ataques";
 import { Insignia } from "./Insignia";
 import { Busca } from "./Busca";
@@ -48,14 +49,14 @@ export function Inventario({
   const { suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
-  const versao = JSON.stringify(itens);
+  const versao = conteudo(itens);
   const [esperada, esperar] = useState(versao);
   const [selecao, abrir] = useState<number>();
   // Uma alteração de outra pessoa pode mudar o item que ocupa o mesmo índice.
   if (selecao !== undefined && esperada !== versao) abrir(undefined);
   const indice = esperada === versao ? selecao : undefined;
   function atualizarArma(p: Partial<typeof f>) {
-    esperar(JSON.stringify(inventario({ ...f, ...p })));
+    esperar(conteudo(inventario({ ...f, ...p })));
     alterar(p);
   }
   const [novo, escolher] = useState<Modelo>(),
@@ -126,7 +127,7 @@ export function Inventario({
             return (
               <motion.button
                 layout={suave && "position"}
-                layoutId={suave ? JSON.stringify([f.id, i, x.nome]) : undefined}
+                layoutId={suave ? conteudo([f.id, i, x.nome]) : undefined}
                 transition={expandir}
                 className="slot"
                 style={{
@@ -186,7 +187,7 @@ export function Inventario({
       {grade("bolso", 4)}
       {tem(f, "Bolso de Emergência") && (
         <Bolso
-          key={chaveIntervalo(f) + JSON.stringify(itens)}
+          key={chaveIntervalo(f) + conteudo(itens)}
           {...{ f, alterar }}
           pode={
             interludio && !leitura && !f.bolsos?.includes(chaveIntervalo(f))

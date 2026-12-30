@@ -47,7 +47,7 @@ export const condicoes = [
     inicio:
       "A Lanterna vence o teste oposto de Conflito + Pontaria contra Corpo + Mobilidade, dentro de 9 m.",
     texto:
-      "Como proposta, o deslocamento cai pela metade e os testes visuais que ainda forem possíveis têm DT +3. Termina no fim do próximo turno do alvo ou se ele gastar uma ação principal para recuperar a vista.",
+      "O deslocamento cai pela metade e os testes visuais que ainda forem possíveis têm DT +3. Termina no fim do próximo turno do alvo ou se ele gastar uma ação principal para recuperar a vista.",
     situacao: "Em revisão",
     grupo: "Posição e percepção",
   },
@@ -96,7 +96,7 @@ export const condicoes = [
     nome: "Enlouquecido",
     inicio: "Acumula o quarto trauma.",
     texto:
-      "O personagem entra em colapso. A entrega da ficha ao mestre e a criação de outro personagem são propostas a decidir.",
+      "O personagem entra em colapso. A mesa decide se o personagem passa ao mestre.",
     situacao: "Em revisão",
     grupo: "Mente e Pavor",
   },
@@ -137,9 +137,9 @@ export const condicoes = [
   {
     nome: "Inconsciente",
     inicio:
-      "Como proposta, ao entrar em Morrendo, salvo se uma regra mantiver a consciência, ou ao sofrer novo cansaço estando Exausto.",
+      "Ao entrar em Morrendo, salvo se uma regra mantiver a consciência, ou ao sofrer novo cansaço estando Exausto.",
     texto:
-      "Sem ação, reação ou percepção da cena. Os testes de Morrendo continuam. Recuperar pelo menos 1 PV encerra o efeito ligado à queda. Se veio de cansaço, a proposta é acordar ao fim da cena.",
+      "Sem ação, reação ou percepção da cena. Os testes de Morrendo continuam. Recuperar pelo menos 1 PV encerra o efeito ligado à queda. Se veio de cansaço, acorda ao fim da cena.",
     situacao: "Em revisão",
     grupo: "Corpo e recuperação",
   },
@@ -163,7 +163,7 @@ export const condicoes = [
     nome: "Em chamas",
     inicio: "O personagem pega fogo.",
     texto:
-      "Sofre 1d6 de dano na abertura de cada rodada. Termina ao gastar uma ação principal para apagar as chamas ou entrar na água. Aplicação de RD em revisão.",
+      "Sofre 1d6 de dano na abertura de cada rodada. Termina ao gastar uma ação principal para apagar as chamas ou entrar na água. A mesa decide se vale redução de dano.",
     situacao: "Proposta",
     grupo: "Corpo e recuperação",
   },
@@ -196,7 +196,7 @@ export const condicoes = [
     nome: "Envenenado",
     inicio: "Falha em Corpo + Esforço contra a DT do veneno.",
     texto:
-      "Perde PV na abertura de cada rodada, ou a cada cena fora de combate. Dano proposto de 1 PV, 1d4 ou 1d6 conforme o veneno. Termina com Medicina contra a DT do veneno, como ação principal, ou ao fim da cena. Use só o veneno mais forte.",
+      "Perde PV na abertura de cada rodada, ou a cada cena fora de combate. Dano de 1 PV, 1d4 ou 1d6 conforme o veneno. Termina com Medicina contra a DT do veneno, como ação principal, ou ao fim da cena. Use só o veneno mais forte.",
     situacao: "Proposta",
     grupo: "Corpo e recuperação",
   },
@@ -232,7 +232,7 @@ export const marcasParanormais = [
   {
     nome: "Peculiaridade",
     texto:
-      "Uma carta ligada ao vínculo ritual deixa uma capacidade, uma limitação ou ambas. A consequência de romper a relação e a quantidade de cartas simultâneas continuam em revisão.",
+      "Uma carta ligada ao vínculo ritual deixa uma capacidade, uma limitação ou ambas. Combine com o mestre quantas cartas manter e o custo de romper o vínculo.",
     situacao: "Em revisão",
   },
 ] as const;
@@ -303,6 +303,8 @@ export function encerrar(f: Ficha, nome: Condicao): Partial<Ficha> {
     ...(nome === "Ferimento temporário" ? { ferimento: "" as const } : {}),
   };
 }
+export const pesos:Partial<Record<Condicao,number>>={Cegado:3,Ofuscado:1,Surdo:1,Fatigado:1,Doente:2,Exausto:2,Fascinado:1}
+export const grauCondicao=(p?:number)=> p ? ["","Leve","Média","Grave"][p]+" · DT +"+p : ""
 export function impactos(
   f: Ficha,
   a: Atributo,
@@ -318,19 +320,19 @@ export function impactos(
   function calcular(n: Condicao) {
     switch (n) {
       case "Cegado":
-        return ctx.visual ? 3 : 0;
+        return ctx.visual ? pesos[n]! : 0;
       case "Ofuscado":
-        return ctx.visual || ctx.disparo ? 1 : 0;
+        return ctx.visual || ctx.disparo ? pesos[n]! : 0;
       case "Surdo":
-        return ctx.auditivo ? 1 : 0;
+        return ctx.auditivo ? pesos[n]! : 0;
       case "Fatigado":
-        return h === "Mobilidade" || h === "Esforço" ? 1 : 0;
+        return h === "Mobilidade" || h === "Esforço" ? pesos[n]! : 0;
       case "Doente":
-        return a === "Corpo" ? 2 : 0;
+        return a === "Corpo" ? pesos[n]! : 0;
       case "Exausto":
-        return a === f.exausto ? 2 : 0;
+        return a === f.exausto ? pesos[n]! : 0;
       case "Fascinado":
-        return ctx.foco ? 0 : 1;
+        return ctx.foco ? 0 : pesos[n]!;
       default:
         return 0;
     }

@@ -1,3 +1,4 @@
+import { conteudo } from "./regras/conteudo";
 import { Insignia } from "./Insignia";
 import { efeitoJogada } from "./regras/jogada";
 import { Ruido, SinalEnvio } from "./Estigma";
@@ -130,8 +131,8 @@ export function useRolagens(
   const mudou =
     !!j &&
     depende &&
-    JSON.stringify(j.patch.itens ?? j.anterior.itens) !==
-      JSON.stringify(f.itens);
+    conteudo(j.patch.itens ?? j.anterior.itens) !==
+      conteudo(f.itens);
   const semRepetir =
     bloqueado ||
     mudou ||
@@ -498,7 +499,7 @@ function Resultado({ ctrl, j, f }: { ctrl: Controle; j: Jogada; f: Ficha }) {
         </div>
       )}
       {ctrl.mudou && (
-        <small>O inventário mudou. Selecione a ação novamente.</small>
+        <small>O equipamento mudou. Confira os itens antes de atacar novamente.</small>
       )}
       {j.esgotado && <small>Recurso indisponível para outra jogada.</small>}
     </>

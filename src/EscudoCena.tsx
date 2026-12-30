@@ -1,3 +1,4 @@
+import { conteudo } from "./regras/conteudo";
 import { SinalEnvio } from "./Estigma";
 import { ConfirmarAcao } from "./ConfirmarAcao";
 import { Vantagens } from "./Vantagens";
@@ -298,6 +299,13 @@ function filaFicha(rede: Rede, chave: string) {
     );
   return filas.get(chave)!;
 }
+function chaveAjuste(c:Campanha,r:Remota){return conteudo([c.id,c.cena,c.sessao,r.dono,r.f.id])}
+export function ResumoAtual({r,c,rede,children}:{r:Remota;c:Campanha;rede:Rede;children:(f:Ficha)=>React.ReactNode}){
+const fila=filaFicha(rede,chaveAjuste(c,r))
+const {projecao}=useSyncExternalStore(fila.ouvir,fila.ler)
+return children(emCena(projecao && projecao.revisao>r.revisao?projecao.f:r.f,c))
+}
+
 export function Gerenciar({
   r,
   c,
@@ -318,7 +326,7 @@ export function Gerenciar({
       antes: Partial<Ficha>;
       depois: Partial<Ficha>;
     }>();
-  const chave = JSON.stringify([c.id, c.cena, c.sessao, r.dono, r.f.id]);
+  const chave = chaveAjuste(c,r);
   const fila = filaFicha(rede, chave);
   const { projecao, pendentes, erro } = useSyncExternalStore(
     fila.ouvir,
@@ -342,7 +350,7 @@ export function Gerenciar({
   function alterar(p: Partial<typeof f>) {
     if (r.salvando) return;
     const campos = (Object.keys(p) as (keyof Ficha)[]).filter(
-      (k) => JSON.stringify(p[k]) !== JSON.stringify(f[k]),
+      (k) => conteudo(p[k]) !== conteudo(f[k]),
     );
     if (!campos.length) return;
     const antes = Object.fromEntries(campos.map((k) => [k, f[k]]));
@@ -360,7 +368,7 @@ export function Gerenciar({
   const campos = undo ? (Object.keys(undo.depois) as (keyof Ficha)[]) : [];
   const conflito =
     undo &&
-    campos.some((k) => JSON.stringify(undo.depois[k]) !== JSON.stringify(f[k]));
+    campos.some((k) => conteudo(undo.depois[k]) !== conteudo(f[k]));
   const ponto =
     campos.length === 1 &&
     (campos[0] === "adv" || campos[0] === "pv" || campos[0] === "exposicao")
@@ -544,7 +552,11 @@ export function Gerenciar({
                     )}
                   </div>
                 )}
-                <Condicoes mestre f={f} alterar={alterar} />
+                <Condicoes mestre f={f} alterar={alterar} consultarTrauma={(botao)=>{
+mostrar("Traços")
+const area=botao.closest("fieldset")
+requestAnimationFrame(()=>{const titulo=area?.querySelector<HTMLElement>(".lista-traumas");titulo?.focus({preventScroll:true});titulo?.scrollIntoView?.({block:"center"})})
+}} />
                 <div className="modos-tracos modos-escudo">
                   {["Traços", "Vantagens", "Itens"].map((nome) => (
                     <button

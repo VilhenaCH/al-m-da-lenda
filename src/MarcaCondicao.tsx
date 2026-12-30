@@ -1,3 +1,4 @@
+import {grauCondicao} from "./regras/condicoes";
 import { useState } from "react";
 import { Janela } from "./ui";
 import {
@@ -185,7 +186,7 @@ export function ExplicarDT({
                 <summary>
                   <MarcaCondicao nome={nome} />
                   <span>{nome}</span>
-                  <b>+{valor}</b>
+                  <b>{grauCondicao(valor)}</b>
                 </summary>
                 <p>{condicoes.find((x) => x.nome === nome)?.texto}</p>
               </details>

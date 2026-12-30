@@ -1,3 +1,4 @@
+import {CorrigirTrauma} from "./CorrigirTrauma";
 import { Insignia } from "./Insignia";
 import { AjudaTrauma } from "./Condicoes";
 import { Presenca } from "./Movimento";
@@ -90,7 +91,7 @@ export function PerfilCena({ f, ctrl, alterar }: Editor & { ctrl: Controle }) {
             {det.trauma ? (
               <>
                 <p>{traumas.find((t) => t.nome === nome)?.texto ?? nome}</p>
-                {ctrl.dona && !ts[i].perdida && !f.superados?.includes(i) && (
+                {ctrl.dona && <CorrigirTrauma {...{f,alterar,i,fechar}}/>}{ctrl.dona && !ts[i].perdida && !f.superados?.includes(i) && (
                   <>
                     <small>1 ação principal</small>
                     <AjudaTrauma ajuda={ajuda} mudar={ajudar} />
