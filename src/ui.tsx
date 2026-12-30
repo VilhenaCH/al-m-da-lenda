@@ -196,15 +196,14 @@ export function Perfil({
         mudar={(foto) => alterar({ foto })}
       />
       <div className="form">
-        {chaves.map((k, i) => (
+        {chaves.map((k, i) => {const campo=(
           <Campo
             key={k}
             titulo={campos[k] + (i === 0 ? " *" : "")}
             valor={f[k]}
             longo={i > 2}
             set={(v) => alterar({ [k]: v })}
-          />
-        ))}
+          />);return f.pronta&&i>2?<details key={k} className="campo-longo" open={!!f[k]||undefined}><summary>{campos[k]}</summary><textarea aria-label={campos[k]} rows={4} maxLength={3500} value={f[k]} onChange={e=>alterar({[k]:e.target.value})}/></details>:campo})}
       </div>
     </>
   );

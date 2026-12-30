@@ -68,7 +68,7 @@ if(rascunho&&rascunho!==original)perguntar(true)
 else voltar()
 }
   const a = rascunho ?? original ?? publica!;
-  const { suave } = useAjustes();
+  const { completo: suave } = useAjustes();
   const area = useRef<HTMLDivElement>(null);
   const permitido = !!a.verso;
   useEffect(() => {

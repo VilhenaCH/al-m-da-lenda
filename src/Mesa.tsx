@@ -1,3 +1,4 @@
+import {NotaFicha} from "./NotaFicha";import type {NotasFicha} from "./notasFicha";
 import { Estigma, Ruido } from "./Estigma";
 import { Insignia } from "./Insignia";
 import { Condicoes, MarcasParanormais } from "./Condicoes";
@@ -644,7 +645,7 @@ export function Historico({
   );
 }
 export function Mesa({
-  f: original,
+  f: original,notas,donoNota,
   alterar: persistir,
   sair,
   dona,
@@ -660,7 +661,7 @@ export function Mesa({
   cancelamento = 0,
 }: Jogo &
   Exclusao & {
-    sair: () => void;
+    sair: () => void;notas?:NotasFicha;donoNota?:string;
     dona: boolean;
     leitura: boolean;
     mesas: Campanha[];
@@ -1080,19 +1081,7 @@ export function Mesa({
                 )}
               </div>
             </ConteudoAba>
-            <fieldset disabled={leitura}>
-              <details className="notas-ficha" key={f.id}>
-                <summary>
-                  <NotebookPen />
-                  Anotações
-                </summary>
-                <textarea
-                  aria-label="Anotações"
-                  value={f.notas}
-                  onChange={(e) => alterar({ notas: e.target.value })}
-                />
-              </details>
-            </fieldset>
+            <NotaFicha key={JSON.stringify([uid,donoNota,f.id,f.mesa,campanha?.mestre,f.privada])} f={f} uid={uid} dono={donoNota??uid} campanha={campanha} rede={notas}/>
           </div>
         </article>
       </div>

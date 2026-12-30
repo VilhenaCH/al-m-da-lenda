@@ -236,7 +236,7 @@ it("preserva o canal e a cápsula ao mudar apenas o tipo, fecha ao trocar a cena
   );
   const a = render(tela(2, "x"));
   click(/^Quem vê/);
-  click(/^Só eu vejo$/);
+  click(/^Só eu$/);
   click(/^Rolagem rápida$/);
   click(/^Luta/);
   const aberta = () =>
@@ -437,7 +437,7 @@ it("o mestre confirma antes de exceder os PV máximos", async () => {
   );
   click(/Gerenciar/);
   expect(btn(/Aumentar PV/).disabled).toBe(true);
-  click(/Forçar \+1 PV/);
+  fireEvent.click(screen.getByText("Ajuste extra de PV"));click(/Forçar \+1 PV/);
   expect(gerenciar).not.toHaveBeenCalled();
   click(/Confirmar PV/);
   await waitFor(() =>

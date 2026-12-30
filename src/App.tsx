@@ -46,9 +46,9 @@ import { enfileirar, confirmar, semEfeito, type Pendente } from "./fila";
 type Servico = Awaited<ReturnType<typeof conectar>>;
 type Nuvem = Omit<
   Servico,
-  "rede" | "versao" | "excluirFicha" | "revisaoAtual"
+  "rede" | "versao" | "excluirFicha" | "revisaoAtual" | "notas"
 > &
-  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual">>;
+  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual" | "notas">>;
 
 type Tela = "fichas" | "mestre" | "editor";
 function Marca() {
@@ -513,7 +513,7 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         f.pronta ? (
           <Mesa
             key={chave}
-            voltarParaMesa={!!autor}
+            notas={nuvem.notas} donoNota={dono} voltarParaMesa={!!autor}
             abrirAcesso={abrirAcesso}
             cancelamento={cancelamentos[chave]}
             registrando={!!fila.current.get(chave)?.jogada}

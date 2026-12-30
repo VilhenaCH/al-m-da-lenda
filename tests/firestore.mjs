@@ -514,3 +514,61 @@ test("Campo compartilhado só permite reação própria e passagem válida pelo 
   await assertFails(alterar(8, { passando: true }));
   await assertSucceeds(campanha(gm).excluirCampanha(c));
 });
+
+import { notasFicha } from "../src/notasFicha.ts";
+test("Número exibido opcional, com avanço independente e controle do mestre",async()=>{
+const cod="55555555-aaaa-aaaa-aaaa-aaaaaaaaaaaa"
+const c={mestre:"mestre",membros:["mestre"],nome:"Teste da cena",circulo:1,bloqueados:[],cena:{tipo:"Livre",pavor:"",numero:7}}
+const ref=db=>doc(db,"mesas",cod)
+await assertSucceeds(setDoc(ref(gm),c))
+await assertSucceeds(updateDoc(ref(dono),{membros:arrayUnion("jogador")}))
+const exibir=(db,n)=>updateDoc(ref(db),{"cena.numeroExibido":n})
+for(const n of [0,-1,1.2,"3",2000001])await assertFails(exibir(gm,n))
+await assertFails(exibir(dono,2))
+await assertSucceeds(campanha(gm).conduzir({...c,id:cod},{...c.cena,numeroExibido:3}))
+assert.deepEqual((await getDoc(ref(dono))).data().cena,{...c.cena,numeroExibido:3})
+})
+test("Notas antigas passam para Só eu e os quatro públicos têm leituras distintas",async()=>{
+const cod="66666666-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
+const id="nova-nota"
+const f=db=>doc(db,caminho,id)
+const n=(db,parte="atual")=>doc(f(db),"anotacoes",parte)
+await env.withSecurityRulesDisabled(async ctx=>{
+const db=ctx.firestore()
+await setDoc(doc(db,"mesas",cod),{mestre:"mestre",membros:["mestre","jogador","terceiro"],bloqueados:[],nome:"Lago",circulo:1})
+await setDoc(f(db),{revisao:4,ficha:{...vinculada,id,mesa:cod,privada:false,edicao:"grupo",notas:"Pista"}})
+})
+const notas=notasFicha(dono)
+await assertSucceeds(notas.migrar("jogador",id))
+assert.equal((await getDoc(f(outro))).data().ficha.notas,"")
+assert.equal((await getDoc(n(dono))).data().texto,"Pista")
+await assertFails(getDoc(n(gm)))
+await assertFails(getDoc(n(outro)))
+await assertFails(getDoc(n(visitante)))
+await assertFails(getDoc(n(gm,"destino")))
+await assertFails(updateDoc(f(outro),{"ficha.notas":"alterada",revisao:6}))
+await assertFails(updateDoc(n(gm),{texto:"mudou"}))
+await assertFails(updateDoc(n(dono),{canal:"grupo"}))
+const salvar=(canal,versao,mesa=cod)=>notas.salvar("jogador",id,{canal,mesa,versao,texto:"Pista "+versao})
+await assertFails(salvar("grupo",2,"outra"))
+await assertSucceeds(salvar("dupla",2))
+await assertSucceeds(getDoc(n(gm)))
+await assertSucceeds(getDoc(n(dono)))
+await assertFails(getDoc(n(outro)))
+await assertSucceeds(salvar("mestre",3))
+await assertFails(getDoc(n(dono)))
+await assertFails(getDoc(n(outro)))
+await assertSucceeds(getDoc(n(gm)))
+await assertSucceeds(salvar("grupo",4))
+await assertSucceeds(getDoc(n(outro)))
+await assertSucceeds(updateDoc(f(dono),{"ficha.privada":true,revisao:6}))
+await assertFails(getDoc(n(outro)))
+await assertFails(salvar("grupo",5))
+await assertSucceeds(updateDoc(f(dono),{"ficha.mesa":"",revisao:7}))
+await assertFails(getDoc(n(gm)))
+await assertSucceeds(salvar("eu",5,""))
+await assert.rejects(salvar("eu",5,""))
+const lote=writeBatch(dono)
+lote.delete(n(dono));lote.delete(n(dono,"destino"));lote.delete(f(dono))
+await assertSucceeds(lote.commit())
+})

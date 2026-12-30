@@ -45,7 +45,7 @@ export function CampoLivre({
   const [adicionar, lista] = useState(false);
   const [alvo, detalhe] = useState("");
   const [ler, ver] = useState("");
-  const { suave } = useAjustes();
+  const { completo: suave } = useAjustes();
   const ativos = Object.keys(f.atores);
   const atual = f.atores[f.vez];
   const pode = gm || atual?.dono === uid;

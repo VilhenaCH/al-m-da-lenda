@@ -37,10 +37,7 @@ export function Conta({
         }
       }}
     >
-      <p>
-        Seu nome e avatar aparecem para os participantes das suas campanhas. A
-        foto de cada sobrevivente é independente.
-      </p>
+      
       <fieldset disabled={salvando}>
         <Foto tipo="avatar" src={avatar} mudar={trocar} pendente={cortar} />
         <label>
@@ -57,7 +54,7 @@ export function Conta({
         )}
         <button className="primary wide" disabled={editando || !nome.trim()}>
           <Save />
-          {salvando ? "Salvando…" : "Salvar perfil"}
+          Salvar perfil
         </button>
       </fieldset>
     </form>

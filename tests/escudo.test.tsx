@@ -115,7 +115,7 @@ it("reabre em segredo e só publica por escolha", () => {
       texto: expect.stringMatching(/1d6/),
     }),
   );
-  click("Toda a mesa vê");
+  click("Toda a mesa");
   click("d8");
   expect(rolar).toHaveBeenLastCalledWith(
     c,
@@ -123,7 +123,7 @@ it("reabre em segredo e só publica por escolha", () => {
   );
   click("Fechar");
   click("Rolar dado");
-  expect(btn("Só o mestre vê").getAttribute("aria-pressed")).toBe("true");
+  expect(btn("Só o mestre").getAttribute("aria-pressed")).toBe("true");
 });
 it("filtra notas privadas e salva com etiqueta com destaque", async () => {
   const nota: Relato = {
@@ -433,7 +433,7 @@ it("o mestre pode rolar novamente com envio pendente e refazer o envio sem sorte
   click("d6");
   expect(btn("d6").matches(":disabled")).toBe(false);
   expect(screen.getByText(/^Total /)).toBeTruthy();
-  click("Toda a mesa vê");
+  click("Toda a mesa");
   click("d8");
   expect(enviar).toHaveBeenCalledTimes(2);
   falhar();

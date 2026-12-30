@@ -1,3 +1,4 @@
+import {notasFicha} from "./notasFicha";
 import {
   getDocs,
   collection,
@@ -29,7 +30,7 @@ export async function conectar() {
   const db = getFirestore(app);
   const revisoes = new Map<string, number>();
   return {
-    rede: campanha(db),
+    rede: campanha(db),notas:notasFicha(db),
     revisaoAtual: (uid: string, id: string) => revisoes.get(uid + "/" + id),
     versao(dono: string, id: string, n: number) {
       revisoes.set(dono + "/" + id, n);
@@ -41,11 +42,11 @@ export async function conectar() {
     async ler(uid: string) {
       const docs = await getDocs(collection(db, "usuarios", uid, "fichas"));
       if (docs.metadata.fromCache) throw Error("Sem conexão");
-      return docs.docs.map((d) => {
-        const { ficha, revisao } = d.data();
+      return Promise.all(docs.docs.map(async (d) => {
+ let dados=d.data();if(dados.ficha.notas){try{dados=await notasFicha(db).migrar(uid,d.id)}catch{/* Sem as novas regras, o texto original continua na ficha. */}} const {ficha,revisao}=dados;
         revisoes.set(uid + "/" + d.id, revisao);
         return { ...ficha, id: d.id } as Ficha;
-      });
+      }));
     },
     async excluirFicha(uid: string, id: string) {
       const chave = uid + "/" + id;
@@ -56,7 +57,7 @@ export async function conectar() {
         const snap = await tx.get(ref);
         if (!snap.exists()) return;
         if (snap.data().revisao !== versao) throw Error("Conflito");
-        tx.delete(ref);
+        tx.delete(doc(ref,"anotacoes","atual"));tx.delete(doc(ref,"anotacoes","destino"));tx.delete(ref);
       });
       revisoes.delete(chave);
     },

@@ -506,7 +506,7 @@ export function Gerenciar({
                         >
                           <Plus />
                         </button>
-                        {k === "pv" && n >= limite && n < 32 && (
+                        {k === "pv" && n >= limite && n < 32 && (<details className="limite-pv"><summary>Ajuste extra de PV</summary>
                           <ConfirmarAcao
                             contexto={r.revisao}
                             titulo={`Forçar ${n + 1} PV acima do máximo de ${limite}?`}
@@ -515,7 +515,7 @@ export function Gerenciar({
                             executar={() => ajustarPonto(1)}
                           >
                             Forçar +1 PV
-                          </ConfirmarAcao>
+                          </ConfirmarAcao></details>
                         )}
                       </div>
                     );

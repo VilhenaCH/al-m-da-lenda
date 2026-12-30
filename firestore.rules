@@ -39,7 +39,8 @@ service cloud.firestore {
       function limpando() { return mestre(id) && !ativa(); }
       function cenaValida(c) {
         return !('cena' in c) || (c.cena is map
-          && c.cena.keys().hasOnly(['numero','tipo','pavor'])
+          && c.cena.keys().hasOnly(['numero','tipo','pavor','numeroExibido'])
+          && (!('numeroExibido' in c.cena) || (c.cena.numeroExibido is int && c.cena.numeroExibido >= 1 && c.cena.numeroExibido <= 2000000))
           && c.cena.numero is int && c.cena.numero >= 1 && c.cena.numero <= 1000000
           && c.cena.tipo in ['Livre','Investigação','Combate','Perseguição','Furtividade','Interlúdio']
           && c.cena.pavor is string
@@ -138,6 +139,35 @@ service cloud.firestore {
       }
     }
     match /usuarios/{uid}/fichas/{id} {
+      // Dois documentos escritos juntos. O autor guarda um comprovante sem texto.
+      match /anotacoes/{parte} {
+        function pai() { return get(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)).data.ficha; }
+        function compartilhada(n) {
+          let f = pai();
+          return n.mesa != '' && n.mesa == f.get('mesa','') && visivel(f)
+            && (n.canal == 'grupo' || (n.canal in ['dupla','mestre'] && mestre(n.mesa)));
+        }
+        function validaNota() {
+          let n = request.resource.data;
+          let f = getAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)).data.ficha;
+          let d = getAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/destino).data;
+          let t = getAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/atual).data;
+          return f.get('notas','') == '' && n.versao is int
+            && n.versao == (resource == null ? 1 : resource.data.versao + 1)
+            && d.keys().hasOnly(['mesa','canal','versao'])
+            && t.keys().hasOnly(['mesa','canal','versao','texto']) && t.texto is string
+            && t.versao == d.versao && t.canal == d.canal && t.mesa == d.mesa
+            && ((n.canal == 'eu' && n.mesa == '')
+              || (n.canal in ['dupla','mestre','grupo'] && n.mesa != '' && n.mesa == f.mesa
+                && membro(n.mesa) && (n.canal != 'grupo' || f.privada == false)));
+        }
+        allow get: if request.auth != null && (
+          (parte == 'destino' && dono())
+          || (parte == 'atual' && ((dono() && (resource == null || resource.data.canal != 'mestre'))
+            || (resource != null && compartilhada(resource.data)))));
+        allow create,update: if dono() && parte in ['atual','destino'] && validaNota();
+        allow delete: if dono() && !existsAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id));
+      }
       function dono() {
         return request.auth != null && request.auth.uid == uid;
       }
@@ -146,6 +176,8 @@ service cloud.firestore {
         let f = dados.ficha;
         return dados.keys().hasOnly(['ficha', 'revisao'])
           && dados.revisao is int && f is map && f.id == id
+          && (f.get('notas','') == '' || (resource != null
+            && f.notas == resource.data.ficha.get('notas','')))
           && f.pronta is bool && f.nome is string && f.nome.size() <= 90
           && f.pv is int && f.pv >= 0 && f.pv <= 32
           && f.adv is int && f.adv >= 0 && f.adv <= 5
@@ -170,7 +202,7 @@ service cloud.firestore {
       function delegado() {
         let f = resource.data.ficha;
         return visivel(f) && (f.edicao == 'grupo' || (mestre(f.mesa) && f.edicao == 'mestre'))
-          && !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['privada','edicao','mesa','pronta','id','origem','dados']);
+          && !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['privada','edicao','mesa','pronta','id','origem','dados','notas']);
       }
       allow read: if dono() || visivel(resource.data.ficha);
       allow delete: if dono();

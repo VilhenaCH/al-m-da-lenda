@@ -657,7 +657,7 @@ function Participantes({
                 "Jogador"
               )}{" "}
               · {meus(id).length}{" "}
-              {meus(id).length === 1 ? "ficha visível" : "fichas visíveis"}
+              {meus(id).length === 1 ? "ficha" : "fichas"}
             </small>
             <div className="actions">
               {meus(id).map((r) => (

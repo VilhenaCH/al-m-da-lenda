@@ -53,10 +53,10 @@ export type Campanha = {
   circulo: number;
 };
 export const canais = {
-  grupo: "Toda a mesa vê",
-  dupla: "Eu e o mestre vemos",
-  eu: "Só eu vejo",
-  mestre: "Só o mestre vê",
+  grupo: "Toda a mesa",
+  dupla: "Eu e o mestre",
+  eu: "Só eu",
+  mestre: "Só o mestre",
 };
 export type Canal = keyof typeof canais;
 export type Evento = {

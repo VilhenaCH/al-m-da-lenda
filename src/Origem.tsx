@@ -98,7 +98,7 @@ export function Poder({
       {criacao && (
         <>
           <h3>{o.power}</h3>
-          <p className="resumo-poder">
+          <p className="resumo-poder"> 
             <Destaques texto={o.resumo} />
           </p>
         </>

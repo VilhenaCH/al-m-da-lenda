@@ -46,7 +46,7 @@ export function Inventario({
   interludio?: boolean;
   ctrl?: Controle;
 }) {
-  const { suave } = useAjustes();
+  const { completo: suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
   const versao = conteudo(itens);

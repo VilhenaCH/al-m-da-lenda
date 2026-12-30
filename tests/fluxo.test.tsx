@@ -95,7 +95,7 @@ it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volt
   const lista = within(screen.getByRole("dialog", { name: "Minhas fichas" }));
   expect(lista.queryByText("Rascunho")).toBeNull();
   expect(lista.queryByText("Elisa")).toBeNull();
-  expect(botao(/^Só eu vejo$/).getAttribute("aria-pressed")).toBe("true");
+  expect(botao(/^Só eu$/).getAttribute("aria-pressed")).toBe("true");
   expect((botao(/^Adicionar à campanha$/) as HTMLButtonElement).disabled).toBe(
     true,
   );
@@ -124,7 +124,7 @@ it("o mestre adiciona suas fichas à campanha aberta, preserva a edição e volt
   clicar(/^Adicionar ficha$/);
   expect(within(screen.getByRole("dialog")).queryByText("Lia")).toBeNull();
   clicar(/^Rita · Nerdola$/);
-  clicar(/^Toda a mesa vê$/);
+  clicar(/^Toda a mesa$/);
   clicar(/^Adicionar à campanha \(1\)$/);
   await waitFor(
     () =>
@@ -575,11 +575,11 @@ it("aceita novas jogadas durante a gravação e preserva canais, ordem e identid
   receber([primeiro]);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
   clicar(/^Quem vê/);
-  clicar(/^Só o mestre vê$/);
+  clicar(/^Só o mestre$/);
   clicar(/^Amparo ·/);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(1);
   clicar(/^Quem vê/);
-  clicar(/^Só eu vejo$/);
+  clicar(/^Só eu$/);
   clicar(/^Crime ·/);
   expect(container.querySelectorAll(".entrada-historico")).toHaveLength(2);
   expect(gravar).toHaveBeenCalledTimes(1);
@@ -601,7 +601,7 @@ it("registra tentativas dependentes sem custo quando a cena muda, preservando ed
   clicar(/^Luta ·/);
   await waitFor(() => expect(gravar).toHaveBeenCalledTimes(1));
   clicar(/^Crime ·/);
-  fireEvent.change(screen.getByLabelText("Anotações"), {
+  clicar(/^Identidade$/);fireEvent.change(screen.getByLabelText("Jogador"), {
     target: { value: "Pista" },
   });
   await confirmar("atrasada");
@@ -611,7 +611,7 @@ it("registra tentativas dependentes sem custo quando a cena muda, preservando ed
   expect(container.querySelector(".capsula")).toBeNull();
   await confirmar();
   await waitFor(() => expect(gravar).toHaveBeenCalledTimes(3));
-  expect(gravar.mock.calls[2][1]).toMatchObject({ adv: 1, notas: "Pista" });
+  expect(gravar.mock.calls[2][1]).toMatchObject({ adv: 1, jogador: "Pista" });
   await confirmar();
 }, 15000);
 

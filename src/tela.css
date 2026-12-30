@@ -75,3 +75,10 @@ background-position:top,bottom,top,bottom;background-size:100% 32px,100% 32px,10
 .site .faixa-cena .numero-cena{color:var(--ambar);background:transparent;border:0;white-space:nowrap}
 .site .faixa-cena .numero-cena svg{width:14px}
 .site .lista-traumas:focus {outline:1px solid var(--ambar);outline-offset:3px}
+
+.site .notas-ficha{margin-top:8px}
+.site .notas-ficha :is(textarea,select),.site .campo-longo textarea{display:block;width:100%;margin-block:8px}
+.site .campo-longo,.limite-pv{grid-column:1/-1;padding:6px 0}
+.site .campo-longo summary,.limite-pv summary{min-height:40px;line-height:40px}
+.site .acoes-marca form{display:grid;gap:10px}
+.site .numero-cena{min-height:44px}
