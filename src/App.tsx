@@ -48,7 +48,9 @@ type Nuvem = Omit<
   Servico,
   "rede" | "versao" | "excluirFicha" | "revisaoAtual" | "notas"
 > &
-  Partial<Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual" | "notas">>;
+  Partial<
+    Pick<Servico, "rede" | "versao" | "excluirFicha" | "revisaoAtual" | "notas">
+  >;
 
 type Tela = "fichas" | "mestre" | "editor";
 function Marca() {
@@ -348,7 +350,12 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
     const mesa = estadoRede.atual;
     if (!mesa || mesa.mestre !== uid || mesa.encerrando) return;
     for (const x of prontas) {
-      if (!ids.includes(x.id) || x.mesa || fila.current.has(uid + "/" + x.id))
+      if (
+        !ids.includes(x.id) ||
+        x.mesa ||
+        x.notas ||
+        fila.current.has(uid + "/" + x.id)
+      )
         continue;
       salvar(x, uid, {
         ...novoVinculo(mesa.id),
@@ -513,7 +520,9 @@ export function App({ nuvem }: { nuvem: Nuvem }) {
         f.pronta ? (
           <Mesa
             key={chave}
-            notas={nuvem.notas} donoNota={dono} voltarParaMesa={!!autor}
+            notas={nuvem.notas}
+            donoNota={dono}
+            voltarParaMesa={!!autor}
             abrirAcesso={abrirAcesso}
             cancelamento={cancelamentos[chave]}
             registrando={!!fila.current.get(chave)?.jogada}

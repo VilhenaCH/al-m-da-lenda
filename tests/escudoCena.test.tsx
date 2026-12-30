@@ -437,7 +437,8 @@ it("o mestre confirma antes de exceder os PV máximos", async () => {
   );
   click(/Gerenciar/);
   expect(btn(/Aumentar PV/).disabled).toBe(true);
-  fireEvent.click(screen.getByText("Ajuste extra de PV"));click(/Forçar \+1 PV/);
+  fireEvent.click(screen.getByText("Ajuste extra de PV"));
+  click(/Forçar \+1 PV/);
   expect(gerenciar).not.toHaveBeenCalled();
   click(/Confirmar PV/);
   await waitFor(() =>
@@ -511,10 +512,65 @@ it("guarda três cliques durante a gravação lenta e avança as revisões", asy
   ]);
 });
 
-it("corrige a numeração sem renovar a cena nem desligar o Pavor",async()=>{
-render(<BarraCena c={c} rede={rede} gm/>)
-click(/Corrigir número da cena/)
-fireEvent.change(screen.getByLabelText("Número exibido"),{target:{value:"1"}})
-click(/Salvar número/)
-await waitFor(()=>expect(conduzir).toHaveBeenCalledWith(c,{...c.cena,numeroExibido:1}))
-})
+it("corrige a numeração sem renovar a cena nem desligar o Pavor", async () => {
+  render(<BarraCena c={c} rede={rede} gm />);
+  click(/Corrigir número da cena/);
+  fireEvent.change(screen.getByLabelText("Número exibido"), {
+    target: { value: "1" },
+  });
+  click(/Salvar número/);
+  await waitFor(() =>
+    expect(conduzir).toHaveBeenCalledWith(c, { ...c.cena, numeroExibido: 1 }),
+  );
+});
+
+it("equipar no escudo mantém a janela até fechar", async () => {
+  render(
+    <Gerenciar
+      r={{
+        ...r,
+        f: { ...r.f, itens: [{ nome: "Facão", local: "bolso", espacos: 1 }] },
+      }}
+      c={c}
+      rede={rede}
+      uid="gm"
+    />,
+  );
+  click(/Gerenciar/);
+  click(/^Itens$/);
+  click(/^Facão/);
+  click(/^Equipar arma$/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalled());
+  expect(screen.getByRole("dialog").getAttribute("aria-label")).toContain(
+    "Facão",
+  );
+});
+
+it("corrigir o número exibido entre dois ajustes mantém a fila e as revisões", async () => {
+  let liberar!: () => void;
+  gerenciar.mockImplementationOnce(
+    () =>
+      new Promise<void>((ok) => {
+        liberar = ok;
+      }),
+  );
+  const base = { ...r, f: { ...r.f, adv: 0 } };
+  const tela = render(<Gerenciar c={c} uid="gm" rede={rede} r={base} />);
+  click(/Gerenciar/);
+  click(/Aumentar PA/);
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(1));
+  tela.rerender(
+    <Gerenciar
+      c={{ ...c, cena: { ...c.cena!, numeroExibido: 1 } }}
+      uid="gm"
+      rede={rede}
+      r={base}
+    />,
+  );
+  click(/Aumentar PA/);
+  expect(gerenciar).toHaveBeenCalledTimes(1);
+  liberar();
+  await waitFor(() => expect(gerenciar).toHaveBeenCalledTimes(2));
+  expect(gerenciar.mock.calls[1][1].revisao).toBe(3);
+  expect(gerenciar.mock.calls[1][2].adv).toBe(2);
+});

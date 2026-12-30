@@ -212,7 +212,8 @@ export function Ataques({ f, alterar, ctrl }: Props) {
         <div className="grade-manobras">
           {Object.keys(manobras).map((n) => (
             <div className="acao-regra" key={n}>
-              <button aria-label={n}
+              <button
+                aria-label={n}
                 disabled={ctrl.bloqueado}
                 onClick={() =>
                   ctrl.lancar({
@@ -223,7 +224,12 @@ export function Ataques({ f, alterar, ctrl }: Props) {
                 }
               >
                 <Dices />
-                {n}<small>{n==="Derrubar" && esforco && tem(f,"Vem pro Chão")? "d"+dado(f,"Corpo")+" + d"+treino(f,"Esforço"):"d"+dado(f,"Conflito")+" + d"+treino(f,"Luta")}</small>
+                {n}
+                <small>
+                  {n === "Derrubar" && esforco && tem(f, "Vem pro Chão")
+                    ? "d" + dado(f, "Corpo") + " + d" + treino(f, "Esforço")
+                    : "d" + dado(f, "Conflito") + " + d" + treino(f, "Luta")}
+                </small>
               </button>
             </div>
           ))}

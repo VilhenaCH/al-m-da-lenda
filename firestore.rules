@@ -177,7 +177,7 @@ service cloud.firestore {
         return dados.keys().hasOnly(['ficha', 'revisao'])
           && dados.revisao is int && f is map && f.id == id
           && (f.get('notas','') == '' || (resource != null
-            && f.notas == resource.data.ficha.get('notas','')))
+            && f.notas == resource.data.ficha.get('notas','') && (f.get('mesa','') == '' || (f.get('mesa','') == resource.data.ficha.get('mesa','') && f.get('privada',true)==resource.data.ficha.get('privada',true)))))
           && f.pronta is bool && f.nome is string && f.nome.size() <= 90
           && f.pv is int && f.pv >= 0 && f.pv <= 32
           && f.adv is int && f.adv >= 0 && f.adv <= 5
@@ -197,16 +197,26 @@ service cloud.firestore {
           || (mestre(f.mesa) && f.pavorAtivo == mesa(f.mesa).cena.pavor && f.pavor in [6,8,10,12,20]);
       }
       function visivel(f) {
-        return membro(f.mesa) && uid in mesa(f.mesa).membros && (mestre(f.mesa) || f.privada == false);
+        return f.notas == '' && membro(f.mesa) && uid in mesa(f.mesa).membros && (mestre(f.mesa) || f.privada == false);
       }
       function delegado() {
         let f = resource.data.ficha;
-        return visivel(f) && (f.edicao == 'grupo' || (mestre(f.mesa) && f.edicao == 'mestre'))
+        return visivel(f) && (mestre(f.mesa) || !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['marcas','traumas'])) && (f.edicao == 'grupo' || (mestre(f.mesa) && f.edicao == 'mestre'))
           && !request.resource.data.ficha.diff(f).affectedKeys().hasAny(['privada','edicao','mesa','pronta','id','origem','dados','notas']);
       }
       allow read: if dono() || visivel(resource.data.ficha);
-      allow delete: if dono();
+      allow delete: if dono()
+        && !existsAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/atual)
+        && !existsAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/destino);
       allow create: if dono() && valida() && pavorValido() && request.resource.data.revisao == 1;
+      // Só a transferência da nota pode ocorrer sem reabrir uma campanha encerrada.
+      allow update: if dono() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ficha','revisao'])
+        && request.resource.data.revisao == resource.data.revisao + 1
+        && request.resource.data.ficha.diff(resource.data.ficha).affectedKeys().hasOnly(['notas'])
+        && request.resource.data.ficha.notas == ''
+        && (resource.data.ficha.get('notas','') == ''
+          || (getAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/atual).data.texto == resource.data.ficha.notas
+            && getAfter(/databases/$(database)/documents/usuarios/$(uid)/fichas/$(id)/anotacoes/atual).data.canal == 'eu'));
       allow update: if (dono() || delegado()) && valida() && pavorValido() && request.resource.data.revisao == resource.data.revisao + 1;
     }
   }

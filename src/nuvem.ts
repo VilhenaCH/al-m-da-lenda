@@ -1,4 +1,4 @@
-import {notasFicha} from "./notasFicha";
+import { notasFicha } from "./notasFicha";
 import {
   getDocs,
   collection,
@@ -30,7 +30,8 @@ export async function conectar() {
   const db = getFirestore(app);
   const revisoes = new Map<string, number>();
   return {
-    rede: campanha(db),notas:notasFicha(db),
+    rede: campanha(db),
+    notas: notasFicha(db),
     revisaoAtual: (uid: string, id: string) => revisoes.get(uid + "/" + id),
     versao(dono: string, id: string, n: number) {
       revisoes.set(dono + "/" + id, n);
@@ -42,23 +43,46 @@ export async function conectar() {
     async ler(uid: string) {
       const docs = await getDocs(collection(db, "usuarios", uid, "fichas"));
       if (docs.metadata.fromCache) throw Error("Sem conexão");
-      return Promise.all(docs.docs.map(async (d) => {
- let dados=d.data();if(dados.ficha.notas){try{dados=await notasFicha(db).migrar(uid,d.id)}catch{/* Sem as novas regras, o texto original continua na ficha. */}} const {ficha,revisao}=dados;
-        revisoes.set(uid + "/" + d.id, revisao);
-        return { ...ficha, id: d.id } as Ficha;
-      }));
+      return Promise.all(
+        docs.docs.map(async (d) => {
+          let dados = d.data();
+          if (dados.ficha.notas !== "") {
+            try {
+              dados = await notasFicha(db).migrar(uid, d.id);
+            } catch {
+              /* Sem as novas regras, o texto original continua na ficha. */
+            }
+          }
+          const { ficha, revisao } = dados;
+          revisoes.set(uid + "/" + d.id, revisao);
+          return { ...ficha, id: d.id } as Ficha;
+        }),
+      );
     },
     async excluirFicha(uid: string, id: string) {
       const chave = uid + "/" + id;
       const ref = doc(db, "usuarios", uid, "fichas", id);
       const versao = revisoes.get(chave);
       if (versao === undefined) return;
-      await runTransaction(db, async (tx) => {
-        const snap = await tx.get(ref);
-        if (!snap.exists()) return;
-        if (snap.data().revisao !== versao) throw Error("Conflito");
-        tx.delete(doc(ref,"anotacoes","atual"));tx.delete(doc(ref,"anotacoes","destino"));tx.delete(ref);
-      });
+      const excluir = (comNotas: boolean) =>
+        runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          if (snap.data().revisao !== versao) throw Error("Conflito");
+          if (comNotas) {
+            tx.delete(doc(ref, "anotacoes", "atual"));
+            tx.delete(doc(ref, "anotacoes", "destino"));
+          }
+          tx.delete(ref);
+        });
+      try {
+        await excluir(true);
+      } catch (e) {
+        // Regras anteriores não conhecem os subdocumentos. As novas impedem
+        // apagar somente a ficha se qualquer uma das duas partes existir.
+        if ((e as { code?: string }).code !== "permission-denied") throw e;
+        await excluir(false);
+      }
       revisoes.delete(chave);
     },
     async gravar(
@@ -73,6 +97,12 @@ export async function conectar() {
         const snap = await tx.get(ref);
         if ((snap.data()?.revisao ?? 0) !== anterior) throw Error("Conflito");
         const antiga = snap.data()?.ficha as Ficha | undefined;
+        if (
+          antiga?.notas &&
+          f.mesa &&
+          (antiga.mesa !== f.mesa || antiga.privada !== f.privada)
+        )
+          throw Error("Transfira a anotação antes de compartilhar a ficha.");
         await conferirInterludio(db, tx, f, antiga);
         const valida = await registrarEventos(db, tx, f, eventos);
         if (f.mesa && antiga && !antiga.mesa) {

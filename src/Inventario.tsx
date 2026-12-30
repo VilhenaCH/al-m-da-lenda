@@ -46,7 +46,7 @@ export function Inventario({
   interludio?: boolean;
   ctrl?: Controle;
 }) {
-  const { completo: suave } = useAjustes();
+  const { suave } = useAjustes();
   const itens = inventario(f),
     cap = capacidade(itens);
   const versao = conteudo(itens);
@@ -197,6 +197,7 @@ export function Inventario({
       {cap > 0 && grade("mochila", cap)}
       {indice !== undefined && (
         <Janela
+          fecharFora={!!atual}
           titulo={
             (ctrl ? "" : f.nome + " · ") +
             (atual?.nome || m?.nome || "Catálogo")
@@ -412,10 +413,6 @@ export function Inventario({
                             ? { ...item, local: "equipado" as const }
                             : x,
                         );
-                        if (!ctrl) {
-                          salvar(lista);
-                          return;
-                        }
                         mover("equipado");
                         atualizarArma({ itens: lista, mochila: 0 });
                       }}

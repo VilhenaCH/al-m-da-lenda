@@ -1,4 +1,4 @@
-import {Busca} from "./Busca";
+import { Busca } from "./Busca";
 import { useState } from "react";
 import { LockKeyhole, Pin, Plus, Save, Trash2 } from "./Icones";
 import type { Relato, Rede, Campanha } from "./campanha";
@@ -81,7 +81,12 @@ export function Notas({
         Nova anotação
       </button>
       {todas.length > 0 && (
-        <Busca nome="Buscar nas anotações" dica="Buscar nas anotações" valor={q} mudar={buscar} />
+        <Busca
+          nome="Buscar nas anotações"
+          dica="Buscar nas anotações"
+          valor={q}
+          mudar={buscar}
+        />
       )}
       {!lista.length && q && <p>Nenhuma anotação encontrada.</p>}
       {lista.map((x) => (

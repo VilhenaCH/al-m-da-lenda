@@ -6,7 +6,8 @@ const curto = () => window.matchMedia?.("(max-width: 800px)").matches;
 const reduzido = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const permitido = (el: Element) =>
-  !!el.closest('.site[data-suave="true"]') && !el.closest('.site[data-modo="auto"]') &&
+  !!el.closest('.site[data-suave="true"]') &&
+  !el.closest('.site[data-modo="auto"]') &&
   (!reduzido() || !!el.closest('.site[data-modo="completo"]'));
 
 // A linha ocupa uma camada absoluta. O texto de uma aba pode crescer ao ser selecionado.

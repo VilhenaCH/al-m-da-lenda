@@ -58,12 +58,26 @@ export function Painel({
     erroPerfil,
   } = estado;
   const estreito = useEscudoEstreito();
-  const chaveFeed = "adl/rolagens/"+uid+"/"+c?.id;
-  const [preferencia,guardarFeed] = useState<Record<string,boolean>>({});
-  function lerFeed(){try{return localStorage.getItem(chaveFeed)}catch{return null}}
-  const gravado=lerFeed()
-  const feed=preferencia[chaveFeed]??(gravado===null?!estreito:gravado==="1")
-  function mostrarFeed(v:boolean){guardarFeed({...preferencia,[chaveFeed]:v});try{localStorage.setItem(chaveFeed,v?"1":"0")}catch{/* preferência só nesta visita */}}
+  const chaveFeed = "adl/rolagens/" + uid + "/" + c?.id;
+  const [preferencia, guardarFeed] = useState<Record<string, boolean>>({});
+  function lerFeed() {
+    try {
+      return localStorage.getItem(chaveFeed);
+    } catch {
+      return null;
+    }
+  }
+  const gravado = lerFeed();
+  const feed =
+    preferencia[chaveFeed] ?? (gravado === null ? !estreito : gravado === "1");
+  function mostrarFeed(v: boolean) {
+    guardarFeed({ ...preferencia, [chaveFeed]: v });
+    try {
+      localStorage.setItem(chaveFeed, v ? "1" : "0");
+    } catch {
+      /* preferência só nesta visita */
+    }
+  }
   const [nome, set] = useState(""),
     [codigo, digitar] = useState(""),
     [msg, aviso] = useState(""),
@@ -86,7 +100,6 @@ export function Painel({
     (m) => mesas.length < 6 || normal(m.nome).includes(normal(consulta.trim())),
   );
   function mudarMesa(id: string) {
-
     window.scrollTo(0, 0);
     selecionar(id);
     trocar(0);
@@ -298,14 +311,14 @@ export function Painel({
           <div className="escudo" data-feed={feed} key={c.id}>
             <article className="historico">
               <button
-                  className="wide"
-                  aria-expanded={feed}
-                  onClick={() => mostrarFeed(!feed)}
-                >
-                  <Radio />
-                  {feed ? "Recolher histórico" : "Rolagens ao vivo"}
-                </button>
-              
+                className="wide"
+                aria-expanded={feed}
+                onClick={() => mostrarFeed(!feed)}
+              >
+                <Radio />
+                {feed ? "Recolher histórico" : "Rolagens ao vivo"}
+              </button>
+
               <div hidden={!feed}>
                 {gm && <DadosMestre key={c.id} {...{ c, rede }} />}
                 <Historico
@@ -358,7 +371,6 @@ export function Painel({
                         />
                       )}
                     </div>
-
                     {!fichas.length ? (
                       <p>
                         {gm
@@ -378,96 +390,112 @@ export function Painel({
                         {!visiveis.length && (
                           <p role="status">Nenhum sobrevivente encontrado.</p>
                         )}
-                        {visiveis.map((r) => <ResumoAtual key={r.dono+"/"+r.f.id} {...{c,r,rede}}>{(f)=>{
-                          return (
-                            <div
-                              className="sobrevivente-mesa"
-                              key={r.dono + "/" + f.id}
-                            >
-                              <button
-                                className="line resumo"
-                                key={r.dono + f.id}
-                                onClick={() => abrir(r)}
-                              >
-                                {imagemSegura(f.foto) ? (
-                                  <img
-                                    className="retrato"
-                                    src={f.foto}
-                                    alt=""
-                                  />
-                                ) : (
-                                  <Avatar nome={f.nome} />
-                                )}
-                                <span>
-                                  <strong>
-                                    {f.nome}{" "}
-                                    {f.privada && (
-                                      <LockKeyhole aria-label="Ficha privada" />
+                        {visiveis.map((r) => (
+                          <ResumoAtual
+                            key={r.dono + "/" + r.f.id}
+                            {...{ c, r, rede }}
+                          >
+                            {(f, pendente) => {
+                              return (
+                                <div
+                                  className="sobrevivente-mesa"
+                                  key={r.dono + "/" + f.id}
+                                >
+                                  <button
+                                    className="line resumo"
+                                    disabled={pendente}
+                                    aria-busy={pendente}
+                                    key={r.dono + f.id}
+                                    onClick={() => abrir(r)}
+                                  >
+                                    {imagemSegura(f.foto) ? (
+                                      <img
+                                        className="retrato"
+                                        src={f.foto}
+                                        alt=""
+                                      />
+                                    ) : (
+                                      <Avatar nome={f.nome} />
                                     )}
-                                  </strong>
-                                  <small>
-                                    {perfis.find((p) => p.id === r.dono)
-                                      ?.nome ||
-                                      f.jogador ||
-                                      (r.dono === c.mestre
-                                        ? "Mestre"
-                                        : "Jogador")}{" "}
-                                    · {f.origem}
-                                    {r.dono === uid && " · Minha ficha"}
-                                  </small>
-                                  <span className="sinais">
-                                    <b>
-                                      {f.pv}/{maxPV(f)} PV
-                                    </b>
-                                    <b>{f.adv}/5 PA</b>
-                                    <b>Exposição {f.exposicao}/6</b>
-                                  </span>
-                                  {(gm || r.dono === uid) && !!f.pavor && (
-                                    <small className="medo-mesa">
-                                      Apavorado · d{f.pavor}
-                                    </small>
-                                  )}
-                                </span>
-                              </button>
-                              <div className="acoes-sobrevivente">
-                                <details className="detalhes-mesa">
-                                  <summary>Traços e traumas</summary>
-                                  {f.tracos.map((t, i) => (
-                                    <div key={i}>
-                                      <span>{t}</span>
+                                    <span>
+                                      <strong>
+                                        {f.nome}{" "}
+                                        {f.privada && (
+                                          <LockKeyhole aria-label="Ficha privada" />
+                                        )}
+                                      </strong>
                                       <small>
-                                        Grau {grau(f, i)} ·{" "}
-                                        {grau(f, i) - usados(f, i)}/{grau(f, i)}{" "}
-                                        usos
+                                        {perfis.find((p) => p.id === r.dono)
+                                          ?.nome ||
+                                          f.jogador ||
+                                          (r.dono === c.mestre
+                                            ? "Mestre"
+                                            : "Jogador")}{" "}
+                                        · {f.origem}
+                                        {r.dono === uid && " · Minha ficha"}
                                       </small>
-                                    </div>
-                                  ))}
-                                  {marcas(f).map((m, i) => (
-                                    <div key={i}>
-                                      <span>{m.nome}</span>
-                                      <small>
-                                        {m.perdida
-                                          ? "Perdido"
-                                          : f.superados?.includes(i)
-                                            ? "Superado"
-                                            : "Ativo"}
-                                      </small>
-                                    </div>
-                                  ))}
-                                  {!f.tracos.length && !marcas(f).length && (
-                                    <p>Sem traços ou traumas.</p>
-                                  )}
-                                </details>
-                                {gm && <Gerenciar {...{ c, rede, uid, r }} />}
-                              </div>
-                            </div>
-                          );
-                        }}</ResumoAtual>)} </>)} </>)} {aba === 1 && (
+                                      <span className="sinais">
+                                        <b>
+                                          {f.pv}/{maxPV(f)} PV
+                                        </b>
+                                        <b>{f.adv}/5 PA</b>
+                                        <b>Exposição {f.exposicao}/6</b>
+                                      </span>
+                                      {(gm || r.dono === uid) && !!f.pavor && (
+                                        <small className="medo-mesa">
+                                          Apavorado · d{f.pavor}
+                                        </small>
+                                      )}
+                                    </span>
+                                  </button>
+                                  <div className="acoes-sobrevivente">
+                                    <details className="detalhes-mesa">
+                                      <summary>Traços e traumas</summary>
+                                      {f.tracos.map((t, i) => (
+                                        <div key={i}>
+                                          <span>{t}</span>
+                                          <small>
+                                            Grau {grau(f, i)} ·{" "}
+                                            {grau(f, i) - usados(f, i)}/
+                                            {grau(f, i)} usos
+                                          </small>
+                                        </div>
+                                      ))}
+                                      {marcas(f).map((m, i) => (
+                                        <div key={i}>
+                                          <span>{m.nome}</span>
+                                          <small>
+                                            {m.perdida
+                                              ? "Perdido"
+                                              : f.superados?.includes(i)
+                                                ? "Superado"
+                                                : "Ativo"}
+                                          </small>
+                                        </div>
+                                      ))}
+                                      {!f.tracos.length &&
+                                        !marcas(f).length && (
+                                          <p>Sem traços ou traumas.</p>
+                                        )}
+                                    </details>
+                                    {gm && (
+                                      <Gerenciar {...{ c, rede, uid, r }} />
+                                    )}
+                                  </div>
+                                </div>
+                              );
+                            }}
+                          </ResumoAtual>
+                        ))}{" "}
+                      </>
+                    )}{" "}
+                  </>
+                )}{" "}
+                {aba === 1 && (
                   <Participantes
                     {...{ c, rede, gm, uid, fichas, abrir, perfis, erroPerfil }}
                   />
                 )}
-
                 {gm && aba === 3 && <Notas {...{ c, rede, docs }} />}
               </ConteudoAba>
             </article>
@@ -656,8 +684,7 @@ function Participantes({
               ) : (
                 "Jogador"
               )}{" "}
-              · {meus(id).length}{" "}
-              {meus(id).length === 1 ? "ficha" : "fichas"}
+              · {meus(id).length} {meus(id).length === 1 ? "ficha" : "fichas"}
             </small>
             <div className="actions">
               {meus(id).map((r) => (

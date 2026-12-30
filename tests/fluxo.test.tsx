@@ -601,7 +601,8 @@ it("registra tentativas dependentes sem custo quando a cena muda, preservando ed
   clicar(/^Luta ·/);
   await waitFor(() => expect(gravar).toHaveBeenCalledTimes(1));
   clicar(/^Crime ·/);
-  clicar(/^Identidade$/);fireEvent.change(screen.getByLabelText("Jogador"), {
+  clicar(/^Identidade$/);
+  fireEvent.change(screen.getByLabelText("Jogador"), {
     target: { value: "Pista" },
   });
   await confirmar("atrasada");

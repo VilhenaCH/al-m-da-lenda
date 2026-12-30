@@ -303,8 +303,17 @@ export function encerrar(f: Ficha, nome: Condicao): Partial<Ficha> {
     ...(nome === "Ferimento temporário" ? { ferimento: "" as const } : {}),
   };
 }
-export const pesos:Partial<Record<Condicao,number>>={Cegado:3,Ofuscado:1,Surdo:1,Fatigado:1,Doente:2,Exausto:2,Fascinado:1}
-export const grauCondicao=(p?:number)=> p ? ["","Leve","Média","Grave"][p]+" · DT +"+p : ""
+export const pesos: Partial<Record<Condicao, number>> = {
+  Cegado: 3,
+  Ofuscado: 1,
+  Surdo: 1,
+  Fatigado: 1,
+  Doente: 2,
+  Exausto: 2,
+  Fascinado: 1,
+};
+export const grauCondicao = (p?: number) =>
+  p ? ["", "Leve", "Média", "Grave"][p] + " · DT +" + p : "";
 export function impactos(
   f: Ficha,
   a: Atributo,

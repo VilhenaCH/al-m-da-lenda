@@ -140,10 +140,12 @@ it("no celular, só Perfil mostra a identificação, a cena, os atributos, os po
   }
 }, 15000);
 
-it("mantém os cinco testes puros no cabeçalho do computador",()=>{
-const {container}=render(<F/>)
-expect(container.querySelectorAll(".topo-personagem .teste-isolado")).toHaveLength(5)
-})
+it("mantém os cinco testes puros no cabeçalho do computador", () => {
+  const { container } = render(<F />);
+  expect(
+    container.querySelectorAll(".topo-personagem .teste-isolado"),
+  ).toHaveLength(5);
+});
 it("no computador mantém o perfil e as regras da origem ao consultar o inventário", () => {
   const { container } = render(
     <F base={{ ...ficha, escolha: "Investigação" }} />,
@@ -933,4 +935,42 @@ it("mostra apenas o PA recebido, respeitando o limite e o sigilo", () => {
   expect(container.querySelector(".capsula")!.textContent).not.toMatch(
     /Falha|Sucesso|\+1 PA/,
   );
+});
+
+it("corrige um trauma por confirmação e mantém a superação do trauma seguinte", () => {
+  render(
+    <F
+      base={{
+        ...ficha,
+        cenaVinculo: "mesa/1",
+        marcas: [
+          { nome: "Escuro", perdida: false },
+          { nome: "Altura", perdida: false },
+        ],
+        superados: [1],
+      }}
+    />,
+  );
+  expect(screen.queryByRole("button", { name: "Consultar Trauma" })).toBeNull();
+  click(/^Condições/);
+  expect(screen.getByText(/Enquanto houver um trauma ativo/)).toBeTruthy();
+  click(/^Fechar$/);
+  click(/^Escuro Ativo/);
+  click(/Corrigir ficha/);
+  expect(registrar).not.toHaveBeenCalled();
+  click(/^Confirmar correção$/);
+  expect(registrar.mock.calls.at(-1)?.[0]).toMatchObject({
+    superados: [0],
+    marcas: [{ nome: "Altura", perdida: false }],
+  });
+});
+it("mostra dados da manobra e aceita ajuste e nova jogada", () => {
+  render(<F base={{ ...solo, adv: 3 }} />);
+  click(/^Combate$/);
+  expect(button(/^Agarrar$/).textContent).toMatch(/d\d+ \+ d\d+/);
+  click(/^Agarrar$/);
+  expect(button(/Gastar 1 PA/).disabled).toBe(false);
+  click(/Gastar 1 PA/);
+  click(/^Rerrolar/);
+  expect(registrar.mock.calls.length).toBeGreaterThanOrEqual(3);
 });

@@ -37,7 +37,6 @@ export function Conta({
         }
       }}
     >
-      
       <fieldset disabled={salvando}>
         <Foto tipo="avatar" src={avatar} mudar={trocar} pendente={cortar} />
         <label>

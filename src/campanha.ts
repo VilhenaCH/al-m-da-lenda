@@ -31,7 +31,7 @@ export const tiposCena = [
   "Interlúdio",
 ] as const;
 export type CenaMesa = {
- numeroExibido?:number;
+  numeroExibido?: number;
   numero: number;
   tipo: (typeof tiposCena)[number];
   pavor: string;
@@ -220,7 +220,12 @@ export function campanha(db: Firestore) {
       const mesa = ref(c.id);
       await runTransaction(db, async (tx) => {
         const atual = (await tx.get(mesa)).data();
-        if (!atual || atual.encerrando || !mesmaCena(atual.cena, c.cena)||atual.cena?.numeroExibido!==c.cena?.numeroExibido)
+        if (
+          !atual ||
+          atual.encerrando ||
+          !mesmaCena(atual.cena, c.cena) ||
+          atual.cena?.numeroExibido !== c.cena?.numeroExibido
+        )
           throw Error(
             "A cena mudou. Confira a mesa antes de tentar novamente.",
           );
@@ -411,6 +416,7 @@ export function campanha(db: Firestore) {
       const filtros = c
         ? [
             where("ficha.mesa", "==", c.id),
+            where("ficha.notas", "==", ""),
             ...(c.mestre === uid ? [] : [where("ficha.privada", "==", false)]),
           ]
         : [];

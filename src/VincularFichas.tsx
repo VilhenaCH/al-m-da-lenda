@@ -26,7 +26,7 @@ export function VincularFichas({
     normal(f.nome + " " + f.origem).includes(normal(consulta.trim())),
   );
   const aptas = livres.filter(
-    ({ f, salvando }) => !salvando && selecao.includes(f.id),
+    ({ f, salvando }) => !salvando && !f.notas && selecao.includes(f.id),
   );
   function fechar() {
     abrir(false);
@@ -74,7 +74,7 @@ export function VincularFichas({
                       <button
                         key={f.id}
                         className="opcao-vinculo"
-                        disabled={salvando}
+                        disabled={salvando || !!f.notas}
                         aria-pressed={marcada}
                         aria-label={f.nome + " · " + f.origem}
                         onClick={() =>
@@ -90,7 +90,7 @@ export function VincularFichas({
                           <strong>{f.nome}</strong>
                           <small>
                             {f.origem}
-                            {salvando ? " · Salvando…" : ""}
+                            {f.notas ? " · Transferência da nota pendente" : ""}
                           </small>
                         </span>
                         <span className="marca-vinculo">

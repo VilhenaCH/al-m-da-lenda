@@ -45,7 +45,7 @@ export function CampoLivre({
   const [adicionar, lista] = useState(false);
   const [alvo, detalhe] = useState("");
   const [ler, ver] = useState("");
-  const { completo: suave } = useAjustes();
+  const { suave } = useAjustes();
   const ativos = Object.keys(f.atores);
   const atual = f.atores[f.vez];
   const pode = gm || atual?.dono === uid;
@@ -207,7 +207,19 @@ export function CampoLivre({
                     {x.condicoes.length > 3 && "+"}
                   </span>
                 </span>
-                <b title={x.nome} onClick={selecionavel?(e)=>{e.stopPropagation();detalhe(k)}:undefined}>{x.nome}</b>
+                <b
+                  title={x.nome}
+                  onClick={
+                    selecionavel
+                      ? (e) => {
+                          e.stopPropagation();
+                          detalhe(k);
+                        }
+                      : undefined
+                  }
+                >
+                  {x.nome}
+                </b>
                 {gm && pv && <small>{pv} PV</small>}
               </motion.button>
             );
@@ -234,11 +246,7 @@ export function CampoLivre({
             {grupo(true)}
             <div className="eixo-campo" aria-live="polite">
               <small>
-                {renovar
-                  ? "Próxima rodada"
-                  : escolha
-                    ? "Escolha"
-                    : "Agindo"}
+                {renovar ? "Próxima rodada" : escolha ? "Escolha" : "Agindo"}
               </small>
               <b>
                 {escolha

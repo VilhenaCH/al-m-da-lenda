@@ -1,4 +1,5 @@
-import {NotaFicha} from "./NotaFicha";import type {NotasFicha} from "./notasFicha";
+import { NotaFicha } from "./NotaFicha";
+import type { NotasFicha } from "./notasFicha";
 import { Estigma, Ruido } from "./Estigma";
 import { Insignia } from "./Insignia";
 import { Condicoes, MarcasParanormais } from "./Condicoes";
@@ -259,36 +260,44 @@ function Habilidades({
   const faixa = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!rapida || !ajustes) return;
-    const inicio = window.scrollY;
+    const painel = areaRolavel(faixa.current);
+    if (!painel) return;
+    const inicio = painel.scrollTop;
     // A lista volta a ganhar espaço ao deslizar. Não interromper a edição de um campo.
     function acompanhar() {
       const el = faixa.current;
       if (
         !el ||
-        window.scrollY < inicio + 80 ||
+        (painel?.scrollTop ?? 0) < inicio + 80 ||
         el.querySelector(".rapida :focus")
       )
         return;
       if (
         el.getBoundingClientRect().top <=
-        (parseFloat(getComputedStyle(el).top) || 0) + 1
+        (painel?.getBoundingClientRect().top ?? 0) +
+          (parseFloat(getComputedStyle(el).top) || 0) +
+          1
       )
         mostrarAjustes(false);
     }
-    window.addEventListener("scroll", acompanhar, { passive: true });
-    return () => window.removeEventListener("scroll", acompanhar);
+    painel.addEventListener("scroll", acompanhar, { passive: true });
+    return () => painel.removeEventListener("scroll", acompanhar);
   }, [rapida, ajustes]);
   useEffect(() => {
     if (!h || !ajuste.current) return;
     const el = ajuste.current;
+    const painel = areaRolavel(el);
+    if (!painel) return;
+    const ret = painel.getBoundingClientRect();
     const delta =
       el.getBoundingClientRect().top +
       el.scrollHeight -
-      window.innerHeight +
-      95;
-    const limite = (el.parentElement?.getBoundingClientRect().top ?? 0) - 78;
+      ret.bottom +
+      (painel.classList.contains("mesa") ? 84 : 10);
+    const limite =
+      (el.parentElement?.getBoundingClientRect().top ?? 0) - ret.top - 60;
     if (delta > 0 && limite > 0)
-      window.scrollBy({
+      painel.scrollBy?.({
         top: Math.min(delta, limite),
         behavior: suave ? "smooth" : "instant",
       });
@@ -645,7 +654,9 @@ export function Historico({
   );
 }
 export function Mesa({
-  f: original,notas,donoNota,
+  f: original,
+  notas,
+  donoNota,
   alterar: persistir,
   sair,
   dona,
@@ -661,7 +672,9 @@ export function Mesa({
   cancelamento = 0,
 }: Jogo &
   Exclusao & {
-    sair: () => void;notas?:NotasFicha;donoNota?:string;
+    sair: () => void;
+    notas?: NotasFicha;
+    donoNota?: string;
     dona: boolean;
     leitura: boolean;
     mesas: Campanha[];
@@ -717,28 +730,31 @@ export function Mesa({
     registrando,
     cancelamento,
   );
-  const [nomeInteiro,verNome]=useState(false)
-  const grupoAtributos= (          <div
-            className="atributos-rapidos"
-            role="group"
-            aria-label="Rolar atributo"
-          >
-            {atributos.map((a) => (
-              <button
-                key={a}
-                title={a + " · d" + dado(f, a)}
-                className="row attr teste-isolado"
-                disabled={ctrl.bloqueado}
-                onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
-              >
-                <IconeAtributo a={a} />
-                <span>{a}</span>
-                <b>d{dado(f, a)}</b>
-              </button>
-            ))}
-          </div>
-)
-  useEffect(()=>{const el=palco.current;if(!el)return;if(mobile)el.scrollTop=0;const tools=el.querySelector('.tools');if(tools)tools.scrollTop=0},[mobile,sec,aba,palco])
+  const [nomeInteiro, verNome] = useState(false);
+  const grupoAtributos = (
+    <div className="atributos-rapidos" role="group" aria-label="Rolar atributo">
+      {atributos.map((a) => (
+        <button
+          key={a}
+          title={a + " · d" + dado(f, a)}
+          className="row attr teste-isolado"
+          disabled={ctrl.bloqueado}
+          onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
+        >
+          <IconeAtributo a={a} />
+          <span>{a}</span>
+          <b>d{dado(f, a)}</b>
+        </button>
+      ))}
+    </div>
+  );
+  useEffect(() => {
+    const el = palco.current;
+    if (!el) return;
+    if (mobile) el.scrollTop = 0;
+    const tools = el.querySelector(".tools");
+    if (tools) tools.scrollTop = 0;
+  }, [mobile, sec, aba, palco]);
   return (
     <main ref={palco} className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
       {fotoAberta && (
@@ -760,7 +776,20 @@ export function Mesa({
               </button>
             )}
             <div className="nome-personagem">
-              <h2><button className="nome-completo" title={f.nome} onClick={()=>verNome(true)}>{f.nome}</button></h2>{nomeInteiro && <Janela titulo="Personagem" fechar={()=>verNome(false)}><strong style={{overflowWrap:"anywhere"}}>{f.nome}</strong></Janela>}
+              <h2>
+                <button
+                  className="nome-completo"
+                  title={f.nome}
+                  onClick={() => verNome(true)}
+                >
+                  {f.nome}
+                </button>
+              </h2>
+              {nomeInteiro && (
+                <Janela titulo="Personagem" fechar={() => verNome(false)}>
+                  <strong style={{ overflowWrap: "anywhere" }}>{f.nome}</strong>
+                </Janela>
+              )}
               <small>
                 {f.origem}
                 {f.idade &&
@@ -770,7 +799,8 @@ export function Mesa({
               </small>
             </div>
           </div>
-          {!mobile && grupoAtributos}<div className="actions comandos-ficha">
+          {!mobile && grupoAtributos}
+          <div className="actions comandos-ficha">
             {!dona && (
               <small>{leitura ? "Somente leitura" : "Edição autorizada"}</small>
             )}
@@ -796,13 +826,13 @@ export function Mesa({
           <label>
             Campanha
             <select
-              disabled={registrando}
+              disabled={registrando || !!f.notas}
               value={f.mesa || ""}
               onChange={(e) =>
                 alterar({ mesa: e.target.value, privada: true, edicao: "dono" })
               }
             >
-              <option value="">Sem campanha · só eu vejo</option>
+              <option value="">Sem campanha · Só eu</option>
               {f.mesa && !campanha && (
                 <option value={f.mesa}>Campanha indisponível</option>
               )}
@@ -813,12 +843,18 @@ export function Mesa({
               ))}
             </select>
           </label>
+          {f.notas && (
+            <p>
+              Compartilhamento pausado até transferir a anotação para Só eu.
+            </p>
+          )}
           {!mesas.length && <p>Crie ou entre em uma mesa em Campanhas.</p>}
           {campanha && (
             <>
               <label>
                 <input
                   type="checkbox"
+                  disabled={!!f.notas}
                   checked={!!f.privada}
                   onChange={(e) =>
                     alterar({
@@ -846,8 +882,9 @@ export function Mesa({
                 </select>
               </label>
               <p>
-                Quem vê a ficha também lê suas anotações. Rolagens anteriores
-                mantêm o público escolhido.
+                {f.notas
+                  ? "A anotação antiga precisa ser transferida antes de compartilhar."
+                  : "Anotações e rolagens mantêm o público escolhido."}
               </p>
             </>
           )}
@@ -867,14 +904,14 @@ export function Mesa({
             <div className="identidade-jogo cena-leitura" aria-live="polite">
               <span>
                 <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
-                Cena {cena.numeroExibido??cena.numero} · {cena.tipo}
+                Cena {cena.numeroExibido ?? cena.numero} · {cena.tipo}
               </span>
               {!!f.pavor && verPavor && (
                 <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>
               )}
             </div>
           )}
-{mobile && grupoAtributos}
+          {mobile && grupoAtributos}
           <button
             className="resumo-vital"
             aria-controls="pontos-ficha"
@@ -1081,7 +1118,21 @@ export function Mesa({
                 )}
               </div>
             </ConteudoAba>
-            <NotaFicha key={JSON.stringify([uid,donoNota,f.id,f.mesa,campanha?.mestre,f.privada])} f={f} uid={uid} dono={donoNota??uid} campanha={campanha} rede={notas}/>
+            <NotaFicha
+              key={JSON.stringify([
+                uid,
+                donoNota,
+                f.id,
+                f.mesa,
+                campanha?.mestre,
+                f.privada,
+              ])}
+              f={f}
+              uid={uid}
+              dono={donoNota ?? uid}
+              campanha={campanha}
+              rede={notas}
+            />
           </div>
         </article>
       </div>
@@ -1141,4 +1192,11 @@ export function Mesa({
       </footer>
     </main>
   );
+}
+
+function areaRolavel(el: HTMLElement | null) {
+  const coluna = el?.closest<HTMLElement>(".skills");
+  return coluna && getComputedStyle(coluna).overflowY === "auto"
+    ? coluna
+    : el?.closest<HTMLElement>(".mesa");
 }

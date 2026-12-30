@@ -109,7 +109,7 @@ export function movimento(p: Preferencias, reduzir: boolean) {
   };
 }
 const Contexto = createContext({
-  suave: false,completo:false,
+  suave: false,
   ...movimento(inicial, true),
   som: new Sons(),
   posicao: "baixo" as "baixo" | "alto",
@@ -178,7 +178,7 @@ export function PreferenciasDoSite({
     <Contexto.Provider
       value={{
         ...ativos,
-        suave,completo:p.modo==="completo",
+        suave: p.modo === "completo",
         som,
         posicao: p.posicao,
         fixar: (posicao) => mudar({ posicao }),

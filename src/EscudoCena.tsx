@@ -1,4 +1,4 @@
-import {Pencil} from "./Icones";
+import { Pencil } from "./Icones";
 import { conteudo } from "./regras/conteudo";
 import { SinalEnvio } from "./Estigma";
 import { ConfirmarAcao } from "./ConfirmarAcao";
@@ -101,9 +101,9 @@ export function BarraCena({
   rede: Rede;
 }) {
   const cena = c.cena ?? inicioCena;
-  const exibido=cena.numeroExibido??cena.numero
-const [numero,corrigir]=useState<string>()
-const [proxima, abrir] = useState<CenaMesa["tipo"]>();
+  const exibido = cena.numeroExibido ?? cena.numero;
+  const [numero, corrigir] = useState<string>();
+  const [proxima, abrir] = useState<CenaMesa["tipo"]>();
   const { ocupado, executar, erro } = useComando();
   async function mudar(nova: CenaMesa) {
     if (await executar(() => rede.conduzir(c, nova))) abrir(undefined);
@@ -121,7 +121,13 @@ const [proxima, abrir] = useState<CenaMesa["tipo"]>();
         aria-label="Conduzir cena"
         aria-busy={ocupado}
       >
-        <button className="numero-cena" aria-label={"Corrigir número da cena "+exibido} onClick={()=>corrigir(String(exibido))}>Cena {exibido} <Pencil/></button>
+        <button
+          className="numero-cena"
+          aria-label={"Corrigir número da cena " + exibido}
+          onClick={() => corrigir(String(exibido))}
+        >
+          Cena {exibido} <Pencil />
+        </button>
         <Tipo
           nome="Tipo de cena"
           valor={cena.tipo}
@@ -147,13 +153,44 @@ const [proxima, abrir] = useState<CenaMesa["tipo"]>();
           <span className="apenas-leitor">Salvando…</span>
         </small>
       )}
-      {numero!==undefined&&<Janela titulo="Corrigir número da cena" fechar={()=>corrigir(undefined)}>
-<form className="acoes-marca" onSubmit={async e=>{e.preventDefault();if(await executar(()=>rede.conduzir(c,{...cena,numeroExibido:Number(numero)})))corrigir(undefined)}}>
-<label>Número exibido<input type="number" min={1} max={999999} required value={numero} onChange={e=>corrigir(e.target.value)}/></label>
-<small>Mantém os usos, o Pavor e a iniciativa. Não desfaz um avanço anterior.</small>
-{erro&&<p role="alert">{erro}</p>}<button disabled={ocupado}>Salvar número</button>
-</form></Janela>}
-{erro && numero===undefined && !proxima && <p role="alert">{erro}</p>}
+      {numero !== undefined && (
+        <Janela
+          titulo="Corrigir número da cena"
+          fechar={() => corrigir(undefined)}
+        >
+          <form
+            className="acoes-marca"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (
+                await executar(() =>
+                  rede.conduzir(c, { ...cena, numeroExibido: Number(numero) }),
+                )
+              )
+                corrigir(undefined);
+            }}
+          >
+            <label>
+              Número exibido
+              <input
+                type="number"
+                min={1}
+                max={999999}
+                required
+                value={numero}
+                onChange={(e) => corrigir(e.target.value)}
+              />
+            </label>
+            <small>
+              Mantém os usos, o Pavor e a iniciativa. Não desfaz um avanço
+              anterior.
+            </small>
+            {erro && <p role="alert">{erro}</p>}
+            <button disabled={ocupado}>Salvar número</button>
+          </form>
+        </Janela>
+      )}
+      {erro && numero === undefined && !proxima && <p role="alert">{erro}</p>}
       {proxima && (
         <Janela
           titulo={"Iniciar cena " + (exibido + 1) + "?"}
@@ -161,12 +198,13 @@ const [proxima, abrir] = useState<CenaMesa["tipo"]>();
         >
           <fieldset className="identidade-jogo acoes-marca" disabled={ocupado}>
             <p>
-              Limpa a iniciativa, renova os usos e encerra o Pavor e as superações.
+              Limpa a iniciativa, renova os usos e encerra o Pavor e as
+              superações.
             </p>
             <Tipo nome="Tipo da próxima cena" valor={proxima} mudar={abrir} />
             {erro && <p role="alert">{erro}</p>}
             <button onClick={() => mudar(avancar(cena, proxima))}>
-              Confirmar avanço para a cena {exibido+1}
+              Confirmar avanço para a cena {exibido + 1}
             </button>
             <button onClick={() => abrir(undefined)}>Cancelar</button>
           </fieldset>
@@ -307,11 +345,24 @@ function filaFicha(rede: Rede, chave: string) {
     );
   return filas.get(chave)!;
 }
-function chaveAjuste(c:Campanha,r:Remota){return conteudo([c.id,c.cena,c.sessao,r.dono,r.f.id])}
-export function ResumoAtual({r,c,rede,children}:{r:Remota;c:Campanha;rede:Rede;children:(f:Ficha)=>React.ReactNode}){
-const fila=filaFicha(rede,chaveAjuste(c,r))
-const {projecao}=useSyncExternalStore(fila.ouvir,fila.ler)
-return children(emCena(projecao && projecao.revisao>r.revisao?projecao.f:r.f,c))
+function chaveAjuste(c: Campanha, r: Remota) {
+  return conteudo([c.id, c.cena?.numero ?? 1, r.dono, r.f.id]);
+}
+export function ResumoAtual({
+  r,
+  c,
+  rede,
+  children,
+}: {
+  r: Remota;
+  c: Campanha;
+  rede: Rede;
+  children: (f: Ficha, pendente: boolean) => React.ReactNode;
+}) {
+  const fila = filaFicha(rede, chaveAjuste(c, r));
+  const { projecao } = useSyncExternalStore(fila.ouvir, fila.ler);
+  const adiantada = !!projecao && projecao.revisao > r.revisao;
+  return children(emCena(adiantada ? projecao.f : r.f, c), adiantada);
 }
 
 export function Gerenciar({
@@ -334,7 +385,7 @@ export function Gerenciar({
       antes: Partial<Ficha>;
       depois: Partial<Ficha>;
     }>();
-  const chave = chaveAjuste(c,r);
+  const chave = chaveAjuste(c, r);
   const fila = filaFicha(rede, chave);
   const { projecao, pendentes, erro } = useSyncExternalStore(
     fila.ouvir,
@@ -375,8 +426,7 @@ export function Gerenciar({
   }
   const campos = undo ? (Object.keys(undo.depois) as (keyof Ficha)[]) : [];
   const conflito =
-    undo &&
-    campos.some((k) => conteudo(undo.depois[k]) !== conteudo(f[k]));
+    undo && campos.some((k) => conteudo(undo.depois[k]) !== conteudo(f[k]));
   const ponto =
     campos.length === 1 &&
     (campos[0] === "adv" || campos[0] === "pv" || campos[0] === "exposicao")
@@ -506,16 +556,19 @@ export function Gerenciar({
                         >
                           <Plus />
                         </button>
-                        {k === "pv" && n >= limite && n < 32 && (<details className="limite-pv"><summary>Ajuste extra de PV</summary>
-                          <ConfirmarAcao
-                            contexto={r.revisao}
-                            titulo={`Forçar ${n + 1} PV acima do máximo de ${limite}?`}
-                            icone={<Plus />}
-                            confirmacao="Confirmar PV"
-                            executar={() => ajustarPonto(1)}
-                          >
-                            Forçar +1 PV
-                          </ConfirmarAcao></details>
+                        {k === "pv" && n >= limite && n < 32 && (
+                          <details className="limite-pv">
+                            <summary>Ajuste extra de PV</summary>
+                            <ConfirmarAcao
+                              contexto={r.revisao}
+                              titulo={`Forçar ${n + 1} PV acima do máximo de ${limite}?`}
+                              icone={<Plus />}
+                              confirmacao="Confirmar PV"
+                              executar={() => ajustarPonto(1)}
+                            >
+                              Forçar +1 PV
+                            </ConfirmarAcao>
+                          </details>
                         )}
                       </div>
                     );
@@ -560,11 +613,21 @@ export function Gerenciar({
                     )}
                   </div>
                 )}
-                <Condicoes mestre f={f} alterar={alterar} consultarTrauma={(botao)=>{
-mostrar("Traços")
-const area=botao.closest("fieldset")
-requestAnimationFrame(()=>{const titulo=area?.querySelector<HTMLElement>(".lista-traumas");titulo?.focus({preventScroll:true});titulo?.scrollIntoView?.({block:"center"})})
-}} />
+                <Condicoes
+                  mestre
+                  f={f}
+                  alterar={alterar}
+                  consultarTrauma={(botao) => {
+                    mostrar("Traços");
+                    const area = botao.closest("fieldset");
+                    requestAnimationFrame(() => {
+                      const titulo =
+                        area?.querySelector<HTMLElement>(".lista-traumas");
+                      titulo?.focus({ preventScroll: true });
+                      titulo?.scrollIntoView?.({ block: "center" });
+                    });
+                  }}
+                />
                 <div className="modos-tracos modos-escudo">
                   {["Traços", "Vantagens", "Itens"].map((nome) => (
                     <button

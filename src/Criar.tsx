@@ -95,7 +95,6 @@ function Escolha({ f, alterar }: Editor) {
                   {x.options.length === 1 ? " e Crime" : " + 1 escolha"}
                 </small>
                 <span className="power">{x.power}</span>
-                
               </span>
               {ativo ? <Check /> : <ChevronRight />}
             </button>

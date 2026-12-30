@@ -1,84 +1,369 @@
-
-.mesa .atributos-rapidos{margin:0;gap:0;background:none;border:none}
-.mesa .atributos-rapidos .teste-isolado{display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center;align-content:center;gap:2px 5px;background:none;min-height:48px;padding:2px 0}
-.mesa .atributos-rapidos .teste-isolado + .teste-isolado{border-left:1px solid var(--line)}
-.mesa .atributos-rapidos .teste-isolado svg{color:#c7bba4;width:17px;height:17px}
-.mesa .atributos-rapidos .teste-isolado b{font-size:15px}
-.mesa .atributos-rapidos .teste-isolado span{font-size:12px;grid-column:1/-1;grid-row:2;line-height:1.28;letter-spacing:-.03em;margin:auto}
-.mesa .topo-personagem:has(.atributos-rapidos){display:grid;grid-template-columns:minmax(0,1fr) clamp(360px,35vw,490px) minmax(145px,0.65fr);gap:15px}
-.mesa .topo-personagem:has(.atributos-rapidos) .identidade{flex-wrap:nowrap;min-width:0}
-.mesa .topo-personagem:has(.atributos-rapidos) .nome-personagem{min-width:0}
-.mesa .topo-personagem:has(.atributos-rapidos) .comandos-ficha{justify-self:end}
-@media(max-width:1030px){.mesa .topo-personagem:has(.atributos-rapidos){grid-template-columns:minmax(0,1fr) 330px auto;gap:9px}.mesa .topo-personagem:has(.atributos-rapidos) .nome-personagem h2{font-size:21px}.mesa .topo-personagem:has(.atributos-rapidos) .voltar-fichas span{display:none}}
-@media(max-width:800px){.mesa .atributos-rapidos{background:var(--painel);border:1px solid var(--line);border-bottom:none}.mesa .atributos-rapidos .teste-isolado span{font-size:11px;letter-spacing:-.06em}}
-.mesa .nome-personagem,.mesa .topo-personagem .identidade{min-width:0;overflow:hidden}
-.mesa .nome-personagem h2{display:block;max-width:100%;margin:0}
-.site .mesa .nome-personagem .nome-completo{display:block;font:inherit;letter-spacing:inherit;color:inherit;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;padding:0;border:0;text-align:left;min-height:0}
-.mesa .atributos-rapidos button:enabled:is(:hover,:focus-visible){background:#252520;color:var(--ambar)}
-.mesa .atributos-rapidos button:enabled:active{background:#3b2a19}
-.mesa .atributos-rapidos button:enabled b{border-bottom:1px dotted #af9262}
-.site:has(> .mesa,> .library .em-sessao,> .em-sessao){
-height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:clip}
-.site:has(.mesa,.em-sessao) > header{flex:none}
-.site .mesa.wrap,.site .library:has(.em-sessao),.site .em-sessao{
-display:flex;flex:1 1 auto;min-height:0;flex-direction:column;margin-block:0;padding-bottom:0}
-.site .library:has(.em-sessao){padding-top:6px}
-.site .mesa.wrap>*:not(.cols),.site .em-sessao>*:not(.escudo){flex-shrink:0}
-.site .mesa .cols,.site .em-sessao .escudo{min-height:0;flex:1;align-items:stretch;grid-template-rows:minmax(0,1fr);padding-bottom:0;margin-bottom:10px}
-.site :is(.mesa,.em-sessao),.site :is(.mesa,.em-sessao) *{scrollbar-width:thin;scrollbar-color:#807965 #22221f}
-@media(min-width:801px){
-.site .mesa .cols > :is(.skills,.tools,.perfil-col){grid-row:1;align-self:stretch;min-height:0;max-height:none;height:auto;overflow:auto;overscroll-behavior:contain;align-content:start;scroll-padding-top:64px}
-.site .mesa .cols>.skills{grid-template-rows:auto auto auto auto;grid-auto-rows:max-content}
-.site .mesa .cols>.tools .abas-recursos,.site .escudo .abas-mesa{position:sticky;top:-16px;z-index:3;background:var(--painel)}
-.site .mesa .perfil-col{display:flex;flex-direction:column;gap:12px}
-.site .mesa .perfil-col>*{flex:none}
-.site .mesa .perfil-col .reservas{position:static}
+.mesa .atributos-rapidos {
+  margin: 0;
+  gap: 0;
+  background: none;
+  border: none;
 }
-@media(min-width:801px) and (max-width:1020px){.site .mesa .cols[data-recursos=true]>.perfil-col{display:none}}
-.site .em-sessao .escudo{display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,30%);gap:12px;margin-top:10px}
-.site .em-sessao .escudo>article{position:static;grid-row:1;min-height:0;height:auto;max-height:none;overflow:auto;align-self:stretch;scroll-padding-top:70px}
-.site .escudo>.operacoes{grid-column:1}
-.site .escudo>.historico{grid-column:2}
-.site .em-sessao .escudo .historico>button{width:100%;min-height:44px}
-.site .em-sessao .escudo[data-feed=false]{grid-template-columns:minmax(0,1fr) 46px}
-.site .em-sessao .escudo[data-feed=false] .historico{padding:0}
-.site .escudo[data-feed=false] .historico>button{writing-mode:vertical-rl;height:100%;gap:12px}
-.site .em-sessao .troca-mesa{margin:0}
-.site .em-sessao .banner :is(.hero,.capa-mesa){min-height:0;height:clamp(78px,14dvh,125px)}
-.site .em-sessao .banner .titulo-mesa{padding-block:0}
-.site .em-sessao .titulo-mesa h1{font-size:clamp(19px,2vw,27px);margin:2px 0}
-.site .em-sessao .faixa-cena{padding-block:6px}
-@media(max-width:800px),(max-height:530px){
-.site .mesa.wrap,.site .em-sessao{display:block;overflow:auto;overscroll-behavior:contain}
-.site .em-sessao .escudo[data-feed]{display:flex;flex-direction:column}
-.site .em-sessao .escudo .historico>button{writing-mode:horizontal-tb;height:auto}
-.site .em-sessao .escudo>article{overflow:visible}
-.site .mesa.wrap{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
-.site .mesa .cols{display:block}
-.site .mesa .cols>:is(.skills,.tools,.perfil-col){overflow:visible}
-.site .em-sessao .banner .titulo-mesa{max-width:100%}
+.mesa .atributos-rapidos .teste-isolado {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: center;
+  align-items: center;
+  align-content: center;
+  gap: 2px 5px;
+  background: none;
+  min-height: 48px;
+  padding: 2px 0;
 }
-@media(min-width:801px) and (max-height:530px){.site .mesa .cols{display:grid;grid-template-rows:auto}}
+.mesa .atributos-rapidos .teste-isolado + .teste-isolado {
+  border-left: 1px solid var(--line);
+}
+.mesa .atributos-rapidos .teste-isolado svg {
+  color: #c7bba4;
+  width: 17px;
+  height: 17px;
+}
+.mesa .atributos-rapidos .teste-isolado b {
+  font-size: 15px;
+}
+.mesa .atributos-rapidos .teste-isolado span {
+  font-size: 12px;
+  grid-column: 1/-1;
+  grid-row: 2;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+  margin: auto;
+}
+.mesa .topo-personagem:has(.atributos-rapidos) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(360px, 35vw, 490px) minmax(
+      145px,
+      0.65fr
+    );
+  gap: 15px;
+}
+.mesa .topo-personagem:has(.atributos-rapidos) .identidade {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+.mesa .topo-personagem:has(.atributos-rapidos) .nome-personagem {
+  min-width: 0;
+}
+.mesa .topo-personagem:has(.atributos-rapidos) .comandos-ficha {
+  justify-self: end;
+}
+@media (max-width: 1030px) {
+  .mesa .topo-personagem:has(.atributos-rapidos) {
+    grid-template-columns: minmax(0, 1fr) 330px auto;
+    gap: 9px;
+  }
+  .mesa .topo-personagem:has(.atributos-rapidos) .nome-personagem h2 {
+    font-size: 21px;
+  }
+  .mesa .topo-personagem:has(.atributos-rapidos) .voltar-fichas span {
+    display: none;
+  }
+}
+@media (max-width: 800px) {
+  .mesa .atributos-rapidos {
+    background: var(--painel);
+    border: 1px solid var(--line);
+    border-bottom: none;
+  }
+  .mesa .atributos-rapidos .teste-isolado span {
+    font-size: 11px;
+    letter-spacing: -0.06em;
+  }
+}
+.mesa .nome-personagem,
+.mesa .topo-personagem .identidade {
+  min-width: 0;
+  overflow: hidden;
+}
+.mesa .nome-personagem h2 {
+  display: block;
+  max-width: 100%;
+  margin: 0;
+}
+.site .mesa .nome-personagem .nome-completo {
+  display: block;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: none;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  min-height: 0;
+}
+.mesa .atributos-rapidos button:enabled:is(:hover, :focus-visible) {
+  background: #252520;
+  color: var(--ambar);
+}
+.mesa .atributos-rapidos button:enabled:active {
+  background: #3b2a19;
+}
+.mesa .atributos-rapidos button:enabled b {
+  border-bottom: 1px dotted #af9262;
+}
+.site:has(> .mesa, > .library .em-sessao, > .em-sessao) {
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: clip;
+}
+.site:has(.mesa, .em-sessao) > header {
+  flex: none;
+}
+.site .mesa.wrap,
+.site .library:has(.em-sessao),
+.site .em-sessao {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  margin-block: 0;
+  padding-bottom: 0;
+}
+.site .library:has(.em-sessao) {
+  padding-top: 6px;
+}
+.site .mesa.wrap > *:not(.cols),
+.site .em-sessao > *:not(.escudo) {
+  flex-shrink: 0;
+}
+.site .mesa .cols,
+.site .em-sessao .escudo {
+  min-height: 0;
+  flex: 1;
+  align-items: stretch;
+  grid-template-rows: minmax(0, 1fr);
+  padding-bottom: 0;
+  margin-bottom: 10px;
+}
+.site :is(.mesa, .em-sessao),
+.site :is(.mesa, .em-sessao) * {
+  scrollbar-width: thin;
+  scrollbar-color: #807965 #22221f;
+}
+@media (min-width: 801px) {
+  .site .mesa .cols > :is(.skills, .tools, .perfil-col) {
+    grid-row: 1;
+    align-self: stretch;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    overflow: auto;
+    overscroll-behavior: contain;
+    align-content: start;
+    scroll-padding-top: 64px;
+  }
+  .site .mesa .cols > .skills {
+    grid-template-rows: auto auto auto auto;
+    grid-auto-rows: max-content;
+  }
+  .site .mesa .cols > .tools .abas-recursos,
+  .site .escudo .abas-mesa {
+    position: sticky;
+    top: -16px;
+    z-index: 3;
+    background: var(--painel);
+  }
+  .site .mesa .perfil-col {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .site .mesa .perfil-col > * {
+    flex: none;
+  }
+  .site .mesa .perfil-col .reservas {
+    position: static;
+  }
+}
+@media (min-width: 801px) and (max-width: 1020px) {
+  .site .mesa .cols[data-recursos="true"] > .perfil-col {
+    display: none;
+  }
+}
+.site .em-sessao .escudo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(302px, 30%);
+  gap: 12px;
+  margin-top: 10px;
+}
+.site .em-sessao .escudo > article {
+  position: static;
+  grid-row: 1;
+  min-height: 0;
+  height: auto;
+  max-height: none;
+  overflow: auto;
+  align-self: stretch;
+  scroll-padding-top: 70px;
+}
+.site .escudo > .operacoes {
+  grid-column: 1;
+}
+.site .escudo > .historico {
+  grid-column: 2;
+}
+.site .em-sessao .escudo .historico > button {
+  width: 100%;
+  min-height: 44px;
+}
+.site .em-sessao .escudo[data-feed="false"] {
+  grid-template-columns: minmax(0, 1fr) 46px;
+}
+.site .em-sessao .escudo[data-feed="false"] .historico {
+  padding: 0;
+}
+.site .escudo[data-feed="false"] .historico > button {
+  writing-mode: vertical-rl;
+  height: 100%;
+  gap: 12px;
+}
+.site .em-sessao .troca-mesa {
+  margin: 0;
+}
+.site .em-sessao .banner :is(.hero, .capa-mesa) {
+  min-height: 0;
+  height: clamp(78px, 14dvh, 125px);
+}
+.site .em-sessao .banner .titulo-mesa {
+  padding-block: 0;
+}
+.site .em-sessao .titulo-mesa h1 {
+  font-size: clamp(19px, 2vw, 27px);
+  margin: 2px 0;
+}
+.site .em-sessao .faixa-cena {
+  padding-block: 6px;
+}
+@media (max-width: 800px), (max-height: 530px) {
+  .site .mesa.wrap,
+  .site .em-sessao {
+    display: block;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .site .em-sessao .escudo[data-feed] {
+    display: flex;
+    flex-direction: column;
+  }
+  .site .em-sessao .escudo .historico > button {
+    writing-mode: horizontal-tb;
+    height: auto;
+  }
+  .site .em-sessao .escudo > article {
+    overflow: visible;
+  }
+  .site .mesa.wrap {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+  .site .mesa .cols {
+    display: block;
+  }
+  .site .mesa .cols > :is(.skills, .tools, .perfil-col) {
+    overflow: visible;
+  }
+  .site .em-sessao .banner .titulo-mesa {
+    max-width: 100%;
+  }
+}
+@media (min-width: 801px) and (max-height: 530px) {
+  .site .mesa .cols {
+    display: grid;
+    grid-template-rows: auto;
+  }
+}
 
 /* A faixa de sombra desaparece no fim de cada área rolável. */
-@media(min-width:801px) and (min-height:531px) {
-.site .mesa .cols> :is(.skills,.perfil-col,.tools),.site .em-sessao .escudo>article{
-background-color:var(--painel);
-background-image:linear-gradient(var(--painel) 60%,transparent),linear-gradient(transparent,var(--painel) 45%),radial-gradient(ellipse at top, #ac967657,transparent 72%),radial-gradient(ellipse at bottom,#ac967657,transparent 72%);
-background-position:top,bottom,top,bottom;background-size:100% 32px,100% 32px,100% 12px,100% 12px;background-repeat:no-repeat;background-attachment:local,local,scroll,scroll}
+@media (min-width: 801px) and (min-height: 531px) {
+  .site .mesa .cols > :is(.skills, .perfil-col, .tools),
+  .site .em-sessao .escudo > article {
+    background-color: var(--painel);
+    background-image:
+      linear-gradient(var(--painel) 60%, transparent),
+      linear-gradient(transparent, var(--painel) 45%),
+      radial-gradient(ellipse at top, #ac967657, transparent 72%),
+      radial-gradient(ellipse at bottom, #ac967657, transparent 72%);
+    background-position: top, bottom, top, bottom;
+    background-size:
+      100% 32px,
+      100% 32px,
+      100% 12px,
+      100% 12px;
+    background-repeat: no-repeat;
+    background-attachment: local, local, scroll, scroll;
+  }
 }
-.site .escudo .historico>button:first-child{margin-block:0}
-@media(max-width:800px){.site .mesa .nome-personagem .nome-completo{height:26px;min-height:26px;line-height:26px}.site .mesa .identidade{flex:1;min-width:0}}
+.site .escudo .historico > button:first-child {
+  margin-block: 0;
+}
+@media (max-width: 800px) {
+  .site .mesa .nome-personagem .nome-completo {
+    height: 26px;
+    min-height: 26px;
+    line-height: 26px;
+  }
+  .site .mesa .identidade {
+    flex: 1;
+    min-width: 0;
+  }
+}
 
-.site .grade-manobras button {flex-wrap:wrap;gap:4px}
-.site .grade-manobras button small {color:var(--muted);font-size:12px;flex-basis:100%}
-.site .faixa-cena .numero-cena{color:var(--ambar);background:transparent;border:0;white-space:nowrap}
-.site .faixa-cena .numero-cena svg{width:14px}
-.site .lista-traumas:focus {outline:1px solid var(--ambar);outline-offset:3px}
+.site .grade-manobras button {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.site .grade-manobras button small {
+  color: var(--muted);
+  font-size: 12px;
+  flex-basis: 100%;
+}
+.site .faixa-cena .numero-cena {
+  color: var(--ambar);
+  background: transparent;
+  border: 0;
+  white-space: nowrap;
+}
+.site .faixa-cena .numero-cena svg {
+  width: 14px;
+}
+.site .lista-traumas:focus {
+  outline: 1px solid var(--ambar);
+  outline-offset: 3px;
+}
 
-.site .notas-ficha{margin-top:8px}
-.site .notas-ficha :is(textarea,select),.site .campo-longo textarea{display:block;width:100%;margin-block:8px}
-.site .campo-longo,.limite-pv{grid-column:1/-1;padding:6px 0}
-.site .campo-longo summary,.limite-pv summary{min-height:40px;line-height:40px}
-.site .acoes-marca form{display:grid;gap:10px}
-.site .numero-cena{min-height:44px}
+.site .notas-ficha {
+  margin-top: 8px;
+}
+.site .notas-ficha :is(textarea, select),
+.site .campo-longo textarea {
+  display: block;
+  width: 100%;
+  margin-block: 8px;
+}
+.site .campo-longo,
+.limite-pv {
+  grid-column: 1/-1;
+  padding: 6px 0;
+}
+.site .campo-longo summary,
+.limite-pv summary {
+  min-height: 40px;
+  line-height: 40px;
+}
+.site .acoes-marca form {
+  display: grid;
+  gap: 10px;
+}
+.site .numero-cena {
+  min-height: 44px;
+}

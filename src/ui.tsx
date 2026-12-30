@@ -20,12 +20,14 @@ export function Simbolo({ nome }: { nome: string }) {
 export function Janela({
   titulo,
   fechar,
-  fecharFora = false,imediata=false,
+  fecharFora = false,
+  imediata = false,
   children,
 }: {
   titulo: string;
   fechar: () => void;
-  fecharFora?: boolean;imediata?:boolean;
+  fecharFora?: boolean;
+  imediata?: boolean;
   children: ReactNode;
 }) {
   const el = useRef<HTMLDialogElement>(null);
@@ -48,7 +50,8 @@ export function Janela({
   function dispensar() {
     const d = el.current;
     if (
-      imediata||!d ||
+      imediata ||
+      !d ||
       !document.querySelector('.site[data-suave="true"]') ||
       !d.getAnimations
     )
@@ -187,6 +190,7 @@ export function Perfil({
   alterar,
   pendente,
 }: Editor & { pendente?: (v: boolean) => void }) {
+  const iniciais = useRef(f);
   return (
     <>
       <Foto
@@ -196,14 +200,35 @@ export function Perfil({
         mudar={(foto) => alterar({ foto })}
       />
       <div className="form">
-        {chaves.map((k, i) => {const campo=(
-          <Campo
-            key={k}
-            titulo={campos[k] + (i === 0 ? " *" : "")}
-            valor={f[k]}
-            longo={i > 2}
-            set={(v) => alterar({ [k]: v })}
-          />);return f.pronta&&i>2?<details key={k} className="campo-longo" open={!!f[k]||undefined}><summary>{campos[k]}</summary><textarea aria-label={campos[k]} rows={4} maxLength={3500} value={f[k]} onChange={e=>alterar({[k]:e.target.value})}/></details>:campo})}
+        {chaves.map((k, i) => {
+          const campo = (
+            <Campo
+              key={k}
+              titulo={campos[k] + (i === 0 ? " *" : "")}
+              valor={f[k]}
+              longo={i > 2}
+              set={(v) => alterar({ [k]: v })}
+            />
+          );
+          return f.pronta && i > 2 ? (
+            <details
+              key={k}
+              className="campo-longo"
+              open={!!iniciais.current[k] || undefined}
+            >
+              <summary>{campos[k]}</summary>
+              <textarea
+                aria-label={campos[k]}
+                rows={4}
+                maxLength={3500}
+                value={f[k]}
+                onChange={(e) => alterar({ [k]: e.target.value })}
+              />
+            </details>
+          ) : (
+            campo
+          );
+        })}
       </div>
     </>
   );

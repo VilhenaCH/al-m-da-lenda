@@ -1,4 +1,4 @@
-import {grauCondicao} from "./regras/condicoes";
+import { grauCondicao } from "./regras/condicoes";
 import { useState } from "react";
 import { Janela } from "./ui";
 import {

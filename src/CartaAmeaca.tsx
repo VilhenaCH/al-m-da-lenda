@@ -57,18 +57,18 @@ export function CartaAmeaca({
   const [tras, virar] = useState(!!publica?.verso);
   const [menu, opcoes] = useState(-1);
   const original = controle?.privada;
-const [descartar,perguntar]=useState(false)
-function voltar(){
-if(ocupado)return
-if(!rascunho||controle?.nova)fechar()
-else editar(undefined)
-}
-function sair(){
-if(rascunho&&rascunho!==original)perguntar(true)
-else voltar()
-}
+  const [descartar, perguntar] = useState(false);
+  function voltar() {
+    if (ocupado) return;
+    if (!rascunho || controle?.nova) fechar();
+    else editar(undefined);
+  }
+  function sair() {
+    if (rascunho && rascunho !== original) perguntar(true);
+    else voltar();
+  }
   const a = rascunho ?? original ?? publica!;
-  const { completo: suave } = useAjustes();
+  const { suave } = useAjustes();
   const area = useRef<HTMLDivElement>(null);
   const permitido = !!a.verso;
   useEffect(() => {
@@ -144,11 +144,27 @@ else voltar()
   const atual = rascunho ?? original;
   const vida = atual?.max ?? 0;
   return (
-    <Janela key={rascunho?"edicao":"carta"} imediata={!!rascunho}
+    <Janela
+      key={rascunho ? "edicao" : "carta"}
+      imediata={!!rascunho}
       titulo={rascunho ? "Editar ameaça" : verso ? "Verso" : "Ameaça"}
       fechar={sair}
     >
-{descartar&&<Janela titulo="Descartar alterações?" fechar={()=>perguntar(false)}><div className="acoes-marca"><button onClick={()=>perguntar(false)}>Continuar editando</button><button onClick={()=>{perguntar(false);voltar()}}>Descartar alterações</button></div></Janela>}
+      {descartar && (
+        <Janela titulo="Descartar alterações?" fechar={() => perguntar(false)}>
+          <div className="acoes-marca">
+            <button onClick={() => perguntar(false)}>Continuar editando</button>
+            <button
+              onClick={() => {
+                perguntar(false);
+                voltar();
+              }}
+            >
+              Descartar alterações
+            </button>
+          </div>
+        </Janela>
+      )}
       <div className="carta-ameaca" ref={area}>
         {controle?.mensagem && <div role="status">{controle.mensagem}</div>}
         <motion.div
@@ -577,10 +593,7 @@ else voltar()
           <>
             {rascunho ? (
               <div className="barra-carta">
-                <button
-                  disabled={ocupado}
-                  onClick={sair}
-                >
+                <button disabled={ocupado} onClick={sair}>
                   Cancelar
                 </button>
                 <button
