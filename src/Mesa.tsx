@@ -866,7 +866,7 @@ export function Mesa({
             <div className="identidade-jogo cena-leitura" aria-live="polite">
               <span>
                 <b className="numero-sessao">Sessão {campanha.sessao ?? 1}</b> ·
-                Cena {cena.numero} · {cena.tipo}
+                Cena {cena.numeroExibido??cena.numero} · {cena.tipo}
               </span>
               {!!f.pavor && verPavor && (
                 <strong className="alerta-pavor">Apavorado · d{f.pavor}</strong>

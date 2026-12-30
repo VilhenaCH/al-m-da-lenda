@@ -205,7 +205,8 @@ export function Vantagens({
   dona?: boolean;
   sessao?: number;
 }) {
-  const [i, abrir] = useState<number>(),
+  const [menu,opcoes]=useState(false);
+const [i, abrir] = useState<number>(),
     [det, ver] = useState<{ j: number; nome: string }>();
   const lista = vagas(f),
     pendente = lista.includes(""),
@@ -297,13 +298,19 @@ export function Vantagens({
           {f.interludioSolo ? "Encerrar Interlúdio" : "Abrir Interlúdio"}
         </button>
       )}
-      {f.pronta && !leitura && !mestre && (pendente || usado || interludio) && (
+      {pode && f.pronta&&!mestre&& interludio && <>
+<button className="wide" onClick={()=>opcoes(true)}>Interlúdio · Adicionar ou trocar Vantagem</button>
+{menu&&<Janela titulo="Vantagem do Interlúdio" fechar={()=>opcoes(false)}>
+<div className="acoes-marca">
+{lista.length<6&&<button onClick={()=>{opcoes(false);abrir(lista.length)}}>Adicionar nova Vantagem</button>}
+{lista.map((n,j)=>!f.permanentes?.includes(n)&&<button key={j} onClick={()=>{opcoes(false);abrir(j)}}>Trocar {n}</button>)}
+{lista.length>=6&&lista.every(n=>f.permanentes?.includes(n))&&<p>Todos os espaços são permanentes.</p>}
+</div></Janela>}</>}
+{f.pronta && !leitura && !mestre && (pendente || usado) && (
         <small>
           {pendente
             ? "Identifique as escolhas antigas nos espaços marcados."
-            : usado
-              ? "Escolha já feita nesta cena."
-              : "Interlúdio · uma adição ou troca."}
+            : "Escolha já feita nesta cena."}
         </small>
       )}
       {det && v && (

@@ -177,7 +177,7 @@ export function Iniciativa({ c, rede, docs, gm, uid, fichas, ativa }: Props) {
         criar(undefined);
         const e = carta.registro[0];
         if (e && e.id !== privada?.registro[0]?.id)
-          avisar(e.poder + " · " + e.acao + " · Cena " + cena);
+          avisar(e.poder + " · " + e.acao + " · Cena " + (c.cena?.numeroExibido??cena));
       } else {
         if (
           chave &&

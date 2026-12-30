@@ -18,7 +18,7 @@ export function novoVinculo(mesa: string) {
 export const chaveCena = (c: Campanha) =>
   c.id + "/" + (c.cena ?? inicioCena).numero;
 export function avancar(c: CenaMesa, tipo: CenaMesa["tipo"]): CenaMesa {
-  return { numero: c.numero + 1, tipo, pavor: "" };
+  return { numero: c.numero + 1, tipo, pavor: "",...(c.numeroExibido!==undefined?{numeroExibido:c.numeroExibido+1}:{}) };
 }
 // A primeira leitura de uma cena nova renova só a projeção. Uma edição posterior a persiste.
 export function emCena(f: Ficha, c?: Campanha): Ficha {

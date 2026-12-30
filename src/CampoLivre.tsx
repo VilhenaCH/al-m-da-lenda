@@ -207,7 +207,7 @@ export function CampoLivre({
                     {x.condicoes.length > 3 && "+"}
                   </span>
                 </span>
-                <b title={x.nome}>{x.nome}</b>
+                <b title={x.nome} onClick={selecionavel?(e)=>{e.stopPropagation();detalhe(k)}:undefined}>{x.nome}</b>
                 {gm && pv && <small>{pv} PV</small>}
               </motion.button>
             );
@@ -235,7 +235,7 @@ export function CampoLivre({
             <div className="eixo-campo" aria-live="polite">
               <small>
                 {renovar
-                  ? "Rodada " + (f.rodada + 1)
+                  ? "Próxima rodada"
                   : escolha
                     ? "Escolha"
                     : "Agindo"}

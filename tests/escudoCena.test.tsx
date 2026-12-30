@@ -510,3 +510,11 @@ it("guarda três cliques durante a gravação lenta e avança as revisões", asy
     [4, 3],
   ]);
 });
+
+it("corrige a numeração sem renovar a cena nem desligar o Pavor",async()=>{
+render(<BarraCena c={c} rede={rede} gm/>)
+click(/Corrigir número da cena/)
+fireEvent.change(screen.getByLabelText("Número exibido"),{target:{value:"1"}})
+click(/Salvar número/)
+await waitFor(()=>expect(conduzir).toHaveBeenCalledWith(c,{...c.cena,numeroExibido:1}))
+})

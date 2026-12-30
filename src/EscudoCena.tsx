@@ -1,3 +1,4 @@
+import {Pencil} from "./Icones";
 import { conteudo } from "./regras/conteudo";
 import { SinalEnvio } from "./Estigma";
 import { ConfirmarAcao } from "./ConfirmarAcao";
@@ -100,7 +101,9 @@ export function BarraCena({
   rede: Rede;
 }) {
   const cena = c.cena ?? inicioCena;
-  const [proxima, abrir] = useState<CenaMesa["tipo"]>();
+  const exibido=cena.numeroExibido??cena.numero
+const [numero,corrigir]=useState<string>()
+const [proxima, abrir] = useState<CenaMesa["tipo"]>();
   const { ocupado, executar, erro } = useComando();
   async function mudar(nova: CenaMesa) {
     if (await executar(() => rede.conduzir(c, nova))) abrir(undefined);
@@ -108,7 +111,7 @@ export function BarraCena({
   if (!gm)
     return (
       <div className="identidade-jogo cena-leitura" aria-live="polite">
-        Cena {cena.numero} · {cena.tipo}
+        Cena {exibido} · {cena.tipo}
       </div>
     );
   return (
@@ -118,7 +121,7 @@ export function BarraCena({
         aria-label="Conduzir cena"
         aria-busy={ocupado}
       >
-        <strong aria-live="polite">Cena {cena.numero}</strong>
+        <button className="numero-cena" aria-label={"Corrigir número da cena "+exibido} onClick={()=>corrigir(String(exibido))}>Cena {exibido} <Pencil/></button>
         <Tipo
           nome="Tipo de cena"
           valor={cena.tipo}
@@ -144,21 +147,26 @@ export function BarraCena({
           <span className="apenas-leitor">Salvando…</span>
         </small>
       )}
-      {erro && !proxima && <p role="alert">{erro}</p>}
+      {numero!==undefined&&<Janela titulo="Corrigir número da cena" fechar={()=>corrigir(undefined)}>
+<form className="acoes-marca" onSubmit={async e=>{e.preventDefault();if(await executar(()=>rede.conduzir(c,{...cena,numeroExibido:Number(numero)})))corrigir(undefined)}}>
+<label>Número exibido<input type="number" min={1} max={999999} required value={numero} onChange={e=>corrigir(e.target.value)}/></label>
+<small>Mantém os usos, o Pavor e a iniciativa. Não desfaz um avanço anterior.</small>
+{erro&&<p role="alert">{erro}</p>}<button disabled={ocupado}>Salvar número</button>
+</form></Janela>}
+{erro && numero===undefined && !proxima && <p role="alert">{erro}</p>}
       {proxima && (
         <Janela
-          titulo={"Iniciar cena " + (cena.numero + 1) + "?"}
+          titulo={"Iniciar cena " + (exibido + 1) + "?"}
           fechar={() => abrir(undefined)}
         >
           <fieldset className="identidade-jogo acoes-marca" disabled={ocupado}>
             <p>
-              Renova os usos de traços e encerra as superações da cena e o Pavor
-              de todos. Para manter os usos, altere apenas o tipo da cena atual.
+              Limpa a iniciativa, renova os usos e encerra o Pavor e as superações.
             </p>
             <Tipo nome="Tipo da próxima cena" valor={proxima} mudar={abrir} />
             {erro && <p role="alert">{erro}</p>}
             <button onClick={() => mudar(avancar(cena, proxima))}>
-              Confirmar avanço
+              Confirmar avanço para a cena {exibido+1}
             </button>
             <button onClick={() => abrir(undefined)}>Cancelar</button>
           </fieldset>
