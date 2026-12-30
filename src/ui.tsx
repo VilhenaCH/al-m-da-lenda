@@ -20,12 +20,12 @@ export function Simbolo({ nome }: { nome: string }) {
 export function Janela({
   titulo,
   fechar,
-  fecharFora = false,
+  fecharFora = false,imediata=false,
   children,
 }: {
   titulo: string;
   fechar: () => void;
-  fecharFora?: boolean;
+  fecharFora?: boolean;imediata?:boolean;
   children: ReactNode;
 }) {
   const el = useRef<HTMLDialogElement>(null);
@@ -48,7 +48,7 @@ export function Janela({
   function dispensar() {
     const d = el.current;
     if (
-      !d ||
+      imediata||!d ||
       !document.querySelector('.site[data-suave="true"]') ||
       !d.getAnimations
     )

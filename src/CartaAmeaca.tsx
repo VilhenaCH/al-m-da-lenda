@@ -57,6 +57,16 @@ export function CartaAmeaca({
   const [tras, virar] = useState(!!publica?.verso);
   const [menu, opcoes] = useState(-1);
   const original = controle?.privada;
+const [descartar,perguntar]=useState(false)
+function voltar(){
+if(ocupado)return
+if(!rascunho||controle?.nova)fechar()
+else editar(undefined)
+}
+function sair(){
+if(rascunho&&rascunho!==original)perguntar(true)
+else voltar()
+}
   const a = rascunho ?? original ?? publica!;
   const { suave } = useAjustes();
   const area = useRef<HTMLDivElement>(null);
@@ -134,10 +144,11 @@ export function CartaAmeaca({
   const atual = rascunho ?? original;
   const vida = atual?.max ?? 0;
   return (
-    <Janela
+    <Janela key={rascunho?"edicao":"carta"} imediata={!!rascunho}
       titulo={rascunho ? "Editar ameaça" : verso ? "Verso" : "Ameaça"}
-      fechar={fechar}
+      fechar={sair}
     >
+{descartar&&<Janela titulo="Descartar alterações?" fechar={()=>perguntar(false)}><div className="acoes-marca"><button onClick={()=>perguntar(false)}>Continuar editando</button><button onClick={()=>{perguntar(false);voltar()}}>Descartar alterações</button></div></Janela>}
       <div className="carta-ameaca" ref={area}>
         {controle?.mensagem && <div role="status">{controle.mensagem}</div>}
         <motion.div
@@ -568,7 +579,7 @@ export function CartaAmeaca({
               <div className="barra-carta">
                 <button
                   disabled={ocupado}
-                  onClick={() => (controle.nova ? fechar() : editar(undefined))}
+                  onClick={sair}
                 >
                   Cancelar
                 </button>
