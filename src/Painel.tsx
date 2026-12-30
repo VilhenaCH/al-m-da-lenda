@@ -58,7 +58,12 @@ export function Painel({
     erroPerfil,
   } = estado;
   const estreito = useEscudoEstreito();
-  const [feed, mostrarFeed] = useState(false);
+  const chaveFeed = "adl/rolagens/"+uid+"/"+c?.id;
+  const [preferencia,guardarFeed] = useState<Record<string,boolean>>({});
+  function lerFeed(){try{return localStorage.getItem(chaveFeed)}catch{return null}}
+  const gravado=lerFeed()
+  const feed=preferencia[chaveFeed]??(gravado===null?!estreito:gravado==="1")
+  function mostrarFeed(v:boolean){guardarFeed({...preferencia,[chaveFeed]:v});try{localStorage.setItem(chaveFeed,v?"1":"0")}catch{/* preferência só nesta visita */}}
   const [nome, set] = useState(""),
     [codigo, digitar] = useState(""),
     [msg, aviso] = useState(""),
@@ -81,7 +86,7 @@ export function Painel({
     (m) => mesas.length < 6 || normal(m.nome).includes(normal(consulta.trim())),
   );
   function mudarMesa(id: string) {
-    mostrarFeed(false);
+
     window.scrollTo(0, 0);
     selecionar(id);
     trocar(0);
@@ -290,10 +295,9 @@ export function Painel({
             key={c.id + "/" + (c.cena?.numero ?? 1)}
             {...{ c, rede, gm }}
           />
-          <div className="escudo" key={c.id}>
+          <div className="escudo" data-feed={feed} key={c.id}>
             <article className="historico">
-              {estreito ? (
-                <button
+              <button
                   className="wide"
                   aria-expanded={feed}
                   onClick={() => mostrarFeed(!feed)}
@@ -301,12 +305,8 @@ export function Painel({
                   <Radio />
                   {feed ? "Recolher histórico" : "Rolagens ao vivo"}
                 </button>
-              ) : (
-                <h3>
-                  <Radio /> Rolagens ao vivo
-                </h3>
-              )}
-              <div hidden={estreito && !feed}>
+              
+              <div hidden={!feed}>
                 {gm && <DadosMestre key={c.id} {...{ c, rede }} />}
                 <Historico
                   key={c.id}

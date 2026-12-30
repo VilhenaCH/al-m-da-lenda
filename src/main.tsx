@@ -14,6 +14,7 @@ import "./cenas.css";
 import "./layout.css";
 import "./hud.css";
 import "./transicoes.css";
+import "./tela.css";
 import { conectar } from "./nuvem";
 const root = createRoot(document.getElementById("root")!);
 conectar()

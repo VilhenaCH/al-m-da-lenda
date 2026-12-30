@@ -140,6 +140,10 @@ it("no celular, só Perfil mostra a identificação, a cena, os atributos, os po
   }
 }, 15000);
 
+it("mantém os cinco testes puros no cabeçalho do computador",()=>{
+const {container}=render(<F/>)
+expect(container.querySelectorAll(".topo-personagem .teste-isolado")).toHaveLength(5)
+})
 it("no computador mantém o perfil e as regras da origem ao consultar o inventário", () => {
   const { container } = render(
     <F base={{ ...ficha, escolha: "Investigação" }} />,

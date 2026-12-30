@@ -716,6 +716,28 @@ export function Mesa({
     registrando,
     cancelamento,
   );
+  const [nomeInteiro,verNome]=useState(false)
+  const grupoAtributos= (          <div
+            className="atributos-rapidos"
+            role="group"
+            aria-label="Rolar atributo"
+          >
+            {atributos.map((a) => (
+              <button
+                key={a}
+                title={a + " · d" + dado(f, a)}
+                className="row attr teste-isolado"
+                disabled={ctrl.bloqueado}
+                onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
+              >
+                <IconeAtributo a={a} />
+                <span>{a}</span>
+                <b>d{dado(f, a)}</b>
+              </button>
+            ))}
+          </div>
+)
+  useEffect(()=>{const el=palco.current;if(!el)return;if(mobile)el.scrollTop=0;const tools=el.querySelector('.tools');if(tools)tools.scrollTop=0},[mobile,sec,aba,palco])
   return (
     <main ref={palco} className={"wrap mesa" + (ctrl.j ? " com-rolagem" : "")}>
       {fotoAberta && (
@@ -737,7 +759,7 @@ export function Mesa({
               </button>
             )}
             <div className="nome-personagem">
-              <h2>{f.nome}</h2>
+              <h2><button className="nome-completo" title={f.nome} onClick={()=>verNome(true)}>{f.nome}</button></h2>{nomeInteiro && <Janela titulo="Personagem" fechar={()=>verNome(false)}><strong style={{overflowWrap:"anywhere"}}>{f.nome}</strong></Janela>}
               <small>
                 {f.origem}
                 {f.idade &&
@@ -747,7 +769,7 @@ export function Mesa({
               </small>
             </div>
           </div>
-          <div className="actions comandos-ficha">
+          {!mobile && grupoAtributos}<div className="actions comandos-ficha">
             {!dona && (
               <small>{leitura ? "Somente leitura" : "Edição autorizada"}</small>
             )}
@@ -851,25 +873,7 @@ export function Mesa({
               )}
             </div>
           )}
-          <div
-            className="atributos-rapidos"
-            role="group"
-            aria-label="Rolar atributo"
-          >
-            {atributos.map((a) => (
-              <button
-                key={a}
-                title={a + " · d" + dado(f, a)}
-                className="row attr teste-isolado"
-                disabled={ctrl.bloqueado}
-                onClick={() => ctrl.lancar({ tipo: "atributo", atributo: a })}
-              >
-                <IconeAtributo a={a} />
-                <span>{a}</span>
-                <b>d{dado(f, a)}</b>
-              </button>
-            ))}
-          </div>
+{mobile && grupoAtributos}
           <button
             className="resumo-vital"
             aria-controls="pontos-ficha"
