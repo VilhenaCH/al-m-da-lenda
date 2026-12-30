@@ -6,6 +6,15 @@ As entradas seguem a ordem do Git, das mais recentes às mais antigas. Cada iden
 
 ## 29/12/2026
 
+### Segunda passada · Codex · OpenAI
+
+[Seis fases e medições](docs/design/2026-12-29-segunda-passada/README.md) · [Código validado](https://github.com/VilhenaCH/al-m-da-lenda/commit/c410a9a8c0043e550fc44ccf39309f2b7d9506fb)
+
+- A ficha ganha 70 px no notebook. Atributos no cabeçalho e no Perfil móvel, colunas independentes, histórico da mesa recolhível, ajustes de PV sincronizados e consulta direta dos traumas.
+- Correção do número da cena sem renovar recursos, rodada única, manobras com dados e equipamento sem fechamento automático. A nota da ficha passa a ter público próprio.
+- Compilação, 258 testes da aplicação, 21 no emulador e seis larguras no Opera GX. A publicação das regras e a integração em produção são etapas separadas. Confira as restrições de transição no relatório.
+
+
 ### Ficha e escudo durante a sessão · Codex · OpenAI
 
 [Cinco etapas, capturas e commits](docs/design/2026-12-29-polimento/README.md) · [Versão da aplicação](https://github.com/VilhenaCH/al-m-da-lenda/commit/76d5fcbb549e9e6fb880e07c206d52ad66588dd5)

@@ -90,3 +90,7 @@ Mostre no máximo cinco resultados por vez, inclusive ao consultar as 40 tentati
 Após uma entrega, registre no changelog a data, o que mudou para o usuário, testes, pendências e autoria. Atualize o mapa quando mudarem módulos, dados, regras ou fases. Preserve a autoria anterior e identifique quem fez cada nova revisão. Uma assinatura textual registra autoria documental.
 
 **Guia elaborado por Codex · OpenAI · 18/12/2026**
+
+## Segunda passada · Codex · OpenAI · 29/12/2026
+
+Leia o [relatório](docs/design/2026-12-29-segunda-passada/README.md) antes de alterar a ficha. Use a chave mecânica de cena para recursos e iniciativa. Preserve a privacidade da nota direta fora do documento da ficha. Teste a transição das regras, a edição simultânea, a ordem das propriedades de mapas e as seis larguras com filtro e sem filtro. Confira a altura do documento separadamente da área da coluna. Evite deslocamento e escala de interface no modo automático.

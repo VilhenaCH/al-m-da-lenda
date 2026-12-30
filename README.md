@@ -4,6 +4,12 @@
 
 Fichas digitais para o RPG investigativo Além da Lenda. Front-end em React e TypeScript, com Vite e testes em Vitest.
 
+## Ficha, escudo e privacidade
+
+[Veja a revisão, as capturas por tela e a orientação de atualização](docs/design/2026-12-29-segunda-passada/README.md). Os cinco atributos rolam direto no cabeçalho. Em celular, abra **Perfil**. Em **Campanhas**, use o lápis ao lado de **Cena** para corrigir a numeração. O seletor de tipo preserva os recursos. Só **Próxima cena** avança o jogo.
+
+Em **Anotações** na ficha, selecione quem vê e salve. O envio **Só o mestre** exige confirmação e retira a leitura do autor. O conteúdo antigo migra para **Só eu** na entrada do dono após atualizar as regras. Quem gerencia a implantação precisa coordenar a atualização das [regras](firestore.rules) com o site.
+
 ## Condições e apoio entre personagens
 
 [Veja as cinco etapas e as capturas](docs/design/2026-12-29-polimento/). Toque na DT alterada para consultar as penalidades. Em Evolução, **Combinar com a mesa** ajuda a preparar uma intervenção. Para Família, o mestre pode fixar uma anotação por vínculo em **Campanhas → Anotações**. O grupo combina o saldo e os gastos.
@@ -95,7 +101,7 @@ Ao entrar, abra **Sobreviventes → Criar sobrevivente**. A primeira escolha con
 
 A criação guiada tem seis etapas, 15 Origens e 18 habilidades. É possível distribuir dados, escolher traços, revisar e finalizar várias fichas. A mesa inclui rolagens, histórico, controle de PV e Adversidade, carga, descanso, calculadora de dano e registros de evolução, exposição, cartas e traumas.
 
-O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. Em **Campanhas**, crie uma mesa ou entre com o código do mestre. Abra uma ficha finalizada, abra **⋯ → Acesso** e escolha a campanha. Cada ficha pertence a uma campanha por vez. Ela começa privada para dono e mestre, com edição só do dono. As anotações fazem parte da ficha. Em uma ficha visível para o grupo, o dono também pode autorizar edição por todos os participantes.
+O acesso exige login com Google. Cada usuário tem sua própria lista de fichas e rascunhos no Firestore. As fichas não são armazenadas em localStorage. Em **Campanhas**, crie uma mesa ou entre com o código do mestre. Abra uma ficha finalizada, abra **⋯ → Acesso** e escolha a campanha. Cada ficha pertence a uma campanha por vez. Ela começa privada para dono e mestre, com edição só do dono. A nota direta tem público próprio. Em uma ficha visível para o grupo, o dono também pode autorizar edição por todos os participantes.
 
 O mestre pode copiar o convite, remover jogadores, editar a campanha, distribuir itens e acompanhar a iniciativa. Use **Ajustar turnos** para intervir na rodada.
 
@@ -107,7 +113,7 @@ Publique a versão atual de [firestore.rules](./firestore.rules) no Firestore e 
 - Adicione a foto do personagem nos toques finais da criação ou na aba **Identidade**. Ela segue a permissão de leitura da ficha. Toque no retrato para ampliar.
 - O mestre pode mudar nome, sessão, círculo e imagem em **⋯ → Editar campanha**. O recorte aceita PNG, JPG e WebP de até 12 MB e 48 megapixels. Só o recorte compactado vai para o banco, em 192 × 192 para avatares, 480 × 480 para retratos e 1280 × 400 para capas.
 - Em **Participantes**, procure pelo nome do jogador ou do personagem e abra as fichas visíveis. O mestre pode copiar o convite e remover ou desbloquear jogadores. A remoção apaga a cópia do perfil na mesa. Desbloquear permite entrar de novo com o código.
-- Em **Rolagens ao vivo → Rolar dado**, escolha o dado. Cada abertura começa em **Só o mestre vê**. Para mostrar a jogada ao grupo, marque **Toda a mesa vê** antes de lançar.
+- Em **Rolagens ao vivo → Rolar dado**, escolha o dado. Cada abertura começa em **Só o mestre**. Para mostrar a jogada ao grupo, marque **Toda a mesa** antes de lançar.
 - **Anotações** reúne as notas privadas e os antigos textos do Caderno. Busque pelo título, pelo texto ou pela etiqueta opcional. Use **Fixar no topo** para acordos frequentes. As criaturas jogáveis ficam em Iniciativa.
 
 ## Personagens e campanhas
@@ -132,9 +138,9 @@ Nos testes solo e públicos, os dados alternam três lançamentos reais. Sucesso
 
 - O catálogo traz as 19 armas do sistema, munições, acessórios, proteções, kit de Reparos e mochila. A mesa define o volume ainda pendente no livro. Clique no item para mudar de compartimento. Uma mochila equipada oferece de 1 a 8 espaços e precisa estar vazia para ser retirada.
 - Os botões de traços e traumas ficam abaixo de Adversidade. Traços perdidos permanecem no registro. Marcar um trauma como perdido não desfaz o acúmulo. O texto antigo de traumas é preservado em um único registro.
-- A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre vê**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
+- A animação 3D usa os valores do próprio teste e respeita a preferência do jogador por navegador. As rolagens são calculadas no cliente. Em **Só o mestre**, o aplicativo não exibe o resultado ao jogador e o mestre orienta o ajuste manual de PA. A opção protege o histórico, sem impedir a inspeção do cliente por quem fez o teste.
 - Ative **Rápida** em Habilidades. Escolha a DT e quem pode ver o resultado. Toque no nome discreto do atributo sob a habilidade para trocá-lo só nessa jogada. Em **Opções do teste**, ajuste os bônus e os poderes. Toque na habilidade ou no ícone de dados para rolar. Os ajustes do teste são limpos após a jogada. A DT e o público permanecem, salvo a escolha de divulgar uma ficha privada à mesa, que precisa ser repetida.
-- A cápsula mostra a rolagem em 3D e mantém as faces finais ao lado do resultado, inclusive quando a animação está desligada. Em **Só o mestre vê**, as faces ficam ocultas para o jogador. Toque no título para recolher e depois na seta para fixar no topo ou embaixo. A posição é salva neste navegador. A rolagem entra no histórico do público escolhido assim que é feita. Fechar a cápsula preserva o registro.
+- A cápsula mostra a rolagem em 3D e mantém as faces finais ao lado do resultado, inclusive quando a animação está desligada. Em **Só o mestre**, as faces ficam ocultas para o jogador. Toque no título para recolher e depois na seta para fixar no topo ou embaixo. A posição é salva neste navegador. A rolagem entra no histórico do público escolhido assim que é feita. Fechar a cápsula preserva o registro.
 - **Rerrolar** faz outra tentativa com a mesma configuração e o mesmo público. **Gastar 1 PA** soma um ponto aos dados anteriores e recalcula as consequências. Ambos criam uma nova entrada com referência à primeira. Aguarde a gravação de cada jogada antes de fazer outra.
 - Em **Histórico** na ficha ou **Rolagens ao vivo** na campanha, toque em uma jogada para ver os dados, explosões, bônus, PA e efeitos de combate. Toque de novo para recolher. O cadeado indica público restrito. Os detalhes mostram quem pode ver a jogada e a referência da tentativa original, quando houver.
 - Ao vincular uma ficha, até 45 rolagens solo anteriores identificadas pela DT ou pelo código da jogada são transferidas para a coleção pessoal. Na campanha, a ficha nunca armazena o texto das rolagens. Uma transação salva a revisão e os resultados nos destinos selecionados. O histórico exibe cinco testes e permite abrir até quarenta anteriores. A consulta limita a exibição, sem apagar documentos antigos do Firestore.

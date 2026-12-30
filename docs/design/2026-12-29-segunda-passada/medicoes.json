@@ -1,0 +1,886 @@
+{
+  "ficha": [
+    {
+      "largura": 1366,
+      "aba": "historico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "Combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "Inventário",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 1366,
+      "aba": "filtro",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        563,
+        563,
+        563
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "habilidades",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        1166,
+        0
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "filtrado",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "Abrir combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        1332
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "Abrir itens",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        436
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        534
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        866
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        795
+      ]
+    },
+    {
+      "largura": 320,
+      "aba": "perfil",
+      "pagina": 0,
+      "lateral": false,
+      "top": 254,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        902,
+        0,
+        0
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "tablet",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        590,
+        590,
+        0
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "Combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "Inventário",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 820,
+      "aba": "filtro",
+      "pagina": 0,
+      "lateral": false,
+      "top": 245,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        0,
+        590,
+        590
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "habilidades",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        1166,
+        0
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "filtrado",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        180,
+        0
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "Abrir combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        1308
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "Abrir itens",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        436
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        540
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        904
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 79,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        0,
+        0,
+        795
+      ]
+    },
+    {
+      "largura": 390,
+      "aba": "perfil",
+      "pagina": 0,
+      "lateral": false,
+      "top": 254,
+      "desnivel": null,
+      "corte": [],
+      "alturas": [
+        904,
+        0,
+        0
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "historico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "Combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "Inventário",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1280,
+      "aba": "filtro",
+      "pagina": 0,
+      "lateral": false,
+      "top": 193,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        517,
+        517,
+        517
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "historico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "Combate",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "Inventário",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "Evolução",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "Identidade",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "Histórico",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    },
+    {
+      "largura": 1347,
+      "aba": "filtro",
+      "pagina": 0,
+      "lateral": false,
+      "top": 195,
+      "desnivel": 0,
+      "corte": [],
+      "alturas": [
+        714,
+        714,
+        714
+      ]
+    }
+  ],
+  "escudo": [
+    {
+      "largura": 1366,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1366,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1366,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1366,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 320,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 320,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 320,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 320,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 820,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 820,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 820,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 820,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 390,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 390,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 390,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 390,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1280,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1280,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1280,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1280,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1347,
+      "aba": "após gerenciar",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1347,
+      "aba": "Participantes",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1347,
+      "aba": "Anotações",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    },
+    {
+      "largura": 1347,
+      "aba": "Iniciativa",
+      "pagina": 0,
+      "excessoHorizontal": {
+        "acoes": 0,
+        "sessao": 0,
+        "biblioteca": 0,
+        "grade": 0
+      }
+    }
+  ]
+}

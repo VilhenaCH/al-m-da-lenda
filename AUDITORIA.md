@@ -2,6 +2,16 @@
 
 [Início](README.md) · [Changelog](CHANGELOG.md) · [Guia para agentes](AGENTS.md) · [Site publicado](https://vilhenach.github.io/al-m-da-lenda/)
 
+## Segunda passada · 29/12/2026 · Codex · OpenAI
+
+[Relatório, medições, revisão independente e transição](docs/design/2026-12-29-segunda-passada/README.md). Para esta versão, esta seção prevalece sobre o histórico anterior.
+
+| Área | Implementação | O que preservar |
+|---|---|---|
+| Ficha e escudo | [Estilos](src/tela.css), [Mesa](src/Mesa.tsx), [Painel](src/Painel.tsx) | Colunas com rolagem interna, navegação móvel fixa, cinco atributos no cabeçalho ou Perfil e nomes acessíveis ao toque. |
+| Regras de jogo | [Escudo](src/EscudoCena.tsx), [Cena](src/regras/cena.ts), [Trauma](src/CorrigirTrauma.tsx), [Conteúdo](src/regras/conteudo.ts) | Número exibido não altera a chave mecânica. Fila compartilhada por cartão e painel. Comparação de mapas preserva a ordem das listas. Correção de trauma reindexa superações. |
+| Nota direta | [Interface](src/NotaFicha.tsx), [Transações](src/notasFicha.ts), [Entrada](src/nuvem.ts), [Permissões](firestore.rules) | Não reintroduzir texto na ficha compartilhada. A leitura de terceiros filtra o campo legado vazio. A migração só ocorre ao carregar a conta do dono. O comprovante nunca armazena texto. |
+
 ## Polimento da ficha e do escudo · 29/12/2026 · Codex · OpenAI
 
 O [roteiro atual](docs/design/2026-12-29-polimento/README.md) registra as cinco decisões, os commits, as capturas e os limites do ensaio. Em caso de divergência, esta seção substitui as orientações de interface das entregas anteriores.
